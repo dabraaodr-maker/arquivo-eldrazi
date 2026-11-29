@@ -693,11 +693,16 @@ body.lite nav.nav { transition: none; }
 .jgwarn { color: #e8b85c; }
 .jgroom ul { line-height: 1.8; }
 
-.gtable { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; height: calc(100vh - 40px); min-height: 640px; }
-.gmain { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto auto; gap: 6px; min-height: 0; }
+.gtable { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; height: calc(100vh - 40px); min-height: 660px; }
+.gtable.logopen { grid-template-columns: 62px minmax(0, 1fr) 290px; }
+.gmain { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto auto; gap: 6px; min-height: 0; min-width: 0; }
 .gside { display: grid; gap: 6px; min-height: 0; overflow: auto; align-content: start; }
+.gside.bottom { align-content: end; }
 .gtable.hg .gside { grid-template-columns: 1fr 1fr; }
 .gseat { display: grid; gap: 4px; padding: 6px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.06); min-width: 0; }
+.gseathead { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.gseathead .gplayer { flex: 1 1 auto; }
+.gseatbody { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
 .gplayer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid transparent; }
 .gplayer.active { border-color: rgba(224,40,63,.5); }
 .gplayer.waiting { box-shadow: 0 0 0 2px rgba(232,184,92,.55) inset; }
@@ -707,7 +712,9 @@ body.lite nav.nav { transition: none; }
 .gpn small { font-weight: 400; color: #e8b85c; }
 .gpl { font-size: 18px; font-weight: 800; color: #ffd2d8; }
 .gpz { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
-.gpz .chip { font-size: 11.5px; padding: 3px 8px; }
+.gmid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.gseathead .gtools { margin-left: auto; }
+.gmid .gtools { justify-content: flex-end; }
 .gpool { display: inline-flex; gap: 2px; align-items: center; }
 .gboard { display: grid; gap: 4px; min-height: 0; }
 .grow { display: flex; flex-wrap: wrap; gap: 6px; min-height: 96px; align-items: flex-start; }
@@ -742,9 +749,33 @@ body.lite nav.nav { transition: none; }
 .gbad .b-man { background: rgba(232,184,92,.85); color: #241306; }
 .gatt { position: absolute; right: 2px; top: 2px; font-size: 11px; }
 
-.ghand { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; min-height: 120px; }
-.ghand .gc { width: 96px; height: 134px; }
-.ghand .gc:hover { transform: translateY(-8px); }
+.ghand { display: flex; justify-content: center; padding: 16px 40px 4px; min-height: 138px; overflow: visible; }
+.ghand .gc { width: 98px; height: 137px; margin: 0 calc(-6px - var(--n, 0) * 1.2px); transform: translateY(calc(var(--k, 0) * var(--k, 0) * 1.4px)) rotate(calc(var(--k, 0) * 1.6deg)); transform-origin: 50% 120%; box-shadow: 0 6px 18px rgba(0,0,0,.55); z-index: 1; }
+.ghand .gc:hover { transform: translateY(-34px) scale(1.18); z-index: 5; }
+.ghand .gc.can { box-shadow: 0 0 0 2px rgba(120,190,255,.95), 0 0 16px rgba(120,190,255,.45); }
+/* verso de carta */
+.gc.back { background: radial-gradient(ellipse 34% 40% at 50% 50%, #7a4a2a 0 60%, transparent 62%), radial-gradient(ellipse 42% 47% at 50% 50%, #2b1408 0 70%, transparent 72%), linear-gradient(160deg, #5a3218, #24120a); border: 2px solid #120905; }
+.gohand { display: flex; align-items: center; padding-left: 14px; cursor: pointer; }
+.gohand .gc { width: 40px; height: 56px; margin-left: -14px; box-shadow: -2px 2px 6px rgba(0,0,0,.6); }
+.gohand b { margin-left: 8px; font-size: 13px; color: #e8d2b0; }
+/* pilhas: grimório, cemitério, exílio */
+.gpiles { display: grid; grid-auto-flow: column; gap: 6px; }
+.gpile { position: relative; width: 66px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: grid; justify-items: center; gap: 2px; }
+.gpile .gc, .gpile0 { width: 62px; height: 86px; cursor: pointer; }
+.gpile0 { border-radius: 6px; border: 2px dashed rgba(255,255,255,.18); }
+.gpile.z-gy .gc { box-shadow: 0 0 0 2px rgba(160,120,200,.7), 3px 3px 0 #120a0e, 6px 6px 0 rgba(0,0,0,.5); }
+.gpile.z-ex .gc { box-shadow: 0 0 0 2px rgba(110,200,255,.7), 3px 3px 0 #120a0e; filter: saturate(.8) brightness(.9); }
+.gpile.z-lib .gc { box-shadow: 3px 3px 0 #1a0d07, 6px 6px 0 rgba(0,0,0,.5); }
+.gpn2 { font-size: 10.5px; color: #cbbcc0; }
+.gpc { position: absolute; top: 58px; right: 0; background: rgba(0,0,0,.82); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 0 7px; font-size: 12px; }
+.gpile:hover .gc { transform: translateY(-3px); }
+/* equipamentos e auras por baixo */
+.gattach { position: relative; padding-top: calc(var(--n) * 24px); flex: none; }
+.gattach .gunder { position: absolute; left: calc(var(--i) * 5px); top: calc((var(--n) - var(--i)) * 24px); }
+.gattach .gunder .gc { filter: brightness(.82); }
+.gattach .ghost { position: relative; z-index: 2; margin-left: calc(var(--n) * 5px); }
+.gattach .ghost > .gc { box-shadow: -2px -2px 8px rgba(0,0,0,.6); }
+.gattach .gunder .gc:hover { filter: none; z-index: 3; }
 .gprompt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(224,40,63,.12); border: 1px solid rgba(224,40,63,.4); }
 .gprompt.wait { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); color: var(--muted, #cbbcc0); }
 .gprompt.manual { background: rgba(232,184,92,.12); border-color: rgba(232,184,92,.5); }
@@ -756,7 +787,7 @@ body.lite nav.nav { transition: none; }
 .gmodes { display: grid; gap: 4px; }
 .gover { padding: 12px; border-radius: 12px; background: rgba(79,208,138,.15); border: 1px solid rgba(79,208,138,.5); font-weight: 700; display: flex; gap: 10px; align-items: center; }
 
-.gright { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; min-height: 0; }
+.gright { display: grid; grid-template-rows: minmax(0, 1fr); gap: 8px; min-height: 0; }
 .gright h4 { margin: 0 0 6px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #b9a7ab); }
 .gstack, .glog, .gzoom { padding: 8px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.06); min-height: 0; }
 .gstack { max-height: 30vh; overflow: auto; }
@@ -806,6 +837,81 @@ table.gauto td small { display: block; color: var(--muted, #b9a7ab); }
 .gtokbtn img, .gtokph { width: 52px; height: 72px; object-fit: cover; border-radius: 5px; flex: none; }
 .gtokph { display: grid; place-items: center; background: #2a1820; font-weight: 800; color: #f3d9a4; }
 .gtokbtn small { display: block; opacity: .7; font-size: 11px; margin-top: 3px; }
+
+/* pilha no centro */
+.gstackview { position: absolute; z-index: 30; right: 240px; top: 46%; transform: translateY(-50%); width: 280px; max-height: 70vh; overflow: auto; padding: 10px; border-radius: 14px; background: rgba(14,6,10,.92); border: 1px solid rgba(155,79,209,.7); box-shadow: 0 0 40px rgba(155,79,209,.35), 0 18px 50px rgba(0,0,0,.6); }
+.gtable.logopen .gstackview { right: 530px; }
+.gstackview h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #d9c2ff; }
+.gsv { display: flex; gap: 8px; align-items: flex-start; padding: 6px; border-radius: 10px; margin-bottom: 6px; background: rgba(255,255,255,.04); }
+.gsv.top { flex-direction: column; align-items: center; background: rgba(155,79,209,.14); animation: gsvIn .35s ease-out; }
+@keyframes gsvIn { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.gsv .gc { width: 54px; height: 75px; }
+.gsv.top .gc { width: 170px; height: 237px; }
+.gsv.top .gc .gframe { font-size: 11px; }
+.gsvt { display: grid; gap: 2px; font-size: 12.5px; }
+.gsv.top .gsvt { text-align: center; }
+.gsvt small { color: #cbbcc0; } .gsvt em { color: #ffd36b; font-style: normal; }
+.gsvt p { margin: 4px 0 0; font-size: 12px; color: #e2d6d9; text-align: left; max-height: 140px; overflow: auto; }
+.gsv.cand { box-shadow: 0 0 0 2px #4fd08a inset; cursor: pointer; } .gsv.picked { background: rgba(232,184,92,.3); }
+/* histórico de jogadas (coluna da esquerda) */
+.ghist { position: relative; display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 6px 0; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.06); overflow: visible; z-index: 40; }
+.ghempty { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; color: #8f7d82; margin-top: 10px; }
+.ghturn { font-size: 10px; font-weight: 800; color: #b9a7ab; letter-spacing: .05em; }
+.ghe { position: relative; width: 48px; height: 48px; border-radius: 9px; border: 2px solid; cursor: default; flex: none; }
+.ghe.me { border-color: #4aa3ff; } .ghe.mate { border-color: #4fd08a; } .ghe.opp { border-color: #e0283f; }
+.ghe > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; border-radius: 7px; display: block; }
+.ghth0 { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: #2a1820; font-weight: 800; font-size: 13px; color: #f3d9a4; }
+.ghe > i { position: absolute; right: -6px; bottom: -6px; font-style: normal; font-size: 11px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #120a0e; border: 1px solid rgba(255,255,255,.3); }
+.ghe > s { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; font-size: 26px; color: #ff6b6b; background: rgba(0,0,0,.5); border-radius: 7px; }
+.ghe > u { position: absolute; left: -6px; top: -6px; text-decoration: none; font-size: 10px; font-weight: 800; background: #e0283f; border-radius: 999px; padding: 0 5px; }
+.ghpop { display: none; position: absolute; left: 60px; top: -10px; z-index: 80; padding: 10px; border-radius: 12px; background: rgba(14,6,10,.96); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 16px 40px rgba(0,0,0,.65); width: max-content; max-width: 640px; }
+.ghe:hover .ghpop, .ghe.on .ghpop { display: block; }
+.ghe:hover { box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.ghcap { font-size: 12.5px; margin-bottom: 8px; color: #f0e4e7; }
+.ghrow { display: flex; align-items: center; gap: 10px; }
+.ghrow .gc { width: 132px; height: 184px; cursor: default; }
+.ghrow .gc .gframe { font-size: 10px; }
+.gharr { font-size: 34px; color: #ffd36b; text-shadow: 0 0 12px rgba(255,211,107,.6); }
+.ghtp { padding: 10px 14px; border-radius: 10px; background: rgba(224,40,63,.2); border: 1px solid rgba(224,40,63,.6); font-weight: 800; }
+.ghtxt { font-size: 11.5px; color: #cbbcc0; margin-top: 6px; max-width: 520px; }
+/* registro detalhado (opcional) */
+.glog .glt { margin: 8px 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #b9a7ab; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,.08); }
+.glog .gl { display: flex; gap: 6px; align-items: baseline; padding: 2px 0 2px 6px; border-left: 3px solid transparent; font-size: 12px; color: #d8cbce; }
+.glog .gl i { font-style: normal; width: 14px; flex: none; text-align: center; opacity: .85; }
+.glog .gl.me { border-color: #4aa3ff; } .glog .gl.mate { border-color: #4fd08a; } .glog .gl.opp { border-color: #e0283f; } .glog .gl.sys { color: #a8999d; }
+/* zoom central */
+#jgBigZoom { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,.35), rgba(0,0,0,.6)); }
+#jgBigZoom.on { display: grid; animation: gzIn .14s ease-out; }
+@keyframes gzIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.gbz { display: flex; gap: 16px; align-items: center; max-width: 92vw; }
+.gbz > img, .gbz > .gc { height: min(68vh, 620px); width: auto; aspect-ratio: 488 / 680; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.7); }
+.gbz > .gc .gframe { font-size: 15px; padding: 14px; }
+.gbzt { width: 300px; padding: 14px; border-radius: 14px; background: rgba(14,6,10,.94); border: 1px solid rgba(255,255,255,.15); display: grid; gap: 6px; font-size: 13.5px; }
+.gbzt > b { font-size: 17px; } .gbzt small { color: #b9a7ab; } .gbzty { color: #e0b7c0; } .gbzt p { margin: 0; color: #eadfe2; line-height: 1.4; }
+.gbzc { color: #ffd36b; font-size: 12.5px; }
+/* ordem das cartas */
+.gord { position: relative; cursor: pointer; }
+.gordn { position: absolute; top: -8px; left: -8px; width: 30px; height: 30px; border-radius: 50%; background: #e8b85c; color: #1c0f05; display: grid; place-items: center; font-size: 16px; font-weight: 900; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+/* fim de partida */
+.gend { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: rgba(0,0,0,.72); animation: gzIn .4s ease-out; }
+.gendbox { text-align: center; padding: 28px 36px; border-radius: 20px; background: #12080c; border: 1px solid rgba(255,255,255,.15); min-width: 380px; }
+.gendt { font-family: Georgia, serif; font-size: 58px; font-weight: 800; letter-spacing: .02em; }
+.gend.win .gendt { color: #ffd36b; text-shadow: 0 0 30px rgba(255,211,107,.6); }
+.gend.win .gendbox { border-color: rgba(255,211,107,.6); box-shadow: 0 0 60px rgba(255,211,107,.25); }
+.gend.lose .gendt { color: #ff6b6b; text-shadow: 0 0 30px rgba(224,40,63,.6); }
+.gend.lose .gendbox { border-color: rgba(224,40,63,.6); box-shadow: 0 0 60px rgba(224,40,63,.25); }
+.gteams { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 8px 0 18px; color: #d8cbce; }
+.gmbtns.center { justify-content: center; }
+.gover { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 50; padding: 10px 14px; border-radius: 12px; background: rgba(20,10,14,.95); border: 1px solid rgba(255,211,107,.5); display: flex; gap: 10px; align-items: center; }
+/* sideboard na sala */
+.jgsb { margin-top: 18px; padding: 14px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); }
+.jgsb h3 { margin: 0 0 4px; } .jgsb h4 { margin: 8px 0 6px; } .jgsb h4 b { margin-left: 6px; } .jgsb h4 b.warn { color: #ff8e8e; }
+.jgsbcols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.jgsb ul { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; }
+.jgsb li { display: flex; gap: 8px; align-items: center; padding: 3px 4px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 13px; }
+.jgsb li .q { width: 22px; text-align: right; font-weight: 800; } .jgsb li .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jgsb li .chip { font-size: 11px; padding: 2px 8px; }
+body.lite .gsv.top, body.lite #jgBigZoom.on, body.lite .gend { animation: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js"></script>
@@ -3816,6 +3922,7 @@ HOOKS.init.push(() => {
 /* ---- 30. Jogo online: salas, mesa, sincronização das jogadas e alerta de automação ---- */
 const JG = { gid: null, game: null, acts: [], G: null, eff: [], unsubGame: null, unsubActs: null, unsubRooms: null, rooms: [], sel: null, selSeq: -1, hold: false, untilTurn: false, sentFor: null, err: "", loading: false, menu: null, zone: null, zoom: null, defsReady: false, autoT: 0 };
 const jgMe = () => BK.user && BK.user.uid;
+try { JG.logOpen = !!store("eldrazi-jglog"); } catch (e) {}
 const pad6 = n => String(n).padStart(6, "0");
 NAV_PAGES.splice(Math.max(1, NAV_PAGES.findIndex(x => x[0] === "partida")), 0, ["jogar", "Jogar", `<path d="M7 4h10l3 5-8 11L4 9z"/><path d="M4 9h16M9.5 4 12 20l2.5-16"/>`], ["automacao", "Automação", `<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>`]);
 
@@ -3927,8 +4034,54 @@ async function jgStart() {
   const g = JG.game; if (!g || g.host !== jgMe() || g.seats.length < g.size) return;
   await bkTx(`games/${JG.gid}`, cur => cur && cur.status === "sala" ? { data: { ...cur, status: "jogo", started: Date.now() }, meta: { host: cur.host, players: cur.seats.map(s => s.uid) } } : null);
 }
+/* revanche: nova sala com os mesmos jogadores e decks (dá para mexer no sideboard antes de começar) */
+async function jgRematch() {
+  const g = JG.game, old = JG.gid; if (!g || !old) return;
+  if (g.next) { JG.hideOver = false; return jgOpen(g.next); }
+  const gid = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const data = { host: jgMe(), mode: g.mode, status: "sala", seed: Math.floor(Math.random() * 2 ** 31), created: Date.now(), seats: g.seats.map(x => ({ ...x })), size: g.size, rematchOf: old, round: (g.round || 1) + 1 };
+  try {
+    await bkSet(`games/${gid}`, data, { host: jgMe(), players: g.seats.map(x => x.uid) });
+    const r = await bkTx(`games/${old}`, cur => cur && !cur.next ? { data: { ...cur, next: gid, status: cur.status === "jogo" ? "fim" : cur.status }, meta: { host: cur.host, players: cur.seats.map(x => x.uid) } } : null);
+    if (!r) { try { await bkDel(`games/${gid}`); } catch (e) {} const cur = await bkGet(`games/${old}`); if (cur && cur.next) jgOpen(cur.next); return; }
+    JG.hideOver = false; jgOpen(gid);
+  } catch (e) { toast("Não consegui criar a revanche: " + bkErr(e)); }
+}
+/* sideboard na sala: troca de cartas entre o principal e o sideboard do seu assento */
+function jgSbCur() {
+  const g = JG.game; const mine = g && g.seats.find(x => x.uid === jgMe()); if (!mine) return null;
+  if (!JG.sb || JG.sbGid !== JG.gid) { JG.sb = { main: mine.deck.main.map(e => e.slice()), side: (mine.deck.side || []).map(e => e.slice()) }; JG.sbGid = JG.gid; }
+  return JG.sb;
+}
+function jgSbMove(name, from, to) {
+  const sb = jgSbCur(); if (!sb) return;
+  const a = sb[from].find(e => e[1] === name); if (!a) return; a[0]--; if (a[0] <= 0) sb[from].splice(sb[from].indexOf(a), 1);
+  const b = sb[to].find(e => e[1] === name); if (b) b[0]++; else sb[to].push([1, name]);
+  renderPage(); clearTimeout(JG._sbT); JG._sbT = setTimeout(() => jgSbSave(true), 500);   // salva sozinho
+}
+async function jgSbSave(quiet) {
+  const sb = jgSbCur(); if (!sb) return;
+  try {
+    await bkTx(`games/${JG.gid}`, cur => { if (!cur || cur.status !== "sala") return null; const seats = cur.seats.map(x => x.uid === jgMe() ? { ...x, deck: { ...x.deck, main: sb.main.map(e => e.slice()), side: sb.side.map(e => e.slice()) } } : x); return { data: { ...cur, seats }, meta: { host: cur.host, players: seats.map(x => x.uid) } }; });
+    if (!quiet) toast("Deck da partida atualizado"); renderPage();
+  } catch (e) { toast("Não consegui salvar: " + bkErr(e)); }
+}
+function jgSbHtml() {
+  const g = JG.game; const mine = g.seats.find(x => x.uid === jgMe()); const sb = jgSbCur(); if (!mine || !sb) return "";
+  const tot = l => l.reduce((a, e) => a + e[0], 0);
+  const same = JSON.stringify(sb.main) === JSON.stringify(mine.deck.main) && JSON.stringify(sb.side) === JSON.stringify(mine.deck.side || []);
+  const pt = n => (MTG.PT && MTG.PT[n]) || n;
+  const row = (e, z) => `<li><span class="q">${e[0]}</span><span class="n" title="${esc(e[1])}">${esc(pt(e[1]))}</span><button class="chip" data-sb${z}="${esc(e[1])}">${z === "m" ? "→ side" : "← principal"}</button></li>`;
+  const sortL = l => l.slice().sort((a, b) => a[1].localeCompare(b[1]));
+  return `<div class="jgsb"><h3>Sideboard — ${esc(mine.deck.name)}</h3><p class="gmhint">Clique para trocar uma cópia de lugar. As mudanças valem só para esta partida (o deck salvo no site não muda).</p>
+    <div class="jgsbcols"><div><h4>Principal <b class="${tot(sb.main) < 60 ? "warn" : ""}">${tot(sb.main)}</b></h4><ul>${sortL(sb.main).map(e => row(e, "m")).join("")}</ul></div>
+    <div><h4>Sideboard <b>${tot(sb.side)}</b></h4><ul>${sortL(sb.side).map(e => row(e, "s")).join("") || "<li class='gempty'>Vazio</li>"}</ul></div></div>
+    ${tot(sb.main) < 60 ? `<p class="jgwarn">O principal está com menos de 60 cartas.</p>` : ""}
+    <p class="gmhint">${same ? "✓ Salvo — é este deck que entra na partida." : "Salvando…"}</p></div>`;
+}
 async function jgLeave() {
-  const gid = JG.gid; jgClose();
+  const gid = JG.gid; jgClose(); JG.hideOver = false; JG.sb = null;
+  renderPage();
   if (!gid) return;
   try { await bkTx(`games/${gid}`, cur => { if (!cur || cur.status !== "sala") return null; const seats = cur.seats.filter(s => s.uid !== jgMe()); if (!seats.length) return { data: { ...cur, seats, status: "fim" }, meta: { host: cur.host, players: [cur.host] } }; return { data: { ...cur, seats, host: seats[0].uid }, meta: { host: seats[0].uid, players: seats.map(s => s.uid) } }; }); } catch (e) {}
 }
@@ -4004,7 +4157,7 @@ function jgShouldAutoPass(G, me) {
   if (!can) return true;
   const mine = MTG.isActive(G, me), s = G.turn.step;
   if (JG.untilTurn) { if (mine && (s === "main1" || s === "main2")) { JG.untilTurn = false; return false; } return true; }
-  if (G.stack.length) return false;
+  if (G.stack.length) { const top = G.stack[G.stack.length - 1]; return !!top && MTG.teamOf(G, top.ctl) === MTG.teamOf(G, me); }   // sua mágica/gatilho no topo: quem decide responder é o adversário
   if (mine) return !["main1", "main2", "blockers"].includes(s);
   return !["attackers", "blockers", "end"].includes(s) || (s === "end" && !L.casts.length && !L.acts.length);
 }
@@ -4042,7 +4195,7 @@ function jgCardHtml(G, c, opt) {
   const frame = opt.hidden ? "" : `<div class="gframe"><div class="gfn">${esc(MTG.nm(c))}<span>${c.def.token ? "" : pipH(c.def.cost)}</span></div><div class="gft">${esc([...o.sup, ...o.types].join(" "))}${o.sub.length ? " — " + esc(o.sub.join(" ")) : ""}</div><div class="gfo">${esc(c.def.oracle || "").slice(0, 220)}</div></div>`;
   return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
 }
-function jgKindPt(k) { return ({ priority: "jogar ou passar", mulligan: "decidir o mulligan", cards: "escolher cartas", targets: "escolher alvos", yesno: "decidir", number: "escolher um número", modes: "escolher modos", attackers: "declarar atacantes", blockers: "declarar bloqueadores", manual: "resolver um efeito à mão", text: "escrever uma escolha", color: "escolher a cor", info: "ler um aviso" })[k] || k; }
+function jgKindPt(k) { return ({ priority: "jogar ou passar", mulligan: "decidir o mulligan", cards: "escolher cartas", targets: "escolher alvos", yesno: "decidir", number: "escolher um número", modes: "escolher modos", attackers: "declarar atacantes", blockers: "declarar bloqueadores", manual: "resolver um efeito à mão", text: "escrever uma escolha", color: "escolher a cor", info: "ler um aviso", order: "escolher a ordem das cartas" })[k] || k; }
 function jgSelFor(G) {
   const q = G.pending; if (!q || q.who !== jgMe()) { JG.sel = null; JG.selSeq = -1; return null; }
   if (JG.selSeq !== q.seq) { JG.selSeq = q.seq; JG.sel = { picked: [], decl: {}, blockFrom: null, num: q.min || 0, modes: [] }; }
@@ -4058,7 +4211,7 @@ function jgPlayerBox(G, p, me) {
     <div class="gpn">${esc(p.name)}${p.id === me ? " (você)" : ""}${waiting ? ` <small>· ${esc(jgKindPt(q.kind))}</small>` : ""}</div>
     <div class="gpl" title="Vida${G.mode === "2hg" ? " do time" : ""}">❤ ${t.life}${t.poison ? ` · ☠ ${t.poison}` : ""}</div>
     ${p.cmd.length ? `<div class="gemb">${p.cmd.map(id => MTG.card(G, id)).filter(Boolean).map(e => `<span class="chip" title="${esc(e.def.oracle || "")}">✦ ${esc(e.def.pt || e.n)}</span>`).join("")}</div>` : ""}
-    <div class="gpz"><button class="chip" data-zone="${esc(p.id)}|hand" ${p.id === me ? "disabled" : ""}>Mão ${p.hand.length}</button><button class="chip" data-zone="${esc(p.id)}|lib">Grimório ${p.lib.length}</button><button class="chip" data-zone="${esc(p.id)}|gy">Cemitério ${p.gy.length}</button><button class="chip" data-zone="${esc(p.id)}|ex">Exílio ${p.ex.length}</button>${poolTxt}</div></div>`;
+    <div class="gpz">${poolTxt}</div></div>`;
 }
 function jgBoard(G, pid, me) {
   const cs = G.bf.map(id => MTG.card(G, id)).filter(c => c.ctl === pid);
@@ -4076,7 +4229,30 @@ function jgBoard(G, pid, me) {
     if (q && q.kind === "blockers" && sel && Object.values(sel.decl).includes(c.id)) cl.push("blocked");
     return cl.join(" ");
   };
-  return `<div class="gboard${pid === me ? " mine" : ""}"><div class="grow">${others.map(c => jgCardHtml(G, c, { cls: attrs(c) })).join("") || `<span class="gempty">Sem criaturas ou outras permanentes</span>`}</div><div class="grow lands">${lands.map(c => jgCardHtml(G, c, { cls: attrs(c) })).join("")}</div></div>`;
+  // equipamentos e auras ficam por baixo da carta em que estão anexados
+  const onBf = id => { const h = MTG.card(G, id); return h && h.zone === "bf"; };
+  const attachedTo = h => G.bf.map(id => MTG.card(G, id)).filter(a => a.att === h.id && a.id !== h.id);
+  const isAttached = c => c.att && onBf(c.att) && MTG.card(G, c.att).id !== c.id;
+  const unit = c => {
+    const subs = attachedTo(c); if (!subs.length) return jgCardHtml(G, c, { cls: attrs(c) });
+    return `<div class="gattach" style="--n:${subs.length}">${subs.map((a, i) => `<div class="gunder" style="--i:${subs.length - i}">${jgCardHtml(G, a, { cls: attrs(a) })}</div>`).join("")}<div class="ghost">${jgCardHtml(G, c, { cls: attrs(c) })}</div></div>`;
+  };
+  const free = others.filter(c => !isAttached(c));
+  const landsFree = lands.filter(c => !isAttached(c));
+  return `<div class="gboard${pid === me ? " mine" : ""}"><div class="grow">${free.map(unit).join("") || `<span class="gempty">Sem criaturas ou outras permanentes</span>`}</div><div class="grow lands">${landsFree.map(unit).join("")}</div></div>`;
+}
+/* pilhas de grimório, cemitério e exílio (o topo aparece) */
+function jgPiles(G, p, me) {
+  const pile = (z, label) => {
+    const ids = p[z]; const top = ids.length ? MTG.card(G, ids[z === "lib" ? 0 : ids.length - 1]) : null;
+    const face = z === "lib" ? `<div class="gc back pilecard"></div>` : top ? jgCardHtml(G, top, { cls: "pilecard", hidden: top.fd && top.own !== me }) : `<div class="gpile0"></div>`;
+    return `<button class="gpile z-${z}" data-zone="${esc(p.id)}|${z}" title="${esc(label)} de ${esc(p.name)}">${face}<span class="gpn2">${esc(label)}</span><b class="gpc">${ids.length}</b></button>`;
+  };
+  return `<div class="gpiles">${pile("lib", "Grimório")}${pile("gy", "Cemitério")}${pile("ex", "Exílio")}</div>`;
+}
+function jgOppHand(G, p, me) {
+  const n = p.hand.length; const rev = G.revealed && G.revealed[p.id];
+  return `<div class="gohand" data-zone="${esc(p.id)}|hand" title="Mão de ${esc(p.name)}: ${n} carta(s)">${p.hand.map(id => rev ? jgCardHtml(G, MTG.card(G, id), {}) : `<div class="gc back"></div>`).join("")}<b>${n}</b></div>`;
 }
 function jgPrompt(G, me) {
   const q = G.pending; if (!q) return G.over ? "" : `<div class="gprompt">Carregando…</div>`;
@@ -4118,6 +4294,13 @@ function jgModal(G, me) {
     return `<div class="gmodal"><div class="gmbox"><h3>${esc(q.text)}</h3><p class="gmhint">Escolha ${q.min === q.max ? q.min : q.min + " a " + q.max}. ${sel.picked.length} escolhida(s).</p>
       <div class="gmcards">${show.map(c => jgCardHtml(G, c, { big: true, cls: (q.from.includes(c.id) ? "cand" : "dim") + (sel.picked.includes(c.id) ? " picked" : ""), attrs: `data-pick="${c.id}"` })).join("")}</div>
       <div class="gmbtns"><button class="btn primary" data-jg="cardsok" ${sel.picked.length < q.min || sel.picked.length > q.max ? "disabled" : ""}>Confirmar</button></div></div></div>`;
+  }
+  if (q && q.who === me && q.kind === "order") {
+    const sel = jgSelFor(G); const cs = q.from.map(id => MTG.card(G, id));
+    return `<div class="gmodal"><div class="gmbox"><h3>${esc(q.text)}</h3><p class="gmhint">Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.</p>
+      <div class="gmcards">${cs.map(c => { const k = sel.picked.indexOf(c.id); return `<div class="gord${k >= 0 ? " on" : ""}" data-ord="${c.id}">${jgCardHtml(G, c, { big: true, cls: k >= 0 ? "picked" : "cand" })}${k >= 0 ? `<b class="gordn">${k + 1}</b>` : ""}</div>`; }).join("")}</div>
+      ${sel.picked.length ? `<p class="gmhint">Topo do grimório: ${sel.picked.map((id, i) => `${i + 1}. ${esc(MTG.nm(MTG.card(G, id)))}`).join(" · ")}</p>` : ""}
+      <div class="gmbtns"><button class="btn" data-jg="order0">Recomeçar</button><button class="btn primary" data-jg="orderok" ${sel.picked.length !== q.from.length ? "disabled" : ""}>Confirmar ordem</button></div></div></div>`;
   }
   if (JG.tokPick) return jgTokPickHtml(G, me);
   if (JG.zone) {
@@ -4176,34 +4359,103 @@ function jgMenuHtml(G, me) {
     ${cov.status !== "auto" ? `<div class="gmcov">✋ Parte manual: ${esc(cov.missing.join("; "))}</div>` : ""}</div>`;
 }
 const jgOpps = (G, pid) => G.players.filter(p => MTG.teamOf(G, p.id).id !== MTG.teamOf(G, pid).id).map(p => p.id);
+/* pilha no centro: a carta conjurada aparece grande, com texto e alvos, para todos */
+function jgStackView(G, me) {
+  if (!G.stack.length) return "";
+  const q = G.pending; const sel = jgSelFor(G);
+  const items = G.stack.slice().reverse().map((so, i) => {
+    const c = MTG.card(G, so.card || so.src); const spell = so.kind === "spell";
+    const cand = q && q.who === me && q.kind === "targets" && q.cands.some(x => x.s === so.id); const picked = sel && sel.picked.some(x => x.s === so.id);
+    const tg = so.targets.length ? so.targets.map(t => t.p ? MTG.P(G, t.p).name : t.c ? MTG.nm(MTG.card(G, t.c)) : t.s ? "uma mágica" : "?").join(", ") : "";
+    const txt = spell ? (c.def.oracle || "") : (so.text || (so.ab && (so.ab.p.SpellDescription || so.ab.p.TriggerDescription)) || "");
+    return `<div class="gsv${i === 0 ? " top" : ""}${cand ? " cand" : ""}${picked ? " picked" : ""}" data-s="${so.id}">
+      ${jgCardHtml(G, c, { big: i === 0, cls: "sv" })}
+      <div class="gsvt"><b>${esc(spell ? MTG.nm(c) : MTG.nm(c))}</b><small>${spell ? "Mágica" : "Habilidade / gatilho"} de ${esc(MTG.P(G, so.ctl).name)}${so.x ? ` · X=${so.x}` : ""}</small>${tg ? `<em>Alvo: ${esc(tg)}</em>` : ""}${i === 0 ? `<p>${esc(txt).replace(/\n/g, "<br>")}</p>` : ""}</div></div>`;
+  }).join("");
+  return `<div class="gstackview"><h4>Pilha${G.stack.length > 1 ? ` (${G.stack.length}) — resolve de cima para baixo` : ""}</h4>${items}</div>`;
+}
+/* registro: por turno, com ícone e cor de quem fez */
+const JG_LOGICON = [[/conjurou/, "✦"], [/ataca|atacou|atacando/, "⚔"], [/bloque/, "🛡"], [/dano/, "💥"], [/compr/, "🂠"], [/vida/, "❤"], [/ficha/, "◈"], [/Gatilho/, "↯"], [/jogou/, "⛰"], [/anulad|anulou/, "⊘"], [/morreu|destru|cemitério/, "☠"], [/exil/, "⌀"], [/ganhou|venceu|Vitória/, "🏆"], [/^✋/, "✋"]];
+function jgLogHtml(G, me) {
+  const rows = []; let n = 0;
+  for (const l of G.log.slice(-120)) {
+    if (/^— Turno/.test(l.t)) { rows.push(`<div class="glt">${esc(l.t.replace(/—/g, "").trim())}</div>`); continue; }
+    const ic = (JG_LOGICON.find(([re]) => re.test(l.t)) || [0, "·"])[1];
+    const who = l.who ? (l.who === me ? "me" : MTG.teamOf(G, l.who) === MTG.teamOf(G, me) ? "mate" : "opp") : "sys";
+    rows.push(`<div class="gl ${who}"><i>${ic}</i><span>${esc(l.t.replace(/^✋\s*/, ""))}</span></div>`); n++;
+  }
+  return rows.reverse().join("");
+}
+/* histórico de jogadas no estilo do LoR: miniatura de cada carta jogada; passando o mouse, carta → alvo */
+const JG_PLAYK = { cast: ["✦", "conjurou"], act: ["⚙", "ativou"], trig: ["↯", "gatilho de"], att: ["⚔", "atacou com"], blk: ["🛡", "bloqueou com"], land: ["⛰", "jogou"] };
+function jgHistThumb(G, c) {
+  if (!c) return `<span class="ghth0">?</span>`;
+  const u = jgImgUrl(c, "small");
+  return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ghth0">${esc((MTG.nm(c) || "?").slice(0, 2))}</span>`;
+}
+function jgHistTarget(G, t) {
+  if (t.p) return `<span class="ghtp">${esc(MTG.P(G, t.p).name)}</span>`;
+  if (t.c) { const c = MTG.card(G, t.c); return c ? jgCardHtml(G, c, { big: true, cls: "hpop" }) : ""; }
+  if (t.s) return `<span class="ghtp">uma mágica na pilha</span>`;
+  return "";
+}
+function jgHistHtml(G, me) {
+  const plays = (G.plays || []).filter(x => x.k !== "land" || JG.histLands).slice(-16).reverse();
+  if (!plays.length) return `<div class="ghist"><div class="ghempty">Jogadas aparecem aqui</div></div>`;
+  let lastN = null; const out = [];
+  for (const pl of plays) {
+    if (pl.n !== lastN) { out.push(`<div class="ghturn">T${pl.n}</div>`); lastN = pl.n; }
+    const src = MTG.card(G, pl.src); const [ic, verb] = JG_PLAYK[pl.k] || ["·", ""];
+    const side = pl.who === me ? "me" : MTG.teamOf(G, pl.who) === MTG.teamOf(G, me) ? "mate" : "opp";
+    const srcs = pl.k === "att" ? (pl.all || [pl.src]).map(id => MTG.card(G, id)).filter(Boolean) : [src].filter(Boolean);
+    const tgs = (pl.tg || []).map(t => jgHistTarget(G, t)).filter(Boolean);
+    const cap = `${esc(MTG.P(G, pl.who).name)} ${verb} ${esc(srcs.map(c => MTG.nm(c)).join(", "))}${pl.x ? ` (X=${pl.x})` : ""}${pl.res === "anulada" ? " — anulada" : ""}`;
+    const hk = String((G.plays || []).indexOf(pl));
+    out.push(`<div class="ghe ${side} k-${pl.k}${pl.res ? " res" : ""}${JG.histOn === hk ? " on" : ""}" data-h="${hk}">${jgHistThumb(G, src)}<i>${ic}</i>${pl.res === "anulada" ? `<s>⊘</s>` : ""}${srcs.length > 1 ? `<u>${srcs.length}</u>` : ""}
+      <div class="ghpop"><div class="ghcap">${cap}</div><div class="ghrow">${srcs.slice(0, 3).map(c => jgCardHtml(G, c, { big: true, cls: "hpop" })).join("")}${tgs.length ? `<span class="gharr">➜</span>${tgs.slice(0, 3).join("")}` : ""}</div>${pl.text && pl.k !== "cast" ? `<div class="ghtxt">${esc(pl.text)}</div>` : ""}</div></div>`);
+  }
+  return `<div class="ghist">${out.join("")}</div>`;
+}
+function jgOverHtml(G, me) {
+  if (!G.over) return "";
+  const win = G.winner && MTG.teamOf(G, me) && G.winner === MTG.teamOf(G, me).id;
+  const names = G.winner ? G.teams.find(t => t.id === G.winner).players.map(id => MTG.P(G, id).name).join(" e ") : "";
+  const g = JG.game || {}; const nextBy = g.next ? "" : "";
+  return `<div class="gend ${win ? "win" : G.winner ? "lose" : "draw"}"><div class="gendbox">
+    <div class="gendt">${win ? "Vitória!" : G.winner ? "Derrota" : "Empate"}</div>
+    <p>${G.winner ? (win ? "Você venceu" : `${esc(names)} venceu`) : "Ninguém venceu"} no turno ${G.turn.n}.</p>
+    <div class="gteams">${G.teams.map(t => `<span>${esc(t.players.map(id => MTG.P(G, id).name).join(" e "))}: ❤ ${t.life}</span>`).join("")}</div>
+    <div class="gmbtns center">${g.next ? `<button class="btn primary" data-jg="rematch">Entrar na revanche</button>` : `<button class="btn primary" data-jg="rematch">Revanche</button>`}<button class="btn" data-jg="leave">Sair da mesa</button><button class="btn ghostb" data-jg="seeboard">Ver a mesa</button></div>
+    ${g.next ? `<p class="gmhint">A revanche já foi criada: entre para ajustar o sideboard.</p>` : `<p class="gmhint">Na revanche vocês voltam para a sala com os mesmos decks e podem trocar cartas do sideboard antes de começar.</p>`}
+  </div></div>`;
+}
 function jgTableHtml() {
   const G = JG.G, me = jgMe();
   if (!G) return `<div class="g-panel"><p>${JG.err ? esc(JG.err) : "Preparando a partida (carregando as cartas)…"}</p></div>`;
   JG._legal = MTG.legal(G, me);
-  const seatOrder = G.players.slice(); const myTeam = MTG.teamOf(G, me) || G.teams[0];
-  const top = seatOrder.filter(p => p.team !== myTeam.id), bottom = seatOrder.filter(p => p.team === myTeam.id).sort((a, b) => (a.id === me) - (b.id === me));
+  const myTeam = MTG.teamOf(G, me) || G.teams[0];
+  const top = G.players.filter(p => p.team !== myTeam.id), bottom = G.players.filter(p => p.team === myTeam.id).sort((a, b) => (a.id === me) - (b.id === me));
   const meP = MTG.P(G, me);
   const steps = ["upkeep", "draw", "main1", "begincombat", "attackers", "blockers", "damage", "endcombat", "main2", "end"];
   const stepBar = `<div class="gsteps">${steps.map(s => `<span class="${G.turn.step === s || (s === "damage" && G.turn.step === "firstdamage") ? "on" : ""}">${esc(({ upkeep: "Manut.", draw: "Compra", main1: "Princ. 1", begincombat: "Início comb.", attackers: "Ataque", blockers: "Bloqueio", damage: "Dano", endcombat: "Fim comb.", main2: "Princ. 2", end: "Final" })[s])}</span>`).join("")}<b>Turno ${G.turn.n}</b></div>`;
-  const q = G.pending; const sel = jgSelFor(G);
-  const stack = G.stack.slice().reverse().map(so => { const cand = q && q.who === me && q.kind === "targets" && q.cands.some(x => x.s === so.id); return `<div class="gstk${cand ? " cand" : ""}${sel && sel.picked.some(x => x.s === so.id) ? " picked" : ""}" data-s="${so.id}"><b>${esc(jgStackName(G, so))}</b><small>${esc(MTG.P(G, so.ctl).name)}${so.targets.length ? " → " + so.targets.map(t => t.p ? MTG.P(G, t.p).name : t.c ? MTG.nm(MTG.card(G, t.c)) : "mágica").join(", ") : ""}</small></div>`; }).join("");
-  const hand = meP ? meP.hand.map(id => { const c = MTG.card(G, id); const can = JG._legal.lands.includes(id) || JG._legal.casts.some(x => x.id === id); const tcand = q && q.who === me && q.kind === "targets" && q.cands.some(x => x.c === id); return jgCardHtml(G, c, { big: true, cls: (can ? "can" : "") + (tcand ? " cand" : "") }); }).join("") : "";
-  const over = G.over ? `<div class="gover">${G.winner ? `Vitória de ${esc(G.teams.find(t => t.id === G.winner).players.map(id => MTG.P(G, id).name).join(" e "))}!` : "Fim de jogo"} <button class="btn" data-jg="leave">Sair da mesa</button></div>` : "";
+  const q = G.pending;
+  const hand = meP ? meP.hand.map((id, i, all) => { const c = MTG.card(G, id); const can = JG._legal.lands.includes(id) || JG._legal.casts.some(x => x.id === id); const tcand = q && q.who === me && q.kind === "targets" && q.cands.some(x => x.c === id); return jgCardHtml(G, c, { big: true, cls: (can ? "can" : "") + (tcand ? " cand" : ""), attrs: `style="--k:${i - (all.length - 1) / 2}"` }); }).join("") : "";
   const unsup = Object.entries(G.unsupported || {}).filter(([k, v]) => v.size).length;
-  return `<div class="gtable${G.mode === "2hg" ? " hg" : ""}">
+  const logOpen = JG.logOpen;
+  const tools = `<div class="gtools"><button class="chip" data-man="token">Criar ficha</button><button class="chip" data-man="untapall">Desvirar tudo</button><button class="chip" data-man="lifem">−1 vida</button><button class="chip" data-man="lifep">+1 vida</button><button class="chip" data-jg="concede">Desistir</button><button class="chip" data-jg="leave">Sair</button><button class="chip glogbtn" data-jg="logtoggle">${logOpen ? "Fechar registro ▸" : "◂ Registro"}${unsup ? ` ✋${unsup}` : ""}</button></div>`;
+  const seat = (p, isTop) => `<div class="gseat${p.id === me ? " me" : ""}">${isTop ? `<div class="gseathead">${jgPlayerBox(G, p, me)}${jgOppHand(G, p, me)}</div>` : ""}<div class="gseatbody">${jgBoard(G, p.id, me)}${jgPiles(G, p, me)}</div>${!isTop ? `<div class="gseathead">${jgPlayerBox(G, p, me)}${p.id !== me ? jgOppHand(G, p, me) : tools}</div>` : ""}</div>`;
+  return `<div class="gtable${G.mode === "2hg" ? " hg" : ""}${logOpen ? " logopen" : ""}">
+    ${jgHistHtml(G, me)}
     <div class="gmain">
-      <div class="gside top">${top.map(p => `<div class="gseat">${jgPlayerBox(G, p, me)}${jgBoard(G, p.id, me)}</div>`).join("")}</div>
-      ${stepBar}
-      <div class="gside bottom">${bottom.map(p => `<div class="gseat">${G.mode === "2hg" ? jgPlayerBox(G, p, me) + jgBoard(G, p.id, me) : jgBoard(G, p.id, me) + jgPlayerBox(G, p, me)}</div>`).join("")}</div>
-      ${over}${jgPrompt(G, me)}
-      <div class="ghand">${hand}</div>
+      <div class="gside top">${top.map(p => seat(p, true)).join("")}</div>
+      <div class="gmid">${stepBar}</div>
+      <div class="gside bottom">${bottom.map(p => seat(p, false)).join("")}</div>
+      ${jgPrompt(G, me)}
+      <div class="ghand" style="--n:${meP ? meP.hand.length : 0}">${hand}</div>
     </div>
-    <aside class="gright">
-      <div class="gstack"><h4>Pilha ${G.stack.length ? `(${G.stack.length})` : ""}</h4>${stack || "<p class='gempty'>Vazia</p>"}</div>
-      <div class="gzoom" id="jgZoom">${JG.zoom ? JG.zoom : "<p class='gempty'>Passe o mouse numa carta para ver em tamanho grande.</p>"}</div>
-      <div class="glog"><h4>Registro ${unsup ? `<small title="Cartas com parte manual nesta partida">✋ ${unsup}</small>` : ""}</h4>${G.log.slice(-60).reverse().map(l => `<p>${esc(l.t)}</p>`).join("")}</div>
-      <div class="gtools"><button class="chip" data-man="untapall">Desvirar tudo (manual)</button><button class="chip" data-man="lifem">−1 vida</button><button class="chip" data-man="lifep">+1 vida</button><button class="chip" data-man="token">Criar ficha</button><button class="chip" data-jg="concede">Desistir</button><button class="chip" data-jg="leave">Sair</button></div>
-    </aside>
+    ${jgStackView(G, me)}
+    ${logOpen ? `<aside class="gright"><div class="glog"><h4>Registro ${unsup ? `<small title="Cartas com parte manual nesta partida">✋ ${unsup}</small>` : ""}</h4>${jgLogHtml(G, me)}</div></aside>` : ""}
+    ${JG.hideOver ? "" : jgOverHtml(G, me)}${G.over && JG.hideOver ? `<div class="gover"><b>Partida encerrada</b><button class="btn primary" data-jg="showover">Ver resultado</button><button class="btn" data-jg="leave">Sair da mesa</button></div>` : ""}
     ${jgModal(G, me)}${jgMenuHtml(G, me)}
   </div>`;
 }
@@ -4215,7 +4467,9 @@ function jgLobbyHtml() {
     const g = JG.game; const host = g.host === jgMe();
     const seats = g.seats.map(s => `<li><b>${esc(s.name)}</b> — ${esc(s.deck.name)}${g.mode === "2hg" ? ` · time ${s.team}` : ""}${s.uid === g.host ? " (anfitrião)" : ""}</li>`).join("");
     return `<div class="g-panel jgroom"><h2>Sala ${g.mode === "2hg" ? "2HG (2 contra 2)" : "X1"}</h2><p>${g.seats.length} de ${g.size} jogadores. Mande o link do site para o seu amigo: ele entra na conta dele, abre <b>Jogar</b> e clica em Entrar nesta sala.</p><ul>${seats}</ul>
-      ${host ? `<button class="btn primary" data-jg="start" ${g.seats.length < g.size ? "disabled" : ""}>Começar partida</button>` : `<p>Aguardando o anfitrião começar.</p>`} <button class="btn" data-jg="leave">Sair da sala</button></div>`;
+      ${host ? `<button class="btn primary" data-jg="start" ${g.seats.length < g.size ? "disabled" : ""}>Começar partida</button>` : `<p>Aguardando o anfitrião começar.</p>`} <button class="btn" data-jg="leave">Sair da sala</button>
+      ${g.round > 1 ? `<p class="gmhint">Revanche (partida ${g.round}).</p>` : ""}
+      ${jgSbHtml()}</div>`;
   }
   const rooms = JG.rooms.filter(r => r.data.status === "sala" || (r.data.status === "jogo" && r.data.seats.some(s => s.uid === jgMe())));
   return `<div class="g-panel"><h2>Jogar</h2>${local}
@@ -4230,6 +4484,7 @@ PAGES.jogar = { label: "Jogar", render: () => `<div class="jgwrap">${JG.gid && J
 let JG_RAF = 0;
 function jgRedraw() { if (VIEW !== "jogar") return; cancelAnimationFrame(JG_RAF); JG_RAF = requestAnimationFrame(() => { const box = document.getElementById("pageView"); if (!box) return; const sc = box.querySelector(".glog"); const ae = document.activeElement; const fid = ae && ae.id && box.contains(ae) ? ae.id : null; const sel = fid && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
     box.innerHTML = PAGES.jogar.render();
+    if (JGZ.id) { const el = document.elementFromPoint(JGZ.x, JGZ.y); const g2 = el && el.closest && el.closest(".gc[data-c]"); if (!g2 || g2.dataset.c !== JGZ.id) jgZoomHide(); }
     if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } }); }
 
 /* ---------- cliques na mesa ---------- */
@@ -4239,6 +4494,9 @@ document.addEventListener("click", e => {
   const jg = t.closest("[data-jg]");
   const insideBox = jg && jg.classList.contains("gmodal") && t.closest("[data-stop]");
   if (jg && !insideBox) { jgButton(jg.dataset.jg, jg); return; }
+  const sbm = t.closest("[data-sbm]"); if (sbm) return jgSbMove(sbm.dataset.sbm, "main", "side");
+  const sbs = t.closest("[data-sbs]"); if (sbs) return jgSbMove(sbs.dataset.sbs, "side", "main");
+  const od = t.closest("[data-ord]"); if (od && G && G.pending && G.pending.kind === "order" && JG.sel) { const id = od.dataset.ord; const k = JG.sel.picked.indexOf(id); if (k >= 0) JG.sel.picked.splice(k, 1); else JG.sel.picked.push(id); if (JG.sel.picked.length === G.pending.from.length - 1) JG.sel.picked.push(G.pending.from.find(x => !JG.sel.picked.includes(x))); jgRedraw(); return; }
   const tb = t.closest("[data-tok]"); if (tb) { const n = Math.max(1, Math.min(20, +(document.getElementById("jgTokN") || {}).value || 1)); JG.tokPick = null; jgSend({ t: "m", op: "token", key: tb.dataset.tok, n }); return; }
   const mi = t.closest("[data-mi]"); if (mi) { jgMenuItem(mi.dataset.mi); return; }
   const man = t.closest("[data-man]"); if (man) { jgManualTool(man.dataset.man); return; }
@@ -4257,7 +4515,7 @@ document.addEventListener("click", e => {
     if (q.kind === "attackers" && gc && q.cands.includes(gc.dataset.c)) { const id = gc.dataset.c; if (sel.decl[id]) { const k = q.targets.findIndex(x => MTG.sameT(x, sel.decl[id])); if (k < q.targets.length - 1 && q.targets.length > 1 && e.shiftKey) sel.decl[id] = q.targets[k + 1]; else delete sel.decl[id]; } else sel.decl[id] = q.targets[0]; jgRedraw(); return; }
     if (q.kind === "blockers" && gc) { const id = gc.dataset.c; if (q.allowed[id]) { if (sel.decl[id]) delete sel.decl[id]; else sel.blockFrom = id; jgRedraw(); return; } if (q.attackers.includes(id) && sel.blockFrom) { if ((q.allowed[sel.blockFrom] || []).includes(id)) sel.decl[sel.blockFrom] = id; else toast("Essa criatura não pode bloquear esse atacante"); sel.blockFrom = null; jgRedraw(); return; } }
   }
-  if (gc && !t.closest(".gmodal")) { const r = gc.getBoundingClientRect(); JG.menu = { id: gc.dataset.c, x: Math.max(8, Math.min(innerWidth - 300, r.left)), y: Math.max(8, Math.min(innerHeight - 360, r.bottom - 20)) }; jgRedraw(); }
+  if (gc && !t.closest(".gmodal") && !t.closest(".ghist") && !t.closest(".gstackview")) { const r = gc.getBoundingClientRect(); JG.menu = { id: gc.dataset.c, x: Math.max(8, Math.min(innerWidth - 300, r.left)), y: Math.max(8, Math.min(innerHeight - 360, r.bottom - 20)) }; jgRedraw(); }
 });
 document.addEventListener("change", e => {
   if (VIEW !== "jogar") return;
@@ -4269,13 +4527,30 @@ document.addEventListener("input", e => {
   if (e.target.id === "jgTokQ") { JG.tokPick.q = e.target.value; clearTimeout(JG._tokT); JG._tokT = setTimeout(jgRedraw, 200); }
   if (e.target.id === "jgTokN") JG.tokPick.n = +e.target.value || 1;
 });
-document.addEventListener("mouseover", e => {
-  if (VIEW !== "jogar" || !JG.G) return; const gc = e.target.closest(".gc[data-c]"); if (!gc || gc.classList.contains("back")) return;
-  const c = MTG.card(JG.G, gc.dataset.c); if (!c) return;
-  const z = document.getElementById("jgZoom"); if (!z) return;
-  const html = jgCardHtml(JG.G, c, { big: true, cls: "zoom" }) + `<div class="gztxt">${esc(c.def.oracle || "")}</div>`;
-  JG.zoom = html; z.innerHTML = html;
+/* zoom: parou o mouse ~0,8 s numa carta → ela aparece grande no centro da tela */
+const JGZ = { t: 0, id: null, x: 0, y: 0 };
+function jgZoomEl() { let z = document.getElementById("jgBigZoom"); if (!z) { z = document.createElement("div"); z.id = "jgBigZoom"; document.body.appendChild(z); } return z; }
+function jgZoomHide() { clearTimeout(JGZ.t); JGZ.id = null; const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("on"); }
+function jgZoomShow(id) {
+  const G = JG.G; const c = G && MTG.card(G, id); if (!c) return;
+  const o = MTG.ch(G, c); const url = jgImgUrl(c, "large") || jgImgUrl(c, "normal");
+  const ctr = Object.entries(c.ctr || {}).filter(([k, v]) => v).map(([k, v]) => `${({ P1P1: "+1/+1", M1M1: "−1/−1", LOYALTY: "lealdade" })[k] || k}: ${v}`).join(" · ");
+  const z = jgZoomEl();
+  z.innerHTML = `<div class="gbz">${url ? `<img src="${esc(url)}" alt="">` : jgCardHtml(G, c, { big: true, cls: "bz" })}<div class="gbzt"><b>${esc(MTG.nm(c))}</b>${c.def.pt && c.def.pt !== c.n ? `<small>${esc(c.n)}</small>` : ""}<div class="gbzty">${esc([...o.sup, ...o.types].join(" "))}${o.sub.length ? " — " + esc(o.sub.join(" ")) : ""}${o.p != null && MTG.isCreature(G, c) ? ` · <b>${o.p}/${o.t}</b>` : ""}</div><p>${esc(c.def.oracle || "").replace(/\n/g, "<br>")}</p>${ctr ? `<div class="gbzc">${esc(ctr)}</div>` : ""}${c.zone === "bf" && c.ctl !== c.own ? `<div class="gbzc">Controlada por ${esc(MTG.P(G, c.ctl).name)}</div>` : ""}</div></div>`;
+  z.classList.add("on"); JGZ.id = id;
+}
+document.addEventListener("mousemove", e => {
+  JGZ.x = e.clientX; JGZ.y = e.clientY;
+  if (VIEW === "jogar") { const he = e.target.closest && e.target.closest(".ghe"); const k = he ? he.dataset.h : null; if (k !== JG.histOn) { JG.histOn = k; document.querySelectorAll(".ghe.on").forEach(x => x.classList.remove("on")); if (he) he.classList.add("on"); } }
+  if (VIEW !== "jogar" || !JG.G) return jgZoomHide();
+  const gc = e.target.closest && e.target.closest(".gc[data-c]");
+  if (!gc || gc.classList.contains("back") || e.target.closest(".gmenu")) { if (JGZ.id || JGZ.t) jgZoomHide(); return; }
+  const id = gc.dataset.c; if (id === JGZ.id) return;
+  if (JGZ.id) jgZoomHide();
+  clearTimeout(JGZ.t); JGZ.t = setTimeout(() => { const el = document.elementFromPoint(JGZ.x, JGZ.y); const g2 = el && el.closest && el.closest(".gc[data-c]"); if (g2 && g2.dataset.c === id) jgZoomShow(id); }, 800);
 });
+document.addEventListener("mousedown", () => jgZoomHide());
+document.addEventListener("mouseleave", () => jgZoomHide());
 document.addEventListener("keydown", e => {
   if (VIEW !== "jogar" || !JG.G || e.target.matches("input,select,textarea")) return;
   if (e.key === " " || e.key === "Enter") { const q = JG.G.pending; if (q && q.who === jgMe() && q.kind === "priority") { e.preventDefault(); jgSend({ t: "pass" }); } }
@@ -4289,6 +4564,14 @@ function jgButton(k, el) {
     case "open": return jgOpen(el.dataset.g);
     case "start": return jgStart();
     case "leave": return jgLeave();
+    case "logtoggle": JG.logOpen = !JG.logOpen; try { store("eldrazi-jglog", JG.logOpen); } catch (e) {} return jgRedraw();
+    case "rematch": return jgRematch();
+    case "seeboard": JG.hideOver = true; return jgRedraw();
+    case "showover": JG.hideOver = false; return jgRedraw();
+    case "orderok": return jgSend({ ids: (JG.sel && JG.sel.picked || []).slice() });
+    case "order0": if (JG.sel) JG.sel.picked = []; return jgRedraw();
+    case "sbsave": return jgSbSave();
+    case "sbreset": JG.sb = null; return renderPage();
     case "pass": return jgSend({ t: "pass" });
     case "untilturn": JG.untilTurn = !JG.untilTurn; jgRedraw(); return jgAuto();
     case "undo": return jgSend({ t: "undo" });

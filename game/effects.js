@@ -201,6 +201,7 @@
           if (paid) { log(G, `${P(G, payer).name} pagou e evitou a anulação`); continue; }
         }
         G.stack = G.stack.filter(s => s !== so);
+        { const pl = (G.plays || []).slice().reverse().find(x => (x.k === 'cast' || x.k === 'act' || x.k === 'trig') && x.src === (so.card || so.src)); if (pl) { pl.res = 'anulada'; pl.by = ctx.src && ctx.src.id; } }
         if (so.kind === 'spell' && c) { c.zone = 'stack'; MTG.moveCard(G, c, ZONE[ab.p.Destination] || (so.how === 'flashback' ? 'exile' : 'gy')); }
         log(G, `${nm(c)} foi anulada`);
       }
@@ -256,6 +257,8 @@
         const top = P(G, pid).lib.slice(0, n); if (!top.length) continue;
         const bottom = yield* askCards(pid, { text: `Vidência ${n}: escolha as que vão para o FUNDO (as outras ficam no topo)`, from: top, min: 0, max: top.length, always: true, hiddenFromOthers: true });
         bottom.forEach(id => MTG.moveCard(G, card(G, id), 'lib', { pos: 'bottom' }));
+        const keep = top.filter(id => !bottom.includes(id));
+        if (keep.length > 1) MTG.putOnTop(G, pid, yield* MTG.askOrder(pid, keep, `Vidência: ordem das cartas que ficam no TOPO (a 1ª é a próxima compra)`));
         log(G, `${P(G, pid).name} fez vidência ${n} (${bottom.length} para o fundo)`);
       }
     },
@@ -265,6 +268,8 @@
         const top = P(G, pid).lib.slice(0, n); if (!top.length) continue;
         const gy = yield* askCards(pid, { text: `Vigiar ${n}: escolha as que vão para o CEMITÉRIO`, from: top, min: 0, max: top.length, always: true, hiddenFromOthers: true });
         gy.forEach(id => MTG.moveCard(G, card(G, id), 'gy'));
+        const keep = top.filter(id => !gy.includes(id));
+        if (keep.length > 1) MTG.putOnTop(G, pid, yield* MTG.askOrder(pid, keep, `Vigiar: ordem das cartas que ficam no TOPO (a 1ª é a próxima compra)`));
         log(G, `${P(G, pid).name} vigiou ${n} (${gy.length} para o cemitério)`);
       }
     },
