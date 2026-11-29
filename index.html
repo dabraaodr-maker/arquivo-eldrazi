@@ -944,14 +944,38 @@ html, body { overflow-x: clip; }
 .artv:first-of-type { min-width: 92px; min-height: 60px; align-content: center; font-size: 12px; }
 .artv.on { border-color: #ffd36b; box-shadow: 0 0 0 2px rgba(255,211,107,.55); }
 .artv:hover { border-color: rgba(224,40,63,.7); }
+.dhero .artbtn { position: absolute; top: 14px; right: 150px; z-index: 2; background: rgba(9,6,11,.65); backdrop-filter: blur(4px); }
+.artdlg { width: min(1100px, 94vw); max-height: 90vh; padding: 0; border: 1px solid rgba(224,40,63,.5); border-radius: 16px; background: #12080c; color: inherit; }
+.artdlg::backdrop { background: rgba(0,0,0,.65); }
+.artdeck { padding: 18px 20px; }
+.artdeck header { display: flex; justify-content: space-between; align-items: center; }
+.artdeck h3 { margin: 0; }
+.artcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.artc { position: relative; display: grid; gap: 3px; justify-items: center; padding: 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: inherit; font: inherit; cursor: pointer; }
+.artc img { width: 100%; aspect-ratio: 488 / 680; object-fit: cover; border-radius: 6px; }
+.artc small { font-size: 10.5px; line-height: 1.2; text-align: center; color: #d8cbce; }
+.artc.on { border-color: #e0283f; box-shadow: 0 0 0 2px rgba(224,40,63,.5); }
+.artc i { position: absolute; top: 6px; right: 6px; font-style: normal; background: #ffd36b; color: #1c0f05; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
+/* escolha de cartas: só as válidas, iguais empilhadas, e dá para esconder para ver a mesa */
+.gmhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.gmhead h3 { margin: 0; }
+.gstackc { position: relative; cursor: pointer; margin: calc(var(--d) * 5px) calc(var(--d) * 5px) 0 0; }
+.gstackc.multi > .gc { box-shadow: 0 0 0 2px #4fd08a, 4px -4px 0 -1px #2a1820, 4px -4px 0 0 rgba(255,255,255,.25), 8px -8px 0 -1px #2a1820, 8px -8px 0 0 rgba(255,255,255,.18), 12px -12px 0 -1px #2a1820, 12px -12px 0 0 rgba(255,255,255,.12); }
+.gstackc.multi > .gc.picked { box-shadow: 0 0 0 3px #ffd36b, 4px -4px 0 -1px #2a1820, 8px -8px 0 -1px #2a1820, 12px -12px 0 -1px #2a1820; }
+.gcnt { position: absolute; top: -10px; right: -10px; background: #e0283f; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 14px; font-weight: 900; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+.gnp { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: #ffd36b; color: #1c0f05; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.gunp { position: absolute; left: -8px; top: -8px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #fff; background: #12080c; color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+.gmcards.small .gc { width: 62px; height: 86px; }
+.gminbar { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 88; display: flex; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 14px; background: rgba(14,6,10,.96); border: 1px solid rgba(63,156,240,.7); box-shadow: 0 12px 40px rgba(0,0,0,.6), 0 0 24px rgba(63,156,240,.3); max-width: 90vw; }
+.gminbar span { font-size: 13px; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=a5c8b4ed13"></script>
-<script src="game/forge.js?v=a5c8b4ed13"></script>
-<script src="game/tokens_pt.js?v=a5c8b4ed13"></script>
-<script src="game/engine.js?v=a5c8b4ed13"></script>
-<script src="game/effects.js?v=a5c8b4ed13"></script>
-<meta name="eldrazi-ver" content="a5c8b4ed13">
+<script src="config.js?v=11c76a5301"></script>
+<script src="game/forge.js?v=11c76a5301"></script>
+<script src="game/tokens_pt.js?v=11c76a5301"></script>
+<script src="game/engine.js?v=11c76a5301"></script>
+<script src="game/effects.js?v=11c76a5301"></script>
+<meta name="eldrazi-ver" content="11c76a5301">
 </head>
 <body>
 <div class="app">
@@ -4316,6 +4340,7 @@ function jgPrompt(G, me) {
     case "attackers": { const n = Object.keys(sel.decl).length; const multi = q.targets.length > 1; return `<div class="gprompt"><span>Clique nas criaturas que vão atacar${multi ? " (o alvo de cada uma aparece na carta)" : ""}.</span>${btn("attok", n ? `⚔ Atacar com ${n}` : "Não atacar", n ? "act-att" : "act-pass")}${n ? btn("attall0", "Limpar") : btn("attall", "Atacar com todas")}</div>`; }
     case "blockers": { const n = Object.keys(sel.decl).length; return `<div class="gprompt"><span>${sel.blockFrom ? "Agora clique no atacante que ela vai bloquear." : "Clique numa criatura sua e depois no atacante."}</span>${btn("blkok", n ? `🛡 Confirmar ${n} bloqueio(s)` : "Não bloquear", n ? "act-blk" : "act-pass")}${n ? btn("blk0", "Limpar") : ""}</div>`; }
     case "manual": return `<div class="gprompt manual"><span>${esc(q.text).replace(/\n/g, "<br>")}</span>${btn("ok", "Concluir", "act-ok")}</div>`;
+    case "cards": case "order": return `<div class="gprompt"><span>${esc(q.text)}</span>${btn("modalmax", "Voltar à escolha ▴", "act-ok")}</div>`;
     case "yesno": return `<div class="gprompt"><span>${esc(q.text)}</span>${btn("yes", "Sim", "act-ok")}${btn("no", "Não")}</div>`;
     case "info": return `<div class="gprompt"><span>${esc(q.text)}</span>${btn("ok", "Entendi", "act-ok")}</div>`;
     case "number": return `<div class="gprompt"><span>${esc(q.text)} (0 a ${q.max})</span><input type="number" min="${q.min}" max="${q.max}" value="${sel.num}" id="jgNum" class="gnum">${btn("numok", "OK", "act-ok")}${q.cancel ? btn("cancel", "Cancelar") : ""}</div>`;
@@ -4326,6 +4351,11 @@ function jgPrompt(G, me) {
   }
 }
 function jgStackName(G, so) { const c = MTG.card(G, so.card || so.src); return so.kind === "spell" ? MTG.nm(c) : `${MTG.nm(c)}: ${so.text || (so.ab && (so.ab.p.SpellDescription || so.ab.api)) || "habilidade"}`; }
+function jgGroupCards(G, ids) {
+  const m = new Map(); ids.forEach(id => { const c = MTG.card(G, id); const k = c.n + "|" + (c.fd ? "fd" : ""); if (!m.has(k)) m.set(k, []); m.get(k).push(id); });
+  return [...m.values()].map(ids => ({ ids }));
+}
+function jgMinBar(q) { return `<div class="gminbar"><span>Escolha pendente: <b>${esc(q.text)}</b></span><button class="btn act-ok" data-jg="modalmax">Voltar à escolha ▴</button></div>`; }
 function jgModal(G, me) {
   const q = G.pending;
   if (q && q.who === me && (q.kind === "cards" || q.kind === "mulligan")) {
@@ -4336,18 +4366,26 @@ function jgModal(G, me) {
         <p class="gmhint">${q.free && q.n === 0 ? "Em partidas com mais de 2 jogadores, o primeiro mulligan é grátis." : q.n ? `Ao manter, você põe ${Math.max(0, q.n - (q.free ? 1 : 0))} carta(s) no fundo.` : "Mulligan London: compra 7 de novo e depois põe cartas no fundo."}</p>
         <div class="gmbtns"><button class="btn primary" data-jg="keep">Manter</button><button class="btn" data-jg="mull">Mulligan</button></div></div></div>`;
     }
-    const show = (q.show || q.from).map(id => MTG.card(G, id));
-    return `<div class="gmodal"><div class="gmbox"><h3>${esc(q.text)}</h3><p class="gmhint">Escolha ${q.min === q.max ? q.min : q.min + " a " + q.max}. ${sel.picked.length} escolhida(s).</p>
-      <div class="gmcards">${show.map(c => jgCardHtml(G, c, { big: true, cls: (q.from.includes(c.id) ? "cand" : "dim") + (sel.picked.includes(c.id) ? " picked" : ""), attrs: `data-pick="${c.id}"` })).join("")}</div>
+    if (JG.modalMin === q.seq) return jgMinBar(q);
+    // só as cartas que podem ser escolhidas, com cópias iguais empilhadas (×4)
+    const groups = jgGroupCards(G, q.from);
+    const others = q.hiddenFromOthers ? [] : (q.show || []).filter(id => !q.from.includes(id)).map(id => MTG.card(G, id));
+    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${esc(q.text)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div>
+      <p class="gmhint">Escolha ${q.min === q.max ? q.min : q.min + " a " + q.max}. ${sel.picked.length} escolhida(s).${groups.some(g => g.ids.length > 1) ? " Cartas iguais estão empilhadas: cada clique pega mais uma cópia." : ""}</p>
+      <div class="gmcards">${groups.map(g => { const np = g.ids.filter(id => sel.picked.includes(id)).length; const c = MTG.card(G, g.ids[0]);
+        return `<div class="gstackc${g.ids.length > 1 ? " multi" : ""}" style="--d:${Math.min(g.ids.length, 4) - 1}" data-pickg="${esc(g.ids.join(","))}">${jgCardHtml(G, c, { big: true, cls: "cand" + (np ? " picked" : "") })}${g.ids.length > 1 ? `<b class="gcnt">×${g.ids.length}</b>` : ""}${np ? `<b class="gnp">${np > 1 || g.ids.length > 1 ? np + " escolhida" + (np > 1 ? "s" : "") : "✓"}</b>${g.ids.length > 1 ? `<button class="gunp" data-unpickg="${esc(g.ids.join(","))}" title="Tirar uma">−</button>` : ""}` : ""}</div>`; }).join("") || `<p class="gmhint">Nenhuma carta pode ser escolhida.</p>`}</div>
+      ${others.length ? `<p class="gmhint">Outras cartas (não podem ser escolhidas):</p><div class="gmcards small">${others.map(c => jgCardHtml(G, c, { cls: "dim" })).join("")}</div>` : ""}
       <div class="gmbtns"><button class="btn act-ok" data-jg="cardsok" ${sel.picked.length < q.min || sel.picked.length > q.max ? "disabled" : ""}>Confirmar</button></div></div></div>`;
   }
   if (q && q.who === me && q.kind === "order") {
     const sel = jgSelFor(G); const cs = q.from.map(id => MTG.card(G, id));
-    return `<div class="gmodal"><div class="gmbox"><h3>${esc(q.text)}</h3><p class="gmhint">Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.</p>
+    if (JG.modalMin === q.seq) return jgMinBar(q);
+    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${esc(q.text)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div><p class="gmhint">Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.</p>
       <div class="gmcards">${cs.map(c => { const k = sel.picked.indexOf(c.id); return `<div class="gord${k >= 0 ? " on" : ""}" data-ord="${c.id}">${jgCardHtml(G, c, { big: true, cls: k >= 0 ? "picked" : "cand" })}${k >= 0 ? `<b class="gordn">${k + 1}</b>` : ""}</div>`; }).join("")}</div>
       ${sel.picked.length ? `<p class="gmhint">Topo do grimório: ${sel.picked.map((id, i) => `${i + 1}. ${esc(MTG.nm(MTG.card(G, id)))}`).join(" · ")}</p>` : ""}
       <div class="gmbtns"><button class="btn" data-jg="order0">Recomeçar</button><button class="btn act-ok" data-jg="orderok" ${sel.picked.length !== q.from.length ? "disabled" : ""}>Confirmar ordem</button></div></div></div>`;
   }
+  if (JG.confirm) return `<div class="gmodal" data-jg="cfno"><div class="gmbox gsurrbox" data-stop="1"><h3>Confirmar</h3><p>${esc(JG.confirm.text)}</p><div class="gmbtns center"><button class="btn" data-jg="cfno">Cancelar</button><button class="btn act-ok" data-jg="cfyes">Confirmar</button></div></div></div>`;
   if (JG.surr && !G.over) return `<div class="gmodal" data-jg="surrno"><div class="gmbox gsurrbox" data-stop="1"><div class="gsurrflag">🏳</div><h3>Render-se?</h3><p>A partida termina agora e ${G.mode === "2hg" ? "a sua dupla perde" : "o adversário vence"}. Depois dá para pedir revanche.</p><div class="gmbtns center"><button class="btn" data-jg="surrno">Continuar jogando</button><button class="btn act-att" data-jg="surryes">Render-se</button></div></div></div>`;
   if (JG.tokPick) return jgTokPickHtml(G, me);
   if (JG.zone) {
@@ -4549,11 +4587,19 @@ document.addEventListener("click", e => {
   if (JG.histPin && !t.closest(".ghist")) { JG.histPin = null; jgRedraw(); }
   const od = t.closest("[data-ord]"); if (od && G && G.pending && G.pending.kind === "order" && JG.sel) { const id = od.dataset.ord; const k = JG.sel.picked.indexOf(id); if (k >= 0) JG.sel.picked.splice(k, 1); else JG.sel.picked.push(id); if (JG.sel.picked.length === G.pending.from.length - 1) JG.sel.picked.push(G.pending.from.find(x => !JG.sel.picked.includes(x))); jgRedraw(); return; }
   const tb = t.closest("[data-tok]"); if (tb) { const n = Math.max(1, Math.min(20, +(document.getElementById("jgTokN") || {}).value || 1)); JG.tokPick = null; jgSend({ t: "m", op: "token", key: tb.dataset.tok, n }); return; }
-  const mi = t.closest("[data-mi]"); if (mi) { jgMenuItem(mi.dataset.mi); return; }
+  const mi = t.closest("[data-mi]"); if (mi) { jgMenuItem(mi.dataset.mi, mi.textContent.trim()); return; }
   const man = t.closest("[data-man]"); if (man) { jgManualTool(man.dataset.man); return; }
   const zoneBtn = t.closest("[data-zone]"); if (zoneBtn) { const [pid, z] = zoneBtn.dataset.zone.split("|"); JG.zone = [pid, z]; JG.zoneReveal = false; jgRedraw(); return; }
   if (!G) return;
   const q = G.pending; const sel = jgSelFor(G);
+  const unp = t.closest("[data-unpickg]"); if (unp && q && q.kind === "cards") { const ids = unp.dataset.unpickg.split(","); const last = [...sel.picked].reverse().find(id => ids.includes(id)); if (last) sel.picked.splice(sel.picked.indexOf(last), 1); jgRedraw(); return; }
+  const pg = t.closest("[data-pickg]"); if (pg && q && q.kind === "cards") {
+    const ids = pg.dataset.pickg.split(",").filter(id => q.from.includes(id)); const free = ids.find(id => !sel.picked.includes(id));
+    if (free && sel.picked.length < q.max) sel.picked.push(free);
+    else if (q.max === 1) sel.picked = [ids[0]];
+    else { const last = [...sel.picked].reverse().find(id => ids.includes(id)); if (last) sel.picked.splice(sel.picked.indexOf(last), 1); }
+    jgRedraw(); return;
+  }
   const pick = t.closest("[data-pick]"); if (pick && q && q.kind === "cards") { const id = pick.dataset.pick; if (!q.from.includes(id)) return; const i = sel.picked.indexOf(id); if (i >= 0) sel.picked.splice(i, 1); else if (sel.picked.length < q.max) sel.picked.push(id); else if (q.max === 1) sel.picked = [id]; jgRedraw(); return; }
   const zc = t.closest("[data-zc]"); if (zc) { const r = zc.getBoundingClientRect(); JG.menu = { id: zc.dataset.zc, x: Math.min(innerWidth - 280, r.right), y: Math.min(innerHeight - 320, r.top) }; JG.zone = null; jgRedraw(); return; }
   const pl = t.closest("[data-p]"); const stk = t.closest("[data-s]"); const gc = t.closest(".gc[data-c]");
@@ -4648,13 +4694,23 @@ function jgButton(k, el) {
     case "modeok": return jgSend({ v: sel.modes.slice() });
     case "zoneclose": JG.zone = null; return jgRedraw();
     case "tokclose": JG.tokPick = null; return jgRedraw();
+    case "cfyes": { const cf = JG.confirm; JG.confirm = null; if (!cf) return jgRedraw(); JG.menu = { id: cf.id }; JG._cfOk = true; return jgMenuItem(cf.k, cf.label); }
+    case "cfno": JG.confirm = null; JG.menu = null; return jgRedraw();
+    case "modalmin": JG.modalMin = JG.G && JG.G.pending && JG.G.pending.seq; return jgRedraw();
+    case "modalmax": JG.modalMin = null; return jgRedraw();
     case "tokcustom": JG.tokPick = null; jgRedraw(); return jgManualTool("tokcustom");
     case "libpeek": JG.zoneReveal = !JG.zoneReveal; if (JG.zoneReveal) jgSend({ t: "m", op: "note", text: "olhou o próprio grimório (busca manual)" }); return jgRedraw();
   }
 }
-function jgMenuItem(k) {
+function jgMenuItem(k, label) {
   const G = JG.G, id = JG.menu && JG.menu.id; JG.menu = null; if (!G || !id) return jgRedraw();
   const [a, b, c] = k.split(":");
+  // habilidade de ficha (Rebento, Cria, Tesouro, Pista, Sangue…): confirmar antes
+  const card = MTG.card(G, id);
+  if ((a === "act" || a === "mana") && card && card.tok && !JG._cfOk) {
+    JG.confirm = { text: `${MTG.nm(card)}: ${label || "usar a habilidade"}${/sacrifice/i.test(card.def.oracle || "") ? " — a ficha será sacrificada" : ""}?`, k, label, id }; return jgRedraw();
+  }
+  JG._cfOk = false;
   if (a === "land") return jgSend({ t: "land", id });
   if (a === "cast") return jgSend({ t: "cast", id, how: b });
   if (a === "act") return jgSend({ t: "act", id, i: isNaN(+b) ? b : +b });
@@ -4790,6 +4846,34 @@ document.addEventListener("click", e => {
 { const _cs = cloudSync; cloudSync = async function (...a) { const r = await _cs(...a); await artCloudLoad(); return r; }; }
 /* partidas: o deck leva as artes escolhidas, para o adversário ver igual */
 { const _db = jgDeckById; jgDeckById = function (id) { const d = _db(id); if (!d) return d; const art = {}; [...d.main, ...d.side].forEach(e => { const p = ART_PICK[e[1]]; if (p) art[e[1]] = { small: p.small, normal: p.normal, large: p.large }; }); if (Object.keys(art).length) d.art = art; return d; }; }
+/* botão "Artes do deck": todas as cartas do deck numa tela só, para trocar as versões */
+HOOKS.deckView.push(() => {
+  const hero = document.querySelector("#deckView .dhero");
+  if (hero && !hero.querySelector(".artbtn")) hero.insertAdjacentHTML("beforeend", `<button class="btn artbtn" data-artdeck="1" title="Escolher a versão da arte de cada carta">🎨 Artes do deck</button>`);
+});
+let ART_SEL = null;
+function artDeckHtml() {
+  if (!deck) return "";
+  const names = [...new Set([...deck.main.keys(), ...deck.side.keys()])].sort((a, b) => (groupOf(a) === "Land") - (groupOf(b) === "Land") || a.localeCompare(b));
+  const pt = n => (BY.get(n) || {}).pt || n;
+  return `<div class="artdeck"><header><h3>Artes do deck — ${esc(deck.name)}</h3><button class="btn small" data-artclose="1">Fechar ✕</button></header>
+    <p class="g-hint">Clique numa carta para ver as versões full art dela. A escolhida aparece no site e nas partidas (o adversário também vê).</p>
+    <div class="artcards">${names.map(n => `<button class="artc${ART_SEL === n ? " on" : ""}${ART_PICK[n] ? " picked" : ""}" data-artsel="${esc(n)}" title="${esc(n)}"><img src="${esc(imgUrl(n, "small"))}" alt="" loading="lazy"><small>${esc(pt(n))}</small>${ART_PICK[n] ? `<i>✓</i>` : ""}</button>`).join("")}</div>
+    ${ART_SEL ? `<section class="fsec fart" data-artfor="${esc(ART_SEL)}"><h4>Versões de ${esc(pt(ART_SEL))}</h4><div class="artgrid"><span class="g-hint">Carregando versões…</span></div></section>` : ""}</div>`;
+}
+function artDeckOpen() {
+  let d = document.getElementById("artDlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "artDlg"; d.className = "artdlg"; document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d) d.close(); }); }
+  d.innerHTML = artDeckHtml(); if (!d.open) d.showModal();
+  if (ART_SEL) artFill(ART_SEL);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target; if (!t) return;
+  if (t.closest("[data-artdeck]")) { ART_SEL = null; return artDeckOpen(); }
+  if (t.closest("[data-artclose]")) { const d = document.getElementById("artDlg"); if (d) d.close(); return; }
+  const s = t.closest("[data-artsel]"); if (s) { ART_SEL = ART_SEL === s.dataset.artsel ? null : s.dataset.artsel; artDeckOpen(); const sec = document.querySelector("#artDlg .fart"); if (sec) sec.scrollIntoView({ block: "nearest" }); }
+});
+{ const _ap = artPick; artPick = function (n, rec) { _ap(n, rec); const d = document.getElementById("artDlg"); if (d && d.open) artDeckOpen(); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;

@@ -43,6 +43,7 @@
       else if (/^TriggeredCard/.test(term) || term === 'TriggeredNewCardLKICopy' || term === 'TriggeredAttacker' || term === 'TriggeredBlocker') { if (ctx.trig && ctx.trig.card) out.push(ctx.trig.card); }
       else if (term === 'Remembered' || term === 'RememberedLKI' || term === 'DirectRemembered') out.push(...(ctx.rem || []));
       else if (term === 'Imprinted') out.push(...(ctx.imp || []));
+      else if (term === 'ExiledWith' || term === 'ExiledCards') G.players.forEach(pl => pl.ex.forEach(id => { if (card(G, id).exiledWith === ctx.src.id) out.push(id); }));
       else if (term === 'Equipped' || term === 'Enchanted') { if (ctx.src.att) out.push(ctx.src.att); }
       else if (term === 'Sacrificed') out.push(...(ctx.sac || []));
       else if (term === 'Discarded') out.push(...(ctx.disc || []));
@@ -101,6 +102,7 @@
     opt = opt || {};
     if (dest === 'bf') return yield* MTG.enterBFgen(G, c, { ctl: opt.ctl || c.own, tapped: opt.tapped });
     MTG.moveCard(G, c, dest, opt);
+    if (dest === 'exile' && opt.by && c.zone === 'exile') c.exiledWith = opt.by;   // "exilada com" (Labirinto de Ugin, Karn…)
   }
   const EFFECTS = {
     *DealDamage(G, ctx, ab) {
@@ -163,9 +165,11 @@
           const k = Math.min(nmax, valid.length);
           const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: escolha até ${k} — ${p.ChangeType || 'carta'}${dest === 'bf' ? ' (vai para o campo)' : dest === 'hand' ? ' (vai para a mão)' : ''}`, from: valid, min: (p.Mandatory || (zones.includes('hand') && !p.Optional && pid !== chooser)) ? k : 0, max: k, show: pool, always: true, hiddenFromOthers: zones.includes('lib') }) : [];
           delete G.revealed[pid];
-          for (const id of ids) { yield* moveTo(G, card(G, id), dest, { ...opt, ctl: opt.ctl || (dest === 'bf' ? (p.GainControl ? ctx.you : chooser === ctx.you && pid === ctx.you ? ctx.you : card(G, id).own) : undefined) }); }
+          const shuf = zones.includes('lib') && p.Shuffle !== 'False';
+          if (shuf && dest === 'lib') shuffle(G, P(G, pid).lib);   // "embaralhe e ponha a carta no topo"
+          for (const id of ids) { yield* moveTo(G, card(G, id), dest, { ...opt, by: ctx.src && ctx.src.id, ctl: opt.ctl || (dest === 'bf' ? (p.GainControl ? ctx.you : chooser === ctx.you && pid === ctx.you ? ctx.you : card(G, id).own) : undefined) }); }
           if (ids.length) log(G, `${P(G, chooser).name} pegou ${ids.map(id => nm(card(G, id))).join(', ')} → ${({ bf: 'campo', hand: 'mão', gy: 'cemitério', exile: 'exílio', lib: 'grimório' })[dest]}`);
-          if (zones.includes('lib') && p.Shuffle !== 'False') shuffle(G, P(G, pid).lib);
+          if (shuf && dest !== 'lib') shuffle(G, P(G, pid).lib);
         }
         return;
       }
@@ -174,7 +178,7 @@
         const c = card(G, id); if (!c) continue;
         if (origin.length && !origin.includes(c.zone)) continue;
         if (c.zone === 'stack') { G.stack = G.stack.filter(s => s.card !== c.id); c.zone = 'stack'; }
-        yield* moveTo(G, c, dest, opt);
+        yield* moveTo(G, c, dest, { ...opt, by: ctx.src && ctx.src.id });
         log(G, `${nm(c)} → ${({ bf: 'campo de batalha', hand: 'mão do dono', gy: 'cemitério', exile: 'exílio', lib: 'grimório' })[dest]}`);
         if (p.RememberChanged) ctx.rem.push(id);
       }
@@ -187,7 +191,7 @@
       const ids = [];
       origin.forEach(z => { if (z === 'bf') ids.push(...G.bf.filter(id => who.includes(card(G, id).ctl))); else who.forEach(pid => ids.push(...P(G, pid)[pzone[z]])); });
       const sel = ids.filter(id => MTG.matchCard(G, card(G, id), p.ChangeType || 'Card', ctx));
-      for (const id of sel) yield* moveTo(G, card(G, id), dest, {});
+      for (const id of sel) yield* moveTo(G, card(G, id), dest, { by: ctx.src && ctx.src.id });
       if (origin.includes('lib') && p.Shuffle !== 'False') who.forEach(pid => shuffle(G, P(G, pid).lib));
       log(G, `${nm(ctx.src)}: ${sel.length} carta(s) → ${({ bf: 'campo', hand: 'mão', gy: 'cemitério', exile: 'exílio', lib: 'grimório' })[dest]}`);
     },
@@ -286,10 +290,10 @@
         const chooserExpr = p.Choser || p.Chooser; const chooser = chooserExpr && /Opponent/.test(chooserExpr) ? (opps(G, ctx.you)[0] || ctx.you) : ctx.you;
         const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: ${chooser !== ctx.you ? `${P(G, chooser).name} escolhe` : 'escolha'} ${optional ? 'até ' : ''}${k} das ${top.length} cartas do topo de ${P(G, pid).name}${p.DestinationZone ? ' (vai para ' + ({ Hand: 'a mão', Battlefield: 'o campo', Exile: 'o exílio', Graveyard: 'o cemitério' })[p.DestinationZone] + ')' : ' (vai para a mão)'}`, from: valid, min: optional ? 0 : k, max: k, show: top, always: optional || valid.length > k || chooser !== ctx.you, hiddenFromOthers: !p.Reveal && chooser === ctx.you }) : [];
         const d1 = ZONE[p.DestinationZone || 'Hand'], d2 = ZONE[p.DestinationZone2 || 'Library'];
-        for (const id of ids) yield* moveTo(G, card(G, id), d1, { tapped: !!p.Tapped, ctl: ctx.you, pos: p.LibraryPosition === '-1' ? 'bottom' : undefined, fd: d1 === 'exile' && !!p.ExileFaceDown });
+        for (const id of ids) yield* moveTo(G, card(G, id), d1, { by: ctx.src && ctx.src.id, tapped: !!p.Tapped, ctl: ctx.you, pos: p.LibraryPosition === '-1' ? 'bottom' : undefined, fd: d1 === 'exile' && !!p.ExileFaceDown });
         if (p.RememberChanged) ctx.rem.push(...ids);
         const rest = top.filter(id => !ids.includes(id));
-        for (const id of rest) yield* moveTo(G, card(G, id), d2, { pos: p.LibraryPosition2 === '0' ? 0 : 'bottom', ctr: d2 === 'exile' && p.ExileWithCounters ? { [p.ExileWithCounters]: 1 } : null });
+        for (const id of rest) yield* moveTo(G, card(G, id), d2, { by: ctx.src && ctx.src.id, pos: p.LibraryPosition2 === '0' ? 0 : 'bottom', ctr: d2 === 'exile' && p.ExileWithCounters ? { [p.ExileWithCounters]: 1 } : null });
         if (p.Reveal || chooser !== ctx.you) log(G, `${P(G, chooser).name} escolheu ${ids.map(id => nm(card(G, id))).join(', ') || 'nada'}${rest.length && d2 === 'exile' ? `; ${rest.map(id => nm(card(G, id))).join(', ')} foi exilada${p.ExileWithCounters ? ' com marcador ' + ({ SILVER: 'prateado' })[p.ExileWithCounters] || p.ExileWithCounters : ''}` : ''}`);
       }
     },

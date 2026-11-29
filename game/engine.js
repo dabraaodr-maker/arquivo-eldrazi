@@ -183,6 +183,7 @@
     if (prop === 'NamedCard') { const n = src && src.chosen && src.chosen.name; return !!n && (foldTxt(n) === foldTxt(c.n) || foldTxt(n) === foldTxt(c.def.pt)); }
     if (prop === 'ChosenType') { const t = ctx.chosenType || (src && src.chosen && src.chosen.type); return !!t && hasType(G, c, MTG.typeFromText(t)); }
     if (prop === 'wasCastFromExile') return c.castFrom === 'exile';
+    if (prop === 'ExiledWithSource' || prop === 'ExiledWithEffectSource') return c.zone === 'exile' && !!ctx.src && c.exiledWith === ctx.src.id;
     if (prop === 'kicked') { const so = G.stack.find(x => x.card === c.id); return !!(so ? so.kicked : c.kicked); }
     if ((mm = prop.match(/^ManaCost(\d+)$/))) return c.def.cost.g === +mm[1] && !c.def.cost.s.length && !c.def.cost.x;
     if (prop === 'ManaAbility' || prop === 'nonManaAbility') return true;
@@ -373,6 +374,7 @@
     if (from && from !== to) effectsOnMove(G, c, from);
     removeFromZone(G, c);
     const prevCtl = c.ctl;
+    if (from === 'exile' && to !== 'exile') c.exiledWith = null;
     if (to !== 'bf' && to !== 'stack') { c.tap = false; c.ctr = opt.ctr ? { ...opt.ctr } : {}; c.dmg = 0; c.dt = false; c.att = null; c.ctl = c.own; c.fd = !!opt.fd; c.xPaid = 0; c.chosen = null; if (to !== 'exile') { c.onAdv = false; c.warpExiled = false; } }
     if (c.tok && to !== 'bf' && to !== 'stack') { c.zone = 'gone'; }
     else {
@@ -1026,7 +1028,7 @@
       for (const col of s.opts) {
         const add = []; for (let q = 0; q < s.amt; q++) add.push({ c: col, r: s.r, ct: s.ct, nc: s.nc, src: s.id, flex: s.improv ? 0.5 : s.opts.length });
         taken.add(s.id); if (tapId) taken.add(tapId);
-        chosen.push({ id: s.id, i: s.i, color: col, tapId, improv: !!s.improv, add }); dfs(k + 1, chosen, units.concat(add)); chosen.pop();
+        chosen.push({ id: s.id, i: s.i, color: col, tapId, improv: !!s.improv, sac: !!s.sac, add }); dfs(k + 1, chosen, units.concat(add)); chosen.pop();
         taken.delete(s.id); if (tapId) taken.delete(tapId);
         if (best) return;
       }
@@ -1047,6 +1049,13 @@
     }
     best.chosen.forEach(x => delete x.add);
     return { pool: best.units.map((u, j) => best.r.used[j] && u.pool != null ? u.pool : null).filter(x => x != null), srcs: best.chosen, life: best.r.lifePay };
+  }
+  /* pagar sacrificando fichas (Cria, Rebento, Tesouro…) sempre pede confirmação */
+  function* confirmSacPay(G, pid, plan) {
+    const sacs = (plan.srcs || []).filter(x => x.sac); if (!sacs.length) return;
+    const names = sacs.map(x => nm(card(G, x.id))).join(', ');
+    const a = yield ask(pid, { kind: 'yesno', text: `Para pagar, sacrificar ${names}?`, card: sacs[0].id });
+    if (!a || !a.v) throw cancel('Pagamento cancelado');
   }
   function executePayment(G, pid, plan, spellCtx) {
     // ativa as fontes escolhidas (mana vai para a reserva), depois gasta o necessário
@@ -1350,6 +1359,7 @@
     const spellCtx = { card: c, spell: true, src: c };
     const plan = planPayment(G, pid, total, spellCtx);
     if (!plan) throw cancel(`Mana insuficiente para ${nm(c)}`);
+    yield* confirmSacPay(G, pid, plan);
     // paga: move para a pilha, mana, custos adicionais
     const from = c.zone;
     removeFromZone(G, c); c.zone = 'stack';
@@ -1416,7 +1426,7 @@
       for (const k of so.modes) { const l = linked(a, k); if (l) { const ok = yield* chooseTargetsChain(G, ctx, l, so, false); if (!ok) throw cancel('Sem alvos válidos'); } }
     } else { const ok = yield* chooseTargetsChain(G, ctx, a, so, false); if (!ok) throw cancel('Sem alvos válidos'); }
     let mcost = cost.mana ? { g: cost.mana.g + so.x * cost.mana.x, x: 0, s: cost.mana.s.slice() } : null;
-    if (mcost) { const plan = planPayment(G, pid, mcost, { card: c, activated: true, src: c }); if (!plan) throw cancel('Mana insuficiente'); plan.costForRecheck = mcost; if (!executePayment(G, pid, plan, { card: c, activated: true, src: c })) throw cancel('Falha ao pagar'); }
+    if (mcost) { const plan = planPayment(G, pid, mcost, { card: c, activated: true, src: c }); if (!plan) throw cancel('Mana insuficiente'); yield* confirmSacPay(G, pid, plan); plan.costForRecheck = mcost; if (!executePayment(G, pid, plan, { card: c, activated: true, src: c })) throw cancel('Falha ao pagar'); }
     if (cost.tap) c.tap = true; if (cost.untap) c.tap = false;
     yield* payExtraCosts(G, pid, cost, c, ctx);
     so.sac = ctx.sac; so.disc = ctx.disc; so.retTarget = ctx.retTarget; so.revealed = ctx.revealed;
