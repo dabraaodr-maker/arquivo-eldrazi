@@ -3,8 +3,8 @@
   const MTG = root.MTG || (root.MTG = {});
   // nomes completos (as fichas dos decks do site e as mais comuns)
   const FULL = {
-    'Eldrazi Spawn': 'Cria Eldrazi', 'Eldrazi Scion': 'Rebento Eldrazi', 'Eldrazi': 'Eldrazi', 'Eldrazi Horror': 'Horror Eldrazi', 'Eldrazi Drone': 'Zangão Eldrazi',
-    'Faerie Rogue': 'Fada Ladina', 'Powerstone': 'Pedra de Energia', 'Clue': 'Pista', 'Treasure': 'Tesouro', 'Blood': 'Sangue', 'Food': 'Comida', 'Map': 'Mapa', 'Gold': 'Ouro',
+    'Eldrazi Spawn': 'Prole Eldrazi', 'Eldrazi Scion': 'Rebento Eldrazi', 'Eldrazi': 'Eldrazi', 'Eldrazi Horror': 'Horror Eldrazi', 'Eldrazi Drone': 'Zangão Eldrazi',
+    'Faerie Rogue': 'Fada Ladino', 'Powerstone': 'Pedra de Energia', 'Clue': 'Pista', 'Treasure': 'Tesouro', 'Blood': 'Sangue', 'Food': 'Comida', 'Map': 'Mapa', 'Gold': 'Ouro',
     'Shard': 'Fragmento', 'Incubator': 'Incubadora', 'Junk': 'Sucata', 'Lander': 'Módulo de Pouso', 'Mutagen': 'Mutagênico',
     'Insect': 'Inseto', 'Zombie': 'Zumbi', 'Construct': 'Constructo', 'Spirit': 'Espírito', 'Phyrexian Germ': 'Germe Phyrexiano', 'Germ': 'Germe',
     'Orc Army': 'Exército Orc', 'Zombie Army': 'Exército Zumbi', 'Phyrexian Wurm': 'Vorme Phyrexiano', 'Wurm': 'Vorme', 'Thopter': 'Tóptero', 'Servo': 'Servo',

@@ -27,7 +27,7 @@
     if (d.K.includes('Devoid')) d.colors = [];
     return d;
   }
-  MTG.defineCard = function (name, full) { if (!DEFS[name]) DEFS[name] = mkDef(name, full.faces[0], { pt: full.pt, faces: full.faces, mode: full.mode }); return DEFS[name]; };
+  MTG.defineCard = function (name, full) { if (!DEFS[name]) { DEFS[name] = mkDef(name, full.faces[0], { pt: full.pt, faces: full.faces, mode: full.mode }); DEFS[name].ptOracle = full.opt || ''; DEFS[name].ptType = full.tpt || ''; DEFS[name].fpt = full.fpt || null; } return DEFS[name]; };
   MTG.tokenDef = function (key) {
     const k = 'tok:' + key; if (DEFS[k]) return DEFS[k];
     const t = MTG.TOKENS[key]; if (!t) return null;
