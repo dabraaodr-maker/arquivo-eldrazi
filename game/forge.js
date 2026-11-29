@@ -32,6 +32,9 @@
       if (/^\d+$/.test(tok)) c.g += parseInt(tok, 10);
       else if (tok === 'X') c.x++;
       else if (tok === 'Y' || tok === 'Z') c.x++;
+      else if (/^[WUBRG]P$/.test(tok)) c.s.push(tok[0] + '/P');
+      else if (/^[WUBRGC][WUBRG]$/.test(tok)) c.s.push(tok[0] + '/' + tok[1]);
+      else if (/^2[WUBRG]$/.test(tok)) c.s.push('2/' + tok[1]);
       else c.s.push(tok.replace(/^P\/([WUBRG])$/, '$1/P'));
     });
     return c;
@@ -55,12 +58,12 @@
     toks.forEach(t => {
       if (t === 'T') c.tap = true;
       else if (t === 'Q') c.untap = true;
-      else if (/^(\d+|[WUBRGCXS]|[WUBRG2]\/[WUBRGP]|[WUBRG]\/P)$/.test(t)) manaToks.push(t);
+      else if (/^(\d+|[WUBRGCXS]|[WUBRG2C]\/?[WUBRGP])$/.test(t)) manaToks.push(t);
       else {
         const m = t.match(/^([A-Za-z]+)<([^>]*)>$/);
         if (!m) { c.unknown.push(t); return; }
         const [n, ...rest] = m[2].split('/');
-        c.parts.push({ k: m[1], n: n, v: rest.join('/'), desc: rest.slice(1).join('/') });
+        c.parts.push({ k: m[1], n: n, v: (rest[0] || '').replace(/;/g, ','), desc: rest.slice(1).join('/') });
       }
     });
     if (manaToks.length) c.mana = parseMana(manaToks.join(' '));

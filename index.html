@@ -792,6 +792,9 @@ table.gauto { width: 100%; border-collapse: collapse; margin: 12px 0; font-size:
 table.gauto th, table.gauto td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
 table.gauto td small { display: block; color: var(--muted, #b9a7ab); }
 .gautoreq { width: 100%; min-height: 120px; background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 8px; font: 12px/1.4 ui-monospace, monospace; }
+
+.gemb { display: flex; flex-wrap: wrap; gap: 4px; }
+.gemb .chip { font-size: 11px; padding: 2px 8px; border-color: rgba(155,79,209,.6); color: #d9c2ff; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js"></script>
@@ -3993,6 +3996,7 @@ function jgPlayerBox(G, p, me) {
   return `<div class="gplayer${active ? " active" : ""}${waiting ? " waiting" : ""}${cand ? " cand" : ""}${picked ? " picked" : ""}" data-p="${esc(p.id)}">
     <div class="gpn">${esc(p.name)}${p.id === me ? " (você)" : ""}${waiting ? ` <small>· ${esc(jgKindPt(q.kind))}</small>` : ""}</div>
     <div class="gpl" title="Vida${G.mode === "2hg" ? " do time" : ""}">❤ ${t.life}${t.poison ? ` · ☠ ${t.poison}` : ""}</div>
+    ${p.cmd.length ? `<div class="gemb">${p.cmd.map(id => MTG.card(G, id)).filter(Boolean).map(e => `<span class="chip" title="${esc(e.def.oracle || "")}">✦ ${esc(e.def.pt || e.n)}</span>`).join("")}</div>` : ""}
     <div class="gpz"><button class="chip" data-zone="${esc(p.id)}|hand" ${p.id === me ? "disabled" : ""}>Mão ${p.hand.length}</button><button class="chip" data-zone="${esc(p.id)}|lib">Grimório ${p.lib.length}</button><button class="chip" data-zone="${esc(p.id)}|gy">Cemitério ${p.gy.length}</button><button class="chip" data-zone="${esc(p.id)}|ex">Exílio ${p.ex.length}</button>${poolTxt}</div></div>`;
 }
 function jgBoard(G, pid, me) {
@@ -4060,7 +4064,7 @@ function jgModal(G, me) {
     const list = z === "lib" && hidden ? [] : ids;
     return `<div class="gmodal" data-jg="zoneclose"><div class="gmbox" data-stop="1"><h3>${esc(JG_ZONE_PT[z])} de ${esc(p.name)} (${ids.length})</h3>
       ${z === "lib" && pid === me ? `<div class="gmbtns left"><button class="btn" data-man="draw">Comprar 1</button><button class="btn" data-man="mill">Moer 1</button><button class="btn" data-man="shuffle">Embaralhar</button><button class="btn" data-jg="libpeek">${JG.zoneReveal ? "Esconder" : "Ver o grimório (busca manual)"}</button></div>` : ""}
-      <div class="gmcards">${hidden && z === "hand" ? `<p>${ids.length} carta(s) escondida(s).</p>` : list.map(id => jgCardHtml(G, MTG.card(G, id), { big: true, attrs: `data-zc="${id}"` })).join("") || "<p>Vazio.</p>"}</div>
+      <div class="gmcards">${hidden && z === "hand" ? `<p>${ids.length} carta(s) escondida(s).</p>` : list.map(id => { const zc = MTG.card(G, id); return jgCardHtml(G, zc, { big: true, hidden: zc.fd && zc.own !== me, attrs: `data-zc="${id}"` }); }).join("") || "<p>Vazio.</p>"}</div>
       <div class="gmbtns"><button class="btn" data-jg="zoneclose">Fechar</button></div></div></div>`;
   }
   return "";
@@ -4072,7 +4076,7 @@ function jgMenuHtml(G, me) {
   const L = JG._legal || { lands: [], casts: [], acts: [], mana: [] };
   if (G.pending && G.pending.who === me && G.pending.kind === "priority") {
     if (L.lands.includes(c.id)) items.push(["land", "Jogar terreno"]);
-    L.casts.filter(x => x.id === c.id).forEach(x => items.push(["cast:" + x.how, x.how === "normal" ? "Conjurar" : ({ evoke: "Conjurar com evocar", flashback: "Recapitular", warp: "Conjurar com dobra" })[x.how] || x.how]));
+    L.casts.filter(x => x.id === c.id).forEach(x => { const adv = x.how === "adventure" && MTG.advDef(c); items.push(["cast:" + x.how, x.how === "normal" ? (c.zone === "exile" ? "Conjurar do exílio" : "Conjurar") : ({ evoke: "Conjurar com evocar", flashback: "Recapitular", warp: "Conjurar com dobra", alt: "Conjurar pelo custo alternativo", free: "Conjurar sem pagar o custo de mana", mayplay: "Conjurar do exílio", adventure: `Conjurar a aventura: ${adv ? (adv.pt || adv.name) : ""}` })[x.how] || x.how]); });
     L.acts.filter(x => x.id === c.id).forEach(x => items.push(["act:" + x.i, "Ativar: " + String(x.d).slice(0, 70)]));
     L.mana.filter(x => x.id === c.id).forEach(x => x.opts.forEach(col => items.push([`mana:${x.i}:${col}`, `Gerar {${col}} na reserva`])));
   }
