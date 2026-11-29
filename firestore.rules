@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+
+    // nome de cada jogador
+    match /users/{uid} {
+      allow read: if signed();
+      allow write: if signed() && request.auth.uid == uid;
+    }
+
+    // decks: só o dono lê e altera
+    match /decks/{id} {
+      allow read: if signed() && resource.data.owner == request.auth.uid;
+      allow create: if signed() && request.resource.data.owner == request.auth.uid;
+      allow update: if signed() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow delete: if signed() && resource.data.owner == request.auth.uid;
+    }
+
+    // cartas que ainda não são automáticas (alerta para pedir automação)
+    match /automation/{id} {
+      allow read, write: if signed();
+    }
+
+    // partidas: qualquer jogador conectado vê as salas; quem está na sala registra jogadas
+    match /games/{gid} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.host == request.auth.uid;
+      allow update: if signed() && (request.auth.uid in resource.data.players || request.auth.uid in request.resource.data.players);
+      allow delete: if signed() && resource.data.host == request.auth.uid;
+      match /acts/{seq} {
+        allow read: if signed();
+        allow create: if signed() && request.resource.data.by == request.auth.uid
+                      && request.auth.uid in get(/databases/$(database)/documents/games/$(gid)).data.players;
+      }
+    }
+  }
+}

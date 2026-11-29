@@ -1,0 +1,35 @@
+ARQUIVO ELDRAZI — versão para o GitHub Pages
+=============================================
+
+O que tem nesta pasta (suba TUDO para o repositório, mantendo as pastas):
+  index.html ........ o site inteiro (decks, guias, simulador)
+  config.js ......... configuração do Firebase (projeto mtg-zendikar)
+  banner.jpg ........ imagem do topo
+  db/ ............... as 23.016 cartas legais no Modern (carregadas só quando precisa)
+  game/ ............. o motor de regras do simulador
+  firestore.rules ... regras de acesso para colar no Firebase (o arquivo pode ficar no site, não tem problema)
+
+1) GitHub
+   - github.com → botão "New" (novo repositório) → nome: arquivo-eldrazi → Public → Create repository.
+   - Na página do repositório: "uploading an existing file" → arraste o CONTEÚDO desta pasta
+     (index.html, config.js, banner.jpg, firestore.rules, LEIA-ME.txt e as pastas db e game) → Commit changes.
+   - Settings → Pages → Source: "Deploy from a branch" → Branch: main e pasta / (root) → Save.
+   - Em 1 ou 2 minutos o site fica em: https://SEU-USUARIO.github.io/arquivo-eldrazi/
+
+2) Firebase (console.firebase.google.com, projeto mtg-zendikar)
+   - Authentication → Método de login → E-mail/senha: ativado.
+   - Authentication → Configurações → Domínios autorizados → Adicionar domínio: SEU-USUARIO.github.io
+   - Firestore Database → aba Regras → apague o que estiver lá, cole todo o conteúdo de firestore.rules → Publicar.
+
+3) Primeiro teste
+   - Abra o site, clique em "Entrar ou criar conta" → Criar conta (usuário e senha, sem e-mail).
+   - Embaixo do seu nome NÃO pode aparecer "Modo local". Se aparecer, o Firebase não conectou (veja o passo 2).
+   - Seu amigo abre o mesmo link e cria a conta dele.
+   - Você: Jogar → escolha formato e deck → Criar sala. Ele: Jogar → escolhe o deck → Entrar. Você: Começar partida.
+
+Na mesa
+   - Clique numa carta para ver o que dá para fazer (jogar terreno, conjurar, ativar, gerar mana) e os controles manuais.
+   - O simulador passa a vez sozinho quando você não tem nada para fazer. "Parar sempre" segura a prioridade.
+   - Espaço ou Enter = passar. "Desfazer" volta a sua última jogada (se ninguém jogou depois).
+   - Cartas com ✋ têm alguma parte que não é automática: resolva com os controles manuais.
+   - A página "Automação" lista essas cartas e tem o botão "Copiar pedido para o Claude".
