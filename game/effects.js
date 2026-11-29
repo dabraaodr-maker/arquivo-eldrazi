@@ -237,9 +237,9 @@
         yield* MTG.enterBFgen(G, tk, { ctl: pid, tapped: !!ab.p.TokenTapped, attacking: ab.p.TokenAttacking && G.combat ? (Object.values(G.combat.att)[0] || null) : null });
         if (ab.p.RememberTokens) ctx.rem.push(tk.id); if (ab.p.ImprintTokens) ctx.imp.push(tk.id);
       }
-      log(G, `${P(G, owners[0]).name} cria ${n * scripts.length} ficha(s) ${scripts.map(s => (MTG.tokenDef(s) || { name: s }).name).join(', ')}`);
+      log(G, `${P(G, owners[0]).name} cria ${n * scripts.length} ficha(s) ${scripts.map(s => { const d = MTG.tokenDef(s); return d ? (d.pt || d.name) : s; }).join(', ')}`);
     },
-    *Investigate(G, ctx, ab) { const n = amt(G, ctx, ab.p.Num, 1); for (let i = 0; i < n; i++) { const tk = MTG.mkToken(G, 'c_a_clue_draw', ctx.you); if (tk) yield* MTG.enterBFgen(G, tk, { ctl: ctx.you }); } log(G, `${P(G, ctx.you).name} investigou`); },
+    *Investigate(G, ctx, ab) { const n = amt(G, ctx, ab.p.Num, 1); for (const pid of players(G, ctx, ab)) { for (let i = 0; i < n; i++) { const tk = MTG.mkToken(G, 'c_a_clue_draw', pid); if (tk) yield* MTG.enterBFgen(G, tk, { ctl: pid }); } log(G, `${P(G, pid).name} investigou (ficha de Pista)`); } },
     *Amass(G, ctx, ab) {
       const n = amt(G, ctx, ab.p.Num, 1); let army = G.bf.map(id => card(G, id)).find(c => c.ctl === ctx.you && hasType(G, c, 'Army'));
       if (!army) { army = MTG.mkToken(G, 'b_0_0_' + String(ab.p.Type || 'orc').toLowerCase() + '_army', ctx.you) || MTG.mkToken(G, 'b_0_0_zombie_army', ctx.you); if (army) yield* MTG.enterBFgen(G, army, { ctl: ctx.you }); }
@@ -448,10 +448,13 @@
       case 'mill': { const ids = who.lib.slice(0, +a.n || 1); ids.forEach(id => MTG.moveCard(G, card(G, id), 'gy')); say(`moeu ${ids.length}`); break; }
       case 'shuffle': shuffle(G, who.lib); say('embaralhou o grimório'); break;
       case 'token': {
-        let tk = a.key ? MTG.mkToken(G, a.key, pid) : null;
-        if (!tk) { const key = 'custom_' + (G.nid + 1); MTG.TOKENS[key] = { Name: a.name || 'Ficha', Types: 'Creature ' + (a.sub || 'Token'), PT: `${+a.p || 1}/${+a.t || 1}`, K: a.kw ? [a.kw] : [] }; tk = MTG.mkToken(G, key, pid); }
-        const g = MTG.enterBFgen(G, tk, { ctl: pid }); let r = g.next(); while (!r.done) r = g.next({ v: false });
-        say(`criou a ficha ${nm(tk)}`); break;
+        const cnt = Math.max(1, Math.min(20, +a.n || 1)); let tk = null;
+        for (let q = 0; q < cnt; q++) {
+          tk = a.key && MTG.TOKENS[a.key] ? MTG.mkToken(G, a.key, pid) : null;
+          if (!tk) { const key = 'custom_' + (G.nid + 1); MTG.TOKENS[key] = { Name: a.name || 'Ficha', Types: 'Creature ' + (a.sub || 'Token'), PT: `${+a.p || 1}/${+a.t || 1}`, K: a.kw ? [a.kw] : [] }; tk = MTG.mkToken(G, key, pid); }
+          const g = MTG.enterBFgen(G, tk, { ctl: pid }); let r = g.next(); while (!r.done) r = g.next({ v: false });
+        }
+        say(`criou ${cnt > 1 ? cnt + ' fichas' : 'a ficha'} ${nm(tk)}`); break;
       }
       case 'control': if (c && a.to) { c.ctl = a.to; c.sick = true; say(`passou ${nm(c)} para ${P(G, a.to).name}`); } break;
       case 'attach': if (c) { c.att = a.to || null; say(a.to ? `anexou ${nm(c)} a ${nm(card(G, a.to))}` : `soltou ${nm(c)}`); } break;

@@ -795,10 +795,22 @@ table.gauto td small { display: block; color: var(--muted, #b9a7ab); }
 
 .gemb { display: flex; flex-wrap: wrap; gap: 4px; }
 .gemb .chip { font-size: 11px; padding: 2px 8px; border-color: rgba(155,79,209,.6); color: #d9c2ff; }
+/* fichas */
+.gtok { position: absolute; left: 2px; bottom: 2px; background: rgba(0,0,0,.72); color: #f3d9a4; font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 4px; border-radius: 4px; }
+.gtokbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+.gtokbar label { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.gtokbar .gnum { width: 64px; } .gtokbar .gnum.wide { width: min(420px, 70vw); }
+.gtoklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0 12px; }
+.gtokbtn { display: flex; gap: 10px; align-items: center; text-align: left; background: rgba(255,255,255,.04); border: 1px solid rgba(224,40,63,.28); border-radius: 10px; padding: 6px; color: inherit; cursor: pointer; font: inherit; font-size: 13px; }
+.gtokbtn:hover { border-color: rgba(224,40,63,.8); background: rgba(224,40,63,.1); }
+.gtokbtn img, .gtokph { width: 52px; height: 72px; object-fit: cover; border-radius: 5px; flex: none; }
+.gtokph { display: grid; place-items: center; background: #2a1820; font-weight: 800; color: #f3d9a4; }
+.gtokbtn small { display: block; opacity: .7; font-size: 11px; margin-top: 3px; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js"></script>
 <script src="game/forge.js"></script>
+<script src="game/tokens_pt.js"></script>
 <script src="game/engine.js"></script>
 <script src="game/effects.js"></script>
 </head>
@@ -3833,6 +3845,49 @@ async function jgImages(names) {
   if (need.length) { try { store("eldrazi-imgmap", IMG_MAP); } catch (e) {} jgRedraw(); }
 }
 
+/* fotos das fichas: busca na Scryfall a ficha com mesmo nome, força/resistência, cores e texto */
+const JG_TOK_ASKED = new Set();
+const jgSleep = ms => new Promise(r => setTimeout(r, ms));
+const JG_CW = { white: "w", blue: "u", black: "b", red: "r", green: "g" };
+function jgTokColors(t) { return String(t.Colors || t.Color || "").split(/[ ,]+/).map(w => JG_CW[w.toLowerCase()] || "").join(""); }
+function jgTokNorm(s, name) { return String(s || "").replace(/\\n/g, " ").replace(/\([^)]*\)/g, "").toLowerCase().replace(/this (token|creature|artifact|enchantment)|cardname/g, "~").replace(name ? new RegExp(name.toLowerCase(), "g") : /$^/, "~").replace(/[^a-z0-9{}~+\/-]+/g, " ").trim(); }
+function jgTokBest(t, list) {
+  const name = String(t.Name || "").replace(/\s+Token$/, ""); const want = jgTokNorm(t.Oracle, name);
+  const kws = (t.K || []).map(k => k.split(":")[0].toLowerCase()); const art = /Artifact/.test(t.Types || "");
+  let best = null, bs = -1e9;
+  for (const c of list) {
+    const o = jgTokNorm(c.oracle_text || (c.card_faces && c.card_faces[0].oracle_text), c.name); let sc = 0;
+    if (o === want) sc += 6; else if (want && o.includes(want)) sc += 3;
+    kws.forEach(k => { sc += o.includes(k) ? 2 : -2; });
+    if (!want && !o) sc += 3;
+    if (/Artifact/.test(c.type_line || "") === art) sc += 2; else sc -= 3;
+    if (!(c.image_uris || (c.card_faces && c.card_faces[0].image_uris))) sc -= 50;
+    if (sc > bs) { bs = sc; best = c; }
+  }
+  return best;
+}
+async function jgTokenImages(keys) {
+  const need = [...new Set(keys)].filter(k => k && MTG.TOKENS[k] && !IMG_MAP["tok:" + k] && !JG_TOK_ASKED.has(k));
+  need.forEach(k => JG_TOK_ASKED.add(k)); let got = 0;
+  for (const k of need) {
+    const t = MTG.TOKENS[k]; const name = String(t.Name || "").replace(/\s+Token$/, "");
+    const base = ["t:token", `!"${name}"`]; const pt = String(t.PT || "").split("/");
+    if (/^\d+$/.test(pt[0])) base.push("pow=" + pt[0]); if (/^\d+$/.test(pt[1] || "")) base.push("tou=" + pt[1]);
+    const withCol = base.concat("c=" + (jgTokColors(t) || "c"));
+    const last = name.split(" ").pop();
+    for (const qs of [withCol, base, ["t:token", `!"${last}"`].concat(base.slice(2), "c=" + (jgTokColors(t) || "c"))]) {
+      try {
+        const r = await fetch("https://api.scryfall.com/cards/search?include_extras=true&unique=art&order=released&dir=desc&q=" + encodeURIComponent(qs.join(" ")), { headers: { Accept: "application/json" } });
+        await jgSleep(110); if (!r.ok) continue;
+        const j = await r.json(); const b = jgTokBest(t, j.data || []); const iu = b && (b.image_uris || (b.card_faces && b.card_faces[0].image_uris)); if (!iu) continue;
+        IMG_MAP["tok:" + k] = { small: iu.small || iu.normal, normal: iu.normal, large: iu.large || iu.normal }; got++; break;
+      } catch (e) {}
+    }
+  }
+  if (got) { try { store("eldrazi-imgmap", IMG_MAP); } catch (e) {} jgRedraw(); }
+}
+function jgGameTokenKeys() { const g = JG.game; if (!g) return []; const names = [...new Set(g.seats.flatMap(s => [...s.deck.main, ...(s.deck.side || [])].map(e => e[1])))]; return [...new Set(names.flatMap(n => MTG.tokensOf(MTG.DEFS[n])))]; }
+
 /* ---------- salas ---------- */
 function jgDeckOptions() {
   const mine = saved.filter(d => !d.owner || (BK.user && d.owner === BK.user.uid));
@@ -3883,7 +3938,7 @@ function jgOpen(gid) {
   JG.unsubActs = bkWatchColl(`games/${gid}/acts`, rows => { JG.acts = rows.map(r => ({ id: r.id, by: r.meta.by, ...r.data })); jgSync(); });
   renderPage();
 }
-function jgClose(keep) { [JG.unsubGame, JG.unsubActs].forEach(u => { try { u && u(); } catch (e) {} }); Object.assign(JG, { unsubGame: null, unsubActs: null, gid: null, game: null, acts: [], G: null, eff: [], sel: null, menu: null, zone: null, defsReady: false, sentFor: null }); if (!keep) store("eldrazi-jg", null); }
+function jgClose(keep) { [JG.unsubGame, JG.unsubActs].forEach(u => { try { u && u(); } catch (e) {} }); Object.assign(JG, { unsubGame: null, unsubActs: null, gid: null, game: null, acts: [], G: null, eff: [], sel: null, menu: null, zone: null, tokPick: null, defsReady: false, sentFor: null }); if (!keep) store("eldrazi-jg", null); }
 
 /* ---------- partida: reconstrução e sincronização ---------- */
 async function jgEnsureGame() {
@@ -3894,6 +3949,7 @@ async function jgEnsureGame() {
   if (miss.length) JG.err = "Cartas fora da base: " + miss.join(", ");
   JG.defsReady = true; JG._loadingDefs = false; JG.loading = false;
   jgImages(names);
+  jgTokenImages(jgGameTokenKeys());
   jgSync(true);
 }
 function jgEffective(acts) { const eff = []; for (const a of acts) { if (a.a && a.a.t === "undo") { const last = eff[eff.length - 1]; if (last && last.pid === a.pid) eff.pop(); } else eff.push(a); } return eff; }
@@ -3961,7 +4017,12 @@ function jgAuto() {
 /* ---------- desenho ---------- */
 const JG_ZONE_PT = { hand: "Mão", gy: "Cemitério", ex: "Exílio", lib: "Grimório" };
 const pipH = c => (c ? MTG.forge.manaText(c) : "").replace(/\{([^}]+)\}/g, (m, t) => `<span class="pip ${/^[WUBRGC]$/.test(t) ? t : ""}">${esc(t)}</span>`);
-function jgImgUrl(c, size) { if (c.tok || c.fd) return ""; return (IMG_MAP[c.n] && IMG_MAP[c.n][size || "small"]) || ""; }
+function jgImgUrl(c, size) {
+  if (c.fd) return "";
+  const rec = c.tok && c.def.tkey ? IMG_MAP["tok:" + c.def.tkey] : IMG_MAP[c.n];   // ficha comum → foto da ficha; cópia de carta → foto da carta
+  if (!rec && c.tok && c.def.tkey && !JG_TOK_ASKED.has(c.def.tkey)) setTimeout(() => jgTokenImages([c.def.tkey]), 0);
+  return (rec && rec[size || "small"]) || "";
+}
 function jgCardHtml(G, c, opt) {
   opt = opt || {};
   const o = MTG.ch(G, c); const url = opt.hidden ? "" : jgImgUrl(c, opt.big ? "normal" : "small");
@@ -3978,8 +4039,8 @@ function jgCardHtml(G, c, opt) {
   }
   if (cov && cov.status !== "auto") badges.push(`<b class="b-man" title="${esc("Parte manual: " + cov.missing.join("; "))}">✋</b>`);
   const pt = o.p != null && (MTG.isCreature(G, c) || c.zone !== "bf") ? `<span class="gpt${o.p !== +c.def.P || o.t !== +c.def.T ? " mod" : ""}">${o.p}/${o.t}</span>` : "";
-  const frame = opt.hidden ? "" : `<div class="gframe"><div class="gfn">${esc(MTG.nm(c))}<span>${pipH(c.def.cost)}</span></div><div class="gft">${esc([...o.sup, ...o.types].join(" "))}${o.sub.length ? " — " + esc(o.sub.join(" ")) : ""}</div><div class="gfo">${esc(c.def.oracle || "").slice(0, 220)}</div></div>`;
-  return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}</div>`;
+  const frame = opt.hidden ? "" : `<div class="gframe"><div class="gfn">${esc(MTG.nm(c))}<span>${c.def.token ? "" : pipH(c.def.cost)}</span></div><div class="gft">${esc([...o.sup, ...o.types].join(" "))}${o.sub.length ? " — " + esc(o.sub.join(" ")) : ""}</div><div class="gfo">${esc(c.def.oracle || "").slice(0, 220)}</div></div>`;
+  return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
 }
 function jgKindPt(k) { return ({ priority: "jogar ou passar", mulligan: "decidir o mulligan", cards: "escolher cartas", targets: "escolher alvos", yesno: "decidir", number: "escolher um número", modes: "escolher modos", attackers: "declarar atacantes", blockers: "declarar bloqueadores", manual: "resolver um efeito à mão", text: "escrever uma escolha", color: "escolher a cor", info: "ler um aviso" })[k] || k; }
 function jgSelFor(G) {
@@ -4058,6 +4119,7 @@ function jgModal(G, me) {
       <div class="gmcards">${show.map(c => jgCardHtml(G, c, { big: true, cls: (q.from.includes(c.id) ? "cand" : "dim") + (sel.picked.includes(c.id) ? " picked" : ""), attrs: `data-pick="${c.id}"` })).join("")}</div>
       <div class="gmbtns"><button class="btn primary" data-jg="cardsok" ${sel.picked.length < q.min || sel.picked.length > q.max ? "disabled" : ""}>Confirmar</button></div></div></div>`;
   }
+  if (JG.tokPick) return jgTokPickHtml(G, me);
   if (JG.zone) {
     const [pid, z] = JG.zone; const p = MTG.P(G, pid); const ids = p[z] || [];
     const hidden = (z === "hand" && pid !== me && !(G.revealed[pid])) || (z === "lib" && !JG.zoneReveal);
@@ -4068,6 +4130,31 @@ function jgModal(G, me) {
       <div class="gmbtns"><button class="btn" data-jg="zoneclose">Fechar</button></div></div></div>`;
   }
   return "";
+}
+/* criar ficha à mão: as fichas das cartas desta partida primeiro, depois busca em todas */
+const JG_KWPT = { Flying: "voar", Deathtouch: "toque mortífero", Lifelink: "vínculo com a vida", Haste: "ímpeto", Trample: "atropelar", Vigilance: "vigilância", Reach: "alcance", Menace: "ameaça", "First Strike": "iniciativa", "Double Strike": "golpe duplo", Defender: "defensor", Indestructible: "indestrutível", Hexproof: "resistência a magia", Ward: "proteção (ward)", Flash: "lampejo", Changeling: "metamorfo" };
+const JG_COLPT = { W: "branca", U: "azul", B: "preta", R: "vermelha", G: "verde" };
+function jgTokLabel(k) {
+  const d = MTG.tokenDef(k); if (!d) return k;
+  const cols = (d.colors || []).map(c => JG_COLPT[c]).filter(Boolean); const types = d.types.types.map(t => ({ Creature: "criatura", Artifact: "artefato", Enchantment: "encantamento", Land: "terreno" })[t] || t.toLowerCase());
+  return `${d.pt || d.name}${d.P != null ? ` ${d.P}/${d.T}` : ""} · ${types.join(" ")}${cols.length ? " " + cols.join(" e ") : " incolor"}${d.K.length ? " · " + d.K.map(x => JG_KWPT[x.split(":")[0]] || x.split(":")[0]).join(", ") : ""}`;
+}
+function jgTokSearch(q) {
+  const f = fold(q || ""); if (f.length < 2) return [];
+  return Object.keys(MTG.TOKENS).filter(k => !/^custom_/.test(k)).filter(k => { const t = MTG.TOKENS[k]; return fold(t.Name || "").includes(f) || fold(MTG.tokenPtName(t.Name || "")).includes(f); }).slice(0, 48);
+}
+function jgTokItem(k) {
+  const d = MTG.tokenDef(k); if (!d) return ""; const im = IMG_MAP["tok:" + k];
+  return `<button class="gtokbtn" data-tok="${esc(k)}" title="${esc(d.oracle || "")}">${im ? `<img src="${esc(im.small)}" alt="" loading="lazy">` : `<span class="gtokph">${esc((d.pt || d.name).slice(0, 2))}</span>`}<span>${esc(jgTokLabel(k))}${d.oracle ? `<small>${esc(d.oracle.slice(0, 110))}</small>` : ""}</span></button>`;
+}
+function jgTokPickHtml(G, me) {
+  const tp = JG.tokPick; const mine = jgGameTokenKeys(); const found = jgTokSearch(tp.q).filter(k => !mine.includes(k));
+  if (found.length) setTimeout(() => jgTokenImages(found.slice(0, 12)), 0);
+  return `<div class="gmodal" data-jg="tokclose"><div class="gmbox" data-stop="1"><h3>Criar ficha</h3>
+    <div class="gtokbar"><label>Quantidade <input id="jgTokN" class="gnum" type="number" min="1" max="20" value="${tp.n || 1}"></label><input id="jgTokQ" class="gnum wide" placeholder="Buscar outra ficha (ex.: Tesouro, Soldado, Goblin)" value="${esc(tp.q || "")}"></div>
+    ${mine.length ? `<p class="gmhint">Fichas que as cartas desta partida criam:</p><div class="gtoklist">${mine.map(jgTokItem).join("")}</div>` : ""}
+    ${tp.q && tp.q.length >= 2 ? `<p class="gmhint">${found.length ? "Resultado da busca:" : "Nenhuma ficha com esse nome."}</p><div class="gtoklist">${found.map(jgTokItem).join("")}</div>` : ""}
+    <div class="gmbtns"><button class="btn" data-jg="tokcustom">Ficha personalizada…</button><button class="btn" data-jg="tokclose">Fechar</button></div></div></div>`;
 }
 function jgMenuHtml(G, me) {
   const m = JG.menu; if (!m) return "";
@@ -4141,7 +4228,9 @@ function jgLobbyHtml() {
 }
 PAGES.jogar = { label: "Jogar", render: () => `<div class="jgwrap">${JG.gid && JG.game && (JG.game.status === "jogo" || (JG.game.status === "fim" && JG.G)) ? jgTableHtml() : jgLobbyHtml()}</div>` };
 let JG_RAF = 0;
-function jgRedraw() { if (VIEW !== "jogar") return; cancelAnimationFrame(JG_RAF); JG_RAF = requestAnimationFrame(() => { const box = document.getElementById("pageView"); if (!box) return; const sc = box.querySelector(".glog"); box.innerHTML = PAGES.jogar.render(); }); }
+function jgRedraw() { if (VIEW !== "jogar") return; cancelAnimationFrame(JG_RAF); JG_RAF = requestAnimationFrame(() => { const box = document.getElementById("pageView"); if (!box) return; const sc = box.querySelector(".glog"); const ae = document.activeElement; const fid = ae && ae.id && box.contains(ae) ? ae.id : null; const sel = fid && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+    box.innerHTML = PAGES.jogar.render();
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } }); }
 
 /* ---------- cliques na mesa ---------- */
 document.addEventListener("click", e => {
@@ -4150,6 +4239,7 @@ document.addEventListener("click", e => {
   const jg = t.closest("[data-jg]");
   const insideBox = jg && jg.classList.contains("gmodal") && t.closest("[data-stop]");
   if (jg && !insideBox) { jgButton(jg.dataset.jg, jg); return; }
+  const tb = t.closest("[data-tok]"); if (tb) { const n = Math.max(1, Math.min(20, +(document.getElementById("jgTokN") || {}).value || 1)); JG.tokPick = null; jgSend({ t: "m", op: "token", key: tb.dataset.tok, n }); return; }
   const mi = t.closest("[data-mi]"); if (mi) { jgMenuItem(mi.dataset.mi); return; }
   const man = t.closest("[data-man]"); if (man) { jgManualTool(man.dataset.man); return; }
   const zoneBtn = t.closest("[data-zone]"); if (zoneBtn) { const [pid, z] = zoneBtn.dataset.zone.split("|"); JG.zone = [pid, z]; JG.zoneReveal = false; jgRedraw(); return; }
@@ -4174,6 +4264,11 @@ document.addEventListener("change", e => {
   if (e.target.matches("[data-jg=hold]")) { JG.hold = e.target.checked; jgAuto(); }
   const m = e.target.closest("[data-jgmode]"); if (m && JG.sel) { const k = m.dataset.jgmode; JG.sel.modes = m.checked ? [...JG.sel.modes, k] : JG.sel.modes.filter(x => x !== k); jgRedraw(); }
 });
+document.addEventListener("input", e => {
+  if (VIEW !== "jogar" || !JG.tokPick) return;
+  if (e.target.id === "jgTokQ") { JG.tokPick.q = e.target.value; clearTimeout(JG._tokT); JG._tokT = setTimeout(jgRedraw, 200); }
+  if (e.target.id === "jgTokN") JG.tokPick.n = +e.target.value || 1;
+});
 document.addEventListener("mouseover", e => {
   if (VIEW !== "jogar" || !JG.G) return; const gc = e.target.closest(".gc[data-c]"); if (!gc || gc.classList.contains("back")) return;
   const c = MTG.card(JG.G, gc.dataset.c); if (!c) return;
@@ -4184,7 +4279,7 @@ document.addEventListener("mouseover", e => {
 document.addEventListener("keydown", e => {
   if (VIEW !== "jogar" || !JG.G || e.target.matches("input,select,textarea")) return;
   if (e.key === " " || e.key === "Enter") { const q = JG.G.pending; if (q && q.who === jgMe() && q.kind === "priority") { e.preventDefault(); jgSend({ t: "pass" }); } }
-  if (e.key === "Escape") { JG.menu = null; JG.zone = null; jgRedraw(); }
+  if (e.key === "Escape") { JG.menu = null; JG.zone = null; JG.tokPick = null; jgRedraw(); }
 });
 function jgButton(k, el) {
   const G = JG.G; const q = G && G.pending; const sel = G && jgSelFor(G);
@@ -4216,6 +4311,8 @@ function jgButton(k, el) {
     case "color": return jgSend({ v: el.dataset.v });
     case "modeok": return jgSend({ v: sel.modes.slice() });
     case "zoneclose": JG.zone = null; return jgRedraw();
+    case "tokclose": JG.tokPick = null; return jgRedraw();
+    case "tokcustom": JG.tokPick = null; jgRedraw(); return jgManualTool("tokcustom");
     case "libpeek": JG.zoneReveal = !JG.zoneReveal; if (JG.zoneReveal) jgSend({ t: "m", op: "note", text: "olhou o próprio grimório (busca manual)" }); return jgRedraw();
   }
 }
@@ -4242,7 +4339,8 @@ function jgManualTool(k) {
   if (k === "draw") return jgSend({ t: "m", op: "draw", n: 1 });
   if (k === "mill") return jgSend({ t: "m", op: "mill", n: 1 });
   if (k === "shuffle") return jgSend({ t: "m", op: "shuffle" });
-  if (k === "token") { const v = prompt("Ficha: escreva força/resistência e nome, ex.: 2/2 Espírito voador", "1/1 Ficha"); if (!v) return; const m = v.match(/(\d+)\s*\/\s*(\d+)\s*(.*)/); jgSend({ t: "m", op: "token", p: m ? +m[1] : 1, t: m ? +m[2] : 1, name: (m && m[3].trim()) || "Ficha", kw: /voa/i.test(v) ? "Flying" : "" }); }
+  if (k === "token") { JG.tokPick = { q: "", n: 1 }; JG.menu = null; jgRedraw(); return; }
+  if (k === "tokcustom") { const v = prompt("Ficha: escreva força/resistência e nome, ex.: 2/2 Espírito voador", "1/1 Ficha"); if (!v) return; const m = v.match(/(\d+)\s*\/\s*(\d+)\s*(.*)/); jgSend({ t: "m", op: "token", p: m ? +m[1] : 1, t: m ? +m[2] : 1, name: (m && m[3].trim()) || "Ficha", kw: /voa/i.test(v) ? "Flying" : "" }); }
 }
 
 /* ---------- página de automação pendente ---------- */

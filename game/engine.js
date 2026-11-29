@@ -31,7 +31,7 @@
   MTG.tokenDef = function (key) {
     const k = 'tok:' + key; if (DEFS[k]) return DEFS[k];
     const t = MTG.TOKENS[key]; if (!t) return null;
-    DEFS[k] = mkDef(t.Name || key, t, { pt: '' }); DEFS[k].token = true; return DEFS[k];
+    DEFS[k] = mkDef(t.Name || key, t, { pt: MTG.tokenPtName ? MTG.tokenPtName(t.Name || key) : '' }); DEFS[k].token = true; DEFS[k].tkey = key; return DEFS[k];
   };
   const svarLine = (d, k) => d.SVar && d.SVar[k] != null ? F.parseLine(d.SVar[k]) : null;
 
@@ -180,6 +180,7 @@
     if (prop === 'NamedCard') { const n = src && src.chosen && src.chosen.name; return !!n && (foldTxt(n) === foldTxt(c.n) || foldTxt(n) === foldTxt(c.def.pt)); }
     if (prop === 'ChosenType') { const t = ctx.chosenType || (src && src.chosen && src.chosen.type); return !!t && hasType(G, c, MTG.typeFromText(t)); }
     if (prop === 'wasCastFromExile') return c.castFrom === 'exile';
+    if (prop === 'kicked') { const so = G.stack.find(x => x.card === c.id); return !!(so ? so.kicked : c.kicked); }
     if ((mm = prop.match(/^ManaCost(\d+)$/))) return c.def.cost.g === +mm[1] && !c.def.cost.s.length && !c.def.cost.x;
     if (prop === 'ManaAbility' || prop === 'nonManaAbility') return true;
     if (prop === 'Self') return !!src && c.id === src.id;
@@ -281,6 +282,7 @@
     if ((m = s.match(/^Number\$(-?\d+)$/))) return +m[1];
     if (s === 'Count$xPaid' || s === 'Count$CastTotalManaSpent' && false) return ctx.x || 0;
     if ((m = s.match(/^SVar\$(\w+)$/))) return MTG.evalNum(G, ctx, m[1]);
+    if ((m = s.match(/^(TargetedPlayer|You|Opponent)\$CardsIn(Library|Hand|Graveyard)$/))) { const z = { Library: 'lib', Hand: 'hand', Graveyard: 'gy' }[m[2]]; const pid = m[1] === 'You' ? ctx.you : m[1] === 'Opponent' ? opps(G, ctx.you)[0] : ((ctx.targets || []).find(t => t.p) || {}).p; return pid ? P(G, pid)[z].length : 0; }
     if ((m = s.match(/^Count\$Valid(Graveyard|Hand|Exile|Library|Battlefield)? (.+)\$CardTypes$/))) { const ids = m[1] && m[1] !== 'Battlefield' ? G.players.flatMap(p => p[{ Graveyard: 'gy', Hand: 'hand', Exile: 'ex', Library: 'lib' }[m[1]]]) : G.bf; const ts = new Set(); ids.filter(id => matchCard(G, card(G, id), m[2], ctx)).forEach(id => card(G, id).def.types.types.forEach(t => ts.add(t))); return ts.size; }
     if ((m = s.match(/^Count\$Valid(Graveyard|Hand|Exile|Library|Battlefield)? (.+)$/))) return countValid(G, m[2], ctx, m[1]);
     if ((m = s.match(/^Count\$CardCounters\.(\w+)$/))) return (ctx.src && ctx.src.ctr[m[1]]) || 0;
@@ -531,6 +533,7 @@
     const seen = new Set(); const cand = [];
     G.bf.forEach(id => cand.push(card(G, id)));
     if (ev.type === 'zone' && ev.lki) cand.push(card(G, ev.card));
+    if (ev.type === 'cast') cand.push(card(G, ev.card));   // "quando você conjura esta mágica"
     G.players.forEach(p => p.gy.forEach(id => { const c = card(G, id); if (c.def.Tr.some(t => /Graveyard/.test(t.p.TriggerZones || ''))) cand.push(c); }));
     cmdEffects(G).forEach(e => cand.push(e));
     if (ev.type === 'zone' && ev.to === 'bf') { const ent = card(G, ev.card); for (const s of staticSources(G)) if (s.def.S.some(st => st.p.Mode === 'DisableTriggers' && (!st.p.ValidCard || matchCard(G, ent, st.p.ValidCard, { src: s, you: s.ctl })))) return; }
@@ -544,7 +547,8 @@
         const tz = t.p.TriggerZones || (c.zone === 'cmd' ? 'Command' : 'Battlefield');
         if (leaving) { if (!(t.p.Mode === 'ChangesZone' && /Battlefield/.test(t.p.Origin || '') && ev.card === c.id)) { if (!tz.includes('Battlefield') || t.p.Mode !== 'ChangesZone') return; } }
         else if (!inZone || !tz.includes(inZone)) {
-          if (!(t.p.Mode === 'ChangesZone' && ev.type === 'zone' && ev.card === c.id && ev.to === 'bf' && /Self/.test(t.p.ValidCard || ''))) return;
+          const selfCast = t.p.Mode === 'SpellCast' && ev.type === 'cast' && ev.card === c.id && c.zone === 'stack' && /Card\.Self|^Self/.test(t.p.ValidCard || '');
+          if (!selfCast && !(t.p.Mode === 'ChangesZone' && ev.type === 'zone' && ev.card === c.id && ev.to === 'bf' && /Self/.test(t.p.ValidCard || ''))) return;
         }
         try {
           const sv = leaving ? Object.assign(Object.create(c), { zone: 'bf', ctl: ev.ctl }) : c;
@@ -925,19 +929,22 @@
     const score = x => (manaAbilities(G, x).length ? 2 : 0) + (x.sick ? 0 : 1);
     return cands.slice().sort((a, b) => score(a) - score(b))[0] || null;
   }
-  function manaSources(G, pid, spellCtx) {
+  function manaSources(G, pid, spellCtx, allowSac) {
     const out = [];
     G.bf.forEach(id => {
-      const c = card(G, id); if (c.ctl !== pid || c.tap) return;
+      const c = card(G, id); if (c.ctl !== pid) return;
       if (ch(G, c).noAb || abilityBlocked(G, c, true)) return;
       manaAbilities(G, c).forEach(({ i, a }) => {
-        const cost = F.parseCost(a.p.Cost); if (!cost.tap || cost.mana || cost.unknown.length || a.p.Planeswalker) return;
-        let tapX = null;
-        for (const part of cost.parts) { if (part.k === 'tapXType') tapX = part.v; else return; }
-        if (isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')) return;
+        const cost = F.parseCost(a.p.Cost); if (cost.mana || cost.unknown.length || a.p.Planeswalker) return;
+        let tapX = null, sac = false;
+        for (const part of cost.parts) { if (part.k === 'tapXType') tapX = part.v; else if (part.k === 'Sac' && /CARDNAME/.test(part.v)) sac = true; else return; }
+        if (!cost.tap && !sac) return;
+        if (sac && !allowSac) return;   // fichas como Cria Eldrazi e Tesouro: só como último recurso
+        if (cost.tap && c.tap) return;
+        if (cost.tap && isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')) return;
         const em = effMana(G, c, a, pid); if (!em) return;
-        let amt = em.amt; if (em.opts.length === 1 && em.opts[0] === 'C') amt += monumentCount(G, pid);
-        out.push({ id, i, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX });
+        let amt = em.amt; if (cost.tap && em.opts.length === 1 && em.opts[0] === 'C') amt += monumentCount(G, pid);
+        out.push({ id, i, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX, sac });
       });
     });
     // Improvisar: artefatos desvirados pagam {1} cada
@@ -964,6 +971,7 @@
     });
     const allowed = u => {
       if (u.c === 'I') return !!(spellCtx && spellCtx.spell && spellCtx.card && spellCtx.card.def.K.includes('Improvise'));
+      if (u.r === 'CantCastNonArtifactSpells') return !(spellCtx && spellCtx.spell) || hasType(G, spellCtx.card, 'Artifact');   // Pedra de Energia
       return !u.r || (spellCtx && matchCard(G, spellCtx.card, u.r, { you: pid, spell: !!spellCtx.spell, activated: !!spellCtx.activated, src: spellCtx.src, chosenType: u.ct }));
     };
     const pool = (G.pool[pid] || []).map((m, i) => ({ c: m.c, r: m.r, ct: m.ct, nc: m.nc, pool: i, flex: 0 }));
@@ -986,8 +994,7 @@
       return { used, lifePay };
     }
     const r0 = satisfy(units0); if (r0) return { pool: units0.filter((u, j) => r0.used[j]).map(u => u.pool), srcs: [], life: r0.lifePay };
-    const usable = manaSources(G, pid, spellCtx).filter(s => s.improv ? allowed({ c: 'I' }) : (!s.r || allowed({ r: s.r, ct: s.ct })));
-    usable.sort((a, b) => (a.improv ? 1 : 0) - (b.improv ? 1 : 0) || a.opts.length - b.opts.length || b.amt - a.amt);
+    let usable = [];
     let best = null; let tries = 0;
     const taken = new Set();
     function dfs(k, chosen, units) {
@@ -1011,7 +1018,13 @@
       }
       dfs(k + 1, chosen, units);
     }
-    dfs(0, [], units0);
+    // primeiro sem sacrificar nada; se não der, usa fichas que se sacrificam por mana (Cria Eldrazi, Tesouro…)
+    for (const withSac of [false, true]) {
+      usable = manaSources(G, pid, spellCtx, withSac).filter(s => s.improv ? allowed({ c: 'I' }) : (!s.r || allowed({ r: s.r, ct: s.ct })));
+      if (withSac && !usable.some(s => s.sac)) break;
+      usable.sort((a, b) => (a.sac ? 1 : 0) - (b.sac ? 1 : 0) || (a.improv ? 1 : 0) - (b.improv ? 1 : 0) || a.opts.length - b.opts.length || b.amt - a.amt);
+      tries = 0; taken.clear(); dfs(0, [], units0); if (best) break;
+    }
     if (!best) return null;
     return { pool: best.units.map((u, j) => best.r.used[j] && u.pool != null ? u.pool : null).filter(x => x != null), srcs: best.chosen, life: best.r.lifePay };
   }
@@ -1060,7 +1073,7 @@
       else if (sub.api === 'LoseLife') loseLife(G, pid, num(G, sub.p.LifeAmount || 1, { src: c, you: pid, ab: { svars: c.def.SVar } }));
       sub = sub.p.SubAbility ? svarLine(c.def, sub.p.SubAbility) : null;
     }
-    if (cost.parts.some(p => p.k === 'Sac')) moveCard(G, c, 'gy', { cause: 'sac' });
+    if (cost.parts.some(p => p.k === 'Sac')) { moveCard(G, c, 'gy', { cause: 'sac' }); if (silent) log(G, `${nm(c)} sacrificada para gerar {${col}}`, pid); }
     G.ver++;
     if (!silent) log(G, `${nm(c)}${other ? ` (virando ${nm(other)})` : ''}: +{${col}}${amt > 1 ? '×' + amt : ''}`, pid);
     return true;
@@ -1333,7 +1346,7 @@
     for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
     return true;
   }
-  function potentialMana(G, pid) { return (G.pool[pid] || []).length + manaSources(G, pid).reduce((a, s) => a + s.amt, 0); }
+  function potentialMana(G, pid) { return (G.pool[pid] || []).length + manaSources(G, pid, null, true).reduce((a, s) => a + s.amt, 0); }
 
   /* ---------- habilidades ativadas ---------- */
   function abilityList(G, c) {
