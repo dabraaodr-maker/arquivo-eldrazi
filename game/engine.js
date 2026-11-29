@@ -71,7 +71,7 @@
   const nm = c => (c && (c.def.pt || c.n)) || '?';
   const isActive = (G, pid) => G.turn.team === teamOf(G, pid).id;
   /* histórico de jogadas (para a coluna de miniaturas na mesa): quem, qual carta, em quê */
-  function play(G, rec) { (G.plays || (G.plays = [])).push({ n: G.turn.n, ...rec }); if (G.plays.length > 300) G.plays.shift(); }
+  function play(G, rec) { const r = { n: G.turn.n, ...rec }; (G.plays || (G.plays = [])).push(r); if (G.plays.length > 300) G.plays.shift(); return r; }
   MTG.play = play;
   function log(G, txt, who) { G.log.push({ n: G.turn.n, s: G.turn.step, t: txt, who: who || null }); if (G.log.length > 600) G.log.shift(); }
   MTG.nm = nm;
@@ -382,6 +382,8 @@
     }
     G.ver = (G.ver || 0) + 1;
     if (to === 'hand' && from === 'lib') { /* comprar é tratado em draw */ }
+    // resultado da jogada que está resolvendo (aparece no histórico: "Vidente → exilou X")
+    if (G.curPlay && c.id !== G.curPlay.src && from !== to && to !== 'stack' && !(from === 'lib' && (to === 'hand' || to === 'lib'))) { const h = G.curPlay.hit || (G.curPlay.hit = []); if (h.length < 8) h.push({ c: c.id, from: from || 'nova', to, fd: !!opt.fd }); }
     emit(G, { type: 'zone', card: c.id, from, to, lki, ctl: prevCtl, cause: opt.cause || null });
     return c;
   }
@@ -797,7 +799,7 @@
       const ctx = mkCtx(G, so);
       const ok = yield* chooseTargetsChain(G, ctx, ab, so, true);
       if (!ok) { log(G, `Gatilho de ${nm(src)} sem alvo válido`); continue; }
-      G.stack.push(so); log(G, `Gatilho: ${nm(src)}`, tr.ctl); play(G, { k: 'trig', who: tr.ctl, src: src.id, tg: so.targets.slice(), text: so.text });
+      G.stack.push(so); log(G, `Gatilho: ${nm(src)}`, tr.ctl); so.play = play(G, { k: 'trig', who: tr.ctl, src: src.id, tg: so.targets.slice(), text: so.text });
       for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
     }
   }
@@ -816,7 +818,7 @@
     if (tr.kw === 'Prowess') so.text = 'Destreza: +1/+1 até o fim do turno';
     if (tr.kw === 'Ward') so.text = `Resguardo ${tr.cost}: anula a menos que pague`;
     if (tr.kw === 'Ingest') so.text = 'Ingerir: o jogador exila a carta do topo do grimório';
-    G.stack.push(so); log(G, `Gatilho: ${nm(src)} (${so.text})`, tr.ctl); play(G, { k: 'trig', who: tr.ctl, src: src.id, tg: (so.targets || []).slice(), text: so.text });
+    G.stack.push(so); log(G, `Gatilho: ${nm(src)} (${so.text})`, tr.ctl); so.play = play(G, { k: 'trig', who: tr.ctl, src: src.id, tg: (so.targets || []).slice(), text: so.text });
   }
 
   /* ---------- perguntas utilitárias ---------- */
@@ -1206,6 +1208,8 @@
     const min = p.TargetMin != null ? num(G, p.TargetMin, ctx) : 1, max = p.TargetMax != null ? num(G, p.TargetMax, ctx) : Math.max(1, min);
     if (cands.length < min) return false;
     if (!cands.length && min === 0) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = []; return true; }
+    // escolha óbvia (ex.: "oponente alvo" no X1): escolhe sozinho
+    if (min >= 1 && cands.length === min && cands.every(t => t.p)) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = cands.slice(); so.targets.push(...cands); return true; }
     const a = yield ask(ctx.you, { kind: 'targets', text: p.TgtPrompt || `Escolha ${max > 1 ? 'até ' + max + ' alvos' : 'o alvo'}: ${describeAb(G, ab, ctx)}`, cands, min, max, src: ctx.src && ctx.src.id, cancel: !optional });
     if (a && a.t === 'cancel') throw cancel('Jogada cancelada');
     const picked = ((a && a.tg) || []).filter(t => cands.some(c => sameT(c, t)));
@@ -1358,7 +1362,7 @@
     so.sac = ctx.sac; so.disc = ctx.disc; so.revealed = ctx.revealed;
     G.stack.push(so); G.ver++;
     G.flags.castCount[pid] = (G.flags.castCount[pid] || 0) + 1;
-    play(G, { k: 'cast', who: pid, src: c.id, tg: so.targets.slice(), x });
+    so.play = play(G, { k: 'cast', who: pid, src: c.id, tg: so.targets.slice(), x });
     log(G, `${P(G, pid).name} conjurou ${nm(c)}${x ? ` (X=${x})` : ''}${how.how !== 'normal' ? ` [${({ evoke: 'evocar', flashback: 'recapitular', warp: 'dobra', adventure: 'aventura', alt: 'custo alternativo', free: 'sem pagar o custo', mayplay: 'do exílio' })[how.how] || how.how}]` : ''}`, pid);
     if (!coverOk(G, c)) noteUnsupportedFromCoverage(G, c);
     emit(G, { type: 'cast', card: c.id, pid, so });
@@ -1419,7 +1423,7 @@
     if (a.p.Planeswalker) P(G, pid).pwUsed[c.id] = true;
     c.used = c.used || {}; c.used[a.raw] = (c.used[a.raw] || 0) + 1;
     G.stack.push(so); G.ver++;
-    log(G, `${P(G, pid).name} ativou ${nm(c)}: ${a.p.SpellDescription || a.api}`, pid); play(G, { k: 'act', who: pid, src: c.id, tg: so.targets.slice(), text: a.p.SpellDescription || '' });
+    log(G, `${P(G, pid).name} ativou ${nm(c)}: ${a.p.SpellDescription || a.api}`, pid); so.play = play(G, { k: 'act', who: pid, src: c.id, tg: so.targets.slice(), text: a.p.SpellDescription || '' });
     for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
     return true;
   }
@@ -1436,6 +1440,10 @@
     return true;
   }
   function* resolveTop(G) {
+    const top = G.stack[G.stack.length - 1]; const prev = G.curPlay; G.curPlay = (top && top.play) || null;
+    try { yield* resolveTop2(G); } finally { G.curPlay = prev; }
+  }
+  function* resolveTop2(G) {
     const so = G.stack.pop(); if (!so) return;
     G.ver++;
     const src = card(G, so.card || so.src);
