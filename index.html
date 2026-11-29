@@ -4374,7 +4374,9 @@ function jgBoard(G, pid, me) {
   };
   const free = others.filter(c => !isAttached(c));
   const landsFree = lands.filter(c => !isAttached(c));
-  return `<div class="gboard${pid === me ? " mine" : ""}"><div class="grow">${free.map(unit).join("") || `<span class="gempty">Sem criaturas ou outras permanentes</span>`}</div><div class="grow lands">${landsFree.map(unit).join("")}</div></div>`;
+  const rowC = `<div class="grow">${free.map(unit).join("") || `<span class="gempty">Sem criaturas ou outras permanentes</span>`}</div>`, rowL = `<div class="grow lands">${landsFree.map(unit).join("")}</div>`;
+  const far = MTG.teamOf(G, pid) !== MTG.teamOf(G, me);   // lado de cima: terrenos atrás, criaturas na frente (perto do centro)
+  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}">${far ? rowL + rowC : rowC + rowL}</div>`;
 }
 /* pilhas de grimório, cemitério e exílio (o topo aparece) */
 function jgPiles(G, p, me) {
