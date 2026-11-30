@@ -1220,6 +1220,31 @@ body.gfull .toast { z-index: 9500; }
 .ghist.empty { background: transparent; border: 0; }
 .gempty { display: none; }
 body.gfull #tendrils { display: none; }
+/* passar: botão grande no canto, como o "End" do Arena; nada de caixa de texto */
+.gact { position: absolute; right: 0; bottom: 18px; z-index: 12; display: grid; justify-items: end; gap: 7px; pointer-events: none; }
+.gact > * { pointer-events: auto; }
+.gpassbig { min-width: 150px; padding: 11px 26px; border-radius: 999px; border: 0; cursor: pointer; font: 800 16px/1 system-ui, sans-serif; letter-spacing: .02em; color: #fff;
+  background: linear-gradient(180deg, #ff8a3d, #e5501c); box-shadow: 0 0 0 2px rgba(255,255,255,.18) inset, 0 6px 18px rgba(229,80,28,.45), 0 0 22px rgba(255,138,61,.35); transition: transform .12s, filter .12s; }
+.gpassbig:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.gpassbig:active { transform: translateY(1px); }
+.gact.res .gpassbig { background: linear-gradient(180deg, #4aa3ff, #1f6fd1); box-shadow: 0 0 0 2px rgba(255,255,255,.2) inset, 0 6px 18px rgba(31,111,209,.45), 0 0 22px rgba(74,163,255,.35); }
+/* fora da sua vez: apaga só se ficar assim um instante (as trocas rápidas de prioridade não piscam) */
+.gact.off .gpassbig { cursor: default; animation: gactdim .25s .55s forwards; }
+.gact.off .gpassbig:hover { transform: none; filter: none; }
+@keyframes gactdim { to { filter: grayscale(1) brightness(.55); box-shadow: 0 0 0 1px rgba(255,255,255,.1) inset; } }
+.gactst { max-width: 280px; padding: 5px 10px; border-radius: 8px; background: rgba(8,6,12,.78); font-size: 12px; color: #e8e2ea; text-align: right; }
+.gactrow { display: flex; gap: 8px; align-items: center; }
+.gactsm { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(8,6,12,.7); color: #ece4ee; font: 600 11.5px system-ui, sans-serif; cursor: pointer; }
+.gactsm:hover { border-color: rgba(255,255,255,.45); }
+.gactsm.on { border-color: #ffb35c; color: #ffcf96; }
+.gswitch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 999px; background: rgba(8,6,12,.7); border: 1px solid rgba(255,255,255,.18); font: 600 11.5px system-ui, sans-serif; color: #ece4ee; cursor: pointer; user-select: none; }
+.gswitch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.gswitch i { position: relative; width: 26px; height: 15px; border-radius: 999px; background: rgba(255,255,255,.2); transition: background .15s; }
+.gswitch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.gswitch input:checked + i { background: #ff8a3d; }
+.gswitch input:checked + i::after { transform: translateX(11px); }
+body.lite .gact.off .gpassbig { animation: none; filter: grayscale(1) brightness(.55); }
+.gplayer .gpst { display: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=a8b4fcd44c"></script>
@@ -4512,7 +4537,7 @@ function jgShouldAutoPass(G, me) {
 function jgAuto() {
   clearTimeout(JG.autoT);
   const G = JG.G, me = jgMe(); if (!G || !G.pending || G.pending.who !== me || G.over) return;
-  if (G.pending.kind === "priority" && jgShouldAutoPass(G, me)) JG.autoT = setTimeout(() => { if (JG.G === G && G.pending && G.pending.kind === "priority" && G.pending.who === me) jgSend({ t: "pass" }); }, 220);
+  if (G.pending.kind === "priority" && jgShouldAutoPass(G, me)) { const L = MTG.legal(G, me); const idle = !(L.lands.length + L.casts.length + L.acts.length); JG.autoT = setTimeout(() => { if (JG.G === G && G.pending && G.pending.kind === "priority" && G.pending.who === me) jgSend({ t: "pass" }); }, idle ? 40 : 160); }
 }
 
 /* ---------- desenho ---------- */
@@ -4651,14 +4676,28 @@ function jgOppHand(G, p, me) {
   const n = p.hand.length; const rev = G.revealed && G.revealed[p.id];
   return `<div class="gohand${G.pending && G.pending.who === p.id && !G.over ? " vez" : ""}" data-zone="${esc(p.id)}|hand" title="Mão de ${esc(p.name)}: ${n} carta(s)" style="--n:${n}">${p.hand.map((id, i) => rev ? jgCardHtml(G, MTG.card(G, id), { attrs: `style="--k:${i - (n - 1) / 2}"` }) : `<div class="gc back" style="--k:${i - (n - 1) / 2}"></div>`).join("")}<b>${n}</b></div>`;
 }
+/* botões de passar no canto da mesa (estilo Arena): sem caixa de texto; quando não é a sua vez ficam apagados */
+function jgActHtml(G, me, on) {
+  const top = G.stack[G.stack.length - 1];
+  const label = !on ? "Passar" : top ? "Resolver" : MTG.isActive(G, me) && ["main2", "end"].includes(G.turn.step) ? "Passar o turno" : "Passar";
+  const last = JG.eff[JG.eff.length - 1];
+  return `<div class="gact ${on ? "on" : "off"}${top && on ? " res" : ""}">
+    ${on && top ? `<div class="gactst">Na pilha: <b>${esc(jgStackName(G, top))}</b></div>` : ""}
+    <button class="gpassbig" ${on ? `data-jg="pass"` : "tabindex=-1"} title="${on ? "Passar a prioridade" : "Aguardando o oponente"}">${esc(label)}</button>
+    <div class="gactrow"><button class="gactsm${JG.untilTurn ? " on" : ""}" data-jg="untilturn" title="Passa tudo até a sua próxima fase principal">${JG.untilTurn ? "⏩ Passando…" : "⏭ Até meu turno"}</button>
+    <label class="gswitch" title="Nunca passar sozinho: para em todas as fases"><input type="checkbox" data-jg="hold" ${JG.hold ? "checked" : ""}><i></i>Parar sempre</label></div>
+    ${on && last && last.pid === me ? `<button class="gactsm undo" data-jg="undo">↶ Desfazer jogada</button>` : ""}
+  </div>`;
+}
 function jgPrompt(G, me) {
   if (G.over) return `<div class="gprompt over"><span>🏁 Partida encerrada — a mesa está só para consulta.</span><button class="btn act-ok" data-jg="showover">Ver resultado</button><button class="btn" data-jg="rematch">${JG.game && JG.game.next ? "Entrar na revanche" : "Revanche"}</button><button class="btn" data-jg="leave">Sair da mesa</button></div>`;
   const q = G.pending; if (!q) return `<div class="gprompt">Carregando…</div>`;
-  if (q.who !== me) return `<div class="gprompt wait">Aguardando <b>${esc(MTG.P(G, q.who).name)}</b> ${esc(jgKindPt(q.kind))}…</div>`;
+  if (q.who !== me) return jgActHtml(G, me, false);
   const sel = jgSelFor(G);
   const btn = (act, label, cls, dis) => `<button class="btn ${cls || ""}" data-jg="${act}" ${dis ? "disabled" : ""}>${label}</button>`;
   switch (q.kind) {
-    case "priority": {
+    case "priority": return jgActHtml(G, me, true);
+    case "priority_old": {
       const top = G.stack[G.stack.length - 1];
       const txt = top ? `Na pilha: <b>${esc(jgStackName(G, top))}</b>. Responda ou passe.` : `${MTG.isActive(G, me) ? "Seu turno" : "Turno do oponente"} — ${esc(MTG.STEP_PT[G.turn.step] || G.turn.step)}. Jogue algo ou passe.`;
       const last = JG.eff[JG.eff.length - 1];
