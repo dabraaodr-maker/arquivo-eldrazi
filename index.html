@@ -1304,7 +1304,7 @@ body:not(.gfull) .gabandon { left: auto; right: 14px; top: 12px; }
 
 /* ==== 36_adm.css ==== */
 /* páginas e decks só para administradores */
-body:not(.adm) .navpage[data-view="diario"], body:not(.adm) .navpage[data-view="partida"], body:not(.adm) .navpage[data-view="automacao"] { display: none !important; }
+.navpage[data-view="diario"], .navpage[data-view="partida"], body:not(.adm) .navpage[data-view="automacao"] { display: none !important; }
 body:not(.adm) #navMine, body:not(.adm) #navPartner, body:not(.adm) #navFriend, body:not(.adm) #navRef,
 body:not(.adm) .navsec.first, body:not(.adm) .navsec[data-for="navPartner"], body:not(.adm) .navsec[data-for="navFriend"], body:not(.adm) .navsec[data-for="navRef"] { display: none !important; }
 body.nodeckyet .app { grid-template-columns: 250px minmax(0, 1fr) !important; }
@@ -1318,6 +1318,12 @@ body.nodeckyet aside.deck { display: none !important; }
 .impcall { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin: 14px 0; padding: 18px 20px; border-radius: 14px; background: rgba(255,211,110,.07); border: 1px dashed rgba(255,211,110,.45); }
 .impcall h3 { margin: 0 0 6px; font-size: 17px; } .impcall p { margin: 0; line-height: 1.5; opacity: .9; }
 #impDlg .mtga { margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; background: rgba(255,211,110,.08); border: 1px solid rgba(255,211,110,.3); font-size: 13px; line-height: 1.45; }
+.admtag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font: 800 10px/1.6 system-ui, sans-serif; letter-spacing: .08em; color: #1c0f05; background: linear-gradient(180deg, #ffd36e, #e8a84a); box-shadow: 0 0 10px rgba(255,211,110,.45); vertical-align: middle; }
+
+/* ==== 37_pend.css ==== */
+.pendbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,211,110,.07); border: 1px solid rgba(255,211,110,.3); }
+.pendpage .gauto td small { display: block; opacity: .6; font-size: 11px; }
+.pendok { padding: 14px; border-radius: 12px; background: rgba(79,208,138,.1); border: 1px solid rgba(79,208,138,.35); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=410c09e9b4"></script>
@@ -5822,20 +5828,22 @@ setInterval(abandonSync, 1500);
 /* ---- 36. Perfis: administradores veem tudo; os outros usuários veem um site limpo, só com os próprios decks ---- */
 var ADMINS = ["egod"];   // nomes de usuário (sem diferença de maiúscula) com a tag de administrador
 function isAdm() { return !!(BK.user && (ADMINS.includes(fold(BK.user.name)) || window.__eldTestAdm === true)); }
-const ADM_PAGES = ["diario", "partida", "automacao"];
+const ADM_PAGES = ["automacao"];          // só administradores
+const OFF_PAGES = ["diario", "partida"];  // fora do menu por enquanto (para todos)
 function admSync() {
   const adm = isAdm();
   document.body.classList.toggle("adm", adm);
   // títulos das seções do menu de decks
   document.querySelectorAll("nav.nav .navsec").forEach(h => { const nx = h.nextElementSibling; if (nx && nx.id) h.dataset.for = nx.id; });
   const hs = document.querySelector('nav.nav .navsec[data-for="navSaved"]'); if (hs) hs.textContent = adm ? "Salvos neste navegador" : "Seus decks";
-  if (!adm && ADM_PAGES.includes(VIEW)) setView("deck");
+  if ((!adm && ADM_PAGES.includes(VIEW)) || OFF_PAGES.includes(VIEW)) setView("deck");
+  const an = document.querySelector("#accBox .accname"); if (an && adm && !an.querySelector(".admtag")) an.insertAdjacentHTML("beforeend", ` <span class="admtag" title="Perfil de administrador: vê a página de Automação e todos os decks">ADM</span>`);
   if (!adm && deck && deck.preset) { const mine = saved.filter(d => !d.owner || (BK.user && d.owner === BK.user.uid)); if (mine.length) loadDeck(mine[0].id); else if (VIEW === "deck") renderDeckView(); }
   else if (VIEW === "deck") renderDeckView();
 }
 { const _ra = renderAcc; renderAcc = function () { const r = _ra.apply(this, arguments); setTimeout(admSync, 0); return r; }; }
 HOOKS.init.push(() => setTimeout(admSync, 0));
-HOOKS.view.push(v => { if (!isAdm() && ADM_PAGES.includes(v)) setTimeout(() => setView("deck"), 0); });
+HOOKS.view.push(v => { if ((!isAdm() && ADM_PAGES.includes(v)) || OFF_PAGES.includes(v)) setTimeout(() => setView("deck"), 0); });
 /* visão do deck: tela de boas-vindas para quem ainda não tem deck; deck novo já mostra o importar */
 const MTGA_HINT = `Na <b>Liga Magic</b>, abra o seu deck, clique em <b>Exportar</b> e escolha o formato <b>Magic Arena (MTGA)</b>. Copie a lista e cole aqui.`;
 HOOKS.deckView.push(() => {
@@ -5889,6 +5897,81 @@ function userDecksSeed() {
   if (added) { try { renderDeckSel(); } catch (e) {} admSync(); toast(`${added} deck(s) seus voltaram para a sua conta`); }
 }
 { const _cs2 = cloudSync; cloudSync = async function () { const r = await _cs2.apply(this, arguments); userDecksSeed(); return r; }; }
+
+/* ==== 37_pend.js ==== */
+/* ---- 37. Cartas pendentes de automação: todo deck que entra no site manda as cartas que ainda não jogam sozinhas para a lista do administrador ---- */
+const PEND_SENT = new Set();
+async function pendReport(names, deckName) {
+  if (!BK.user || !names || !names.length) return;
+  try { await jgDefs(names); } catch (e) {}
+  const bad = [...new Set(names)].filter(n => { const d = MTG.DEFS[n]; return !d || MTG.coverage(d).status !== "auto"; });
+  for (const n of bad) {
+    const k = n + "|" + (deckName || ""); if (PEND_SENT.has(k)) continue; PEND_SENT.add(k);
+    const cv = MTG.DEFS[n] ? MTG.coverage(MTG.DEFS[n]) : { missing: ["carta fora da base do simulador"] };
+    const id = slugUser(n).replace(/\./g, "-") || "carta";
+    bkTx(`automation/${id}`, cur => {
+      const d = cur || { name: n, missing: [], seen: 0, decks: [], users: [], first: Date.now() };
+      d.name = n; d.missing = [...new Set([...(d.missing || []), ...cv.missing])].slice(0, 12);
+      d.decks = [...new Set([...(d.decks || []), deckName || "deck sem nome"])].slice(-12);
+      d.users = [...new Set([...(d.users || []), BK.user.name])].slice(-12);
+      d.seen = (d.seen || 0) + 1; d.last = Date.now(); d.by = BK.user.name;
+      return { data: d, meta: {} };
+    }).catch(() => {});
+  }
+  return bad;
+}
+const deckNames = d => [...((d && d.main) || []), ...((d && d.side) || [])].map(e => Array.isArray(e) ? e[1] : e);
+// ao importar uma lista (Liga Magic / MTGA) e sempre que um deck é salvo
+{ const _imp = importListFull; importListFull = async function (txt) { const r = await _imp.apply(this, arguments); try { pendReport([...r.main.keys(), ...r.side.keys()], "Deck importado"); } catch (e) {} return r; }; }
+HOOKS.persist.push(rec => { clearTimeout(pendReport.t); pendReport.t = setTimeout(() => pendReport(deckNames(rec), rec.name), 1500); });
+// quando o deck é barrado ao tentar jogar
+{ const _ab = autoBlockShow; autoBlockShow = function (groups) { try { groups.forEach(g => pendReport(g.cards, g.deck)); } catch (e) {} return _ab.apply(this, arguments); }; }
+// na entrada: decks salvos do usuário
+{ const _cs3 = cloudSync; cloudSync = async function () { const r = await _cs3.apply(this, arguments); try { saved.filter(d => !d.owner || (BK.user && d.owner === BK.user.uid)).forEach(d => pendReport(deckNames(d), d.name)); } catch (e) {} return r; }; }
+
+/* página de Automação (só administradores) */
+let PEND = null, PEND_UNSUB = null;
+async function pendScan() {
+  const decks = [...PRESETS, ...saved];
+  const names = [...new Set(decks.flatMap(deckNames))];
+  await jgDefs(names);
+  const local = names.filter(n => !MTG.DEFS[n] || MTG.coverage(MTG.DEFS[n]).status !== "auto")
+    .map(n => ({ n, missing: MTG.DEFS[n] ? MTG.coverage(MTG.DEFS[n]).missing : ["carta fora da base"], decks: decks.filter(d => deckNames(d).includes(n)).map(d => d.name), users: [] }));
+  PEND = { local, cloud: (PEND && PEND.cloud) || [], total: names.length };
+  if (!PEND_UNSUB && BK.user) PEND_UNSUB = bkWatchColl("automation", async list => {
+    const rows = list.map(r => r.data).filter(x => x && x.name);
+    try { await jgDefs(rows.map(x => x.name)); } catch (e) {}
+    PEND.cloud = rows; if (VIEW === "automacao") renderPage();
+  });
+  if (VIEW === "automacao") renderPage();
+}
+function pendRows() {
+  const map = new Map();
+  const add = (n, missing, decks, users, last) => { const r = map.get(n) || { n, missing: new Set(), decks: new Set(), users: new Set(), last: 0 }; missing.forEach(x => r.missing.add(x)); decks.forEach(x => r.decks.add(x)); (users || []).forEach(x => r.users.add(x)); r.last = Math.max(r.last, last || 0); map.set(n, r); };
+  (PEND.local || []).forEach(r => add(r.n, r.missing, r.decks, [], 0));
+  (PEND.cloud || []).forEach(c => {
+    const d = MTG.DEFS[c.name]; if (d && MTG.coverage(d).status === "auto") return;   // já automatizada: sai da lista
+    add(c.name, d ? MTG.coverage(d).missing : (c.missing || []), c.decks || ["(partida)"], c.users || (c.by ? [c.by] : []), c.last);
+  });
+  return [...map.values()].sort((a, b) => b.last - a.last || a.n.localeCompare(b.n));
+}
+function pendHtml() {
+  if (!isAdm()) return `<div class="g-panel"><p>Esta página é só para administradores.</p></div>`;
+  if (!PEND) { pendScan().catch(e => { PEND = { local: [], cloud: [], total: 0, err: String(e) }; renderPage(); }); return `<div class="g-panel"><p>Analisando as cartas…</p></div>`; }
+  const rows = pendRows();
+  const ptn = n => (MTG.DEFS[n] && MTG.DEFS[n].pt) || (typeof ptName === "function" ? ptName(n) : n);
+  const req = rows.length ? `Automatizar no simulador do Arquivo Eldrazi as cartas que ainda não jogam sozinhas:\n` + rows.map(r => `- ${r.n}: ${[...r.missing].join("; ")}${r.decks.size ? ` (decks: ${[...r.decks].join(", ")})` : ""}`).join("\n") : "";
+  const when = t => t ? new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+  return `<div class="g-panel pendpage"><h2>Automação pendente <span class="admtag">ADM</span></h2>
+    <p>Cartas que o simulador ainda não faz sozinho. Um deck com qualquer uma delas não consegue começar partida (o jogador vê "Atualizaremos em Breve"). Entram aqui as cartas dos decks do site e de qualquer deck que um usuário importar da Liga Magic ou salvar.</p>
+    ${rows.length ? `<div class="pendbar"><b>${rows.length} carta(s) pendente(s)</b><button class="btn primary" data-copyauto="1">Copiar pedido para o Claude</button></div>
+    <table class="gauto"><thead><tr><th>Carta</th><th>O que falta</th><th>Decks</th><th>Quem adicionou</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${esc(ptn(r.n))}</b>${ptn(r.n) !== r.n ? `<small>${esc(r.n)}</small>` : ""}</td><td>${[...r.missing].map(esc).join("<br>")}</td><td>${[...r.decks].map(esc).join(", ")}</td><td>${[...r.users].map(esc).join(", ") || "—"}${r.last ? `<small>${when(r.last)}</small>` : ""}</td></tr>`).join("")}
+    </tbody></table><textarea id="autoReq" class="gautoreq" readonly>${esc(req)}</textarea>`
+    : `<p class="pendok">✓ Nenhuma carta pendente: todas as cartas dos decks jogam sozinhas.</p>`}
+    <p class="gmhint">${PEND.total} cartas diferentes nos decks do site e nos seus decks salvos.</p></div>`;
+}
+PAGES.automacao = { label: "Automação", render: () => pendHtml() };
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
