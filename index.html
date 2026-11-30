@@ -1285,6 +1285,7 @@ body.lite .gplayer.cand { animation: none; }
 .gohrow .gpilesx .gpile { width: 54px; }
 .gordn.bot { background: rgba(0,0,0,.7); color: #bbb; font-size: 11px; }
 .gordn.bot { width: auto; padding: 0 8px; border-radius: 999px; height: 22px; top: -6px; }
+.gphase .gctl { color: #ffb35c !important; font-weight: 700; }
 
 /* ==== 35_auto.css ==== */
 .autoblock { position: fixed; inset: 0; z-index: 9200; display: none; place-items: center; background: rgba(0,0,0,.65); padding: 20px; }
@@ -1326,13 +1327,13 @@ body.nodeckyet aside.deck { display: none !important; }
 .pendok { padding: 14px; border-radius: 12px; background: rgba(79,208,138,.1); border: 1px solid rgba(79,208,138,.35); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=410c09e9b4"></script>
-<script src="game/forge.js?v=410c09e9b4"></script>
-<script src="game/tokens_pt.js?v=410c09e9b4"></script>
-<script src="game/engine.js?v=410c09e9b4"></script>
-<script src="game/effects.js?v=410c09e9b4"></script>
-<script src="game/ai.js?v=410c09e9b4"></script>
-<meta name="eldrazi-ver" content="410c09e9b4">
+<script src="config.js?v=bb63565ee5"></script>
+<script src="game/forge.js?v=bb63565ee5"></script>
+<script src="game/tokens_pt.js?v=bb63565ee5"></script>
+<script src="game/engine.js?v=bb63565ee5"></script>
+<script src="game/effects.js?v=bb63565ee5"></script>
+<script src="game/ai.js?v=bb63565ee5"></script>
+<meta name="eldrazi-ver" content="bb63565ee5">
 </head>
 <body>
 <div class="app">
@@ -4361,7 +4362,10 @@ HOOKS.init.push(() => {
 /* ==== 30_jogo.js ==== */
 /* ---- 30. Jogo online: salas, mesa, sincronização das jogadas e alerta de automação ---- */
 const JG = { gid: null, game: null, acts: [], G: null, eff: [], unsubGame: null, unsubActs: null, unsubRooms: null, rooms: [], sel: null, selSeq: -1, hold: false, untilTurn: false, sentFor: null, err: "", loading: false, menu: null, zone: null, zoom: null, defsReady: false, autoT: 0 };
-const jgMe = () => BK.user && BK.user.uid;
+const jgUid = () => BK.user && BK.user.uid;
+/* "eu" na mesa: normalmente a sua conta; enquanto você controla o turno de outro jogador (Emrakul), você joga como ele */
+function jgMe() { const u = jgUid(); const G = JG && JG.G; const c = G && G.ctlNow; return c && c.by === u && !G.over && G.pending && G.pending.who === c.p ? c.p : u; }
+function jgCtlBlocked() { const u = jgUid(); const G = JG && JG.G; const c = G && G.ctlNow; return !!(c && c.p === u && c.by !== u && !G.over && G.pending && G.pending.who === u); }
 const jgVer = () => { const m = document.querySelector('meta[name="eldrazi-ver"]'); return m ? m.content : ""; };
 /* aviso quando alguém da sala está com o site desatualizado (motor diferente = partida desencontra) */
 function jgVerWarn(g) {
@@ -4580,11 +4584,12 @@ async function jgSend(a) {
   if (!JG.gid || !jgMe()) return;
   const G = JG.G;
   if (G && G.over) return;   // partida encerrada: a mesa fica só para olhar
+  if (jgCtlBlocked() && a.t !== "concede") { toast("Este turno está sendo controlado pelo adversário (Emrakul)"); return; }
   if (a.t !== "m" && a.t !== "undo" && a.t !== "concede") { if (!G.pending || G.pending.who !== jgMe()) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
   for (let tries = 0; tries < 5; tries++) {
     const seq = JG.acts.length;
     let ok = false;
-    try { ok = await bkCreate(`games/${JG.gid}/acts/${pad6(seq)}`, { pid: jgMe(), a }, { by: jgMe() }); }
+    try { ok = await bkCreate(`games/${JG.gid}/acts/${pad6(seq)}`, { pid: a.t === "concede" ? jgUid() : jgMe(), a }, { by: jgUid() }); }
     catch (e) { toast("Jogada não enviada: " + bkErr(e)); JG.sentFor = null; return; }
     if (ok) return;
     await new Promise(r => setTimeout(r, 250 + tries * 200));
@@ -4717,7 +4722,7 @@ function jgPlayerBox(G, p, me, extra) {
     ${(typeof jgCrestSvg === "function" && jgCrestSvg(seat)) || `<div class="gpav">${esc((p.name || "?").slice(0, 1).toUpperCase())}</div>`}
     <div class="gpn">${esc(p.name)}${p.id === me ? ` <small>você</small>` : ""}</div>
     ${deckName ? `<div class="gpdeck" title="Deck">${esc(deckName)}</div>` : ""}
-    <div class="gpl" title="Vida${G.mode === "2hg" ? " do time" : ""}"><span class="gph">❤</span>${t.life}${t.poison ? `<small class="gpois" title="Veneno">☠ ${t.poison}</small>` : ""}</div>
+    <div class="gpl" title="Vida${G.mode === "2hg" ? " do time" : ""}"><span class="gph">❤</span>${t.life}${t.poison ? `<small class="gpois" title="Marcadores de veneno (perde com ${G.mode === "2hg" ? 15 : 10})">☠ ${t.poison}/${G.mode === "2hg" ? 15 : 10}</small>` : ""}</div>
     ${status ? `<div class="gpst${waiting ? " now" : ""}">${active && !waiting ? "⏳ " : waiting ? "▶ " : ""}${esc(status === "turno dele" && p.id === me ? "seu turno" : status)}</div>` : ""}
     ${poolTxt ? `<div class="gpz">${poolTxt}</div>` : ""}
     ${p.cmd.some(id => { const e = MTG.card(G, id); return e && e.companion; }) ? `<div class="gcompbox"><small>Companheiro${p.id === me ? " · clique para pôr na mão ({3})" : ""}</small>${p.cmd.map(id => MTG.card(G, id)).filter(e => e && e.companion).map(e => jgCardHtml(G, e, { cls: "gcomp" + (JG._legal && JG._legal.acts.some(a => a.id === e.id) ? " can" : "") })).join("")}</div>` : ""}
@@ -5035,8 +5040,9 @@ const JG_PHASE_ORDER = ["upkeep", "draw", "main1", "begincombat", "attackers", "
 function jgPhaseHtml(G, me) {
   const st = G.turn.step === "firstdamage" ? "damage" : G.turn.step; const mine = MTG.teamOf(G, me) && G.turn.team === MTG.teamOf(G, me).id;
   const who = mine ? "Seu turno" : `Turno de ${esc((G.players.find(p => p.team === G.turn.team) || {}).name || "oponente")}`;
+  const cn = G.ctlNow; const who2 = cn ? (cn.by === jgUid() ? `Você controla ${esc(MTG.P(G, cn.p).name)}` : cn.p === jgUid() ? `${esc(MTG.P(G, cn.by).name)} controla você` : `${esc(MTG.P(G, cn.by).name)} controla ${esc(MTG.P(G, cn.p).name)}`) : "";
   const k = JG_PHASE_ORDER.indexOf(st);
-  return `<div class="gphase ${mine ? "me" : "opp"}" title="Turno ${G.turn.n} — ${esc(JG_PHASE[G.turn.step] || G.turn.step || "")}"><small>Turno ${G.turn.n}</small><b data-st="${esc(st || "")}">${esc(JG_PHASE[G.turn.step] || "—")}</b><em>${who}</em><span class="gphdots">${JG_PHASE_ORDER.map((x, i) => `<i class="${i < k ? "past" : i === k ? "on" : ""}"></i>`).join("")}</span></div>`;
+  return `<div class="gphase ${mine ? "me" : "opp"}" title="Turno ${G.turn.n} — ${esc(JG_PHASE[G.turn.step] || G.turn.step || "")}"><small>Turno ${G.turn.n}</small><b data-st="${esc(st || "")}">${esc(JG_PHASE[G.turn.step] || "—")}</b><em>${who}</em>${who2 ? `<em class="gctl">⚠ ${who2}</em>` : ""}<span class="gphdots">${JG_PHASE_ORDER.map((x, i) => `<i class="${i < k ? "past" : i === k ? "on" : ""}"></i>`).join("")}</span></div>`;
 }
 function jgLobbyHtml() {
   if (!BK.user) return `<div class="g-panel"><h2>Jogar</h2><p>Entre na sua conta para criar ou entrar numa sala.</p><button class="btn primary" id="accIn">Entrar ou criar conta</button></div>`;
@@ -5630,16 +5636,22 @@ function botResume() {
 function botPush(pid, a) { JG.acts.push({ id: pad6(JG.acts.length), by: pid, pid, a }); botSave(); jgSync(); }
 /* o bot pensa um pouco antes de agir (dá para acompanhar a jogada) */
 function botTick() {
-  const G = JG.G; if (!JG.solo || !G || G.over || !G.pending || G.pending.who !== BOT_ID || JG._botT) return;
+  const G = JG.G; if (!JG.solo || !G || G.over || !G.pending || JG._botT) return;
+  const ctl = G.ctlNow; const who = G.pending.who;
+  const botActs = ctl ? (ctl.by === BOT_ID ? who === ctl.p || (who === BOT_ID && ctl.p !== BOT_ID) : who === BOT_ID && ctl.p !== BOT_ID) : who === BOT_ID;
+  if (!botActs) return;
   const q = G.pending; const seq = q.seq;
-  let a; try { a = MTG.aiDecide(G, BOT_ID); } catch (e) { console.warn(e); a = q.kind === "priority" ? { t: "pass", seq } : { t: "ok", seq }; }
+  // bot controlando o seu turno (Emrakul): não faz nada de útil por você
+  const slaved = ctl && ctl.by === BOT_ID && who === ctl.p;
+  let a; try { a = slaved ? (q.kind === "priority" ? { t: "pass", seq } : q.kind === "attackers" ? { decl: {}, seq } : MTG.aiDecide(G, who)) : MTG.aiDecide(G, BOT_ID); } catch (e) { console.warn(e); a = q.kind === "priority" ? { t: "pass", seq } : { t: "ok", seq }; }
   const slow = a && (a.t === "cast" || a.t === "act" || a.t === "land" || q.kind === "attackers" || q.kind === "blockers");
   const delay = document.body.classList.contains("lite") ? 120 : slow ? 750 : q.kind === "priority" ? 260 : 450;
-  JG._botT = setTimeout(() => { JG._botT = null; if (JG.G === G && G.pending && G.pending.seq === seq && G.pending.who === BOT_ID) botPush(BOT_ID, a); else botTick(); }, delay);
+  JG._botT = setTimeout(() => { JG._botT = null; if (JG.G === G && G.pending && G.pending.seq === seq && G.pending.who === who) botPush(who, a); else botTick(); }, delay);
 }
 { const _send = jgSend; jgSend = async function (a) {
   if (!JG.solo) return _send(a);
   const G = JG.G; const me = jgMe(); if (!G || G.over) return;
+  if (jgCtlBlocked() && a.t !== "concede") { toast("Este turno está sendo controlado pelo bot (Emrakul)"); return; }
   if (a.t !== "m" && a.t !== "undo" && a.t !== "concede") { if (!G.pending || G.pending.who !== me) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
   botPush(me, a);
 }; }

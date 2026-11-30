@@ -376,6 +376,41 @@
       const ids = ab.p.RepeatCards ? G.bf.filter(id => MTG.matchCard(G, card(G, id), ab.p.RepeatCards, ctx)) : cards(G, ctx, ab, 'DefinedCards');
       for (const id of ids) { const r0 = ctx.rem; ctx.rem = [id]; yield* MTG.runChain(G, ctx, sub); ctx.rem = r0; }
     },
+    *Poison(G, ctx, ab) {
+      const n = amt(G, ctx, ab.p.Num, 1); if (n <= 0) return;
+      const ps = [...new Set(players(G, ctx, ab))];
+      const teams = [...new Set(ps.map(pid => MTG.teamOf(G, pid)))];
+      teams.forEach(t => { t.poison += n; });
+      if (ps.length) log(G, `${ps.map(pid => P(G, pid).name).join(', ')} recebe(m) ${n} marcador(es) de veneno`);
+      G.ver++;
+    },
+    // proliferar: escolhe sozinho o melhor para quem proliferou (veneno e -1/-1 dos oponentes, marcadores bons nos seus)
+    *Proliferate(G, ctx, ab) {
+      const you = ctx.you, myTeam = MTG.teamOf(G, you); const got = [];
+      G.teams.forEach(t => { if (t !== myTeam && !t.lost && t.poison > 0) { t.poison += 1; got.push(`veneno de ${t.players.map(id => P(G, id).name).join('/')}`); } });
+      const BAD = ['M1M1', 'STUN', 'SHIELD_OPP'];
+      G.bf.map(id => card(G, id)).forEach(c => {
+        const kinds = Object.keys(c.ctr || {}).filter(k => c.ctr[k] > 0); if (!kinds.length) return;
+        const mine = MTG.teamOf(G, c.ctl) === myTeam; let did = false;
+        kinds.forEach(k => { const bad = BAD.includes(k); if ((mine && !bad) || (!mine && bad)) { c.ctr[k]++; did = true; } });
+        if (did) { got.push(nm(c)); MTG.emit(G, { type: 'counters', card: c.id, ctype: kinds[0] }); }
+      });
+      log(G, got.length ? `Proliferou: ${got.join(', ')}` : 'Proliferou (nada para aumentar)');
+      G.ver++;
+    },
+    *TargetOnly() {},
+    // turno extra depois de um turno controlado: já é feito pelo ControlPlayer
+    *DelayedTrigger(G, ctx, ab) { const ex = ab.svars && ab.svars[ab.p.Execute]; if (/AddTurn/.test(ex || '') && ctx._ctlTurn) return; yield* manualStep(G, ctx, ab); },
+    *ControlPlayer(G, ctx, ab) {
+      const ps = players(G, ctx, ab); if (!ps.length) return;
+      ctx._ctlTurn = true;
+      ps.forEach(pid => { (G.ctlNext = G.ctlNext || []).push({ p: pid, by: ctx.you }); log(G, `${P(G, ctx.you).name} vai controlar ${P(G, pid).name} no próximo turno dele (depois ele joga um turno extra)`); });
+    },
+    *Station(G, ctx, ab) {
+      const c = ctx.src; const t = ctx.so && ctx.so.tapped && card(G, ctx.so.tapped[0]); if (!c || c.zone !== 'bf' || !t) return;
+      const n = MTG.ch(G, t).p || 0; if (n > 0) c.ctr.CHARGE = (c.ctr.CHARGE || 0) + n;
+      log(G, `${nm(c)}: estação com ${nm(t)} (+${n} carga, total ${c.ctr.CHARGE || 0})`); G.ver++;
+    },
     *Cleanup(G, ctx, ab) { if (ab.p.ClearRemembered) ctx.rem = []; if (ab.p.ClearImprinted) ctx.imp = []; },
     *AnimateAll(G, ctx, ab) {
       const p = ab.p; const ids = G.bf.filter(id => MTG.matchCard(G, card(G, id), p.ValidCards || 'Permanent', ctx));
@@ -516,7 +551,7 @@
   };
 
   /* ---------- cobertura: o que é automático em cada carta ---------- */
-  const KW_OK = ['Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath'];
+  const KW_OK = ['Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath'];
   const COST_OK = ['PayLife', 'Sac', 'Discard', 'AddCounter', 'SubCounter', 'Exile', 'ExileFromGrave', 'ExileFromHand', 'tapXType', 'Return', 'Reveal'];
   const STATIC_OK = ['Continuous', 'ReduceCost', 'RaiseCost', 'CantBlockBy', 'CantAttack', 'CantBlock', 'CantBeCast', 'CantBeActivated', 'UntapOtherPlayer', 'SetCost', 'AlternativeCost', 'DisableTriggers'];
   const CONT_OK = new Set(['Mode', 'Affected', 'AffectedDefined', 'AddPower', 'AddToughness', 'AddKeyword', 'SetPower', 'SetToughness', 'CharacteristicDefining', 'Description', 'EffectZone', 'AffectedZone', 'Condition', 'Metalcraft', 'CheckSVar', 'SVarCompare', 'IsPresent', 'PresentCompare', 'RemoveAllAbilities', 'AddType', 'Secondary', 'Threshold', 'RemoveType', 'RemoveCardTypes', 'MayPlay', 'MayPlayWithoutManaCost', 'AddAbility', 'MayLookAt', 'AffectedAmount', 'ValidSA', 'Static', 'MayPlayLimit', 'ValidAfterStack']);
@@ -529,7 +564,7 @@
       let cur = ab; let guard = 0;
       while (cur && guard++ < 20) {
         parts++;
-        if (cur.api && !EFFECTS[cur.api] && cur.api !== 'Charm') missing.push(`${label}: efeito ${cur.api}`);
+        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '')))) missing.push(`${label}: efeito ${cur.api}`);
         if (cur.api === 'Charm') String(cur.p.Choices || '').split(',').forEach(k => { const l = def.SVar[k.trim()]; if (l && !seen.has(k)) { seen.add(k); chain(F.parseLine(l), label, seen); } });
         if (cur.api === 'Effect') {
           const bad = Object.keys(cur.p).filter(k => !EFFECT_OK.has(k)); if (bad.length) missing.push(`${label}: efeito especial (${bad.join(', ')})`);
