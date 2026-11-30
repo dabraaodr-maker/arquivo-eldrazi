@@ -891,7 +891,7 @@
       ab.svars = src.def.SVar;
       const so = { id: 's' + (++G.nid), kind: 'trigger', src: src.id, ctl: tr.ctl, ab, trig: trigInfo(G, tr), targets: [], text: tr.t.p.TriggerDescription || '', optional: tr.t.p.OptionalDecider };
       const ctx = mkCtx(G, so);
-      const ok = yield* chooseTargetsChain(G, ctx, ab, so, true);
+      const ok = ab.api === 'Charm' ? yield* chooseTrigModes(G, ctx, ab, so, src) : yield* chooseTargetsChain(G, ctx, ab, so, true);
       if (!ok) { log(G, `Gatilho de ${nm(src)} sem alvo válido`); continue; }
       G.stack.push(so); log(G, `Gatilho: ${nm(src)}`, tr.ctl); so.play = play(G, { k: 'trig', who: tr.ctl, src: src.id, tg: so.targets.slice(), text: so.text });
       for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
@@ -1352,6 +1352,27 @@
       if (cur.api !== 'Charm') { const ok = yield* chooseTargets(G, ctx, cur, so, optional); if (!ok && !(cur.p.TargetMin === '0')) return false; }
       cur = cur.p.SubAbility ? linked(ab, cur.p.SubAbility) : null;
     }
+    return true;
+  }
+  /* modo dá para escolher? (os alvos obrigatórios da cadeia existem) */
+  function modeOk(G, ctx, l) { let cur = l; const seen = new Set(); while (cur && !seen.has(cur.raw)) { seen.add(cur.raw); cur.svars = l.svars; const p = cur.p;
+      if (p.ValidTgts) { const min = p.TargetMin != null ? num(G, p.TargetMin, ctx) : 1; if (min > 0 && !p.UpTo && targetCandidates(G, ctx, cur).length < min) return false; }
+      cur = p.SubAbility ? linked(l, p.SubAbility) : null; }
+    return true; }
+  /* "escolha um" num gatilho (Glissa, a Matadora do Sol etc.): escolhe os modos e os alvos ao pôr na pilha */
+  function* chooseTrigModes(G, ctx, ab, so, src) {
+    const choices = String(ab.p.Choices || '').split(',').map(x => x.trim()).filter(Boolean);
+    const avail = choices.map(k => ({ k, l: linked(ab, k) })).filter(x => x.l && modeOk(G, ctx, x.l));
+    if (!avail.length) return false;
+    const n = Math.min(num(G, ab.p.CharmNum || 1, ctx), avail.length); const minN = ab.p.MinCharmNum != null ? Math.min(n, num(G, ab.p.MinCharmNum, ctx)) : n;
+    let picked = avail.slice(0, n).map(x => x.k);
+    if (avail.length > n || minN < n) {
+      const a = yield ask(so.ctl, { kind: 'modes', text: `${nm(src)}: escolha ${n > 1 ? n + ' opções' : 'uma opção'}`, options: avail.map(x => ({ k: x.k, d: (MTG.abPt ? MTG.abPt(src, x.l) : '') || x.l.p.SpellDescription || x.k })), min: minN, max: n, card: src.id });
+      const v = ((a && a.v) || []).filter(k => avail.some(x => x.k === k)); if (v.length >= minN && v.length <= n) picked = v;
+    }
+    so.modes = picked;
+    for (const k of so.modes) { const l = linked(ab, k); if (l) { const ok = yield* chooseTargetsChain(G, ctx, l, so, true); if (!ok) return false; } }
+    log(G, `${nm(src)}: ${so.modes.map(k => (linked(ab, k).p.SpellDescription || k)).join(' / ')}`, so.ctl);
     return true;
   }
   function linked(ab, name) { const s = ab.svars && ab.svars[name]; if (!s) return null; const l = F.parseLine(s); l.svars = ab.svars; return l; }

@@ -1527,15 +1527,22 @@ body.gblk .gboard.mine .gc.cand:not(.picked):hover { transform: translateY(-8px)
 /* planeswalkers (e batalhas) separados no canto direito da mesa */
 .gboard.hasside .gbpw { display: flex; flex-wrap: wrap; gap: 8px; align-content: center; justify-content: flex-end; }
 .gboard.hasside { grid-template-columns: 172px minmax(0, 1fr) 190px; }
+/* preparação: relógio e quem já confirmou */
+.bsbtimer { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.bsbtimer b { font: 700 18px/1 system-ui, sans-serif; color: #ffd36e; letter-spacing: .03em; }
+.bsbp { padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; }
+.bsbp.ok { background: rgba(79,208,138,.25); box-shadow: 0 0 0 1px rgba(79,208,138,.7) inset; }
+.gfanok.bsbready { background: linear-gradient(180deg, #4fd08a, #23935a); box-shadow: 0 0 0 2px rgba(255,255,255,.25) inset, 0 0 22px rgba(79,208,138,.5), 0 8px 20px rgba(0,0,0,.5); }
+.prepline { font-size: 15px; } .prepline b { color: #ffd36e; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=45a9fd2bb0"></script>
-<script src="game/forge.js?v=45a9fd2bb0"></script>
-<script src="game/tokens_pt.js?v=45a9fd2bb0"></script>
-<script src="game/engine.js?v=45a9fd2bb0"></script>
-<script src="game/effects.js?v=45a9fd2bb0"></script>
-<script src="game/ai.js?v=45a9fd2bb0"></script>
-<meta name="eldrazi-ver" content="45a9fd2bb0">
+<script src="config.js?v=1be4446513"></script>
+<script src="game/forge.js?v=1be4446513"></script>
+<script src="game/tokens_pt.js?v=1be4446513"></script>
+<script src="game/engine.js?v=1be4446513"></script>
+<script src="game/effects.js?v=1be4446513"></script>
+<script src="game/ai.js?v=1be4446513"></script>
+<meta name="eldrazi-ver" content="1be4446513">
 </head>
 <body>
 <div class="app">
@@ -6716,7 +6723,7 @@ function bsbOpenPvp() {
   const el = document.getElementById("botSbDlg"); if (!el) return;
   const go = el.querySelector('[data-bsbact="go"]'); if (go) go.textContent = "Pronto";
   const can = el.querySelector('[data-bsbact="cancel"]'); if (can) can.textContent = "Fechar sem salvar";
-  const sm = el.querySelector(".gfanhead small"); if (sm) sm.textContent = sm.textContent.replace(/ · as trocas valem só para esta partida$/, " · as trocas valem só para esta partida; o anfitrião começa quando todos estiverem prontos");
+  const sm = el.querySelector(".gfanhead small"); if (sm) sm.textContent = sm.textContent.replace(/ · as trocas valem só para esta partida$/, " · as trocas valem só para esta partida · a partida começa quando todos confirmarem ou quando o tempo acabar");
 }; }
 { const _bg = bsbGo; bsbGo = function () {
   if (!BSB.pvp) return _bg();
@@ -6760,6 +6767,109 @@ async function starterSeed() {
   if (added) { try { await ensureCards(STARTER_DECKS.flatMap(id => { const p = PRESETS.find(x => x.id === id); return p ? [...p.main, ...(p.side || [])].map(e => e[1]) : []; })); } catch (e) {} try { renderDeckSel(); } catch (e) {} admSync(); const first = saved.find(d => d.owner === uid); if (first) try { loadDeck(first.id); } catch (e) {} toast("Dois decks prontos foram adicionados à sua conta: é só ir em Jogar"); }
 }
 { const _cs3 = cloudSync; cloudSync = async function () { const r = await _cs3.apply(this, arguments); try { await starterSeed(); } catch (e) { console.warn(e); } return r; }; }
+
+/* ==== 41_preparo.js ==== */
+/* ---- 41. Preparação antes da partida: todos na tela do deck/sideboard ao mesmo tempo, 2 minutos.
+   A partida começa quando todos confirmarem ou quando o tempo acabar (ninguém começa enquanto o outro mexe). ---- */
+const PREP_MS = 120000;
+const prepFull = g => g && g.status === "sala" && g.seats.length >= g.size;
+const prepLeft = g => g && g.prepUntil ? Math.max(0, g.prepUntil - Date.now()) : null;
+const prepFmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const meta = cur => ({ host: cur.host, players: cur.seats.map(x => x.uid) });
+
+/* salvar o deck da partida e marcar pronto (ou desmarcar) numa só gravação */
+async function prepSave(ready, sb) {
+  sb = sb || jgSbCur(); if (!sb || !JG.gid) return;
+  try {
+    await bkTx(`games/${JG.gid}`, cur => { if (!cur || cur.status !== "sala") return null;
+      const seats = cur.seats.map(x => x.uid === jgMe() ? { ...x, ready: !!ready, deck: { ...x.deck, main: sb.main.map(e => e.slice()), side: sb.side.map(e => e.slice()) } } : x);
+      return { data: { ...cur, seats }, meta: meta({ ...cur, seats }) }; });
+  } catch (e) { toast("Não consegui salvar: " + bkErr(e)); }
+}
+/* o anfitrião liga o relógio quando a sala enche (e desliga se alguém sair) */
+async function prepClock(g) {
+  if (!g || g.host !== jgMe() || g.status !== "sala") return;
+  const full = prepFull(g);
+  if (full && !g.prepUntil) await bkTx(`games/${JG.gid}`, cur => cur && cur.status === "sala" && cur.seats.length >= cur.size && !cur.prepUntil ? { data: { ...cur, prepUntil: Date.now() + PREP_MS, seats: cur.seats.map(x => ({ ...x, ready: false })) }, meta: meta(cur) } : null).catch(() => {});
+  if (!full && g.prepUntil) await bkTx(`games/${JG.gid}`, cur => cur && cur.status === "sala" && cur.seats.length < cur.size ? { data: { ...cur, prepUntil: null, seats: cur.seats.map(x => ({ ...x, ready: false })) }, meta: meta(cur) } : null).catch(() => {});
+}
+/* começar: todos prontos, ou o tempo acabou (qualquer jogador da sala pode disparar; a gravação só passa uma vez) */
+async function prepStart() {
+  if (JG._prepStarting) return; JG._prepStarting = true;
+  try { await bkTx(`games/${JG.gid}`, cur => cur && cur.status === "sala" && cur.seats.length >= cur.size ? { data: { ...cur, status: "jogo", started: Date.now() }, meta: meta(cur) } : null); }
+  catch (e) {} finally { setTimeout(() => { JG._prepStarting = false; }, 3000); }
+}
+/* o anfitrião não começa mais na mão: o botão vira o relógio */
+jgStart = async function () { const g = JG.game; if (prepFull(g) && g.seats.every(x => x.ready)) return prepStart(); toast("A partida começa quando todos confirmarem o deck ou quando o tempo acabar"); };
+
+function prepPeopleHtml(g) {
+  return g.seats.map(s => `<span class="bsbp${s.ready ? " ok" : ""}">${s.ready ? "✓" : "…"} ${esc(s.name)}${s.uid === jgMe() ? " (você)" : ""}</span>`).join("");
+}
+/* tela do deck: relógio, quem já confirmou e "pronto" que não fecha a tela */
+{ const _br3 = bsbRender; bsbRender = function () {
+  _br3(); const el = document.getElementById("botSbDlg"); if (!BSB.on || !el) return;
+  const head = el.querySelector(".gfanhead"); if (head && !head.querySelector(".bsbtimer")) head.insertAdjacentHTML("beforeend", `<div class="bsbtimer"><b id="bsbClock"></b><span id="bsbPeople"></span></div>`);
+  const can = el.querySelector('[data-bsbact="cancel"]');
+  if (BSB.pvp) {
+    if (can) { can.textContent = "Sair da sala"; can.dataset.bsbact = "leaveroom"; }
+  } else if (can) can.textContent = "Cancelar";
+  prepTick(true);
+}; }
+/* pronto na sala: salva e marca pronto, mas continua na tela até a partida começar */
+{ const _bg2 = bsbGo; bsbGo = function () {
+  if (!BSB.pvp) return _bg2();
+  const tot = BSB.main.reduce((a, e) => a + e[0], 0); if (tot < 60) return toast("O deck precisa de pelo menos 60 cartas");
+  JG.sb = { main: BSB.main.map(e => e.slice()), side: BSB.side.map(e => e.slice()) }; JG.sbGid = JG.gid;
+  prepSave(true, JG.sb);
+}; }
+document.addEventListener("click", e => {
+  const u = e.target.closest && e.target.closest('[data-bsbact="unready"]'); if (!u) return;
+  e.stopPropagation(); prepSave(false, JG.sb && JG.sbGid === JG.gid ? JG.sb : null);
+}, true);
+/* mexeu numa carta depois de confirmar: volta a "não pronto" */
+{ const _bm = bsbMove; bsbMove = function (name, from, to) { _bm(name, from, to); const g = JG.game; const me = BSB.pvp && g && g.seats.find(x => x.uid === jgMe()); if (me && me.ready) prepSave(false, { main: BSB.main, side: BSB.side }); }; }
+/* a tela da sala não tem mais "fechar": todos ficam nela até começar */
+{ const _lh2 = jgLobbyHtml; jgLobbyHtml = function () {
+  const g = JG.game; let h = _lh2();
+  if (JG.gid && g && g.status === "sala") {
+    prepClock(g);
+    const left = prepLeft(g); const nReady = g.seats.filter(x => x.ready).length;
+    const status = !prepFull(g) ? `Aguardando jogadores (${g.seats.length} de ${g.size}). Quando a sala encher, todos têm 2 minutos para ajustar o deck.` : `Preparação: ${nReady} de ${g.size} prontos · começa em <b class="prepclock">${prepFmt(left || 0)}</b> ou quando todos confirmarem.`;
+    h = h.replace(/<button class="btn primary" data-jg="start"[^>]*>Começar partida<\/button>|<p>Aguardando o anfitrião começar\.<\/p>/, `<p class="prepline">${status}</p>`);
+    if (!BSB.on && g.seats.some(x => x.uid === jgMe()) && prepFull(g)) setTimeout(() => { if (JG.game && JG.game.status === "sala" && !BSB.on) bsbOpenPvp(); }, 0);
+  }
+  return h;
+}; }
+/* relógio: atualiza a contagem, envia o deck de quem não confirmou e começa quando dá */
+function prepTick(onlyDraw) {
+  const clock = document.getElementById("bsbClock"), ppl = document.getElementById("bsbPeople");
+  if (BSB.on && BSB.pvp) {
+    const g = JG.game; if (!g) return;
+    const left = prepLeft(g);
+    if (clock) clock.textContent = prepFull(g) && left != null ? `⏱ ${prepFmt(left)}` : `Aguardando jogadores (${g.seats.length} de ${g.size})`;
+    if (ppl) { const hp = prepPeopleHtml(g); if (ppl.innerHTML !== hp) ppl.innerHTML = hp; }
+    const me0 = g.seats.find(x => x.uid === jgMe()); const go = document.querySelector('#botSbDlg [data-bsbact="go"], #botSbDlg [data-bsbact="unready"]');
+    if (go && me0) { const r = !!me0.ready; if (go.classList.contains("bsbready") !== r) { go.classList.toggle("bsbready", r); go.dataset.bsbact = r ? "unready" : "go"; go.textContent = r ? "Pronto ✓ — esperando os outros" : "Pronto"; go.title = r ? "Clique para voltar a mexer no deck" : ""; } }
+    document.querySelectorAll(".prepclock").forEach(x => x.textContent = prepFmt(left || 0));
+    if (onlyDraw || !prepFull(g)) return;
+    const me = g.seats.find(x => x.uid === jgMe());
+    if (left === 0 && me && !me.ready && !JG._prepAuto) { JG._prepAuto = JG.gid; const ok = BSB.main.reduce((a, e) => a + e[0], 0) >= 60; prepSave(true, ok ? { main: BSB.main, side: BSB.side } : null); }
+    const allReady = !!g.prepUntil && g.seats.every(x => x.ready);
+    const late = left === 0 && Date.now() > g.prepUntil + (g.host === jgMe() ? 3000 : 12000);   // o anfitrião começa 3 s depois do fim; os outros só se ele sumir
+    if (allReady || late) prepStart();
+  } else if (BSB.on) {
+    if (!BSB.until) BSB.until = Date.now() + PREP_MS;
+    const left = Math.max(0, BSB.until - Date.now());
+    if (clock) clock.textContent = `⏱ ${prepFmt(left)} — a partida começa sozinha quando o tempo acabar`;
+    if (ppl) ppl.innerHTML = "";
+    if (!onlyDraw && left === 0) { if (BSB.main.reduce((a, e) => a + e[0], 0) < 60) { BSB.main = BSB.orig.main.map(e => e.slice()); BSB.side = BSB.orig.side.map(e => e.slice()); } bsbGo(); }
+  }
+}
+{ const _bo2 = bsbOpen; bsbOpen = function (mine, bot, rematch) { BSB.until = Date.now() + PREP_MS; JG._prepAuto = null; return _bo2(mine, bot, rematch); }; }
+setInterval(() => { try { if (VIEW === "jogar") { if (BSB.on) prepTick(false); else if (JG.game && JG.game.status === "sala") document.querySelectorAll(".prepclock").forEach(x => x.textContent = prepFmt(prepLeft(JG.game) || 0)); } } catch (e) { console.warn(e); } }, 500);
+/* Esc não fecha a tela na sala (todos ficam nela até começar) */
+document.addEventListener("keydown", e => { if (e.key === "Escape" && BSB.on && BSB.pvp) e.stopImmediatePropagation(); }, true);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-bsbact="leaveroom"]'); if (!b) return; e.stopPropagation(); BSB.on = false; BSB.pvp = false; bsbRender(); jgLeave(); }, true);
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;

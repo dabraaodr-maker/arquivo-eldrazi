@@ -273,7 +273,20 @@
       ids.forEach(id => { const c = card(G, id); c.ctr[t] = (c.ctr[t] || 0) + n; MTG.emit(G, { type: 'counters', card: c.id, ctype: t, n, pid: ctx.you }); });
       if (ids.length) log(G, `${ids.length} permanente(s) recebem ${n} marcador(es) ${t === 'P1P1' ? '+1/+1' : t}`); G.ver++;
     },
-    *RemoveCounter(G, ctx, ab) { const t = ab.p.CounterType || 'P1P1'; const n = amt(G, ctx, ab.p.CounterNum, 1); cards(G, ctx, ab).forEach(id => { const c = card(G, id); c.ctr[t] = Math.max(0, (c.ctr[t] || 0) - n); }); G.ver++; },
+    *RemoveCounter(G, ctx, ab) {
+      const t = ab.p.CounterType || 'P1P1'; const n = amt(G, ctx, ab.p.CounterNum, 1); const upTo = !!ab.p.UpTo;
+      const CN = { LOYALTY: 'lealdade', P1P1: '+1/+1', M1M1: '−1/−1', LORE: 'saga', CHARGE: 'carga', VOID: 'vazio', LEVEL: 'nível', OIL: 'óleo', POISON: 'veneno' };
+      for (const id of cards(G, ctx, ab)) { const c = card(G, id); if (!c) continue;
+        const types = t === 'Any' ? Object.keys(c.ctr).filter(k => c.ctr[k] > 0) : [t];
+        let rem = n;
+        for (const k of types) { const have = c.ctr[k] || 0; if (!have || rem <= 0) continue;
+          let take = Math.min(have, rem);
+          if (upTo || types.length > 1) { const a = yield ask(ctx.you, { kind: 'number', text: `${nm(ctx.src)}: quantos marcadores de ${CN[k] || k} tirar de ${nm(c)}? (até ${take})`, min: 0, max: take, card: c.id }); take = Math.max(0, Math.min(take, +((a && a.v) ?? take))); }
+          c.ctr[k] = have - take; if (!c.ctr[k]) delete c.ctr[k]; rem -= take;
+          if (take) log(G, `${nm(c)} perdeu ${take} marcador(es) de ${CN[k] || k}`); }
+      }
+      G.ver++;
+    },
     *Token(G, ctx, ab) {
       const n = amt(G, ctx, ab.p.TokenAmount, 1);
       const owners = ab.p.TokenOwner ? players(G, ctx, { p: { Defined: ab.p.TokenOwner.replace('TargetedPlayer', 'Targeted') }, raw: ab.raw }) : [ctx.you];
