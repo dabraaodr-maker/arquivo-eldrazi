@@ -69,6 +69,8 @@
       if (scored.length) return { t: 'cast', id: scored[0][1].id, how: scored[0][1].how };
       // 3) habilidades úteis: lealdade de planeswalker, equipar, criar fichas, buscar terreno
       const acts = L.acts.map(x => { const c = C(G, x.id); const ab = (MTG.abilityList(G, c).find(a => a.i === x.i) || {}).a; return { x, c, ab }; }).filter(o => o.ab);
+      const comp = acts.find(o => o.ab.api === 'CompanionHand');   // companheiro: paga {3} quando não há mágica melhor
+      if (comp) { M.failed.add(comp.x.id + '|' + comp.x.i); return { t: 'act', id: comp.x.id, i: comp.x.i }; }
       const pw = acts.filter(o => o.ab.p.Planeswalker);
       if (pw.length) {
         const plus = pw.filter(o => /AddCounter<\d+\/LOYALTY>/.test(o.ab.p.Cost || ''));
