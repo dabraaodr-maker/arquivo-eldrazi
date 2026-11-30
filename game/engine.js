@@ -1739,6 +1739,7 @@
     if (hasKw(G, att, 'Flying') && !hasKw(G, b, 'Flying') && !hasKw(G, b, 'Reach')) return false;
     if (hasKw(G, att, 'Unblockable')) return false;
     if (hasKw(G, att, 'Shadow') && !hasKw(G, b, 'Shadow')) return false;
+    if (hasKw(G, b, 'Shadow') && !hasKw(G, att, 'Shadow')) return false;   // sombra: só bloqueia criaturas com sombra
     if (hasKw(G, att, 'Fear') && !hasType(G, b, 'Artifact') && !colorsOf(G, b).includes('B')) return false;
     if (hasKw(G, att, 'Intimidate') && !hasType(G, b, 'Artifact') && !colorsOf(G, b).some(x => colorsOf(G, att).includes(x))) return false;
     for (const s of staticSources(G)) for (const st of s.def.S) {
