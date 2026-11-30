@@ -202,6 +202,7 @@
     if (prop === 'ManaAbility' || prop === 'nonManaAbility') return true;
     if (prop === 'Self') return !!src && c.id === src.id;
     if (prop === 'Other' || prop === 'StrictlyOther') return !src || c.id !== src.id;
+    if (prop === 'EffectSource') return !!(src && src.host === c.id);
     if (prop === 'YouCtrl') return c.ctl === you;
     if (prop === 'OppCtrl') return opps(G, you).includes(c.ctl);
     if (prop === 'YouDontCtrl') return c.ctl !== you;
@@ -390,7 +391,7 @@
       if (!e.rem) return;
       if (e.exileOn && from === e.exileOn && e.rem.includes(c.id)) { removeFromZone(G, e); e.zone = 'gone'; return; }
       if (e.forget && from === e.forget) e.rem = e.rem.filter(x => x !== c.id);
-      if (e.until === 'host' && e.host === c.id && from === 'bf') { removeFromZone(G, e); e.zone = 'gone'; }
+      if ((e.until === 'host' || e.hostEnd) && e.host === c.id && from === 'bf') { removeFromZone(G, e); e.zone = 'gone'; }
     });
   }
   function moveCard(G, c, to, opt) {
@@ -524,12 +525,22 @@
   function toxicN(G, c) { return kwList(G, c).reduce((a, k) => { const m = /^Toxic:(\d+)/.exec(k); return a + (m ? +m[1] : 0); }, 0); }
   MTG.toxicN = toxicN;
   /* alvo: {p: playerId} ou {c: cardId} */
+  /* efeitos que previnem dano (Gideon, Aliado de Zendikar: "previna todo o dano que seria causado a ele neste turno") */
+  function dmgPrevented(G, tgt, src, combat) {
+    return cmdEffects(G).some(e => (e.def.R || []).some(r => { const p = r.p; if (p.Event !== 'DamageDone' || !p.Prevent) return false;
+      if (p.IsCombat === 'True' && !combat) return false;
+      const ctx = { src: e, you: e.ctl };
+      if (p.ValidTarget && !(tgt.c ? matchCard(G, card(G, tgt.c), p.ValidTarget, ctx) : matchPlayer(G, tgt.p, p.ValidTarget, ctx))) return false;
+      if (p.ValidSource && !(src && matchCard(G, src, p.ValidSource, ctx))) return false;
+      return true; }));
+  }
   function dealDamage(G, src, tgt, n, combat) {
     if (n <= 0 || !tgt) return 0;
     const srcCh = src ? ch(G, src) : null;
     if (tgt.c) {
       const c = card(G, tgt.c); if (!c || c.zone !== 'bf') return 0;
       if (protectedFrom(G, c, src)) { log(G, `${nm(c)} tem proteção: dano prevenido`); return 0; }
+      if (dmgPrevented(G, tgt, src, combat)) { log(G, `Dano em ${nm(c)} prevenido`); return 0; }
       if (isCreature(G, c)) { if (src && (hasKw(G, src, 'Infect') || hasKw(G, src, 'Wither'))) c.ctr.M1M1 = (c.ctr.M1M1 || 0) + n; else c.dmg += n; if (src && hasKw(G, src, 'Deathtouch')) c.dt = true; }
       else if (hasType(G, c, 'Planeswalker')) c.ctr.LOYALTY = Math.max(0, (c.ctr.LOYALTY || 0) - n);
       else if (hasType(G, c, 'Battle')) c.ctr.DEFENSE = Math.max(0, (c.ctr.DEFENSE || 0) - n);
@@ -1226,7 +1237,7 @@
   /* custos não-mana (sacrificar, descartar, vida, marcadores, virar) */
   function* payExtraCosts(G, pid, cost, src, ctx) {
     for (const part of cost.parts) {
-      const n = part.n === 'X' ? (ctx.x || 0) : parseInt(part.n, 10) || 1;
+      const n = part.n === 'X' ? (ctx.x || 0) : (Number.isNaN(parseInt(part.n, 10)) ? 1 : parseInt(part.n, 10));   // "0" é zero (habilidade 0 de planeswalker), não 1
       if (part.k === 'PayLife') { if (teamOf(G, pid).life < n) throw cancel('Vida insuficiente'); loseLife(G, pid, n); }
       else if (part.k === 'Sac') {
         if (/CARDNAME/.test(part.v)) { moveCard(G, src, 'gy', { cause: 'sac' }); ctx.sac = [src.id]; continue; }
@@ -1640,6 +1651,8 @@
     const ctx = mkCtx(G, so);
     const cost = F.parseCost(a.p.Cost);
     if (cost.mana && cost.mana.x) { const ans = yield ask(pid, { kind: 'number', text: `${nm(c)}: escolha X`, min: 0, max: maxPayableX(G, pid, c, cost.mana, { card: c, activated: true, src: c }, false, a), card: c.id, cancel: true }); if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); so.x = ctx.x = Math.max(0, +((ans && ans.v) || 0)); }
+    else { const xc = (cost.parts || []).find(part => part.k === 'SubCounter' && part.n === 'X');   // −X de planeswalker (Ugin, Sorin): escolher X até a lealdade atual
+      if (xc) { const have = c.ctr[xc.v || 'P1P1'] || 0; const ans = yield ask(pid, { kind: 'number', text: `${nm(c)}: escolha X (remove X marcador(es)${xc.v === 'LOYALTY' ? ' de lealdade' : ''})`, min: 0, max: have, card: c.id, loyX: true, abi: String(i), cancel: true }); if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); so.x = ctx.x = Math.max(0, Math.min(have, +((ans && ans.v) || 0))); } }
     if (a.api === 'Charm') {
       const choices = String(a.p.Choices || '').split(','); const n = num(G, a.p.CharmNum || 1, ctx);
       const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha ${n} modo(s)`, options: choices.map(k => ({ k, d: F.parseLine(c.def.SVar[k] || '').p.SpellDescription || k })), min: n, max: n, card: c.id, cancel: true });

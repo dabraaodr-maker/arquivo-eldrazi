@@ -19,6 +19,14 @@
   function lifeOf(G, pid) { return MTG.teamOf(G, pid).life; }
   /* memória curta: jogada que o motor cancelou (sem alvo, sem mana) não é tentada de novo no mesmo passo */
   const MEM = {};
+  /* −X de planeswalker: Sorin (devolver criatura de valor X) e Ugin (exilar permanentes coloridas de valor ≤ X) — nunca zera a lealdade sem motivo */
+  function loyX(G, me, q) {
+    const c = MTG.card(G, q.card); const e = c && MTG.abilityList(G, c).find(x => String(x.i) === String(q.abi)); const p = e ? e.a.p : {}; const top = Math.max(0, q.max - 1);
+    const val = x => (MTG.ch(G, x).p || 0) + (MTG.ch(G, x).t || 0) + (MTG.ch(G, x).mv || 0) + 1;
+    if (/cmcEQX/.test(p.ValidTgts || '')) { let best = 0, bv = -1; for (const id of MTG.P(G, me).gy) { const x = MTG.card(G, id); if (!MTG.hasType(G, x, 'Creature') || (MTG.ch(G, x).mv || 0) > top) continue; if (val(x) > bv) { bv = val(x); best = MTG.ch(G, x).mv || 0; } } return best; }
+    if (/cmcLEX/.test(p.ChangeType || '')) { let best = 0, bs = 0; for (let X = 0; X <= top; X++) { let sc = 0; for (const id of G.bf) { const x = MTG.card(G, id); if ((MTG.ch(G, x).mv || 0) > X || !(MTG.ch(G, x).colors || []).length) continue; sc += (MTG.teamOf(G, x.ctl) === MTG.teamOf(G, me) ? -1.2 : 1) * val(x); } if (sc > bs) { bs = sc; best = X; } } return best; }
+    return Math.min(top, 3);
+  }
   function mem(G, me) { const k = G.cfg.seed + '|' + me; const m = MEM[k] || (MEM[k] = { failed: new Set(), last: null, x: {}, modeTry: {} }); const key = G.turn.n + '|' + G.turn.step; if (m.key !== key) { m.key = key; m.failed = new Set(); } return m; }
   /* ---------- prioridade ---------- */
   function priority(G, me, q) {
@@ -222,7 +230,7 @@
         case 'cards': a = cards(G, me, q); break;
         case 'yesno': if (q.piles) { const val = l => l.reduce((t, id) => t + value(G, C(G, id)), 0); a = { v: val(q.piles[0]) <= val(q.piles[1]) }; break; }
           a = { v: !/sacrificar.*para pagar/i.test(q.text || '') || true }; if (/Pagar .* para não ter/.test(q.text || '')) a = { v: /sem mana/.test(q.text) ? false : true }; break;
-        case 'number': { const M = mem(G, me); const tries = (q.card && M.x[q.card]) || 0; let v = q.max - tries; if (/X/.test(q.text || '') && v > 6) v = 6; a = { v: Math.max(q.min || 0, v) }; break; }
+        case 'number': { if (q.loyX) { a = { v: loyX(G, me, q) }; break; } const M = mem(G, me); const tries = (q.card && M.x[q.card]) || 0; let v = q.max - tries; if (/X/.test(q.text || '') && v > 6) v = 6; a = { v: Math.max(q.min || 0, v) }; break; }
         case 'modes': if (q.generic) { const life = MTG.teamOf(G, me).life; const tag = t => q.options[q.generic.indexOf(t)]; const tokSac = G.bf.some(id => C(G, id).ctl === me && C(G, id).tok && !MTG.hasType(G, C(G, id), 'Land'));
             const o = (tokSac && tag('sac')) || (life > 9 && tag('fallback')) || (MTG.P(G, me).hand.length && tag('discard')) || tag('sac') || tag('fallback') || q.options[0]; a = { v: [o.k] }; break; }
           a = { v: modes(G, me, q) }; break;
