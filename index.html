@@ -1003,6 +1003,133 @@ body.lite .gseat.prio { animation: none; }
 
 .gplayer .gpav { position: absolute; right: 10px; top: 10px; }
 .gpn { padding-right: 40px; }
+
+/* ==== 32_mesa_fx.css ==== */
+
+/* ==== mesa imersiva (gerado por scripts/make_mats.py) ==== */
+.gseat { position: relative; overflow: hidden; isolation: isolate; }
+.gseat > :not(.gmat) { position: relative; z-index: 1; }
+.gmat { position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; overflow: hidden; background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--m1) 28%, transparent), transparent 62%), radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--m2) 16%, transparent), transparent 55%), #0c070b; opacity: .95; }
+.gmat i { position: absolute; inset: 0; display: block; background-repeat: no-repeat; }
+/* Eldrazi Tron: vazio roxo, tentáculos e hédrons */
+.mat-tron { background: radial-gradient(ellipse at 50% 130%, rgba(150,80,255,.40), transparent 60%), radial-gradient(circle at 50% 50%, rgba(80,20,140,.25), transparent 70%), #0b0512; }
+.mat-tron i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 300' %3E%3Cpath d='M10,300 C30,220 0,170 50,120 C90,80 60,40 110,10' fill='none' stroke='%237b3fd1' stroke-width='16' stroke-linecap='round' opacity='0.55'/%3E%3Cpath d='M70,300 C80,240 120,210 110,160 C100,110 150,90 170,50' fill='none' stroke='%239b4fd1' stroke-width='11' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M140,300 C150,260 190,250 200,210 C210,170 250,170 260,140' fill='none' stroke='%23c48bff' stroke-width='7' stroke-linecap='round' opacity='0.35'/%3E%3Ccircle cx='52' cy='122' r='4' fill='%23d9b8ff' opacity='.35'/%3E%3Ccircle cx='108' cy='162' r='3' fill='%23d9b8ff' opacity='.35'/%3E%3Ccircle cx='200' cy='212' r='2.5' fill='%23d9b8ff' opacity='.35'/%3E%3Ccircle cx='30' cy='215' r='3' fill='%23d9b8ff' opacity='.35'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 300' %3E%3Cpath d='M10,300 C30,220 0,170 50,120 C90,80 60,40 110,10' fill='none' stroke='%237b3fd1' stroke-width='16' stroke-linecap='round' opacity='0.55'/%3E%3Cpath d='M70,300 C80,240 120,210 110,160 C100,110 150,90 170,50' fill='none' stroke='%239b4fd1' stroke-width='11' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M140,300 C150,260 190,250 200,210 C210,170 250,170 260,140' fill='none' stroke='%23c48bff' stroke-width='7' stroke-linecap='round' opacity='0.35'/%3E%3Ccircle cx='52' cy='122' r='4' fill='%23d9b8ff' opacity='.35'/%3E%3Ccircle cx='108' cy='162' r='3' fill='%23d9b8ff' opacity='.35'/%3E%3Ccircle cx='200' cy='212' r='2.5' fill='%23d9b8ff' opacity='.35'/%3E%3Ccircle cx='30' cy='215' r='3' fill='%23d9b8ff' opacity='.35'/%3E%3C/svg%3E"); background-size: 200px 220px, 200px 220px; background-position: left -20px bottom -20px, right -20px bottom -20px; transform-origin: 50% 100%; animation: gmSway 9s ease-in-out infinite; }
+.mat-tron i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160' %3E%3Cpath d='M30,16 L40,30 L30,44 L20,30 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M110,56 L120,70 L110,84 L100,70 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M70,116 L80,130 L70,144 L60,130 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M160,6 L170,20 L160,34 L150,20 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M190,106 L200,120 L190,134 L180,120 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 160px; animation: gmDrift 60s linear infinite; }
+.mat-tron i:nth-child(3) { background: radial-gradient(ellipse 30% 18% at 50% 50%, rgba(196,139,255,.18), transparent 70%); animation: gmPulse 5s ease-in-out infinite; }
+/* Rakdos: rachaduras de lava e brasas */
+.mat-rakdos { background: radial-gradient(ellipse at 50% 130%, rgba(255,90,30,.32), transparent 60%), #110504; }
+.mat-rakdos i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' %3E%3Cpolyline points='0,120 60,100 90,130 150,95 200,120 260,90 330,115 400,80' fill='none' stroke='%23ff7a2a' stroke-width='2.5' stroke-linejoin='round' opacity='0.8'/%3E%3Cpolyline points='90,130 100,170 80,210' fill='none' stroke='%23ff7a2a' stroke-width='1.6' stroke-linejoin='round' opacity='0.6'/%3E%3Cpolyline points='260,90 280,40 320,20' fill='none' stroke='%23ff7a2a' stroke-width='1.6' stroke-linejoin='round' opacity='0.6'/%3E%3Cpolyline points='200,120 230,170 290,190 330,240' fill='none' stroke='%23ff7a2a' stroke-width='1.4' stroke-linejoin='round' opacity='0.5'/%3E%3Cpolyline points='150,95 140,50' fill='none' stroke='%23ff7a2a' stroke-width='1.2' stroke-linejoin='round' opacity='0.5'/%3E%3C/svg%3E"); background-size: 100% 100%; filter: drop-shadow(0 0 4px #ff5a1a); animation: gmPulse 3.2s ease-in-out infinite; }
+.mat-rakdos i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 240' %3E%3Ccircle cx='20' cy='180' r='1.8' fill='%23ffb36b'/%3E%3Ccircle cx='70' cy='120' r='1.2' fill='%23ff7a2a'/%3E%3Ccircle cx='120' cy='200' r='2.2' fill='%23ffd08a'/%3E%3Ccircle cx='160' cy='60' r='1.4' fill='%23ff9a4a'/%3E%3Ccircle cx='200' cy='150' r='1.6' fill='%23ff7a2a'/%3E%3Ccircle cx='40' cy='40' r='1' fill='%23ffd08a'/%3E%3Ccircle cx='180' cy='230' r='1.2' fill='%23ffb36b'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 240px; animation: gmRise 14s linear infinite; }
+.mat-rakdos i:nth-child(3) { background: linear-gradient(0deg, rgba(255,80,20,.16), transparent 40%); }
+/* Fadas: névoa, asas e brilhos */
+.mat-fadas { background: radial-gradient(ellipse at 20% 20%, rgba(124,192,255,.18), transparent 55%), radial-gradient(ellipse at 80% 90%, rgba(180,140,255,.16), transparent 55%), #080b1c; }
+.mat-fadas i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 170' %3E%3Cpath d='M100,100 C60,20 10,10 5,45 C0,80 50,95 100,100 Z' fill='%239fd2ff' opacity='.20' stroke='%23cfe8ff' stroke-opacity='.45'/%3E%3Cpath d='M100,100 C70,140 20,160 15,135 C10,110 60,105 100,100 Z' fill='%23c9a8ff' opacity='.16' stroke='%23e0ccff' stroke-opacity='.4'/%3E%3Cpath d='M100,100 C60,60 30,40 12,44 M100,100 C60,90 35,80 14,84' stroke='%23e6f3ff' stroke-opacity='.35' fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 170' %3E%3Cpath d='M100,100 C60,20 10,10 5,45 C0,80 50,95 100,100 Z' fill='%239fd2ff' opacity='.20' stroke='%23cfe8ff' stroke-opacity='.45'/%3E%3Cpath d='M100,100 C70,140 20,160 15,135 C10,110 60,105 100,100 Z' fill='%23c9a8ff' opacity='.16' stroke='%23e0ccff' stroke-opacity='.4'/%3E%3Cpath d='M100,100 C60,60 30,40 12,44 M100,100 C60,90 35,80 14,84' stroke='%23e6f3ff' stroke-opacity='.35' fill='none'/%3E%3C/svg%3E"); background-size: 130px 200px, 130px 200px; background-position: left 10px center, right 10px center; transform-origin: 50% 50%; animation: gmFlap 3.6s ease-in-out infinite; }
+.mat-fadas i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 180' %3E%3Cpath d='M30,25 L31.666666666666668,30 L30,35 L28.333333333333332,30 Z' fill='%23e6f3ff' opacity='.7'/%3E%3Cpath d='M120,56 L121.33333333333333,60 L120,64 L118.66666666666667,60 Z' fill='%23e6f3ff' opacity='.7'/%3E%3Cpath d='M80,144 L82.0,150 L80,156 L78.0,150 Z' fill='%23e6f3ff' opacity='.7'/%3E%3Cpath d='M200,37 L201.0,40 L200,43 L199.0,40 Z' fill='%23e6f3ff' opacity='.7'/%3E%3Cpath d='M180,135 L181.66666666666666,140 L180,145 L178.33333333333334,140 Z' fill='%23e6f3ff' opacity='.7'/%3E%3Cpath d='M10,107 L11.0,110 L10,113 L9.0,110 Z' fill='%23e6f3ff' opacity='.7'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 180px; animation: gmTwinkle 4s ease-in-out infinite; }
+.mat-fadas i:nth-child(3) { background: radial-gradient(ellipse 60% 40% at 30% 60%, rgba(200,220,255,.08), transparent 70%); animation: gmDrift 30s ease-in-out infinite alternate; }
+/* Vampiros: vitral gótico, sangue escorrendo e batimento */
+.mat-vampiros { background: radial-gradient(ellipse at 50% 120%, rgba(200,0,40,.30), transparent 60%), #10030a; }
+.mat-vampiros i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 170' %3E%3Cpath d='M10,170 L10,70 C10,30 40,10 50,0 C60,10 90,30 90,70 L90,170' fill='none' stroke='%23ff4d63' stroke-opacity='.14' stroke-width='2'/%3E%3Cpath d='M30,170 L30,80 C30,55 45,40 50,32 C55,40 70,55 70,80 L70,170' fill='none' stroke='%23ff4d63' stroke-opacity='.09'/%3E%3Ccircle cx='50' cy='60' r='8' fill='none' stroke='%23ff4d63' stroke-opacity='.12'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-size: 100px 170px; background-position: center bottom; }
+.mat-vampiros i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' %3E%3Cpath d='M15,0 L17,18 C17,23 12,27 12,33 A8,8 0 0 0 28,33 C28,27 23,23 23,18 L25,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='17' cy='31' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M65,0 L67,38 C67,43 62,47 62,53 A8,8 0 0 0 78,53 C78,47 73,43 73,38 L75,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='67' cy='51' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M125,0 L127,10 C127,15 122,19 122,25 A8,8 0 0 0 138,25 C138,19 133,15 133,10 L135,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='127' cy='23' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M185,0 L187,48 C187,53 182,57 182,63 A8,8 0 0 0 198,63 C198,57 193,53 193,48 L195,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='187' cy='61' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M245,0 L247,22 C247,27 242,31 242,37 A8,8 0 0 0 258,37 C258,31 253,27 253,22 L255,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='247' cy='35' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M315,0 L317,34 C317,39 312,43 312,49 A8,8 0 0 0 328,49 C328,43 323,39 323,34 L325,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='317' cy='47' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M375,0 L377,14 C377,19 372,23 372,29 A8,8 0 0 0 388,29 C388,23 383,19 383,14 L385,0 Z' fill='%238a0018' opacity='.9'/%3E%3Cellipse cx='377' cy='27' rx='2' ry='3' fill='%23ff6b7d' opacity='.5'/%3E%3Cpath d='M0,0 H400 V8 C380,12 360,6 340,10 C300,14 260,6 220,11 C180,15 140,7 100,11 C60,14 30,8 0,12 Z' fill='%238a0018'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-size: 300px 60px; background-position: top; transform-origin: top; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); animation: gmDrip 7s ease-in-out infinite; opacity: .8; }
+.mat-vampiros i:nth-child(3) { background: radial-gradient(ellipse 50% 40% at 50% 60%, rgba(255,40,70,.14), transparent 70%); animation: gmBeat 1.6s ease-in-out infinite; }
+/* Afinidade: planta técnica, engrenagem e circuito */
+.mat-afinidade { background: radial-gradient(ellipse at 70% 50%, rgba(60,140,220,.22), transparent 60%), #061220; }
+.mat-afinidade i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' %3E%3Cpath d='M0,0 H40 M0,0 V40' stroke='%236fc3ff' stroke-opacity='.10'/%3E%3Cpath d='M20,0 V40 M0,20 H40' stroke='%236fc3ff' stroke-opacity='.05'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 40px 40px; }
+.mat-afinidade i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' %3E%3Cg fill='none' stroke='%236fc3ff' stroke-opacity='.35' stroke-width='3'%3E%3Ccircle cx='100' cy='100' r='52'/%3E%3Ccircle cx='100' cy='100' r='20'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(0 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(30 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(60 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(90 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(120 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(150 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(180 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(210 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(240 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(270 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(300 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(330 100 100)'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' %3E%3Cg fill='none' stroke='%236fc3ff' stroke-opacity='.35' stroke-width='3'%3E%3Ccircle cx='100' cy='100' r='52'/%3E%3Ccircle cx='100' cy='100' r='20'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(0 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(30 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(60 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(90 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(120 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(150 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(180 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(210 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(240 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(270 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(300 100 100)'/%3E%3Crect x='92' y='34' width='16' height='18' transform='rotate(330 100 100)'/%3E%3C/g%3E%3C/svg%3E"); background-size: 180px, 110px; background-position: right -40px top -40px, right 120px bottom -50px; animation: gmSpin 40s linear infinite; transform-origin: 90% 10%; opacity: .9; }
+.mat-afinidade i:nth-child(3) { background: linear-gradient(90deg, transparent, rgba(111,195,255,.35), transparent) no-repeat; background-size: 160px 2px; background-position: -200px 70%; animation: gmCircuit 5s linear infinite; }
+/* Golgari: raízes, esporos e névoa verde */
+.mat-golgari { background: radial-gradient(ellipse at 50% 120%, rgba(110,160,60,.28), transparent 60%), #0a0f08; }
+.mat-golgari i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' %3E%3Cpath d='M0,260 C40,200 30,160 80,140 C120,120 110,80 150,60' fill='none' stroke='%237a5a2e' stroke-width='7' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M80,140 C70,110 40,100 30,70' fill='none' stroke='%237a5a2e' stroke-width='3' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M150,60 C180,50 190,20 230,10' fill='none' stroke='%237a5a2e' stroke-width='3' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M400,260 C360,210 380,170 330,150 C290,135 300,100 260,80' fill='none' stroke='%237a5a2e' stroke-width='6' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M330,150 C340,120 370,110 380,80' fill='none' stroke='%237a5a2e' stroke-width='3' stroke-linecap='round' opacity='.55'/%3E%3Cellipse cx='30' cy='70' rx='7' ry='4' fill='%239bd36f' opacity='.5'/%3E%3Cellipse cx='230' cy='12' rx='7' ry='4' fill='%239bd36f' opacity='.5'/%3E%3Cellipse cx='380' cy='82' rx='7' ry='4' fill='%239bd36f' opacity='.5'/%3E%3Cellipse cx='150' cy='60' rx='7' ry='4' fill='%239bd36f' opacity='.5'/%3E%3C/svg%3E"); background-size: 100% 100%; }
+.mat-golgari i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' %3E%3Ccircle cx='20' cy='40' r='1.6' fill='%23cfe8a8' opacity='0.6'/%3E%3Ccircle cx='80' cy='120' r='2' fill='%23cfe8a8' opacity='0.4'/%3E%3Ccircle cx='150' cy='60' r='1.2' fill='%23cfe8a8' opacity='0.6'/%3E%3Ccircle cx='190' cy='180' r='1.8' fill='%23cfe8a8' opacity='0.5'/%3E%3Ccircle cx='60' cy='200' r='1.2' fill='%23cfe8a8' opacity='0.5'/%3E%3Ccircle cx='120' cy='10' r='1.5' fill='%23cfe8a8' opacity='0.4'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 220px; animation: gmRise 26s linear infinite; }
+.mat-golgari i:nth-child(3) { background: radial-gradient(ellipse 70% 30% at 50% 100%, rgba(140,110,60,.18), transparent 70%); }
+/* Izzet: ondas e raios */
+.mat-izzet { background: radial-gradient(ellipse at 20% 80%, rgba(40,110,220,.28), transparent 60%), radial-gradient(ellipse at 85% 20%, rgba(255,90,50,.18), transparent 55%), #070b18; }
+.mat-izzet i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 80' %3E%3Cpath d='M0,40 C50,20 100,60 150,40 C200,20 250,60 300,40 V80 H0 Z' fill='%232a6fd1' opacity='.35'/%3E%3Cpath d='M0,52 C50,36 100,70 150,52 C200,36 250,70 300,52 V80 H0 Z' fill='%235aa8ff' opacity='.25'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-size: 300px 80px; background-position: 0 100%; animation: gmWave 9s linear infinite; }
+.mat-izzet i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160' %3E%3Cpolyline points='120,0 95,70 125,72 80,160 150,60 118,58 140,0' fill='%23ff6a3d' fill-opacity='.18' stroke='%23ffd0a0' stroke-opacity='.8' stroke-width='2'/%3E%3C/svg%3E"); background-size: 220px 160px; background-position: 82% 10%; opacity: 0; animation: gmFlash 6s steps(1) infinite; }
+.mat-izzet i:nth-child(3) { background: radial-gradient(circle at 82% 25%, rgba(255,200,150,.10), transparent 30%); animation: gmFlash 6s steps(1) infinite; }
+/* Tron de prata (lista do Charlie Duff): relíquias e brilho metálico */
+.mat-relic { background: radial-gradient(ellipse at 50% 120%, rgba(217,199,168,.22), transparent 60%), #0f0e12; }
+.mat-relic i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' %3E%3Cg fill='none' stroke='%23d9c7a8' stroke-opacity='.16'%3E%3Ccircle cx='60' cy='60' r='40'/%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Cpath d='M60,8 V112 M8,60 H112 M23,23 L97,97 M97,23 L23,97'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: repeat; background-size: 120px 120px; }
+.mat-relic i:nth-child(2) { background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.08) 50%, transparent 60%) no-repeat; background-size: 200% 100%; animation: gmShine 8s ease-in-out infinite; }
+/* Broodscale: micélio e ovos de Prole */
+.mat-brood { background: radial-gradient(ellipse at 50% 120%, rgba(120,200,120,.24), transparent 60%), #07110a; }
+.mat-brood i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 260' %3E%3Cpath d='M0,80 C60,60 90,120 160,90 C220,64 260,110 320,80' fill='none' stroke='%238fd39a' stroke-opacity='.22' stroke-width='1.2'/%3E%3Cpath d='M90,0 C100,50 70,90 110,140 C140,180 120,220 150,260' fill='none' stroke='%238fd39a' stroke-opacity='.22' stroke-width='1.2'/%3E%3Cpath d='M220,0 C210,60 250,90 230,150 C215,200 250,230 240,260' fill='none' stroke='%238fd39a' stroke-opacity='.22' stroke-width='1.2'/%3E%3Cpath d='M160,90 L230,150' fill='none' stroke='%238fd39a' stroke-opacity='.22' stroke-width='1.2'/%3E%3Cpath d='M110,140 L40,200' fill='none' stroke='%238fd39a' stroke-opacity='.22' stroke-width='1.2'/%3E%3Cellipse cx='160' cy='90' rx='9' ry='12' fill='%23c9f0b0' opacity='.14' stroke='%238fd39a' stroke-opacity='.4'/%3E%3Cellipse cx='230' cy='150' rx='9' ry='12' fill='%23c9f0b0' opacity='.14' stroke='%238fd39a' stroke-opacity='.4'/%3E%3Cellipse cx='110' cy='140' rx='9' ry='12' fill='%23c9f0b0' opacity='.14' stroke='%238fd39a' stroke-opacity='.4'/%3E%3Cellipse cx='40' cy='200' rx='9' ry='12' fill='%23c9f0b0' opacity='.14' stroke='%238fd39a' stroke-opacity='.4'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 320px 260px; animation: gmDrift 50s linear infinite; }
+.mat-brood i:nth-child(2) { background: radial-gradient(circle at 20% 70%, rgba(201,240,176,.14) 0 14px, transparent 16px), radial-gradient(circle at 75% 35%, rgba(201,240,176,.12) 0 10px, transparent 12px); animation: gmPulse 3s ease-in-out infinite; }
+/* decks criados por vocês: pelas cores */
+.mat-W i:nth-child(1) { background: conic-gradient(from 0deg at 50% 120%, transparent, rgba(255,240,190,.10), transparent 20%, rgba(255,240,190,.08), transparent 40%); animation: gmPulse 6s ease-in-out infinite; }
+.mat-U i:nth-child(1), .mat-C i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 80' %3E%3Cpath d='M0,40 C50,20 100,60 150,40 C200,20 250,60 300,40 V80 H0 Z' fill='%232a6fd1' opacity='.35'/%3E%3Cpath d='M0,52 C50,36 100,70 150,52 C200,36 250,70 300,52 V80 H0 Z' fill='%235aa8ff' opacity='.25'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-size: 300px 80px; background-position: 0 100%; opacity: .6; animation: gmWave 12s linear infinite; }
+.mat-C i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160' %3E%3Cpath d='M30,16 L40,30 L30,44 L20,30 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M110,56 L120,70 L110,84 L100,70 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M70,116 L80,130 L70,144 L60,130 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M160,6 L170,20 L160,34 L150,20 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3Cpath d='M190,106 L200,120 L190,134 L180,120 Z' fill='none' stroke='%23b48cff' stroke-width='1' opacity='.18'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 160px; background-position: 0 0; opacity: 1; animation: gmDrift 60s linear infinite; }
+.mat-B i:nth-child(1) { background: radial-gradient(ellipse 40% 30% at 30% 70%, rgba(180,140,255,.10), transparent 70%), radial-gradient(ellipse 40% 30% at 70% 40%, rgba(120,90,180,.10), transparent 70%); animation: gmDrift 24s ease-in-out infinite alternate; }
+.mat-R i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 240' %3E%3Ccircle cx='20' cy='180' r='1.8' fill='%23ffb36b'/%3E%3Ccircle cx='70' cy='120' r='1.2' fill='%23ff7a2a'/%3E%3Ccircle cx='120' cy='200' r='2.2' fill='%23ffd08a'/%3E%3Ccircle cx='160' cy='60' r='1.4' fill='%23ff9a4a'/%3E%3Ccircle cx='200' cy='150' r='1.6' fill='%23ff7a2a'/%3E%3Ccircle cx='40' cy='40' r='1' fill='%23ffd08a'/%3E%3Ccircle cx='180' cy='230' r='1.2' fill='%23ffb36b'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 240px; animation: gmRise 14s linear infinite; }
+.mat-G i:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' %3E%3Ccircle cx='20' cy='40' r='1.6' fill='%23cfe8a8' opacity='0.6'/%3E%3Ccircle cx='80' cy='120' r='2' fill='%23cfe8a8' opacity='0.4'/%3E%3Ccircle cx='150' cy='60' r='1.2' fill='%23cfe8a8' opacity='0.6'/%3E%3Ccircle cx='190' cy='180' r='1.8' fill='%23cfe8a8' opacity='0.5'/%3E%3Ccircle cx='60' cy='200' r='1.2' fill='%23cfe8a8' opacity='0.5'/%3E%3Ccircle cx='120' cy='10' r='1.5' fill='%23cfe8a8' opacity='0.4'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 220px 220px; animation: gmRise 26s linear infinite; }
+@keyframes gmSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg) translateY(-4px); } }
+@keyframes gmDrift { from { background-position: 0 0; } to { background-position: 220px 160px; } }
+@keyframes gmPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes gmRise { from { background-position: 0 0; } to { background-position: 30px -480px; } }
+@keyframes gmFlap { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.86); } }
+@keyframes gmTwinkle { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
+@keyframes gmDrip { 0%, 100% { transform: scaleY(.85); } 50% { transform: scaleY(1.15); } }
+@keyframes gmBeat { 0%, 30%, 100% { opacity: .45; } 12% { opacity: 1; } 22% { opacity: .7; } }
+@keyframes gmSpin { to { transform: rotate(360deg); } }
+@keyframes gmCircuit { from { background-position: -200px 70%; } to { background-position: 120% 70%; } }
+@keyframes gmWave { from { background-position: 0 100%; } to { background-position: 300px 100%; } }
+@keyframes gmFlash { 0%, 80%, 84%, 100% { opacity: 0; } 81%, 85% { opacity: 1; } }
+@keyframes gmShine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+body.lite .gmat i { animation: none !important; }
+
+/* zonas: faixa de pedra para os terrenos e linha central com hédron */
+.grow.lands { position: relative; padding: 6px 8px; border-radius: 10px; background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(0,0,0,.18)); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -10px 20px rgba(0,0,0,.25); }
+.gboard .grow:not(.lands) { padding: 4px 2px; }
+.gmid { position: relative; }
+.ghedron { position: absolute; left: 0; right: 0; top: 50%; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--hc, #e0283f) 20%, var(--hc, #e0283f) 80%, transparent); opacity: .5; z-index: 0; }
+.ghedron.me { --hc: #4aa3ff; } .ghedron.opp { --hc: #ff4d63; }
+.ghedron i { position: absolute; left: 50%; top: 50%; width: 22px; height: 30px; transform: translate(-50%, -50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(160deg, #fff, var(--hc)); box-shadow: 0 0 20px var(--hc); animation: gmHedron 4s ease-in-out infinite; }
+@keyframes gmHedron { 0%, 100% { transform: translate(-50%, -50%) rotate(0deg); filter: brightness(1); } 50% { transform: translate(-50%, -58%) rotate(0deg); filter: brightness(1.4); } }
+.gmid .gsteps { position: relative; z-index: 1; background: rgba(10,5,8,.75); padding: 4px 8px; border-radius: 999px; }
+
+/* carta virada de verdade (90°) */
+.gboard .gc { transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .2s, filter .2s; }
+.gboard .gc.tap { transform: rotate(90deg); margin: 0 16px; filter: brightness(.85); }
+.gboard .gc:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 18px rgba(255,230,200,.28); filter: brightness(1.08); }
+/* atacando: avança na direção do adversário */
+.gboard .gc.attacking.up { transform: translateY(-14px); box-shadow: 0 0 0 2px #ff4d63, 0 10px 24px rgba(255,40,70,.45); }
+.gboard .gc.attacking.down { transform: translateY(14px); box-shadow: 0 0 0 2px #ff4d63, 0 -10px 24px rgba(255,40,70,.45); }
+.gboard .gc.attacking.tap.up { transform: translateY(-14px) rotate(90deg); }
+.gboard .gc.attacking.tap.down { transform: translateY(14px) rotate(90deg); }
+.garrows { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 25; overflow: visible; }
+.garrows .ga { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 10 8; animation: gaDash 0.8s linear infinite; filter: drop-shadow(0 0 6px currentColor); }
+.garrows .ga.att { stroke: #ff4d63; color: #ff4d63; } .garrows .ga.blk { stroke: #b57bff; color: #b57bff; }
+@keyframes gaDash { to { stroke-dashoffset: -18; } }
+body.lite .garrows .ga { animation: none; }
+
+/* foil: míticas e versões full art */
+.gc.foil::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, transparent 20%, rgba(255,0,170,.22) 32%, rgba(0,220,255,.22) 44%, rgba(255,255,120,.22) 56%, rgba(120,255,160,.2) 68%, transparent 80%); background-size: 250% 250%; mix-blend-mode: color-dodge; opacity: .55; animation: gfFoil 6s ease-in-out infinite; }
+.gc.foil:hover::after { opacity: .95; animation-duration: 2s; }
+@keyframes gfFoil { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
+body.lite .gc.foil::after { animation: none; }
+
+/* brasão do deck no painel */
+.gcrest { position: absolute; right: 8px; top: 8px; width: 38px; height: 38px; color: var(--crest); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--crest) 60%, transparent)); }
+.gcrest svg { width: 100%; height: 100%; }
+
+/* animações das jogadas */
+.gfx-float { position: fixed; z-index: 95; pointer-events: none; transform: translate(-50%, 0); font-weight: 900; font-size: 26px; text-shadow: 0 2px 8px rgba(0,0,0,.8); animation: gfxUp 1.3s ease-out forwards; }
+.gfx-float.dmg { color: #ff5a6a; } .gfx-float.heal { color: #7dffa5; }
+@keyframes gfxUp { from { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } to { opacity: 0; transform: translate(-50%, -46px) scale(1); } }
+.gfx-ghost { position: fixed; z-index: 94; pointer-events: none; }
+.gfx-ghost > .gc { width: 100% !important; height: 100% !important; margin: 0 !important; }
+.gfx-ghost.dust { animation: gfxDust 1.1s ease-in forwards; }
+.gfx-ghost.exile { animation: gfxExile 1s ease-in forwards; }
+.gfx-ghost.bounce { animation: gfxBounce .7s ease-in forwards; }
+@keyframes gfxDust { 0% { opacity: 1; filter: none; } 40% { filter: grayscale(1) sepia(.6) brightness(.8); } 100% { opacity: 0; filter: grayscale(1) blur(6px); transform: translateY(-30px) scale(1.08) rotate(-4deg); } }
+@keyframes gfxExile { 0% { opacity: 1; filter: none; } 40% { filter: brightness(2) hue-rotate(180deg) drop-shadow(0 0 16px #6fc3ff); } 100% { opacity: 0; transform: scale(.6); filter: brightness(3) drop-shadow(0 0 30px #6fc3ff); } }
+@keyframes gfxBounce { to { opacity: 0; transform: translateY(60px) scale(.7); } }
+.gc.gfx-landed { box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 0 26px rgba(255,220,160,.6); }
+.gc.gfx-hit { animation: gfxHit .45s ease-out; }
+@keyframes gfxHit { 0%, 100% { filter: none; } 30% { filter: brightness(2) saturate(2) hue-rotate(-20deg); transform: translateX(-3px); } 60% { transform: translateX(3px); } }
+.gplayer.gfx-shake { animation: gfxShake .5s ease-out; }
+.gplayer.gfx-glow { box-shadow: 0 0 0 2px #7dffa5, 0 0 24px rgba(125,255,165,.5) !important; }
+@keyframes gfxShake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+.gsfx.off { opacity: .6; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=05c641b046"></script>
@@ -4102,7 +4229,7 @@ function jgDeckOptions() {
   const groups = [["Meus decks salvos", mine], ["Meus decks", PRESETS.filter(p => p.group === "mine")], ["Decks dela", PRESETS.filter(p => p.group === "partner")], ["Decks do amigo", PRESETS.filter(p => p.group === "friend")], ["Listas de referência", PRESETS.filter(p => p.group === "ref" || !p.group)]];
   return groups.filter(g => g[1].length).map(([l, ds]) => `<optgroup label="${esc(l)}">${ds.map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${d.main.reduce((a, e) => a + e[0], 0)})</option>`).join("")}</optgroup>`).join("");
 }
-function jgDeckById(id) { const d = PRESETS.find(p => p.id === id) || saved.find(p => p.id === id); return d ? { name: d.name, main: d.main.map(e => [e[0], e[1]]), side: (d.side || []).map(e => [e[0], e[1]]) } : null; }
+function jgDeckById(id) { const d = PRESETS.find(p => p.id === id) || saved.find(p => p.id === id); return d ? { id: d.id, base: d.base || null, name: d.name, main: d.main.map(e => [e[0], e[1]]), side: (d.side || []).map(e => [e[0], e[1]]) } : null; }
 function jgWatchRooms() {
   if (JG.unsubRooms || !BK.user) return;
   JG.unsubRooms = bkWatchColl("games", rows => { JG.rooms = rows.filter(r => r.data && r.data.status !== "fim" || (r.data && r.data.seats.some(s => s.uid === jgMe()))).sort((a, b) => (b.data.created || 0) - (a.data.created || 0)).slice(0, 30); if (VIEW === "jogar" && !JG.gid) renderPage(); });
@@ -4308,7 +4435,7 @@ function jgImgUrl(c, size) {
 function jgCardHtml(G, c, opt) {
   opt = opt || {};
   const o = MTG.ch(G, c); const url = opt.hidden ? "" : jgImgUrl(c, opt.big ? "normal" : "small");
-  const cls = ["gc", c.tap ? "tap" : "", opt.cls || "", opt.hidden ? "back" : "", url ? "" : "noimg", c.sick && c.zone === "bf" && MTG.isCreature(G, c) && !MTG.hasKw(G, c, "Haste") ? "sick" : ""].join(" ");
+  const cls = ["gc", c.tap ? "tap" : "", typeof jgIsFoil === "function" && c.zone !== "hand" && !opt.hidden && jgIsFoil(c) ? "foil" : "", G.combat && c.zone === "bf" && G.combat.att[c.id] ? "attacking" + (MTG.teamOf(G, c.ctl) === MTG.teamOf(G, jgMe()) ? " up" : " down") : "", opt.cls || "", opt.hidden ? "back" : "", url ? "" : "noimg", c.sick && c.zone === "bf" && MTG.isCreature(G, c) && !MTG.hasKw(G, c, "Haste") ? "sick" : ""].join(" ");
   const cov = !opt.hidden && MTG.coverage(c.def);
   const badges = [];
   if (c.zone === "bf") {
@@ -4339,7 +4466,7 @@ function jgPlayerBox(G, p, me, extra) {
   const seat = JG.game && JG.game.seats.find(x => x.uid === p.id); const deckName = seat ? seat.deck.name : "";
   const status = G.over ? "" : waiting ? jgKindPt(q.kind) : active ? "turno dele" : "";
   return `<div class="gplayer${active ? " active" : ""}${waiting ? " waiting" : ""}${cand ? " cand" : ""}${picked ? " picked" : ""}" data-p="${esc(p.id)}">
-    <div class="gpav">${esc((p.name || "?").slice(0, 1).toUpperCase())}</div>
+    ${(typeof jgCrestSvg === "function" && jgCrestSvg(seat)) || `<div class="gpav">${esc((p.name || "?").slice(0, 1).toUpperCase())}</div>`}
     <div class="gpn">${esc(p.name)}${p.id === me ? ` <small>você</small>` : ""}</div>
     ${deckName ? `<div class="gpdeck" title="Deck">${esc(deckName)}</div>` : ""}
     <div class="gpl" title="Vida${G.mode === "2hg" ? " do time" : ""}"><span class="gph">❤</span>${t.life}${t.poison ? `<small class="gpois" title="Veneno">☠ ${t.poison}</small>` : ""}</div>
@@ -4597,14 +4724,15 @@ function jgTableHtml() {
   const hand = meP ? meP.hand.map((id, i, all) => { const c = MTG.card(G, id); const can = JG._legal.lands.includes(id) || JG._legal.casts.some(x => x.id === id); const tcand = q && q.who === me && q.kind === "targets" && q.cands.some(x => x.c === id); return jgCardHtml(G, c, { big: true, cls: (can ? "can" : "") + (tcand ? " cand" : ""), attrs: `style="--k:${i - (all.length - 1) / 2}"` }); }).join("") : "";
   const unsup = Object.entries(G.unsupported || {}).filter(([k, v]) => v.size).length;
   const logOpen = JG.logOpen;
-  const tools = `<div class="gtools"><button class="chip" data-man="token" title="Criar ficha">◈ Ficha</button><button class="chip" data-man="untapall" title="Desvirar tudo">↻ Desvirar</button><button class="chip" data-man="lifem" title="Perder 1 de vida">−1 ❤</button><button class="chip" data-man="lifep" title="Ganhar 1 de vida">+1 ❤</button><button class="chip glogbtn" data-jg="logtoggle" title="Registro em texto">${logOpen ? "Fechar registro" : "☰ Registro"}${unsup ? ` ✋${unsup}` : ""}</button><button class="chip gsurr" data-jg="concede" title="Render-se">🏳 Render-se</button></div>`;
+  const tools = `<div class="gtools"><button class="chip" data-man="token" title="Criar ficha">◈ Ficha</button><button class="chip" data-man="untapall" title="Desvirar tudo">↻ Desvirar</button><button class="chip" data-man="lifem" title="Perder 1 de vida">−1 ❤</button><button class="chip" data-man="lifep" title="Ganhar 1 de vida">+1 ❤</button><button class="chip glogbtn" data-jg="logtoggle" title="Registro em texto">${logOpen ? "Fechar registro" : "☰ Registro"}${unsup ? ` ✋${unsup}` : ""}</button><button class="chip gsurr" data-jg="concede" title="Render-se">🏳 Render-se</button><button class="chip gsfx${typeof SFX !== "undefined" && SFX.on ? "" : " off"}" data-jg="sfx" title="Sons da mesa">${typeof SFX !== "undefined" && SFX.on ? "🔊 Sons" : "🔇 Sons"}</button></div>`;
   const seat = (p, isTop) => { const turn = MTG.isActive(G, p.id), prio = G.pending && G.pending.who === p.id && !G.over;
-    return `<div class="gseat${p.id === me ? " me" : ""}${turn ? " turn" : ""}${prio ? " prio" : ""}${isTop ? " top" : ""}">${jgPlayerBox(G, p, me, p.id === me ? tools : "")}<div class="gseatmain">${isTop || p.id !== me ? jgOppHand(G, p, me) : ""}<div class="gseatbody">${jgBoard(G, p.id, me)}${jgPiles(G, p, me)}</div></div></div>`; };
+    const st = JG.game && JG.game.seats.find(x => x.uid === p.id);
+    return `<div class="gseat${p.id === me ? " me" : ""}${turn ? " turn" : ""}${prio ? " prio" : ""}${isTop ? " top" : ""}">${typeof jgMatHtml === "function" ? jgMatHtml(st) : ""}${jgPlayerBox(G, p, me, p.id === me ? tools : "")}<div class="gseatmain">${isTop || p.id !== me ? jgOppHand(G, p, me) : ""}<div class="gseatbody">${jgBoard(G, p.id, me)}${jgPiles(G, p, me)}</div></div></div>`; };
   return `<div class="gtable${G.mode === "2hg" ? " hg" : ""}${logOpen ? " logopen" : ""}">
     ${jgHistHtml(G, me)}
     <div class="gmain">
       <div class="gside top">${top.map(p => seat(p, true)).join("")}</div>
-      <div class="gmid">${stepBar}</div>
+      <div class="gmid"><div class="ghedron ${G.turn.team === myTeam.id ? "me" : "opp"}" aria-hidden="true"><i></i></div>${stepBar}</div>
       <div class="gside bottom">${bottom.map(p => seat(p, false)).join("")}</div>
       ${jgPrompt(G, me)}
       <div class="ghand" style="--n:${meP ? meP.hand.length : 0}">${hand}</div>
@@ -4730,6 +4858,7 @@ function jgButton(k, el) {
     case "open": return jgOpen(el.dataset.g);
     case "start": return jgStart();
     case "leave": return jgLeave();
+    case "sfx": if (typeof SFX !== "undefined") { SFX.on = !SFX.on; try { store("eldrazi-sfx", SFX.on); } catch (e) {} if (SFX.on) sfx("tap"); } return jgRedraw();
     case "logtoggle": JG.logOpen = !JG.logOpen; try { store("eldrazi-jglog", JG.logOpen); } catch (e) {} return jgRedraw();
     case "rematch": return jgRematch();
     case "seeboard": JG.hideOver = true; return jgRedraw();
@@ -4887,7 +5016,7 @@ async function artCloudLoad() {
 }
 function artPick(n, rec) {
   if (!rec) { const p = ART_PICK[n]; if (p && p.orig) IMG_MAP[n] = { ...(IMG_MAP[n] || {}), ...p.orig }; delete ART_PICK[n]; if (typeof ptApply === "function") ptApply(n); }
-  else { const prev = ART_PICK[n]; ART_PICK[n] = { id: rec.id, small: rec.small, normal: rec.normal, large: rec.large, art: rec.art, set: rec.set, orig: prev && prev.orig }; artApply(n); }
+  else { const prev = ART_PICK[n]; ART_PICK[n] = { id: rec.id, small: rec.small, normal: rec.normal, large: rec.large, art: rec.art, set: rec.set, full: !!rec.full, orig: prev && prev.orig }; artApply(n); }
   artSave();
   try { store("eldrazi-imgmap", IMG_MAP); } catch (e) {}
   if (typeof render === "function") { try { render(); renderDeck(); } catch (e) {} }
@@ -4916,7 +5045,7 @@ document.addEventListener("click", e => {
 { const _of = openFicha; openFicha = function (n) { _of(n); if (n) setTimeout(() => artFill(n), 0); }; }
 { const _cs = cloudSync; cloudSync = async function (...a) { const r = await _cs(...a); await artCloudLoad(); return r; }; }
 /* partidas: o deck leva as artes escolhidas, para o adversário ver igual */
-{ const _db = jgDeckById; jgDeckById = function (id) { const d = _db(id); if (!d) return d; const art = {}; [...d.main, ...d.side].forEach(e => { const p = ART_PICK[e[1]]; if (p) art[e[1]] = { small: p.small, normal: p.normal, large: p.large }; }); if (Object.keys(art).length) d.art = art; return d; }; }
+{ const _db = jgDeckById; jgDeckById = function (id) { const d = _db(id); if (!d) return d; const art = {}; [...d.main, ...d.side].forEach(e => { const p = ART_PICK[e[1]]; if (p) art[e[1]] = { small: p.small, normal: p.normal, large: p.large, full: !!p.full }; }); if (Object.keys(art).length) d.art = art; return d; }; }
 /* botão "Artes do deck": todas as cartas do deck numa tela só, para trocar as versões */
 HOOKS.deckView.push(() => {
   const hero = document.querySelector("#deckView .dhero");
@@ -4992,6 +5121,181 @@ HOOKS.init.push(() => { setTimeout(() => { try { ptFetch([...CARDS.map(c => c.n)
   return v;
 }; }
 document.addEventListener("change", e => { if (e.target && e.target.id === "ptOnBox") ptToggle(e.target.checked); });
+
+/* ==== 32_mesa_fx.js ==== */
+/* ---- 32. Mesa imersiva: tapetes por deck, animações, setas de combate, foil, brasões e sons ---- */
+var RARITY = {}; try { RARITY = store("eldrazi-rarity") || {}; } catch (e) {}
+/* tapete de cada deck (os decks do site têm o seu; os outros pelo par de cores) */
+const MAT_OF = { "nosso-2hg": "tron", "rakdos-passivo": "rakdos", "fadas-pressao": "fadas", "vampiros": "vampiros", "amigo-afinidade": "afinidade", "amigo-golgari": "golgari", "amigo-izzet": "izzet", "charlie-duff": "relic", "broodscale": "brood" };
+const MAT_CREST = { tron: "tron", rakdos: "rakdos", fadas: "fadas", vampiros: "vampiros", afinidade: "forja", golgari: "escamas", izzet: "olho", relic: "forja", brood: "escamas" };
+const MAT_COLOR = { tron: "#c48bff", rakdos: "#ff7a45", fadas: "#7cc0ff", vampiros: "#ff4d63", afinidade: "#6fc3ff", golgari: "#9bd36f", izzet: "#5aa8ff", relic: "#d9c7a8", brood: "#8fd39a", W: "#f3e6b0", U: "#5aa8ff", B: "#b48cff", R: "#ff6a3d", G: "#7fd36f", C: "#c9b8d8" };
+function jgDeckColors(deck) {
+  const cnt = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+  (deck.main || []).forEach(([q, n]) => { const d = MTG.DEFS[n]; if (!d || (d.types && d.types.types.includes("Land"))) return; (d.colors || []).forEach(c => { if (c in cnt) cnt[c] += q; }); });
+  return Object.entries(cnt).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 2);
+}
+function jgMatOf(seat) {
+  if (!seat) return { k: "C", cols: [] };
+  const id = seat.deck.id || seat.deck.base; const k = MAT_OF[id] || MAT_OF[seat.deck.base];
+  if (k) return { k, cols: [] };
+  const cols = jgDeckColors(seat.deck); return { k: cols[0] || "C", cols };
+}
+function jgMatHtml(seat) {
+  const m = jgMatOf(seat); const c1 = MAT_COLOR[m.cols[0] || m.k] || "#c9b8d8", c2 = MAT_COLOR[m.cols[1] || m.cols[0] || m.k] || c1;
+  return `<div class="gmat mat-${m.k}" style="--m1:${c1};--m2:${c2}" aria-hidden="true"><i></i><i></i><i></i></div>`;
+}
+function jgCrestSvg(seat) {
+  const m = jgMatOf(seat); const k = MAT_CREST[m.k] || "olho";
+  if (typeof CRESTS === "undefined" || !CRESTS[k]) return "";
+  return `<span class="gcrest" style="--crest:${MAT_COLOR[m.cols[0] || m.k] || "#e0283f"}"><svg viewBox="0 0 100 100">${CREST_RING}${CRESTS[k]}</svg></span>`;
+}
+/* foil: míticas e versões full art */
+function jgIsFoil(c) {
+  if (!c || c.tok || c.fd) return false;
+  const seat = JG.game && JG.game.seats.find(x => x.uid === c.own); const sa = seat && seat.deck.art && seat.deck.art[c.n];
+  return RARITY[c.n] === "mythic" || !!(sa && sa.full) || !!(c.own === jgMe() && ART_PICK[c.n] && ART_PICK[c.n].full);
+}
+
+/* ---------- sons da mesa (gerados no navegador) ---------- */
+const SFX = { ctx: null, on: true };
+try { SFX.on = store("eldrazi-sfx") !== false; } catch (e) {}
+function sfxCtx() { if (!SFX.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; SFX.ctx = new AC(); SFX.out = SFX.ctx.createGain(); SFX.out.gain.value = .35; SFX.out.connect(SFX.ctx.destination); } if (SFX.ctx.state === "suspended") SFX.ctx.resume(); return SFX.ctx; }
+document.addEventListener("pointerdown", () => { if (VIEW === "jogar" && SFX.on) sfxCtx(); }, { passive: true });
+function sfxTone(f0, f1, dur, type, vol, delay) {
+  const ctx = SFX.ctx; if (!ctx) return; const t = ctx.currentTime + (delay || 0);
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .3, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); g.connect(SFX.out); o.start(t); o.stop(t + dur + .05);
+}
+function sfxNoise(dur, f, vol, delay, q) {
+  const ctx = SFX.ctx; if (!ctx) return; const t = ctx.currentTime + (delay || 0);
+  const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q || 1.2; g.gain.value = vol || .4;
+  s.connect(fl); fl.connect(g); g.connect(SFX.out); s.start(t);
+}
+const SFX_PLAY = {
+  cast: () => { sfxNoise(.35, 1800, .25); sfxTone(320, 960, .32, "triangle", .14); },
+  land: () => { sfxTone(110, 55, .22, "sine", .45); sfxNoise(.12, 300, .25); },
+  tap: () => { sfxNoise(.05, 3200, .22, 0, 3); },
+  hit: () => { sfxNoise(.18, 700, .5); sfxTone(180, 60, .2, "square", .12); },
+  gain: () => { [880, 1175, 1568].forEach((f, i) => sfxTone(f, 0, .5, "sine", .12, i * .07)); },
+  attack: () => { sfxTone(98, 147, .55, "sawtooth", .12); sfxNoise(.5, 500, .2); },
+  die: () => { sfxNoise(.6, 260, .35); sfxTone(220, 70, .55, "sine", .12); },
+  exile: () => { sfxTone(1400, 2600, .45, "sine", .1); sfxNoise(.4, 5000, .12); },
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => sfxTone(f, 0, .7, "triangle", .2, i * .13)); },
+  lose: () => { [392, 330, 262, 196].forEach((f, i) => sfxTone(f, 0, .8, "triangle", .18, i * .16)); },
+};
+let SFX_LAST = {};
+function sfx(k) { if (!SFX.on || !sfxCtx()) return; const now = Date.now(); if (now - (SFX_LAST[k] || 0) < 90) return; SFX_LAST[k] = now; try { SFX_PLAY[k](); } catch (e) {} }
+
+/* ---------- animações: compara a mesa antes e depois de cada jogada ---------- */
+const FX = { key: null, zones: {}, life: {}, dmg: {}, tap: {}, plays: 0, over: false, snap: {} };
+function jgFxPre(box) {
+  FX.snap = {};
+  if (!JG.G) return;
+  box.querySelectorAll(".gboard .gc[data-c], .ghand .gc[data-c], .gstackview .gsv.top .gc[data-c]").forEach(el => {
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const id = el.dataset.c; if (FX.snap[id] && el.closest(".gstackview")) return;
+    FX.snap[id] = { x: r.left, y: r.top, w: r.width, h: r.height, html: el.outerHTML, tap: el.classList.contains("tap") };
+  });
+  box.querySelectorAll(".gplayer[data-p] .gpl").forEach(el => { const r = el.getBoundingClientRect(); FX.snap["p:" + el.closest("[data-p]").dataset.p] = { x: r.left, y: r.top, w: r.width, h: r.height }; });
+}
+function jgFxFloat(x, y, txt, cls) {
+  if (document.body.classList.contains("lite")) return;
+  const d = document.createElement("div"); d.className = "gfx-float " + (cls || ""); d.textContent = txt; d.style.left = x + "px"; d.style.top = y + "px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
+}
+function jgFxGhost(s, kind) {
+  if (document.body.classList.contains("lite")) return;
+  const d = document.createElement("div"); d.className = "gfx-ghost " + kind; d.style.cssText = `left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px`; d.innerHTML = s.html; document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+}
+function jgFxPost(box) {
+  const G = JG.G; if (!G) return;
+  const key = JG.gid + "|" + G.seed; const first = FX.key !== key; const me = jgMe();
+  const zones = {}, dmg = {}, tap = {}; Object.values(G.cards || {}).forEach(c => { zones[c.id] = c.zone; dmg[c.id] = c.dmg || 0; tap[c.id] = !!c.tap; });
+  const life = {}; G.teams.forEach(t => { life[t.id] = t.life; });
+  const lite = document.body.classList.contains("lite");
+  if (!first) {
+    const sounds = new Set();
+    // cartas que entraram no campo de batalha: voam de onde estavam (mão, pilha) até o lugar delas
+    G.bf.forEach(id => {
+      if (FX.zones[id] === "bf") return;
+      const el = box.querySelector(`.gboard .gc[data-c="${id}"]`); if (!el || lite) return;
+      const s = FX.snap[id]; const r = el.getBoundingClientRect();
+      if (s && r.width) { el.animate([{ transform: `translate(${s.x - r.left}px, ${s.y - r.top}px) scale(${s.w / r.width})`, opacity: .9 }, { transform: el.classList.contains("tap") ? "rotate(90deg)" : "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" }); }
+      else el.animate([{ transform: "scale(.4) translateY(-20px)", opacity: 0, filter: "brightness(2)" }, { transform: el.classList.contains("tap") ? "rotate(90deg)" : "none", opacity: 1, filter: "none" }], { duration: 380, easing: "ease-out" });
+      el.classList.add("gfx-landed"); setTimeout(() => el.classList.remove("gfx-landed"), 700);
+    });
+    // cartas que saíram do campo: cinzas (cemitério), brilho azul (exílio), volta (mão/grimório)
+    Object.keys(FX.zones).forEach(id => {
+      if (FX.zones[id] !== "bf" || zones[id] === "bf") return;
+      const s = FX.snap[id]; if (!s) return;
+      const z = zones[id]; const kind = z === "exile" ? "exile" : z === "hand" || z === "lib" ? "bounce" : "dust";
+      jgFxGhost(s, kind); sounds.add(kind === "exile" ? "exile" : kind === "dust" ? "die" : "tap");
+    });
+    // dano nas criaturas
+    Object.keys(dmg).forEach(id => { const d0 = FX.dmg[id] || 0; if (dmg[id] > d0 && zones[id] === "bf") { const el = box.querySelector(`.gboard .gc[data-c="${id}"]`); if (el) { const r = el.getBoundingClientRect(); jgFxFloat(r.left + r.width / 2, r.top + r.height / 3, "−" + (dmg[id] - d0), "dmg"); el.classList.add("gfx-hit"); setTimeout(() => el.classList.remove("gfx-hit"), 500); sounds.add("hit"); } } });
+    // vida: número flutuando e contador animado
+    G.teams.forEach(t => {
+      const d = t.life - (FX.life[t.id] != null ? FX.life[t.id] : t.life); if (!d) return;
+      sounds.add(d < 0 ? "hit" : "gain");
+      t.players.forEach(pid => {
+        const pl = box.querySelector(`.gplayer[data-p="${pid}"]`); if (!pl) return; const lv = pl.querySelector(".gpl"); const r = lv.getBoundingClientRect();
+        jgFxFloat(r.left + 60, r.top, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "heal" : "dmg");
+        if (!lite) { pl.classList.add(d < 0 ? "gfx-shake" : "gfx-glow"); setTimeout(() => pl.classList.remove("gfx-shake", "gfx-glow"), 650); }
+        const num = [...lv.childNodes].find(n => n.nodeType === 3 && /\d/.test(n.textContent)); if (num && !lite) { const a = t.life - d, b = t.life, t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / 600); num.textContent = String(Math.round(a + (b - a) * k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+      });
+    });
+    // virar
+    Object.keys(tap).forEach(id => { if (tap[id] && !FX.tap[id] && zones[id] === "bf" && FX.zones[id] === "bf") sounds.add("tap"); });
+    // jogadas novas
+    (G.plays || []).slice(FX.plays).forEach(p => { if (p.k === "cast") sounds.add("cast"); if (p.k === "land") sounds.add("land"); if (p.k === "att") sounds.add("attack"); });
+    if (G.over && !FX.over) { const win = G.winner && MTG.teamOf(G, me) && G.winner === MTG.teamOf(G, me).id; sounds.clear(); sounds.add(win ? "win" : "lose"); }
+    sounds.forEach(sfx);
+  }
+  FX.key = key; FX.zones = zones; FX.dmg = dmg; FX.tap = tap; FX.life = life; FX.plays = (G.plays || []).length; FX.over = !!G.over;
+  jgArrows(box);
+}
+/* setas do combate: atacante → alvo (vermelho) e bloqueador → atacante (roxo) */
+function jgArrows(box) {
+  const G = JG.G; const tbl = box.querySelector(".gtable"); if (!G || !tbl) return;
+  const old = tbl.querySelector(".garrows"); if (old) old.remove();
+  if (!G.combat || !Object.keys(G.combat.att).length) return;
+  const T = tbl.getBoundingClientRect(); const ctr = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - T.left, r.top + r.height / 2 - T.top]; };
+  const lines = [];
+  Object.entries(G.combat.att).forEach(([aid, tg]) => {
+    const a = tbl.querySelector(`.gboard .gc[data-c="${aid}"]`); if (!a) return;
+    const blocked = Object.values(G.combat.blk).some(l => l.includes(aid));
+    const tEl = tg && tg.c ? tbl.querySelector(`.gboard .gc[data-c="${tg.c}"]`) : tbl.querySelector(`.gplayer[data-p="${(tg && tg.p) || ""}"]`) || (tg && tg.p && tbl.querySelector(`.gplayer[data-p="${MTG.teamOf(G, tg.p).players[0]}"]`));
+    if (tEl && !blocked) lines.push(["att", ctr(a), ctr(tEl)]);
+  });
+  Object.entries(G.combat.blk).forEach(([bid, list]) => { const b = tbl.querySelector(`.gboard .gc[data-c="${bid}"]`); (list || []).forEach(aid => { const a = tbl.querySelector(`.gboard .gc[data-c="${aid}"]`); if (b && a) lines.push(["blk", ctr(b), ctr(a)]); }); });
+  if (!lines.length) return;
+  const path = ([x1, y1], [x2, y2]) => { const mx = (x1 + x2) / 2 + (y2 - y1) * .12, my = (y1 + y2) / 2 - (x2 - x1) * .12; return `M${x1},${y1} Q${mx},${my} ${x2},${y2}`; };
+  tbl.insertAdjacentHTML("beforeend", `<svg class="garrows" width="${T.width}" height="${T.height}" viewBox="0 0 ${T.width} ${T.height}"><defs>
+    <marker id="gaAtt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff4d63"/></marker>
+    <marker id="gaBlk" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b57bff"/></marker></defs>
+    ${lines.map(([k, a, b]) => `<path class="ga ${k}" d="${path(a, b)}" marker-end="url(#${k === "att" ? "gaAtt" : "gaBlk"})"/>`).join("")}</svg>`);
+}
+/* liga o módulo na mesa */
+{ const _jr = jgRedraw; jgRedraw = function () {
+  if (VIEW !== "jogar") return;
+  cancelAnimationFrame(JG_RAF);
+  JG_RAF = requestAnimationFrame(() => {
+    const box = document.getElementById("pageView"); if (!box) return;
+    try { jgFxPre(box); } catch (e) {}
+    const ae = document.activeElement; const fid = ae && ae.id && box.contains(ae) ? ae.id : null; const sel = fid && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+    box.innerHTML = PAGES.jogar.render();
+    if (JGZ.id) { const el = document.elementFromPoint(JGZ.x, JGZ.y); const g2 = el && el.closest && el.closest(".gc[data-c]"); if (!g2 || g2.dataset.c !== JGZ.id) jgZoomHide(); }
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
+    try { jgFxPost(box); } catch (e) { console.warn(e); }
+  });
+}; }
+window.addEventListener("resize", () => { if (VIEW === "jogar" && JG.G) { const box = document.getElementById("pageView"); if (box) jgArrows(box); } });
+/* raridade: guardada junto com as fotos da Scryfall (para o foil das míticas) */
+{ const _fetch = window.fetch; window.fetch = function (url, opt) {
+  const p = _fetch.apply(this, arguments);
+  if (typeof url === "string" && url.includes("api.scryfall.com/cards/collection")) p.then(r => r.clone().json()).then(j => { let n = 0; (j.data || []).forEach(c => { if (c.rarity && RARITY[c.name] !== c.rarity) { RARITY[c.name] = c.rarity; RARITY[c.name.split(" // ")[0]] = c.rarity; n++; } }); if (n) try { store("eldrazi-rarity", RARITY); } catch (e) {} }).catch(() => {});
+  return p;
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
