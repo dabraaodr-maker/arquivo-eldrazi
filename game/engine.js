@@ -378,6 +378,7 @@
         const rep = svarLine(r.def, p.ReplaceWith); if (!rep || rep.api !== 'ChangeZone') continue;
         const d = ZMAP[rep.p.Destination] || 'exile';
         if (rep.p.SubAbility) { const sub = svarLine(r.def, rep.p.SubAbility); if (sub) G.repQ.push({ src: r.id, ctl: r.ctl, ab: sub }); }
+        if (rep.p.WithCountersType) c._repCtr = rep.p.WithCountersType;
         log(G, `${nm(r)}: ${nm(c)} vai para o ${d === 'exile' ? 'exílio' : d} em vez disso`);
         return d;
       }
@@ -397,7 +398,7 @@
     if (c.def.effect && to !== 'cmd') { removeFromZone(G, c); c.zone = 'gone'; G.ver = (G.ver || 0) + 1; return c; }
     if (c._realDef && to !== 'stack') { c.def = c._realDef; c._realDef = null; }
     if (c.frontDef && c.zone === 'bf' && to !== 'bf') { c.def = c.frontDef; c.frontDef = null; c.transformed = false; }   // saiu do campo: volta à face da frente
-    if (!opt.noRepl) { const r2 = replaceMove(G, c, c.zone, to); if (r2 === null) return c; to = r2; }
+    if (!opt.noRepl) { const r2 = replaceMove(G, c, c.zone, to); if (r2 === null) return c; to = r2; if (c._repCtr) { opt = { ...opt, ctr: { ...(opt.ctr || {}), [c._repCtr]: 1 } }; c._repCtr = null; } }
     if (c.zone === 'hand' && to !== 'hand' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // saiu da mão: deixa de estar revelada
     const from = c.zone; const lki = from === 'bf' ? { ...ch(G, c), ctl: c.ctl, ctr: { ...c.ctr }, att: c.att, tok: c.tok } : null;
     if (from === 'bf' && to !== 'bf') {
@@ -651,6 +652,7 @@
       });
       // palavras-chave que são gatilhos
       if (!leaving && c.zone === 'bf') {
+        if (ev.type === 'cast' && ev.pid === c.ctl && hasKw(G, c, 'Extort')) { const n = Math.max(1, c.def.K.filter(k => k === 'Extort').length); for (let k = 0; k < n; k++) G.trigQ.push({ src: c.id, ctl: c.ctl, kw: 'Extort', ev }); }
         if (ev.type === 'cast' && ev.pid === c.ctl && hasKw(G, c, 'Prowess') && !hasType(G, card(G, ev.card), 'Creature')) G.trigQ.push({ src: c.id, ctl: c.ctl, kw: 'Prowess', ev });
         if (ev.type === 'attack' && ev.card === c.id && hasKw(G, c, 'Battle cry')) { const k0 = G.trigQ.findIndex(x => x.src === c.id && x.ev === ev); G.trigQ.splice(k0 >= 0 ? k0 : G.trigQ.length, 0, { src: c.id, ctl: c.ctl, kw: 'BattleCry', ev }); }   // fica por baixo: as fichas que entram atacando também recebem o bônus
         if (ev.type === 'attack' && ev.card === c.id) { const an = kwVal(G, c, 'Annihilator'); if (an) G.trigQ.push({ src: c.id, ctl: c.ctl, kw: 'Annihilator', n: +an, ev }); }
@@ -908,6 +910,7 @@
     if (tr.kw === 'Champion') so.text = `Campeão: exile outro(a) ${tr.cost} seu ou sacrifique esta carta`;
     if (tr.kw === 'Annihilator') so.text = `Aniquilador ${tr.n}: o jogador defensor sacrifica ${tr.n} permanente(s)`;
     if (tr.kw === 'Prowess') so.text = 'Destreza: +1/+1 até o fim do turno';
+    if (tr.kw === 'Extort') so.text = 'Extorquir: pode pagar {W/B} para drenar 1 de cada oponente';
     if (tr.kw === 'BattleCry') so.text = 'Grito de guerra: as outras criaturas atacantes recebem +1/+0';
     if (tr.kw === 'Ward') so.text = `Resguardo ${tr.cost}: anula a menos que pague`;
     if (tr.kw === 'Ingest') so.text = 'Ingerir: o jogador exila a carta do topo do grimório';
@@ -1033,7 +1036,17 @@
     }
     return false;
   }
-  function monumentCount(G, pid) { return G.bf.map(id => card(G, id)).filter(c => c.ctl === pid && c.def.Tr.some(t => t.p.Mode === 'TapsForMana' && /\bC\b/.test(t.p.Produced || 'C'))).length; }
+  /* mana extra ao virar (Monumento Abandonado: {C} a mais; Espectro da Cripta: Pântano dá {B} a mais) */
+  function tapExtra(G, pid, src, col) {
+    let n = 0;
+    G.bf.forEach(id => { const h = card(G, id); if (!h || h.ctl !== pid) return;
+      h.def.Tr.forEach(t => { if (t.p.Mode !== 'TapsForMana') return;
+        if (t.p.Produced && !String(t.p.Produced).split(/\s+/).includes(col)) return;
+        if (t.p.ValidCard && !matchCard(G, src, t.p.ValidCard, { src: h, you: pid })) return;
+        const ex = svarLine(h.def, t.p.Execute); if (!ex || ex.api !== 'Mana') return;
+        if (String(ex.p.Produced || 'C').split(/\s+/)[0] !== col) return; n += +(ex.p.Amount || 1); }); });
+    return n;
+  }
   /* mana efetiva de uma habilidade (condição tipo Gemstone Caverns) */
   function effMana(G, c, a, pid) {
     const ctx = { src: c, you: pid, ab: { svars: c.def.SVar } };
@@ -1060,7 +1073,7 @@
         if (cost.tap && c.tap) return;
         if (cost.tap && isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')) return;
         const em = effMana(G, c, a, pid); if (!em) return;
-        let amt = em.amt; if (cost.tap && em.opts.length === 1 && em.opts[0] === 'C') amt += monumentCount(G, pid);
+        let amt = em.amt; if (cost.tap && em.opts.length === 1) amt += tapExtra(G, pid, c, em.opts[0]);
         out.push({ id, i, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX, sac });
       });
     });
@@ -1194,7 +1207,7 @@
     if (a.p.Planeswalker) P(G, pid).pwUsed[c.id] = true;
     const col = em.opts.includes(color) ? color : em.opts[0];
     let amt = em.amt;
-    if (col === 'C' && cost.tap) amt += monumentCount(G, pid);
+    if (cost.tap) amt += tapExtra(G, pid, c, col);
     for (let q = 0; q < amt; q++) G.pool[pid].push({ c: col, r: em.ab.p.RestrictValid || null, src: id, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type });
     // dano dos terrenos de dor (subhabilidade DealDamage/LoseLife em você)
     let sub = a.p.SubAbility && em.ab === a ? svarLine(c.def, a.p.SubAbility) : null;
@@ -1483,6 +1496,8 @@
         if (modes.length < minN) throw cancel('Modos insuficientes');
       }
       so.modes = modes;
+      const escl = kwVal(G, c, 'Escalate');
+      if (escl && modes.length > 1) { const pc = F.parseCost(escl); const k = modes.length - 1; for (let j = 0; j < k; j++) if (pc.mana) kickCost = kickCost ? addMana(kickCost, pc.mana) : pc.mana; if (pc.parts.length) extra = { ...extra, parts: [...((extra && extra.parts) || []), ...pc.parts.map(x => ({ ...x, n: String((+x.n || 1) * k) }))] }; so.addCost = `escalar ×${k}`; }
     }
     // alvos
     G._casting = c.id;
@@ -1533,6 +1548,15 @@
     pc.parts.forEach(x => { const n = +x.n || 1; if (x.k === 'Sac') out.push(`sacrificar ${n > 1 ? n + ' ' : 'um(a) '}${({ Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Permanent: 'permanente' })[x.v] || x.v}`); else if (x.k === 'PayLife') out.push(`pagar ${n} de vida`); else if (x.k === 'Discard') out.push(`descartar ${n} carta(s)`); else out.push(x.k); });
     return out.join(' e ').replace(/^./, m => m.toUpperCase());
   }
+  MTG.payManaNow = function* (G, pid, mana, srcCard) {
+    const plan = planPayment(G, pid, mana, { card: srcCard, src: srcCard }); if (!plan) return false;
+    yield* confirmSacPay(G, pid, plan);
+    plan.costForRecheck = mana; for (const s of plan.srcs) tapForMana(G, pid, s.id, s.i, s.color, true);
+    const again = planPayment(G, pid, mana, { card: srcCard, src: srcCard }); if (!again) return false;
+    for (const i of again.pool.sort((a, b) => b - a)) G.pool[pid].splice(i, 1);
+    if (again.life) loseLife(G, pid, again.life);
+    return true;
+  };
   function potentialMana(G, pid, spellCtx) {
     const okR = r => !r || (spellCtx && spellCtx.card && (r === 'CantCastNonArtifactSpells' ? !spellCtx.spell || hasType(G, spellCtx.card, 'Artifact') : matchCard(G, spellCtx.card, r, { you: pid, spell: !!spellCtx.spell, activated: !!spellCtx.activated, src: spellCtx.src })));
     const best = {};   // uma permanente só vira uma vez: conta só a melhor das habilidades de mana dela
