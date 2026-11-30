@@ -1539,6 +1539,9 @@ body.gblk .gboard.mine .gc.cand:not(.picked):hover { transform: translateY(-8px)
 .gact.off .gpassbig { animation-delay: var(--offd, .55s) !important; }
 .gsv.top.still { animation: none !important; }
 .gtable [class*="mat-"] i, .gtable .gc.foil::after, .gtable .ghedron i, .gtable .garrows .ga, .gtable .gseat.prio, .gtable .gplayer.cand, .gtable .gc.cand, .gtable .gc.atktg.atkon, .gtable .gplayer.atktg.atkon, body.gtgt .gtable .gc.cand, body.gtgt .gtable .gplayer.cand { animation-delay: calc(var(--now, 0) * -1s) !important; }
+
+/* força/resistência: verde acima do impresso, vermelho abaixo (marcadores −1/−1 e dano) */
+.gpt i { font-style: normal; } .gpt i.up { color: #7ee2a8; } .gpt i.down { color: #ff7a7a; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=535b6f09b7"></script>
@@ -4526,7 +4529,7 @@ async function importListFull(txt) {
 }
 
 /* ---- decks na conta ---- */
-const cloudDeckRec = r => ({ id: r.id, base: r.base || null, name: r.name, note: r.note || "", ...(r.companion ? { companion: r.companion } : {}), main: r.main, side: r.side });
+const cloudDeckRec = r => ({ id: r.id, base: r.base || null, name: r.name, note: r.note || "", ...(r.companion ? { companion: r.companion } : {}), ...(r.override ? { override: r.override } : {}), main: r.main, side: r.side });
 let deckSaveT = {};
 function savedWhere() { return BK.user ? `Deck salvo na sua conta (${BK.user.name}).` : "Deck salvo só neste navegador. Entre na sua conta para guardar na nuvem."; }
 async function cloudSaveDeck(rec) {
@@ -4941,12 +4944,14 @@ function jgCardHtml(G, c, opt) {
     if (c.ctr.P1P1) badges.push(`<b class="b-p1">+${c.ctr.P1P1}</b>`); if (c.ctr.M1M1) badges.push(`<b class="b-m1">−${c.ctr.M1M1}</b>`);
     if (c.ctr.LOYALTY != null && MTG.hasType(G, c, "Planeswalker")) badges.push(`<b class="b-loy">${c.ctr.LOYALTY}</b>`);
     Object.entries(c.ctr).filter(([k, v]) => v && !["P1P1", "M1M1", "LOYALTY", "DEFENSE"].includes(k)).forEach(([k, v]) => badges.push(`<b class="b-ctr" title="${esc(k)}">${esc(k.slice(0, 4))} ${v}</b>`));
-    if (c.dmg) badges.push(`<b class="b-dmg">${c.dmg} dano</b>`);
     if (G.combat && G.combat.att[c.id]) badges.push(`<b class="b-att">⚔</b>`);
     if (G.combat && G.combat.blk[c.id]) badges.push(`<b class="b-blk">🛡</b>`);
   }
   if (cov && cov.status !== "auto") badges.push(`<b class="b-man" title="${esc("Parte manual: " + cov.missing.join("; "))}">✋</b>`);
-  const pt = o.p != null && (MTG.isCreature(G, c) || c.zone !== "bf") ? `<span class="gpt${o.p !== +c.def.P || o.t !== +c.def.T ? " mod" : ""}">${o.p}/${o.t}</span>` : "";
+  /* força e resistência: verde quando acima do impresso (+1/+1…), vermelho quando abaixo (−1/−1, dano marcado) */
+  const ptCls = (v, base) => isNaN(base) ? "" : v > base ? "up" : v < base ? "down" : "";
+  const dmg = c.zone === "bf" ? (c.dmg || 0) : 0; const tNow = o.t != null ? o.t - dmg : o.t;
+  const pt = o.p != null && (MTG.isCreature(G, c) || c.zone !== "bf") ? `<span class="gpt" title="${o.p}/${o.t}${dmg ? ` com ${dmg} de dano marcado` : ""}"><i class="${ptCls(o.p, +c.def.P)}">${o.p}</i>/<i class="${dmg ? "down" : ptCls(o.t, +c.def.T)}">${tNow}</i></span>` : "";
   const frame = opt.hidden ? "" : `<div class="gframe"><div class="gfn">${esc(MTG.nm(c))}<span>${c.def.token ? "" : pipH(c.def.cost)}</span></div><div class="gft">${esc(jgTypeLine(G, c, o))}</div><div class="gfo">${esc(jgOracle(c)).slice(0, 260)}</div></div>`;
   return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" draggable="false" onerror="jgImgFail(this, ${esc(JSON.stringify(c.tok ? "" : c.n))}, '${opt.big ? "normal" : "small"}')">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
 }
@@ -6324,7 +6329,7 @@ function fanHtml(G, me) {
 /* ---------- 4. enjoo de invocação: aura escura girando de dentro para fora ---------- */
 { const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
   let h = _ch(G, c, opt);
-  if (opt && opt.hidden) h = h.replace(/<span class="gpt[^"]*">[^<]*<\/span>/, "").replace(/<div class="gbad">.*?<\/div>/, "").replace(/<span class="gtok">[^<]*<\/span>/, "");   // carta escondida não mostra força/resistência
+  if (opt && opt.hidden) h = h.replace(/<span class="gpt[^"]*"[^>]*>.*?<\/span>/, "").replace(/<div class="gbad">.*?<\/div>/, "").replace(/<span class="gtok">[^<]*<\/span>/, "");   // carta escondida não mostra força/resistência
   if (!/^<div class="gc [^"]*\bsick\b/.test(h)) return h;
   return h.slice(0, -6) + `<i class="gsick" aria-hidden="true"><b></b><b></b><b></b><s></s></i></div>`;
 }; }
@@ -6889,6 +6894,77 @@ setInterval(() => { try { if (VIEW === "jogar") { if (BSB.on) prepTick(false); e
 /* Esc não fecha a tela na sala (todos ficam nela até começar) */
 document.addEventListener("keydown", e => { if (e.key === "Escape" && BSB.on && BSB.pvp) e.stopImmediatePropagation(); }, true);
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-bsbact="leaveroom"]'); if (!b) return; e.stopPropagation(); BSB.on = false; BSB.pvp = false; bsbRender(); jgLeave(); }, true);
+
+/* ==== 42_edicao.js ==== */
+/* ---- 42. (a) Editar um deck do menu já salva nele mesmo (sem criar "cópia"/"minha versão");
+            (b) cada jogador só tem uma sala aberta: criar outra, entrar em outra, começar outra partida ou sair encerra a sala que ele criou ---- */
+
+/* (a) os decks prontos do menu ganham uma versão editada por usuário, guardada com o mesmo nome e no mesmo lugar do menu */
+const PRESET_ORIG = {};
+PRESETS.forEach(p => { PRESET_ORIG[p.id] = JSON.parse(JSON.stringify({ name: p.name, note: p.note || "", main: p.main, side: p.side || [], companion: p.companion || null })); });
+const ovrId = pid => "ovr-" + ((BK.user && BK.user.uid) || "local") + "-" + pid;
+function applyOverrides() {
+  const uid = BK.user && BK.user.uid;
+  PRESETS.forEach(p => { const o = PRESET_ORIG[p.id]; if (!o) return;
+    const r = saved.find(x => x.override === p.id && (x.owner ? x.owner === uid : !uid));
+    const src = r || o;
+    p.name = src.name; p.note = src.note || ""; p.main = src.main.map(e => e.slice()); p.side = (src.side || []).map(e => e.slice());
+    if (src.companion) p.companion = src.companion; else delete p.companion; p.edited = !!r; });
+}
+/* editar um deck pronto: não cria cópia, salva nele mesmo */
+forkIfPreset = function () { if (deck && deck.preset) deck.editing = true; };
+{ const _ps = persist; persist = function () {
+  if (deck && deck.preset) {
+    const rec = { id: ovrId(deck.id), override: deck.id, base: deck.id, name: deck.name, note: deck.note || "", ...(deck.companion ? { companion: deck.companion } : {}), main: [...deck.main].map(([n, q]) => [q, n]), side: [...deck.side].map(([n, q]) => [q, n]), ...(BK.user ? { owner: BK.user.uid } : {}) };
+    const i = saved.findIndex(x => x.id === rec.id); if (i >= 0) saved[i] = rec; else saved.push(rec);
+    store("eldrazi-decks", saved); HOOKS.persist.forEach(f => f(rec)); applyOverrides(); return;
+  }
+  return _ps();
+}; }
+/* a versão editada não aparece duplicada em "Salvos" */
+{ const _rds = renderDeckSel; renderDeckSel = function () {
+  _rds();
+  const box = document.getElementById("navSaved");
+  if (box) { box.querySelectorAll('[data-deck^="ovr-"]').forEach(x => x.remove()); if (!box.querySelector(".navitem") && !box.querySelector(".navempty")) box.innerHTML = `<p class="navempty">Nenhum ainda. Edite um deck ou crie um novo.</p>`; }
+  const note = document.getElementById("deckNote"); const p = deck && deck.preset && PRESETS.find(x => x.id === deck.id);
+  if (note && p && p.edited && !deck.note) note.textContent = "Suas mudanças neste deck ficam salvas automaticamente.";
+}; }
+/* ao entrar/sair da conta ou sincronizar: aplica as versões editadas da conta e recarrega o deck aberto */
+function ovrRefresh() { applyOverrides(); if (deck && deck.preset) { const keep = VIEW; try { const id = deck.id; const p = PRESETS.find(x => x.id === id); if (p) { const m = toMaps(p); deck.main = m.main; deck.side = m.side; deck.name = p.name; deck.note = p.note || ""; } renderDeckSel(); renderDeck(); if (keep === "explore") render(); } catch (e) {} } }
+{ const _cs4 = cloudSync; cloudSync = async function () { const r = await _cs4.apply(this, arguments); try { ovrRefresh(); } catch (e) {} return r; }; }
+ovrRefresh();
+
+/* (b) uma sala por jogador */
+async function closeMyRooms(except) {
+  const me = jgMe(); if (!me) return;
+  let ids = (JG.rooms || []).filter(r => r.data && r.data.host === me && r.data.status === "sala" && r.id !== except).map(r => r.id);
+  try { const mine = await bkList("games", "host", me); ids = [...new Set([...ids, ...mine.filter(r => r.data && r.data.status === "sala" && r.id !== except).map(r => r.id)])]; } catch (e) {}
+  for (const gid of ids) { try { await bkTx(`games/${gid}`, cur => cur && cur.status === "sala" && cur.host === me ? { data: { ...cur, status: "fim", closed: true }, meta: { host: cur.host, players: cur.seats.map(s => s.uid) } } : null); } catch (e) {} }
+}
+{ const _cr = jgCreate; jgCreate = async function (mode, deckId) {
+  if (JG.gid && JG.game && JG.game.status === "sala") await jgLeave();
+  await closeMyRooms(null); return _cr(mode, deckId);
+}; }
+{ const _jn = jgJoin; jgJoin = async function (gid, deckId, team) { await closeMyRooms(gid); return _jn(gid, deckId, team); }; }
+{ const _bs = botStart; botStart = async function () { closeMyRooms(null); return _bs.apply(this, arguments); }; }
+/* quem criou e sai: a sala é encerrada (os outros voltam para o lobby) */
+{ const _lv = jgLeave; jgLeave = async function () {
+  const gid = JG.gid, g = JG.game;
+  if (gid && g && g.status === "sala" && g.host === jgMe()) {
+    jgClose(); JG.hideOver = false; JG.sb = null; renderPage();
+    try { await bkTx(`games/${gid}`, cur => cur && cur.status === "sala" ? { data: { ...cur, status: "fim", closed: true }, meta: { host: cur.host, players: cur.seats.map(s => s.uid) } } : null); } catch (e) {}
+    return;
+  }
+  return _lv();
+}; }
+/* a sala em que você está foi encerrada pelo anfitrião */
+{ const _lh3 = jgLobbyHtml; jgLobbyHtml = function () {
+  const g = JG.game;
+  if (JG.gid && g && g.closed && g.status === "fim" && g.host !== jgMe()) setTimeout(() => { if (JG.game && JG.game.closed) { if (typeof BSB !== "undefined" && BSB.on) { BSB.on = false; BSB.pvp = false; bsbRender(); } jgClose(); renderPage(); toast("O anfitrião encerrou a sala"); } }, 0);
+  return _lh3();
+}; }
+/* sala encerrada antes de começar: não monta mesa nenhuma */
+{ const _eg = jgEnsureGame; jgEnsureGame = async function () { if (JG.game && JG.game.closed) return; return _eg.apply(this, arguments); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
