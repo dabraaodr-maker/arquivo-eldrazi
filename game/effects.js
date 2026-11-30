@@ -142,7 +142,7 @@
         if (mode === 'Hand') ids = hand;
         else if (mode === 'Random') { const pool = valid.slice(); while (ids.length < n && pool.length) ids.push(pool.splice(Math.floor(MTG.rnd(G) * pool.length), 1)[0]); }
         else if (mode === 'RevealYouChoose' || mode === 'RevealTgtChoose' || mode === 'LookYouChoose') {
-          G.revealed[pid] = hand.slice();
+          G.revealed[pid] = hand.slice(); MTG.know(G, pid, hand);
           log(G, `${P(G, pid).name} revelou a mão: ${hand.map(id => nm(card(G, id))).join(', ')}`);
           const chooser = mode === 'RevealTgtChoose' ? pid : ctx.you;
           ids = valid.length ? yield* askCards(chooser, { text: `Escolha ${Math.min(n, valid.length)} carta(s) para ${P(G, pid).name} descartar`, from: valid, min: Math.min(n, valid.length), max: Math.min(n, valid.length), show: hand }) : [];
@@ -178,7 +178,7 @@
           const valid = pool.filter(id => MTG.matchCard(G, card(G, id), p.ChangeType || 'Card', { ...ctx, you: pid === ctx.you ? ctx.you : ctx.you }));
           const nmax = p.ChangeNum === 'All' ? valid.length : amt(G, ctx, p.ChangeNum, 1);
           const chooser = p.Chooser === 'Targeted' ? pid : (p.Chooser === 'You' || !p.Chooser ? ctx.you : pid);
-          if (zones.includes('hand') && pid !== chooser) { G.revealed[pid] = P(G, pid).hand.slice(); }
+          if (zones.includes('hand') && pid !== chooser) { G.revealed[pid] = P(G, pid).hand.slice(); MTG.know(G, pid, P(G, pid).hand); }
           const k = Math.min(nmax, valid.length);
           const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: escolha até ${k} — ${p.ChangeType || 'carta'}${dest === 'bf' ? ' (vai para o campo)' : dest === 'hand' ? ' (vai para a mão)' : ''}`, from: valid, min: (p.Mandatory || (zones.includes('hand') && !p.Optional && pid !== chooser)) ? k : 0, max: k, show: pool, always: true, hiddenFromOthers: zones.includes('lib') }) : [];
           delete G.revealed[pid];
@@ -347,7 +347,7 @@
     *TapAll(G, ctx, ab) { let ids = G.bf.filter(id => MTG.matchCard(G, card(G, id), ab.p.ValidCards || 'Permanent', ctx)); if (ab.p.ValidTgts) { const ps = tg(G, ctx, ab).filter(x => x.p).map(x => x.p); ids = ids.filter(id => ps.includes(card(G, id).ctl)); } ids.forEach(id => { card(G, id).tap = true; }); if (ids.length) log(G, `${ids.length} permanente(s) virado(s)`); G.ver++; },
     *UntapAll(G, ctx, ab) { G.bf.filter(id => MTG.matchCard(G, card(G, id), ab.p.ValidCards || 'Permanent', ctx)).forEach(id => { card(G, id).tap = false; }); G.ver++; },
     *Reveal(G, ctx, ab) { const ids = cards(G, ctx, { p: { Defined: ab.p.RevealDefined || ab.p.Defined || 'Self' } }); if (ids.length) log(G, `${P(G, ctx.you).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')}`); },
-    *RevealHand(G, ctx, ab) { players(G, ctx, ab).forEach(pid => { G.revealed[pid] = P(G, pid).hand.slice(); log(G, `${P(G, pid).name} revelou a mão: ${P(G, pid).hand.map(id => nm(card(G, id))).join(', ') || '(vazia)'}`); }); },
+    *RevealHand(G, ctx, ab) { players(G, ctx, ab).forEach(pid => { MTG.know(G, pid, P(G, pid).hand); log(G, `${P(G, pid).name} revelou a mão: ${P(G, pid).hand.map(id => nm(card(G, id))).join(', ') || '(vazia)'}`); }); },
     *Attach(G, ctx, ab) { const t = cards(G, ctx, ab).find(id => card(G, id).zone === 'bf'); if (t && ctx.src.zone === 'bf') { ctx.src.att = t; log(G, `${nm(ctx.src)} foi anexado a ${nm(card(G, t))}`); G.ver++; } },
     *Shuffle(G, ctx, ab) { players(G, ctx, ab).forEach(pid => shuffle(G, P(G, pid).lib)); },
     *Fight(G, ctx, ab) {

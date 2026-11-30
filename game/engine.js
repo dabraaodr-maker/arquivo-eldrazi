@@ -42,7 +42,7 @@
   /* ---------- criação da partida ---------- */
   MTG.newGame = function (cfg) {
     const G = { cfg, plays: [], mode: cfg.mode || 'x1', rng: (cfg.seed >>> 0) || 1, nid: 0, cards: {}, players: [], teams: [], bf: [], stack: [], log: [], fx: [], trigQ: [], pending: null, over: false,
-      winner: null, turn: { n: 0, team: null, step: null, first: null }, pool: {}, combat: null, repQ: [], unsupported: {}, revealed: {}, ts: 0, askSeq: 0, flags: {} };
+      winner: null, turn: { n: 0, team: null, step: null, first: null }, pool: {}, combat: null, repQ: [], unsupported: {}, revealed: {}, known: {}, ts: 0, askSeq: 0, flags: {} };
     const teamIds = [...new Set(cfg.players.map(p => p.team))];
     teamIds.forEach(t => G.teams.push({ id: t, life: G.mode === '2hg' ? 30 : 20, poison: 0, lost: false, players: cfg.players.filter(p => p.team === t).map(p => p.id) }));
     cfg.players.forEach(pc => {
@@ -390,6 +390,7 @@
     if (c.def.effect && to !== 'cmd') { removeFromZone(G, c); c.zone = 'gone'; G.ver = (G.ver || 0) + 1; return c; }
     if (c._realDef && to !== 'stack') { c.def = c._realDef; c._realDef = null; }
     if (!opt.noRepl) { const r2 = replaceMove(G, c, c.zone, to); if (r2 === null) return c; to = r2; }
+    if (c.zone === 'hand' && to !== 'hand' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // saiu da mão: deixa de estar revelada
     const from = c.zone; const lki = from === 'bf' ? { ...ch(G, c), ctl: c.ctl, ctr: { ...c.ctr }, att: c.att, tok: c.tok } : null;
     if (from === 'bf' && to !== 'bf') {
       if (c.ctl !== undefined) (G.flags.revolt || (G.flags.revolt = {}))[c.ctl] = true;
@@ -470,6 +471,8 @@
     }
     return got;
   }
+  /* cartas da mão que os oponentes já viram (ficam à mostra até saírem da mão) */
+  MTG.know = function (G, pid, ids) { const k = (G.known || (G.known = {}))[pid] || (G.known[pid] = {}); (ids || []).forEach(id => { const c = card(G, id); if (c && c.zone === 'hand') k[id] = true; }); };
   MTG.draw = draw; MTG.moveCard = moveCard; MTG.enterBF = enterBF;
 
   /* ---------- vida e dano ---------- */
@@ -1209,7 +1212,7 @@
         const from = P(G, pid).hand.filter(id => id !== src.id && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há carta para revelar');
         const ids = yield* askCards(pid, { text: `Revele ${n}: ${part.v}`, from, min: n, max: n, hiddenFromOthers: true });
-        ctx.revealed = ids; log(G, `${P(G, pid).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')}`, pid);
+        ctx.revealed = ids; MTG.know(G, pid, ids); log(G, `${P(G, pid).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')}`, pid);
       } else if (part.k === 'tapXType') {
         const from = G.bf.filter(id => card(G, id).ctl === pid && !card(G, id).tap && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há permanentes desvirados suficientes');
