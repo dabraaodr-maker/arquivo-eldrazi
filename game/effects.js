@@ -351,7 +351,11 @@
         const d1 = ZONE[p.DestinationZone || 'Hand'], d2 = ZONE[p.DestinationZone2 || 'Library'];
         for (const id of ids) yield* moveTo(G, card(G, id), d1, { by: ctx.src && ctx.src.id, tapped: !!p.Tapped, ctl: ctx.you, pos: p.LibraryPosition === '-1' ? 'bottom' : undefined, fd: d1 === 'exile' && !!p.ExileFaceDown });
         if (p.RememberChanged) ctx.rem.push(...ids);
-        const rest = top.filter(id => !ids.includes(id));
+        // "revele um card incolor dentre eles e coloque na mão": o oponente vê qual foi
+        if (!p.Reveal && p.ChangeValid && d1 === 'hand' && ids.length && /reveal/i.test((ctx.src && ctx.src.def.oracle) || '')) { MTG.know(G, ctx.you, ids); log(G, `${P(G, ctx.you).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')} e colocou na mão`); }
+        let rest = top.filter(id => !ids.includes(id));
+        // "coloque o restante no fundo em qualquer ordem"
+        if (d2 === 'lib' && p.LibraryPosition2 !== '0' && rest.length > 1 && /any order/i.test((ctx.src && ctx.src.def.oracle) || '') && P(G, pid).lib.length > rest.length) rest = yield* MTG.askOrder(chooser, rest, `${nm(ctx.src)}: ordem das cartas que vão para o FUNDO do grimório (a 1ª fica mais acima; a última é a carta do fundo)`);
         for (const id of rest) yield* moveTo(G, card(G, id), d2, { by: ctx.src && ctx.src.id, pos: p.LibraryPosition2 === '0' ? 0 : 'bottom', ctr: d2 === 'exile' && p.ExileWithCounters ? { [p.ExileWithCounters]: 1 } : null });
         if (p.Reveal || chooser !== ctx.you) log(G, `${P(G, chooser).name} escolheu ${ids.map(id => nm(card(G, id))).join(', ') || 'nada'}${rest.length && d2 === 'exile' ? `; ${rest.map(id => nm(card(G, id))).join(', ')} foi exilada${p.ExileWithCounters ? ' com marcador ' + ({ SILVER: 'prateado' })[p.ExileWithCounters] || p.ExileWithCounters : ''}` : ''}`);
       }
