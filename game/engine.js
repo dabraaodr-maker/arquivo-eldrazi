@@ -644,7 +644,7 @@
         }
         break;
       }
-      const toBottom = Math.max(0, p.mull - (free ? 1 : 0));
+      const toBottom = Math.min(p.hand.length, Math.max(0, p.mull - (free ? 1 : 0)));   // nunca pede mais cartas do que há na mão
       if (toBottom > 0) {
         const a = yield* askCards(pid, { text: `Escolha ${toBottom} carta(s) para o fundo do grimório`, from: p.hand.slice(), min: toBottom, max: toBottom, hiddenFromOthers: true });
         a.forEach(id => moveCard(G, card(G, id), 'lib', { pos: 'bottom' }));
@@ -836,6 +836,7 @@
 
   /* ---------- perguntas utilitárias ---------- */
   function* askCards(pid, req) {
+    if (req.from.length < (req.min || 0)) req = { ...req, min: req.from.length, max: Math.min(req.max, req.from.length) };   // não trava pedindo mais do que existe
     for (;;) {
       if (req.from.length <= req.min && req.min === req.max && req.min === req.from.length && !req.always) return req.from.slice();
       const a = yield ask(pid, { kind: 'cards', ...req });
