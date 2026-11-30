@@ -154,6 +154,10 @@
       let pick = opts.find(b => { const bo = MTG.ch(G, b); return (bo.t || 0) > (ao.p || 0) && !MTG.hasKw(G, a, 'Deathtouch'); })                 // bloqueia e sobrevive
         || opts.find(b => { const bo = MTG.ch(G, b); return (bo.p || 0) >= (ao.t || 0) && value(G, b) <= value(G, a); });                          // troca boa
       if (!pick && danger) pick = opts.sort((x, y) => value(G, x) - value(G, y))[0];                                                                 // bloqueio de sobrevivência
+      if (pick && MTG.hasKw(G, a, 'Menace')) {   // ameaça: precisa de 2 bloqueadores — ou dois, ou nenhum
+        const second = opts.filter(b => b !== pick).sort((x, y) => value(G, x) - value(G, y))[0];
+        if (second && (danger || (MTG.ch(G, pick).p || 0) + (MTG.ch(G, second).p || 0) >= (ao.t || 0))) { decl[second.id] = a.id; used.add(second.id); } else pick = null;
+      }
       if (pick) { decl[pick.id] = a.id; used.add(pick.id); }
     });
     return { decl };
