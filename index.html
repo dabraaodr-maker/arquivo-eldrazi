@@ -1547,6 +1547,14 @@ body.gblk .gboard.mine .gc.cand:not(.picked):hover { transform: translateY(-8px)
 #jgStackArrows path { fill: none; stroke: #7fd0ff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 12 9; animation: gaDash .8s linear infinite; filter: drop-shadow(0 0 6px #3ea6ff) drop-shadow(0 0 12px rgba(62,166,255,.55)); }
 #jgStackArrows circle { fill: rgba(127,208,255,.12); stroke: #9fe0ff; stroke-width: 2.5; filter: drop-shadow(0 0 8px #3ea6ff); }
 body.lite #jgStackArrows path { animation: none; filter: none; }
+
+/* ==== 43_escala.css ==== */
+/* espaço para as criaturas atacando/bloqueando irem "para a frente" sem serem cortadas pela borda do assento */
+.gseat.top .gseatbody { padding-bottom: 28px; }
+.gseat.me .gseatbody { padding-top: 28px; }
+/* a mesa nunca rola dentro de cada lado: ela encolhe (zoom) para caber */
+.gtable .gmain .gside { overflow: visible; }
+body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=9bf3fa7f81"></script>
@@ -5123,7 +5131,7 @@ function jgModal(G, me) {
   if (q && q.who === me && q.kind === "order") {
     const sel = jgSelFor(G); const cs = q.from.map(id => MTG.card(G, id));
     if (JG.modalMin === q.seq) return jgMinBar(q);
-    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${esc(q.text)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div><p class="gmhint">${q.partial ? `Clique nas que ficam no topo, na ordem em que você quer comprá-las (a nº 1 é a próxima). As que você não clicar vão para o fundo. ${sel.picked.length} no topo, ${q.from.length - sel.picked.length} para o fundo.` : `Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.`}</p>
+    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${esc(q.text)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div><p class="gmhint">${q.partial ? `Clique nas que ficam no topo, na ordem em que você quer comprá-las (a nº 1 é a próxima). As que você não clicar vão para o fundo. ${sel.picked.length} no topo, ${q.from.length - sel.picked.length} para o fundo.` : (/FUNDO/.test(q.text || '') ? `Clique nas cartas em ordem: a nº 1 fica mais acima e a última vira a carta do fundo do grimório. ${sel.picked.length} de ${q.from.length} numeradas.` : `Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.`)}</p>
       <div class="gmcards">${cs.map(c => { const k = sel.picked.indexOf(c.id); return `<div class="gord${k >= 0 ? " on" : ""}" data-ord="${c.id}">${jgCardHtml(G, c, { big: true, cls: k >= 0 ? "picked" : "cand" })}${k >= 0 ? `<b class="gordn">${k + 1}</b>` : q.partial ? `<b class="gordn bot">fundo</b>` : ""}</div>`; }).join("")}</div>
       ${sel.picked.length ? `<p class="gmhint">Topo do grimório: ${sel.picked.map((id, i) => `${i + 1}. ${esc(MTG.nm(MTG.card(G, id)))}`).join(" · ")}</p>` : ""}
       <div class="gmbtns"><button class="btn" data-jg="order0">Recomeçar</button><button class="btn act-ok" data-jg="orderok" ${!q.partial && sel.picked.length !== q.from.length ? "disabled" : ""}>${q.partial ? `Confirmar (${sel.picked.length} no topo, ${q.from.length - sel.picked.length} no fundo)` : "Confirmar ordem"}</button></div></div></div>`;
@@ -7006,6 +7014,46 @@ async function closeMyRooms(except) {
 }; }
 /* sala encerrada antes de começar: não monta mesa nenhuma */
 { const _eg = jgEnsureGame; jgEnsureGame = async function () { if (JG.game && JG.game.closed) return; return _eg.apply(this, arguments); }; }
+
+/* ==== 43_escala.js ==== */
+/* Mesa que se adapta à tela de cada jogador.
+   A área de jogo (.gmain) é reduzida com zoom até que o campo dos dois lados caiba inteiro na altura da janela
+   (as cartas atacando/bloqueando, a mão e os botões ficam sempre visíveis e clicáveis). As linhas do campo
+   recebem a altura proporcional ao que cada lado tem em jogo. Nada muda em telas grandes (zoom máximo 1). */
+const JGS = { z: 1, rows: null, n: 0, last: "" };
+const JGS_MIN = 0.45;
+{ const _th3 = jgTableHtml; jgTableHtml = function () {
+  let h = _th3();
+  const st = `zoom:${JGS.z.toFixed(3)};${JGS.rows ? `grid-template-rows:${JGS.rows};` : ""}`;
+  return h.replace('<div class="gmain">', `<div class="gmain" style="${st}">`);
+}; }
+function jgsContent(side) {   // altura do que há no lado (px da própria mesa)
+  let h = 0; for (const c of side.children) { if (getComputedStyle(c).position === "absolute") continue; h = Math.max(h, c.offsetHeight, c.scrollHeight); }
+  return h;
+}
+function jgsFit() {
+  const m = document.querySelector(".gtable .gmain"); if (!m) return;
+  const top = m.querySelector(".gside.top"), bot = m.querySelector(".gside.bottom"); if (!top || !bot) return;
+  const cT = jgsContent(top) + 4, cB = jgsContent(bot) + 4;
+  const H = m.clientHeight; const fixed = H - top.clientHeight - bot.clientHeight;   // mão, faixa do meio, espaçamentos
+  const need = fixed + cT + cB + 6;
+  let z = Math.max(JGS_MIN, Math.min(1, JGS.z * H / need));
+  const rows = `minmax(0, ${Math.max(1, Math.round(cT))}fr) auto minmax(0, ${Math.max(1, Math.round(cB))}fr) auto auto`;
+  const changed = Math.abs(z - JGS.z) > 0.012 || rows !== JGS.rows;
+  if (Math.abs(z - JGS.z) <= 0.012) z = JGS.z;
+  JGS.rows = rows;
+  if (!changed) { JGS.n = 0; return; }
+  JGS.z = z; m.style.zoom = z.toFixed(3); m.style.gridTemplateRows = rows;
+  // redesenha para as setas e marcações (calculadas com a posição das cartas) acompanharem; no máximo algumas vezes seguidas
+  if (++JGS.n <= 4) jgRedraw(); else JGS.n = 0;
+}
+{ const _jr4 = jgRedraw; jgRedraw = function () {
+  _jr4.apply(this, arguments);
+  if (VIEW !== "jogar") return;
+  requestAnimationFrame(() => { try { jgsFit(); } catch (e) { console.warn(e); } });
+}; }
+let JGS_RT = 0;
+window.addEventListener("resize", () => { clearTimeout(JGS_RT); JGS_RT = setTimeout(() => { if (VIEW === "jogar" && JG.G) { JGS.n = 0; jgsFit(); } }, 120); });
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
