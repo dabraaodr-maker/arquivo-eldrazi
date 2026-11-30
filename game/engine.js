@@ -100,8 +100,20 @@
         }
       } finally { c._bt = false; }
     }
+    // tipos dados por outras permanentes (Urborg: todo terreno é Pântano; Yavimaya: Floresta)
+    if (!BT_GUARD && c.zone === 'bf' && G.bf.length) {
+      BT_GUARD = true;
+      try {
+        for (const { c: s, s: st } of staticEffects(G)) {
+          const p = st.p; if (!p.AddType || p.AffectedDefined || /^Card\.Self/.test(p.Affected || '') || !p.Affected || p.AddPower || p.AddToughness || p.SetPower) continue;
+          if (!matchCard(G, c, p.Affected, { src: s, you: s.ctl }) || !condOk(G, s, p, s.ctl)) continue;
+          p.AddType.split(' & ').forEach(x => { const arr = F.CTYPES.includes(x) ? out.types : F.SUPER.includes(x) ? out.sup : out.sub; if (!arr.includes(x)) arr.push(x); });
+        }
+      } finally { BT_GUARD = false; }
+    }
     return out;
   }
+  let BT_GUARD = false;
   function colorsOf(G, c) { if (c.fd) return []; let col = c.def.colors.slice(); for (const e of G.fx) if (e.colors && appliesTo(G, e, c)) col = e.colors.slice(); return col; }
   function appliesTo(G, e, c) { if (e.ids) return e.ids.includes(c.id) && (!e.ts || (c.zone === 'bf' && c.ts === e.ts)); if (e.valid) return c.zone === 'bf' && matchCard(G, c, e.valid, { src: card(G, e.src), you: e.you }); return false; }
   // Metamorfo: tem todos os tipos de criatura
@@ -1020,10 +1032,14 @@
   function addMana(c1, c2) { return { g: c1.g + c2.g, x: c1.x + c2.x, s: c1.s.concat(c2.s) }; }
   /* fontes de mana: habilidades Mana com custo só {T} */
   /* habilidades: as impressas + as ganhas por efeitos (animar, estáticas AddAbility) */
+  const BL_AB = {};
   function grantedAbilities(G, c) {
     const out = [];
     if (c.zone !== 'bf') return out;
     G.fx.forEach(e => { if (e.abs && appliesTo(G, e, c)) e.abs.forEach((a, j) => out.push({ i: `fx${e.id}_${j}`, a })); });
+    // tipo básico de terreno ganho (Urborg): ganha a habilidade de mana do tipo
+    { const BL = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G' }; const sub = baseTypes(G, c).sub;
+      for (const [t, col] of Object.entries(BL)) if (sub.includes(t) && !c.def.types.sub.includes(t) && !c.def.A.some(a => a.api === 'Mana' && String(a.p.Produced || '').split(' ').includes(col))) out.push({ i: 'bl' + col, a: { ...(BL_AB[col] || (BL_AB[col] = F.parseLine(`AB$ Mana | Cost$ T | Produced$ ${col} | SpellDescription$ Adiciona {${col}}.`))), svars: c.def.SVar } }); }
     for (const { c: s, s: st } of staticEffects(G)) {
       if (!st.p.AddAbility) continue;
       const ctx = { src: s, you: s.ctl, rem: s.rem, imp: s.imp };
@@ -1064,7 +1080,8 @@
     const ok = x => !x.p.ConditionCheckSVar || cmp(num(G, x.p.ConditionCheckSVar, ctx), x.p.ConditionSVarCompare || 'GE1', G, ctx);
     let ab = a;
     if (!ok(a)) { const sub = a.p.SubAbility && svarLine(c.def, a.p.SubAbility); if (sub && sub.api === 'Mana' && ok(sub)) ab = sub; else return null; }
-    return { ab, opts: manaOptions(G, c, ab), amt: Math.max(1, num(G, ab.p.Amount || 1, ctx)) };
+    const n = ab.p.Amount ? num(G, ab.p.Amount, ctx) : 1;   // Cofres da Cabala sem pântanos: 0
+    return { ab, opts: manaOptions(G, c, ab), amt: Number.isFinite(n) ? Math.max(0, n) : 1 };
   }
   function pickTapper(G, cands) {
     const score = x => (manaAbilities(G, x).length ? 2 : 0) + (x.sick ? 0 : 1);
@@ -1074,6 +1091,7 @@
     const out = [];
     G.bf.forEach(id => {
       const c = card(G, id); if (c.ctl !== pid) return;
+      if (spellCtx && spellCtx.exclude && spellCtx.exclude.has(id)) return;
       if (ch(G, c).noAb || abilityBlocked(G, c, true)) return;
       manaAbilities(G, c).forEach(({ i, a }) => {
         const cost = F.parseCost(a.p.Cost); if (cost.mana || cost.unknown.length || a.p.Planeswalker) return;
@@ -1084,7 +1102,7 @@
         if (cost.tap && c.tap) return;
         if (cost.tap && isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')) return;
         const em = effMana(G, c, a, pid); if (!em) return;
-        let amt = em.amt; if (cost.tap && em.opts.length === 1) amt += tapExtra(G, pid, c, em.opts[0]);
+        let amt = em.amt; if (cost.tap && em.opts.length === 1) amt += tapExtra(G, pid, c, em.opts[0]); if (amt <= 0) return;
         out.push({ id, i, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX, sac });
       });
     });
@@ -1092,6 +1110,23 @@
     if (spellCtx && spellCtx.spell && spellCtx.card && spellCtx.card.def.K.includes('Improvise'))
       G.bf.forEach(id => { const c = card(G, id); if (c.ctl === pid && !c.tap && hasType(G, c, 'Artifact')) out.push({ id, i: 'improv', opts: ['I'], amt: 1, r: null, improv: true }); });
     return out;
+  }
+  /* fontes que pedem mana para gerar mana (Cofres da Cabala: {2},{T}: {B} por pântano) */
+  function converters(G, pid, spellCtx) {
+    const out = [];
+    G.bf.forEach(id => {
+      const c = card(G, id); if (c.ctl !== pid || (spellCtx && spellCtx.exclude && spellCtx.exclude.has(id))) return;
+      if (ch(G, c).noAb || abilityBlocked(G, c, true)) return;
+      manaAbilities(G, c).forEach(({ i, a }) => {
+        const cost = F.parseCost(a.p.Cost); if (!cost.mana || cost.mana.x || cost.unknown.length || cost.parts.length || a.p.Planeswalker || !cost.tap) return;
+        if (c.tap || (isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste'))) return;
+        const em = effMana(G, c, a, pid); if (!em) return;
+        let amt = em.amt; if (em.opts.length === 1) amt += tapExtra(G, pid, c, em.opts[0]);
+        if (amt < F.manaValue(cost.mana)) return;   // só se não perder mana
+        out.push({ id, i, cost: cost.mana, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type });
+      });
+    });
+    return out.sort((a, b) => (b.amt - F.manaValue(b.cost)) - (a.amt - F.manaValue(a.cost)));
   }
   function manaOptions(G, c, a) {
     const pr = String(a.p.Produced || 'C');
@@ -1115,8 +1150,9 @@
       if (u.r === 'CantCastNonArtifactSpells') return !(spellCtx && spellCtx.spell) || hasType(G, spellCtx.card, 'Artifact');   // Pedra de Energia
       return !u.r || (spellCtx && matchCard(G, spellCtx.card, u.r, { you: pid, spell: !!spellCtx.spell, activated: !!spellCtx.activated, src: spellCtx.src, chosenType: u.ct }));
     };
-    const pool = (G.pool[pid] || []).map((m, i) => ({ c: m.c, r: m.r, ct: m.ct, nc: m.nc, pool: i, flex: 0 }));
-    const units0 = pool.filter(allowed);
+    const skip = spellCtx && spellCtx.poolSkip;
+    const pool = (G.pool[pid] || []).map((m, i) => ({ c: m.c, r: m.r, ct: m.ct, nc: m.nc, pool: i, flex: 0 })).filter(u => !(skip && skip.has(u.pool)));
+    const units0 = pool.concat(((spellCtx && spellCtx.extra) || []).map(u => ({ ...u, pool: null, flex: 0 }))).filter(allowed);
     function satisfy(units) {
       const used = new Array(units.length).fill(false); let lifePay = 0; let gen = generic;
       const order = need.map((n, i) => i).sort((a, b) => need[a].any.length - need[b].any.length);
@@ -1134,7 +1170,7 @@
       pick.forEach(j => used[j] = true);
       return { used, lifePay };
     }
-    const r0 = satisfy(units0); if (r0) return { pool: units0.filter((u, j) => r0.used[j]).map(u => u.pool), srcs: [], life: r0.lifePay };
+    const r0 = satisfy(units0); if (r0) return { pool: units0.filter((u, j) => r0.used[j]).map(u => u.pool).filter(x => x != null), srcs: [], life: r0.lifePay };
     let usable = [];
     let best = null; let tries = 0;
     const taken = new Set();
@@ -1147,7 +1183,7 @@
       if (taken.has(s.id)) { dfs(k + 1, chosen, units); return; }
       let tapId = null;
       if (s.tapX) {
-        const cands = G.bf.map(id => card(G, id)).filter(x => x.ctl === pid && !x.tap && x.id !== s.id && !taken.has(x.id) && matchCard(G, x, s.tapX, { src: card(G, s.id), you: pid }));
+        const cands = G.bf.map(id => card(G, id)).filter(x => x.ctl === pid && !x.tap && x.id !== s.id && !taken.has(x.id) && !(spellCtx && spellCtx.exclude && spellCtx.exclude.has(x.id)) && matchCard(G, x, s.tapX, { src: card(G, s.id), you: pid }));
         const t = pickTapper(G, cands); if (!t) { dfs(k + 1, chosen, units); return; } tapId = t.id;
       }
       for (const col of s.opts) {
@@ -1166,7 +1202,21 @@
       usable.sort((a, b) => (a.sac ? 1 : 0) - (b.sac ? 1 : 0) || (a.improv ? 1 : 0) - (b.improv ? 1 : 0) || a.opts.length - b.opts.length || b.amt - a.amt);
       tries = 0; taken.clear(); dfs(0, [], units0); if (best) break;
     }
-    if (!best) return null;
+    if (!best) {   // ainda falta: tenta antes ativar um conversor (Cofres da Cabala), pagando o custo dele com outras fontes
+      const depth = (spellCtx && spellCtx.convDepth) || 0; if (depth >= 2) return null;
+      for (const cv of converters(G, pid, spellCtx)) {
+        const cc = card(G, cv.id); const ex = new Set([...((spellCtx && spellCtx.exclude) || []), cv.id]);
+        const p1 = planPayment(G, pid, { g: cv.cost.g, x: 0, s: cv.cost.s.slice() }, { card: cc, activated: true, src: cc, exclude: ex, poolSkip: skip, convDepth: depth + 1 }); if (!p1) continue;
+        const ex2 = new Set([...ex, ...p1.srcs.map(x => x.id), ...p1.srcs.map(x => x.tapId).filter(Boolean)]);
+        const skip2 = new Set([...(skip || []), ...p1.pool]);
+        for (const col of cv.opts) {
+          const add = []; for (let q = 0; q < cv.amt; q++) add.push({ c: col, r: cv.r, ct: cv.ct, nc: cv.nc });
+          const p2 = planPayment(G, pid, cost, { ...(spellCtx || {}), exclude: ex2, poolSkip: skip2, extra: [...((spellCtx && spellCtx.extra) || []), ...add], convDepth: depth + 1 });
+          if (p2) return { pool: p2.pool, srcs: [{ id: cv.id, i: cv.i, color: col, pre: p1 }, ...p2.srcs], life: p2.life };
+        }
+      }
+      return null;
+    }
     // tira as fontes que sobraram no caminho da busca (ex.: virar 3 terrenos quando só precisava de {U})
     for (let j = best.chosen.length - 1; j >= 0; j--) {
       const trial = best.chosen.filter((x, q) => q !== j); const units = units0.concat(...trial.map(x => x.add));
@@ -1186,7 +1236,7 @@
     // ativa as fontes escolhidas (mana vai para a reserva), depois gasta o necessário
     for (const s of plan.srcs) {
       if (s.improv) { const a = card(G, s.id); if (a && !a.tap) { a.tap = true; G.pool[pid].push({ c: 'I', improv: true, src: s.id }); } continue; }
-      tapForMana(G, pid, s.id, s.i, s.color, true, s.tapId);
+      tapForMana(G, pid, s.id, s.i, s.color, true, s.tapId, s.pre);
     }
     const again = planPayment(G, pid, plan.costForRecheck, spellCtx);
     if (!again) { G.pool[pid] = G.pool[pid].filter(m => !m.improv); return false; }
@@ -1195,13 +1245,13 @@
     if (again.life) loseLife(G, pid, again.life);
     return { colors: new Set(used.map(m => m.c).filter(c => 'WUBRG'.includes(c))).size, nc: used.some(m => m.nc) };
   }
-  function tapForMana(G, pid, id, i, color, silent, tapId) {
+  function tapForMana(G, pid, id, i, color, silent, tapId, pre) {
     const c = card(G, id); if (!c || c.ctl !== pid || c.zone !== 'bf') return false;
     const ent = findAbility(G, c, i); const a = ent && ent.a; if (!a || a.api !== 'Mana') return false;
     if (abilityBlocked(G, c, true)) return false;
     const cost = F.parseCost(a.p.Cost);
     if (cost.tap) { if (c.tap) return false; if (isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')) return false; }
-    if (cost.mana || cost.unknown.length) return false;
+    if (cost.unknown.length || (cost.mana && cost.mana.x)) return false;
     if (a.p.Planeswalker && (!canSorcery(G, pid) || P(G, pid).pwUsed[c.id])) return false;
     let other = null;
     for (const part of cost.parts) {
@@ -1213,6 +1263,12 @@
       return false;
     }
     const em = effMana(G, c, a, pid); if (!em) return false;
+    if (cost.mana) {   // conversor: paga o custo de mana com a reserva / outras fontes (nunca com ele mesmo)
+      const pctx = { card: c, activated: true, src: c, exclude: new Set([c.id]) };
+      const mc = { g: cost.mana.g, x: 0, s: cost.mana.s.slice() };
+      const plan = pre || planPayment(G, pid, mc, pctx); if (!plan) return false;
+      plan.costForRecheck = mc; if (!executePayment(G, pid, plan, pctx)) return false;
+    }
     if (cost.tap) c.tap = true; if (other) other.tap = true;
     cost.parts.forEach(part => { const n = +part.n || 0; if (part.k === 'PayLife') loseLife(G, pid, n); if (part.k === 'AddCounter') c.ctr[part.v] = (c.ctr[part.v] || 0) + n; if (part.k === 'SubCounter') c.ctr[part.v] -= n || 1; });
     if (a.p.Planeswalker) P(G, pid).pwUsed[c.id] = true;
@@ -1594,7 +1650,8 @@
     const best = {};   // uma permanente só vira uma vez: conta só a melhor das habilidades de mana dela
     manaSources(G, pid, spellCtx || null, true).forEach(s => { if (!okR(s.r) && spellCtx) return; const k = s.tapX ? s.id + '|' + s.i : s.id; best[k] = Math.max(best[k] || 0, s.amt); });
     const pool = (G.pool[pid] || []).filter(m => !spellCtx || okR(m.r)).length;
-    return pool + Object.values(best).reduce((a, n) => a + n, 0);
+    const conv = converters(G, pid, spellCtx || null).filter(s => !spellCtx || okR(s.r)).reduce((a, s) => a + Math.max(0, s.amt - F.manaValue(s.cost)), 0);
+    return pool + Object.values(best).reduce((a, n) => a + n, 0) + conv;
   }
   /* maior X que dá para pagar de verdade (testa o pagamento com cores, restrições como a do Templo Eldrazi e reduções) */
   function maxPayableX(G, pid, c, mana, spellCtx, isSpell, ab, extraMana) {
@@ -1866,7 +1923,7 @@
     [...G.bf, ...p.hand, ...p.gy, ...p.cmd].forEach(id => {
       const c = card(G, id); if (!c || c.def.effect) return;
       abilityList(G, c).forEach(({ i, a }) => {
-        if (a.api === 'Mana') { const cost = F.parseCost(a.p.Cost); if (c.zone === 'bf' && c.ctl === pid && (!cost.tap || !c.tap) && (!a.p.Planeswalker || (canSorcery(G, pid) && !P(G, pid).pwUsed[c.id])) && !abilityBlocked(G, c, true)) { const em = effMana(G, c, a, pid); if (em) out.mana.push({ id, i, opts: em.opts }); } return; }
+        if (a.api === 'Mana') { const cost = F.parseCost(a.p.Cost); if (c.zone === 'bf' && c.ctl === pid && (!cost.tap || !c.tap) && (!a.p.Planeswalker || (canSorcery(G, pid) && !P(G, pid).pwUsed[c.id])) && !abilityBlocked(G, c, true)) { const em = effMana(G, c, a, pid); if (em && (!cost.mana || (!cost.mana.x && planPayment(G, pid, { g: cost.mana.g, x: 0, s: cost.mana.s.slice() }, { card: c, activated: true, src: c, exclude: new Set([c.id]) })))) out.mana.push({ id, i, opts: em.opts }); } return; }
         if (!canActivateNow(G, pid, c, a)) return;
         const cost = F.parseCost(a.p.Cost);
         if (cost.mana && !planPayment(G, pid, { g: cost.mana.g, x: 0, s: cost.mana.s }, { card: c, activated: true, src: c })) return;

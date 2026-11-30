@@ -65,7 +65,7 @@
     if (ab.p.Defined === 'Parent' || ab.p.Defined === 'ParentTarget') return (ctx.targets || []).filter(x => x.s).map(x => G.stack.find(s => s.id === x.s)).filter(Boolean);
     return [];
   };
-  const amt = (G, ctx, v, d) => { if (v == null) return d == null ? 1 : d; const r = num(G, String(v).replace(/^\+/, ''), ctx); return r; };
+  const amt = (G, ctx, v, d) => { if (v == null) return d == null ? 1 : d; if (v === 'AFLifeLost' && ctx.afLifeLost != null) return ctx.afLifeLost; const r = num(G, String(v).replace(/^\+/, ''), ctx); return r; };
 
   /* ---------- condições ---------- */
   function conditionOk(G, ctx, ab) {
@@ -246,7 +246,7 @@
       }
     },
     *GainLife(G, ctx, ab) { const n = amt(G, ctx, ab.p.LifeAmount, 1); players(G, ctx, ab).forEach(pid => { MTG.gainLife(G, pid, n); log(G, `${P(G, pid).name} ganhou ${n} de vida`); }); },
-    *LoseLife(G, ctx, ab) { const n = amt(G, ctx, ab.p.LifeAmount, 1); players(G, ctx, ab).forEach(pid => { MTG.loseLife(G, pid, n); log(G, `${P(G, pid).name} perdeu ${n} de vida`); }); },
+    *LoseLife(G, ctx, ab) { const n = amt(G, ctx, ab.p.LifeAmount, 1); ctx.afLifeLost = 0; players(G, ctx, ab).forEach(pid => { const t = MTG.teamOf(G, pid), l0 = t.life; MTG.loseLife(G, pid, n); ctx.afLifeLost += Math.max(0, l0 - t.life); log(G, `${P(G, pid).name} perdeu ${n} de vida`); }); },
     *SetLife(G, ctx, ab) { const n = amt(G, ctx, ab.p.LifeAmount, 0); players(G, ctx, ab).forEach(pid => { teamOf(G, pid).life = n; }); },
     *Pump(G, ctx, ab) {
       const p = amt(G, ctx, ab.p.NumAtt, 0), t = amt(G, ctx, ab.p.NumDef, 0); const kw = ab.p.KW ? ab.p.KW.split(' & ') : null;
