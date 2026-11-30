@@ -1219,7 +1219,7 @@
     if (!cands.length && min === 0) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = []; return true; }
     // escolha óbvia (ex.: "oponente alvo" no X1): escolhe sozinho
     if (min >= 1 && cands.length === min && cands.every(t => t.p)) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = cands.slice(); so.targets.push(...cands); return true; }
-    const a = yield ask(ctx.you, { kind: 'targets', text: p.TgtPrompt || `Escolha ${max > 1 ? 'até ' + max + ' alvos' : 'o alvo'}: ${describeAb(G, ab, ctx)}`, cands, min, max, src: ctx.src && ctx.src.id, cancel: !optional });
+    const a = yield ask(ctx.you, { kind: 'targets', text: p.TgtPrompt || `Escolha ${max > 1 ? 'até ' + max + ' alvos' : 'o alvo'}: ${describeAb(G, ab, ctx)}`, cands, min, max, src: ctx.src && ctx.src.id, cancel: !optional, api: ab.api || null, neg: /^-/.test(String(p.NumAtt || p.NumDef || '')) });
     if (a && a.t === 'cancel') throw cancel('Jogada cancelada');
     const picked = ((a && a.tg) || []).filter(t => cands.some(c => sameT(c, t)));
     if (picked.length < min || picked.length > max) return yield* chooseTargets(G, ctx, ab, so, optional);

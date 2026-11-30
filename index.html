@@ -1132,12 +1132,13 @@ body.lite .gc.foil::after { animation: none; }
 .gsfx.off { opacity: .6; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=05c641b046"></script>
-<script src="game/forge.js?v=05c641b046"></script>
-<script src="game/tokens_pt.js?v=05c641b046"></script>
-<script src="game/engine.js?v=05c641b046"></script>
-<script src="game/effects.js?v=05c641b046"></script>
-<meta name="eldrazi-ver" content="05c641b046">
+<script src="config.js?v=c4d00fcd64"></script>
+<script src="game/forge.js?v=c4d00fcd64"></script>
+<script src="game/tokens_pt.js?v=c4d00fcd64"></script>
+<script src="game/engine.js?v=c4d00fcd64"></script>
+<script src="game/effects.js?v=c4d00fcd64"></script>
+<script src="game/ai.js?v=c4d00fcd64"></script>
+<meta name="eldrazi-ver" content="c4d00fcd64">
 </head>
 <body>
 <div class="app">
@@ -5296,6 +5297,72 @@ window.addEventListener("resize", () => { if (VIEW === "jogar" && JG.G) { const 
   if (typeof url === "string" && url.includes("api.scryfall.com/cards/collection")) p.then(r => r.clone().json()).then(j => { let n = 0; (j.data || []).forEach(c => { if (c.rarity && RARITY[c.name] !== c.rarity) { RARITY[c.name] = c.rarity; RARITY[c.name.split(" // ")[0]] = c.rarity; n++; } }); if (n) try { store("eldrazi-rarity", RARITY); } catch (e) {} }).catch(() => {});
   return p;
 }; }
+
+/* ==== 33_bot.js ==== */
+/* ---- 33. Jogar contra o bot: partida só neste navegador, o adversário é o game/ai.js ---- */
+const BOT_ID = "bot";
+function botSave() { if (!JG.solo) return; try { store("eldrazi-solo", { gid: JG.gid, game: JG.game, acts: JG.acts }); } catch (e) {} }
+function botStart(myDeckId, botDeckId, keepSeats) {
+  const me = jgMe(); if (!me) return toast("Entre na sua conta primeiro");
+  const mine = keepSeats ? keepSeats[0].deck : jgDeckById(myDeckId); const bot = keepSeats ? keepSeats[1].deck : jgDeckById(botDeckId);
+  if (!mine || !bot) return toast("Escolha os dois decks");
+  jgClose(true);
+  const gid = "solo_" + Date.now().toString(36);
+  Object.assign(JG, { solo: true, gid, acts: [], hideOver: false, game: { host: me, mode: "x1", status: "jogo", seed: Math.floor(Math.random() * 2 ** 31), created: Date.now(), size: 2, solo: true,
+    seats: [{ uid: me, name: BK.user.name, team: "A", deck: mine, ver: jgVer() }, { uid: BOT_ID, name: "Bot 🤖", team: "B", deck: bot, ver: jgVer() }] } });
+  store("eldrazi-jg", gid); botSave();
+  jgEnsureGame(); renderPage();
+}
+function botResume() {
+  let s = null; try { s = store("eldrazi-solo"); } catch (e) {}
+  if (!s || !s.game) return false;
+  jgClose(true); Object.assign(JG, { solo: true, gid: s.gid, game: s.game, acts: s.acts || [] }); store("eldrazi-jg", s.gid);
+  jgEnsureGame(); renderPage(); return true;
+}
+function botPush(pid, a) { JG.acts.push({ id: pad6(JG.acts.length), by: pid, pid, a }); botSave(); jgSync(); }
+/* o bot pensa um pouco antes de agir (dá para acompanhar a jogada) */
+function botTick() {
+  const G = JG.G; if (!JG.solo || !G || G.over || !G.pending || G.pending.who !== BOT_ID || JG._botT) return;
+  const q = G.pending; const seq = q.seq;
+  let a; try { a = MTG.aiDecide(G, BOT_ID); } catch (e) { console.warn(e); a = q.kind === "priority" ? { t: "pass", seq } : { t: "ok", seq }; }
+  const slow = a && (a.t === "cast" || a.t === "act" || a.t === "land" || q.kind === "attackers" || q.kind === "blockers");
+  const delay = document.body.classList.contains("lite") ? 120 : slow ? 750 : q.kind === "priority" ? 260 : 450;
+  JG._botT = setTimeout(() => { JG._botT = null; if (JG.G === G && G.pending && G.pending.seq === seq && G.pending.who === BOT_ID) botPush(BOT_ID, a); else botTick(); }, delay);
+}
+{ const _send = jgSend; jgSend = async function (a) {
+  if (!JG.solo) return _send(a);
+  const G = JG.G; const me = jgMe(); if (!G || G.over) return;
+  if (a.t !== "m" && a.t !== "undo" && a.t !== "concede") { if (!G.pending || G.pending.who !== me) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
+  botPush(me, a);
+}; }
+{ const _sync = jgSync; jgSync = function (force) {
+  if (JG.solo && JG.game && JG.G && JG.G.over && JG.game.status === "jogo") { JG.game.status = "fim"; botSave(); }
+  const r = _sync(force);
+  if (JG.solo) { if (JG.G && JG.G.over && JG.game.status === "jogo") { JG.game.status = "fim"; botSave(); } botTick(); }
+  return r;
+}; }
+{ const _close = jgClose; jgClose = function (keep) { clearTimeout(JG._botT); JG._botT = null; JG.solo = false; return _close(keep); }; }
+{ const _open = jgOpen; jgOpen = function (gid) { if (String(gid).startsWith("solo_")) { if (!botResume()) { store("eldrazi-jg", null); renderPage(); } return; } return _open(gid); }; }
+{ const _leave = jgLeave; jgLeave = async function () { if (JG.solo) { try { store("eldrazi-solo", null); } catch (e) {} jgClose(); JG.hideOver = false; renderPage(); return; } return _leave(); }; }
+{ const _rem = jgRematch; jgRematch = async function () { if (JG.solo && JG.game) { const seats = JG.game.seats.map(s => ({ ...s })); return botStart(null, null, seats); } return _rem(); }; }
+/* painel no lobby */
+function botPanelHtml() {
+  const s = (() => { try { return store("eldrazi-solo"); } catch (e) { return null; } })();
+  const going = s && s.game && s.game.status === "jogo";
+  return `<div class="g-panel jgbot"><h2>🤖 Jogar contra o bot</h2><p class="gmhint">Para testar sozinho: o bot joga com o deck que você escolher, decide mulligan, terrenos, mágicas, alvos, ataques e bloqueios. A partida fica só neste navegador.</p>
+    <div class="jgnew"><label>Seu deck<select id="botMine">${jgDeckOptions()}</select></label><label>Deck do bot<select id="botDeck">${jgDeckOptions()}</select></label><button class="btn act-att" data-botgo="1">Começar contra o bot</button>
+    ${going ? `<button class="btn" data-botresume="1">Continuar a partida contra o bot</button>` : ""}</div></div>`;
+}
+{ const _lob = jgLobbyHtml; jgLobbyHtml = function () { const h = _lob(); if (!BK.user || (JG.gid && JG.game && JG.game.status === "sala")) return h; return botPanelHtml() + h; }; }
+document.addEventListener("click", e => {
+  if (VIEW !== "jogar" || !e.target.closest) return;
+  if (e.target.closest("[data-botgo]")) { const a = document.getElementById("botMine"), b = document.getElementById("botDeck"); botStart(a && a.value, b && b.value); }
+  if (e.target.closest("[data-botresume]")) botResume();
+});
+document.addEventListener("change", e => { if (e.target && e.target.id === "botMine") { try { store("eldrazi-botmine", e.target.value); } catch (x) {} } if (e.target && e.target.id === "botDeck") { try { store("eldrazi-botdeck", e.target.value); } catch (x) {} } });
+HOOKS.deckChange && HOOKS.deckChange.push(() => {});
+/* lembra a última escolha de decks */
+{ const _ph = botPanelHtml; botPanelHtml = function () { let h = _ph(); let m, d; try { m = store("eldrazi-botmine"); d = store("eldrazi-botdeck") || "nosso-2hg"; } catch (e) {} if (m) h = h.replace(`<select id="botMine">`, `<select id="botMine">`).replace(new RegExp(`(<select id="botMine">[\\s\\S]*?)<option value="${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `$1<option selected value="${m}"`); if (d) h = h.replace(new RegExp(`(<select id="botDeck">[\\s\\S]*?)<option value="${d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `$1<option selected value="${d}"`); return h; }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
