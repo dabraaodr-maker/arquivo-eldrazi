@@ -180,7 +180,7 @@
           const chooser = p.Chooser === 'Targeted' ? pid : (p.Chooser === 'You' || !p.Chooser ? ctx.you : pid);
           if (zones.includes('hand') && pid !== chooser) { G.revealed[pid] = P(G, pid).hand.slice(); MTG.know(G, pid, P(G, pid).hand); }
           const k = Math.min(nmax, valid.length);
-          const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: escolha até ${k} — ${p.ChangeType || 'carta'}${dest === 'bf' ? ' (vai para o campo)' : dest === 'hand' ? ' (vai para a mão)' : ''}`, from: valid, min: (p.Mandatory || (zones.includes('hand') && !p.Optional && pid !== chooser)) ? k : 0, max: k, show: pool, always: true, hiddenFromOthers: zones.includes('lib') }) : [];
+          const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: escolha até ${k}${dest === 'bf' ? ' (vai para o campo)' : dest === 'hand' ? ' (vai para a mão)' : ''}`, from: valid, min: (p.Mandatory || (zones.includes('hand') && !p.Optional && pid !== chooser)) ? k : 0, max: k, show: pool, always: true, hiddenFromOthers: zones.includes('lib') }) : [];
           delete G.revealed[pid];
           const shuf = zones.includes('lib') && p.Shuffle !== 'False';
           if (shuf && dest === 'lib') shuffle(G, P(G, pid).lib);   // "embaralhe e ponha a carta no topo"

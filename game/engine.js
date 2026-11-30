@@ -472,6 +472,22 @@
     return got;
   }
   /* cartas da mão que os oponentes já viram (ficam à mostra até saírem da mão) */
+  /* filtro do Forge em português para os textos de escolha (ex.: Card.Colorless+cmcGE7 → "carta incolor de valor de mana 7 ou mais"); desconhecido → '' */
+  MTG.vPt = function (v) {
+    const T = { Card: 'carta', Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Permanent: 'permanente', Instant: 'mágica instantânea', Sorcery: 'feitiço', Enchantment: 'encantamento', Planeswalker: 'planeswalker', Battle: 'batalha', Spell: 'mágica' };
+    const CMP = { GE: 'ou mais', LE: 'ou menos', EQ: '', LT: null, GT: null };
+    const one = s => { const [ty, ...pr] = String(s).trim().split('.'); const props = pr.join('.').split('+').filter(Boolean); let base = T[ty]; if (!base) return null; const adj = [];
+      for (const q of props) { let m;
+        if (/^(YouCtrl|YouOwn|Other|OppCtrl|OppOwn)$/.test(q)) { if (q === 'Other') base = 'outro(a) ' + base; if (q === 'OppCtrl') adj.push('de um oponente'); continue; }
+        if (q === 'Colorless') { adj.push('incolor'); continue; } if (q === 'nonLand') { adj.push('que não seja terreno'); continue; } if (q === 'nonCreature') { adj.push('que não seja criatura'); continue; }
+        if (q === 'nonToken') { adj.push('que não seja ficha'); continue; } if (q === 'token') { adj.push('ficha'); continue; } if (q === 'Basic') { adj.push('básico'); continue; } if (q === 'untapped') { adj.push('desvirado(a)'); continue; }
+        if ((m = q.match(/^cmc(GE|LE|EQ)(\d+)$/))) { adj.push(`de valor de mana ${m[2]}${CMP[m[1]] ? ' ' + CMP[m[1]] : ''}`); continue; }
+        if (T[q]) { base += ' ' + T[q]; continue; }
+        if ((m = q.match(/^(White|Blue|Black|Red|Green)$/))) { adj.push({ White: 'branco(a)', Blue: 'azul', Black: 'preto(a)', Red: 'vermelho(a)', Green: 'verde' }[m[1]]); continue; }
+        return null; }
+      return [base, ...adj].join(' '); };
+    const parts = String(v || '').split(',').map(one); return parts.every(Boolean) ? parts.join(' ou ') : '';
+  };
   MTG.know = function (G, pid, ids) { const k = (G.known || (G.known = {}))[pid] || (G.known[pid] = {}); (ids || []).forEach(id => { const c = card(G, id); if (c && c.zone === 'hand') k[id] = true; }); };
   MTG.draw = draw; MTG.moveCard = moveCard; MTG.enterBF = enterBF;
 
@@ -1183,7 +1199,7 @@
         if (/CARDNAME/.test(part.v)) { moveCard(G, src, 'gy', { cause: 'sac' }); ctx.sac = [src.id]; continue; }
         const from = G.bf.filter(id => card(G, id).ctl === pid && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há permanentes para sacrificar');
-        const ids = yield* askCards(pid, { text: `Sacrifique ${n}: ${part.desc || part.v}`, from, min: n, max: n, cancel: true });
+        const ids = yield* askCards(pid, { text: `Sacrifique ${n}${part.desc || MTG.vPt(part.v) ? ': ' + (part.desc || MTG.vPt(part.v)) : ''}`, from, min: n, max: n, cancel: true });
         ctx.sac = ids; ids.forEach(id => moveCard(G, card(G, id), 'gy', { cause: 'sac' }));
       } else if (part.k === 'Discard') {
         const hand = P(G, pid).hand.filter(id => id !== src.id && (part.v === 'Card' || part.v === 'Hand' || matchCard(G, card(G, id), part.v, { src, you: pid })));
@@ -1198,7 +1214,7 @@
         if (/CARDNAME/.test(part.v)) { if (src.zone === 'hand') moveCard(G, src, 'exile'); continue; }
         const from = P(G, pid).hand.filter(id => id !== src.id && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há carta para exilar da mão');
-        const ids = yield* askCards(pid, { text: `Exile ${n} carta(s) da mão: ${part.desc || part.v}`, from, min: n, max: n, hiddenFromOthers: true });
+        const ids = yield* askCards(pid, { text: `Exile ${n} carta(s) da mão${part.desc || MTG.vPt(part.v) ? ': ' + (part.desc || MTG.vPt(part.v)) : ''}`, from, min: n, max: n, hiddenFromOthers: true });
         ids.forEach(id => moveCard(G, card(G, id), 'exile'));
       }
       else if (part.k === 'Exile' || part.k === 'ExileFromGrave') {
@@ -1206,23 +1222,23 @@
         const zone = part.k === 'ExileFromGrave' ? P(G, pid).gy : G.bf.filter(id => card(G, id).ctl === pid);
         const from = zone.filter(id => matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há cartas para exilar');
-        const ids = yield* askCards(pid, { text: `Exile ${n}: ${part.v}`, from, min: n, max: n });
+        const ids = yield* askCards(pid, { text: `Exile ${n}${MTG.vPt(part.v) ? ': ' + MTG.vPt(part.v) : ''}`, from, min: n, max: n });
         ids.forEach(id => moveCard(G, card(G, id), 'exile'));
       } else if (part.k === 'Reveal') {
         const from = P(G, pid).hand.filter(id => id !== src.id && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há carta para revelar');
-        const ids = yield* askCards(pid, { text: `Revele ${n}: ${part.v}`, from, min: n, max: n, hiddenFromOthers: true });
+        const ids = yield* askCards(pid, { text: `Revele ${n}${MTG.vPt(part.v) ? ': ' + MTG.vPt(part.v) : ''}`, from, min: n, max: n, hiddenFromOthers: true });
         ctx.revealed = ids; MTG.know(G, pid, ids); log(G, `${P(G, pid).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')}`, pid);
       } else if (part.k === 'tapXType') {
         const from = G.bf.filter(id => card(G, id).ctl === pid && !card(G, id).tap && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Não há permanentes desvirados suficientes');
-        const ids = yield* askCards(pid, { text: `Vire ${n}: ${part.v}`, from, min: n, max: n });
+        const ids = yield* askCards(pid, { text: `Vire ${n}${MTG.vPt(part.v) ? ': ' + MTG.vPt(part.v) : ''}`, from, min: n, max: n });
         ids.forEach(id => { card(G, id).tap = true; }); ctx.tapped = ids;
       } else if (part.k === 'Return') {
         if (/CARDNAME/.test(part.v)) { moveCard(G, src, 'hand'); continue; }
         const from = G.bf.filter(id => card(G, id).ctl === pid && matchCard(G, card(G, id), part.v, { src, you: pid }));
         if (from.length < n) throw cancel('Nada para devolver');
-        const ids = yield* askCards(pid, { text: `Devolva ${n}: ${part.desc || part.v}`, from, min: n, max: n }); ids.forEach(id => { if (G.combat && G.combat.att[id]) ctx.retTarget = G.combat.att[id]; moveCard(G, card(G, id), 'hand'); });
+        const ids = yield* askCards(pid, { text: `Devolva ${n}${part.desc || MTG.vPt(part.v) ? ': ' + (part.desc || MTG.vPt(part.v)) : ''}`, from, min: n, max: n }); ids.forEach(id => { if (G.combat && G.combat.att[id]) ctx.retTarget = G.combat.att[id]; moveCard(G, card(G, id), 'hand'); });
       } else {
         const a = yield ask(pid, { kind: 'yesno', text: `Custo que o simulador não paga sozinho: ${part.k} ${part.n}/${part.v}. Pague manualmente e confirme.`, card: src.id });
         if (!a || !a.v) throw cancel('Custo não pago');

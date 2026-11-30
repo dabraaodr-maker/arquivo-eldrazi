@@ -140,6 +140,11 @@
       const trade = canBlockMe.some(b => (MTG.ch(G, b).p || 0) >= (o.t || 0));
       if (lethal || !canBlockMe.length || (!deadly && (!trade || (o.p || 0) >= 4)) || MTG.hasKw(G, c, 'Trample') && (o.p || 0) >= 5) decl[c.id] = target;
     });
+    // planeswalker do oponente: manda atacantes suficientes para zerar a lealdade (quando não é ataque letal)
+    if (!lethal) q.targets.filter(t => t.c).map(t => C(G, t.c)).filter(Boolean).sort((a, b) => (b.ctr.LOYALTY || 0) - (a.ctr.LOYALTY || 0)).forEach(pw => {
+      const need = pw.ctr.LOYALTY || 0; let got = 0;
+      Object.keys(decl).filter(id => decl[id] === target).map(id => C(G, id)).sort((a, b) => (MTG.ch(G, b).p || 0) - (MTG.ch(G, a).p || 0)).forEach(c => { if (got < need) { decl[c.id] = { c: pw.id }; got += MTG.ch(G, c).p || 0; } });
+    });
     return { decl };
   }
   function blockers(G, me, q) {
