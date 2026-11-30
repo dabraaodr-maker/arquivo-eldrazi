@@ -1449,7 +1449,7 @@
     // X
     let x = 0;
     if (mana.x || (sp.p && sp.p.Announce === 'X')) {
-      const maxX = Math.max(0, potentialMana(G, pid) - F.manaValue(mana));
+      const maxX = mana.x ? maxPayableX(G, pid, c, mana, { card: c, spell: true, src: c }, true, sp) : Math.max(0, potentialMana(G, pid, { card: c, spell: true, src: c }) - F.manaValue(mana));
       const ans = yield ask(pid, { kind: 'number', text: `${nm(c)}: escolha o valor de X`, min: 0, max: Math.max(maxX, 0), card: c.id, cancel: true });
       if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada');
       x = Math.max(0, Math.min(99, (ans && +ans.v) || 0)); so.x = x; ctx.x = x; c.xPaid = x;
@@ -1461,7 +1461,7 @@
     const aac = c.def.K.find(k => /^AlternateAdditionalCost:/.test(k));
     if (aac) {
       const opts = aac.split(':').slice(1).map((raw, i) => ({ k: 'c' + i, raw, pc: F.parseCost(raw), d: costText(raw) }));
-      const ok = opts.filter(o => canPayExtra(G, pid, o.pc, c) && (!o.pc.mana || potentialMana(G, pid) >= F.manaValue(mana) + F.manaValue(o.pc.mana)));
+      const ok = opts.filter(o => canPayExtra(G, pid, o.pc, c) && (!o.pc.mana || potentialMana(G, pid, { card: c, spell: true, src: c }) >= F.manaValue(mana) + F.manaValue(o.pc.mana)));
       if (!ok.length) throw cancel('Não dá para pagar o custo adicional');
       let pick = ok[0];
       if (ok.length > 1) { const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha o custo adicional`, options: ok.map(o => ({ k: o.k, d: o.d })), min: 1, max: 1, card: c.id, cancel: true }); if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); pick = ok.find(o => ((ans && ans.v) || [])[0] === o.k) || ok[0]; }
@@ -1533,7 +1533,24 @@
     pc.parts.forEach(x => { const n = +x.n || 1; if (x.k === 'Sac') out.push(`sacrificar ${n > 1 ? n + ' ' : 'um(a) '}${({ Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Permanent: 'permanente' })[x.v] || x.v}`); else if (x.k === 'PayLife') out.push(`pagar ${n} de vida`); else if (x.k === 'Discard') out.push(`descartar ${n} carta(s)`); else out.push(x.k); });
     return out.join(' e ').replace(/^./, m => m.toUpperCase());
   }
-  function potentialMana(G, pid) { return (G.pool[pid] || []).length + manaSources(G, pid, null, true).reduce((a, s) => a + s.amt, 0); }
+  function potentialMana(G, pid, spellCtx) {
+    const okR = r => !r || (spellCtx && spellCtx.card && (r === 'CantCastNonArtifactSpells' ? !spellCtx.spell || hasType(G, spellCtx.card, 'Artifact') : matchCard(G, spellCtx.card, r, { you: pid, spell: !!spellCtx.spell, activated: !!spellCtx.activated, src: spellCtx.src })));
+    const best = {};   // uma permanente só vira uma vez: conta só a melhor das habilidades de mana dela
+    manaSources(G, pid, spellCtx || null, true).forEach(s => { if (!okR(s.r) && spellCtx) return; const k = s.tapX ? s.id + '|' + s.i : s.id; best[k] = Math.max(best[k] || 0, s.amt); });
+    const pool = (G.pool[pid] || []).filter(m => !spellCtx || okR(m.r)).length;
+    return pool + Object.values(best).reduce((a, n) => a + n, 0);
+  }
+  /* maior X que dá para pagar de verdade (testa o pagamento com cores, restrições como a do Templo Eldrazi e reduções) */
+  function maxPayableX(G, pid, c, mana, spellCtx, isSpell, ab, extraMana) {
+    if (!mana || !mana.x) return 0;
+    let hi = Math.max(0, Math.floor((potentialMana(G, pid, spellCtx) - F.manaValue(mana) + 6) / mana.x));
+    for (let X = hi; X >= 0; X--) {
+      let total = { g: mana.g + X * mana.x, x: 0, s: mana.s.slice() }; if (extraMana) total = addMana(total, extraMana);
+      if (isSpell) total = costMods(G, pid, c, total, true, ab);
+      if (planPayment(G, pid, total, spellCtx)) return X;
+    }
+    return 0;
+  }
 
   /* ---------- habilidades ativadas ---------- */
   function abilityList(G, c) {
@@ -1577,7 +1594,7 @@
     const so = { id: 's' + (++G.nid), kind: 'ability', src: c.id, ctl: pid, ab: a, targets: [], x: 0, chosen: c.chosen ? { ...c.chosen } : null };
     const ctx = mkCtx(G, so);
     const cost = F.parseCost(a.p.Cost);
-    if (cost.mana && cost.mana.x) { const ans = yield ask(pid, { kind: 'number', text: `${nm(c)}: escolha X`, min: 0, max: Math.max(0, potentialMana(G, pid) - F.manaValue(cost.mana)), card: c.id, cancel: true }); if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); so.x = ctx.x = Math.max(0, +((ans && ans.v) || 0)); }
+    if (cost.mana && cost.mana.x) { const ans = yield ask(pid, { kind: 'number', text: `${nm(c)}: escolha X`, min: 0, max: maxPayableX(G, pid, c, cost.mana, { card: c, activated: true, src: c }, false, a), card: c.id, cancel: true }); if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); so.x = ctx.x = Math.max(0, +((ans && ans.v) || 0)); }
     if (a.api === 'Charm') {
       const choices = String(a.p.Choices || '').split(','); const n = num(G, a.p.CharmNum || 1, ctx);
       const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha ${n} modo(s)`, options: choices.map(k => ({ k, d: F.parseLine(c.def.SVar[k] || '').p.SpellDescription || k })), min: n, max: n, card: c.id, cancel: true });
