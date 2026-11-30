@@ -1508,6 +1508,15 @@ body.gatk .gboard.mine .gc.picked.atkfocus { box-shadow: 0 0 0 3px #fff, 0 0 0 6
 .gsick b { animation-delay: calc(var(--t, 0) * -1s), calc(var(--t, 0) * -1s); }
 .gsick b:nth-child(2) { animation-delay: calc(var(--t, 0) * -1s), calc(var(--t, 0) * -1s - .87s); }
 .gsick b:nth-child(3) { animation-delay: calc(var(--t, 0) * -1s), calc(var(--t, 0) * -1s - 1.73s); }
+/* janelas sem "piscar" ao clicar dentro */
+.gmodal, .gpwpick { animation: none !important; }
+.gmodal.gm-in, .gpwpick.gm-in { animation: gpwin .18s ease-out !important; }
+.gpwpick:not(.gm-in) .gpwab { animation: none; }
+/* "Ver a mesa" acima do título, sem cobrir o texto */
+.gmodal .gmhead { padding-top: 34px; }
+.gmodal .gmhead .btn.small { top: 0; right: 0; }
+/* seta do ataque seguindo o mouse */
+#jgAtkArrows path.live { stroke-dasharray: none; stroke-width: 6; animation: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=22346aac5c"></script>
@@ -6633,6 +6642,46 @@ HOOKS.view.push(v => { if (v !== "jogar") { const s = document.getElementById("j
   if (h.indexOf('class="gsick"') < 0 && h.indexOf(" gfly ") < 0) return h;
   const t = (performance.now() / 1000).toFixed(2);
   return h.replace('<i class="gsick"', `<i class="gsick" style="--t:${t}"`).replace(/^<div style="--fd:([-\d.]+)s"/, (m, fd) => `<div style="--fd:${(+fd - +t).toFixed(2)}s"`);
+}; }
+
+/* ---------- janelas: a animação de abrir só roda na primeira vez (cliques dentro dela não fazem a tela "piscar") ---------- */
+{ const _jm2 = jgModal; jgModal = function (G, me) {
+  const out = _jm2(G, me); if (!out) { JG._mKey = null; return out; }
+  const q = G.pending; const m = out.match(/^<div class="(gmodal|gpwpick)[^"]*"[^>]*>[\s\S]{0,260}/);
+  const key = (m ? m[0].replace(/\d+ (de|escolhida)/g, "") : out.slice(0, 120)) + "|" + (q ? q.seq : "") + "|" + (JG.zone ? JG.zone.join() : "") + "|" + (JG.pwPick || "");
+  if (key === JG._mKey) return out;
+  JG._mKey = key; return out.replace(/^<div class="(gmodal|gpwpick)/, '<div class="$1 gm-in');
+}; }
+{ const _br = bsbRender; let open = false; bsbRender = function () { _br(); const el = document.querySelector("#botSbDlg .gmodal"); if (!el) { open = false; return; } if (!open) { el.classList.add("gm-in"); open = true; } }; }
+
+/* ---------- ataque: clique na criatura e a seta vermelha segue o mouse até o alvo (o jogador ou um planeswalker) ---------- */
+const ATK = { x: 0, y: 0, raf: 0 };
+function atkDraw() {
+  const q = atkQ(); const s = document.getElementById("jgAtkArrows"); if (!s) return;
+  if (!q) { s.innerHTML = ""; return; }
+  const G = JG.G; const sel = jgSelFor(G); const tbl = document.querySelector(".gtable"); if (!tbl) return;
+  const elOf = t => t.p ? tbl.querySelector(`.gplayer[data-p="${t.p}"]`) : tbl.querySelector(`.gboard .gc[data-c="${t.c}"]`);
+  const lines = [];
+  Object.entries(sel.decl).forEach(([id, t]) => {
+    const a = tbl.querySelector(`.gboard .gc[data-c="${id}"]`); if (!a) return; const r1 = a.getBoundingClientRect(); const p1 = [r1.left + r1.width / 2, r1.top + 10];
+    if (id === JG.atkFocus && q.targets.length > 1 && (ATK.x || ATK.y)) { lines.push([p1, [ATK.x, ATK.y], "live"]); return; }
+    const b = elOf(t); if (b) { const r2 = b.getBoundingClientRect(); lines.push([p1, [r2.left + r2.width / 2, r2.top + r2.height / 2], ""]); }
+  });
+  s.innerHTML = `<defs><marker id="gaAtk2" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L12,6 L0,12 L3,6 z" fill="#ff8a95"/></marker></defs>` + lines.map(([a, b, k]) => `<path class="${k}" d="${tgaPath(a, b)}" marker-end="url(#gaAtk2)"/>`).join("");
+}
+{ const _ap = atkPost; atkPost = function () { _ap(); try { atkDraw(); } catch (e) {} }; }
+document.addEventListener("mousemove", e => { ATK.x = e.clientX; ATK.y = e.clientY; if (!JG.atkFocus || !atkQ()) return; cancelAnimationFrame(ATK.raf); ATK.raf = requestAnimationFrame(atkDraw); }, { passive: true });
+/* clique fora de criatura/alvo com uma criatura escolhida: ela fica com o alvo que já tinha (o jogador) */
+document.addEventListener("click", e => {
+  const q = atkQ(); if (!q || !JG.atkFocus || !e.target.closest) return;
+  if (e.target.closest(".gboard .gc[data-c]") || e.target.closest(".gplayer[data-p]") || e.target.closest("[data-jg]")) return;
+  JG.atkFocus = null; jgRedraw();
+}, true);
+{ const _jp = jgPrompt; jgPrompt = function (G, me) {
+  const h = _jp(G, me); const q = G.pending;
+  if (!q || G.over || q.who !== me || q.kind !== "attackers" || q.targets.length < 2) return h;
+  const txt = JG.atkFocus ? `Clique no alvo de <b>${esc(String(MTG.nm(MTG.card(G, JG.atkFocus))).split(",")[0])}</b>: o jogador ou um planeswalker.` : `Clique nas criaturas que vão atacar e, em seguida, no alvo de cada uma: o jogador ou um planeswalker.`;
+  return h.replace(/<span>(Agora clique no alvo|Clique nas criaturas que vão atacar)[\s\S]*?<\/span>/, `<span>${txt}</span>`);
 }; }
 
 /* ==== 40_iniciais.js ==== */
