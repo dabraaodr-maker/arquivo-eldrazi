@@ -1011,8 +1011,8 @@ body.lite .gseat.prio { animation: none; }
 .gcompbox .gc.gcomp.can{box-shadow:0 0 0 2px #ffd36e,0 0 12px rgba(255,211,110,.55)}
 .ghand .gc[draggable=true]{cursor:grab}
 body.gdragging .ghand .gc{cursor:grabbing}
-body.gdragging .gseat.me,body.gdragging .gside.bottom{outline:2px dashed rgba(255,211,110,.35);outline-offset:-4px;transition:outline-color .15s,background .15s}
-.gdropon{outline:2px dashed #ffd36e !important;background:rgba(255,211,110,.06)}
+/* (sem contorno fixo no campo durante o arraste: só a área sob o mouse acende) */
+.gdropon{background:rgba(255,211,110,.07);box-shadow:inset 0 0 0 2px rgba(255,211,110,.55);border-radius:12px}
 
 /* ==== 32_mesa_fx.css ==== */
 
@@ -5402,6 +5402,11 @@ document.addEventListener("dragstart", e => {
   document.body.classList.add("gdragging");
 });
 document.addEventListener("dragend", () => { JG_DRAG = null; document.body.classList.remove("gdragging"); document.querySelectorAll(".gdropon").forEach(x => x.classList.remove("gdropon")); });
+/* se a mesa for redesenhada no meio do arraste (jogada do bot/oponente), a carta arrastada some da página e o
+   "dragend" não chega: limpa a marcação assim que o mouse voltar a se mexer normalmente, ou com clique/Esc/troca de janela */
+{ const clr = () => { if (!JG_DRAG && !document.body.classList.contains("gdragging") && !document.querySelector(".gdropon")) return; JG_DRAG = null; document.body.classList.remove("gdragging"); document.querySelectorAll(".gdropon").forEach(x => x.classList.remove("gdropon")); };
+  ["mousemove", "pointerdown", "touchstart", "blur"].forEach(ev => (ev === "blur" ? window : document).addEventListener(ev, clr, { passive: true }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") clr(); }); }
 document.addEventListener("dragover", e => {
   if (!JG_DRAG) return; const zone = e.target.closest && e.target.closest(".gseat.me, .gmid, .gside.bottom");
   document.querySelectorAll(".gdropon").forEach(x => { if (x !== zone) x.classList.remove("gdropon"); });
