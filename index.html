@@ -4879,8 +4879,12 @@ function jgShouldAutoPass(G, me) {
   const mine = MTG.isActive(G, me), s = G.turn.step;
   if (JG.untilTurn) { if (mine && (s === "main1" || s === "main2")) { JG.untilTurn = false; return false; } return true; }
   if (G.stack.length) { const top = G.stack[G.stack.length - 1]; return !!top && MTG.teamOf(G, top.ctl) === MTG.teamOf(G, me); }   // sua mágica/gatilho no topo: quem decide responder é o adversário
-  if (mine) return !["main1", "main2", "blockers"].includes(s);
-  return !["attackers", "blockers", "end"].includes(s) || (s === "end" && !L.casts.length && !L.acts.length);
+  // no combate só para se houver resposta de verdade: mágica instantânea/lampejo ou habilidade que não seja de terreno (fetch, Cofres…)
+  const realActs = L.acts.filter(a => { const c = MTG.card(G, a.id); return c && !(c.zone === "bf" && MTG.hasType(G, c, "Land")); });
+  const combatResp = L.casts.length + realActs.length > 0;
+  if (s === "attackers" || s === "blockers") return mine ? (s === "attackers" || !combatResp) : !combatResp;
+  if (mine) return !["main1", "main2"].includes(s);
+  return s !== "end" || (!L.casts.length && !L.acts.length);
 }
 function jgAuto() {
   clearTimeout(JG.autoT);
@@ -5078,7 +5082,7 @@ function jgPrompt(G, me) {
     }
     case "targets": { const n = sel.picked.length; return `<div class="gprompt"><span>${esc(q.text)} <small>(${n} de ${q.min === q.max ? q.max : q.min + " a " + q.max}) — clique nos alvos marcados</small></span>${btn("tgok", "Confirmar alvos", "act-ok", n < q.min || n > q.max)}${q.cancel ? btn("cancel", "Cancelar") : ""}</div>`; }
     case "attackers": { const n = Object.keys(sel.decl).length; const multi = q.targets.length > 1; return `<div class="gprompt"><span>Clique nas criaturas que vão atacar${multi ? " (o alvo de cada uma aparece na carta)" : ""}.</span>${btn("attok", n ? `⚔ Atacar com ${n}` : "Não atacar", n ? "act-att" : "act-pass")}${n ? btn("attall0", "Limpar") : btn("attall", "Atacar com todas")}</div>`; }
-    case "blockers": { const n = Object.keys(sel.decl).length; return `<div class="gprompt"><span>${sel.blockFrom ? "Agora clique no atacante que ela vai bloquear." : "Clique numa criatura sua e depois no atacante."}</span>${btn("blkok", n ? `🛡 Confirmar ${n} bloqueio(s)` : "Não bloquear", n ? "act-blk" : "act-pass")}${n ? btn("blk0", "Limpar") : ""}</div>`; }
+    case "blockers": { const n = Object.keys(sel.decl).length; return `<div class="gprompt"><span>${sel.blockFrom ? "Agora clique no atacante que ela vai bloquear." : q.attackers.length === 1 ? "Clique nas criaturas que vão bloquear e confirme." : "Clique numa criatura sua e depois no atacante."}</span>${btn("blkok", n ? `🛡 Confirmar ${n} bloqueio(s)` : "Não bloquear", n ? "act-blk" : "act-pass")}${n ? btn("blk0", "Limpar") : ""}</div>`; }
     case "manual": return `<div class="gprompt manual"><span>${esc(q.text).replace(/\n/g, "<br>")}</span>${btn("ok", "Concluir", "act-ok")}</div>`;
     case "cards": case "order": return `<div class="gprompt"><span>${esc(q.text)}</span>${btn("modalmax", "Voltar à escolha ▴", "act-ok")}</div>`;
     case "yesno": return `<div class="gprompt"><span>${esc(q.text)}</span>${btn("yes", "Sim", "act-ok")}${btn("no", "Não")}</div>`;
@@ -5374,7 +5378,7 @@ document.addEventListener("click", e => {
       if (ref && q.cands.some(x => MTG.sameT(x, ref))) { const i = sel.picked.findIndex(x => MTG.sameT(x, ref)); if (i >= 0) sel.picked.splice(i, 1); else if (sel.picked.length < q.max) sel.picked.push(ref); else if (q.max === 1) sel.picked = [ref]; jgRedraw(); return; }
     }
     if (q.kind === "attackers" && gc && q.cands.includes(gc.dataset.c)) { const id = gc.dataset.c; if (sel.decl[id]) { const k = q.targets.findIndex(x => MTG.sameT(x, sel.decl[id])); if (k < q.targets.length - 1 && q.targets.length > 1 && e.shiftKey) sel.decl[id] = q.targets[k + 1]; else delete sel.decl[id]; } else sel.decl[id] = q.targets[0]; jgRedraw(); return; }
-    if (q.kind === "blockers" && gc) { const id = gc.dataset.c; if (q.allowed[id]) { if (sel.decl[id]) delete sel.decl[id]; else sel.blockFrom = id; jgRedraw(); return; } if (q.attackers.includes(id) && sel.blockFrom) { if ((q.allowed[sel.blockFrom] || []).includes(id)) sel.decl[sel.blockFrom] = id; else toast("Essa criatura não pode bloquear esse atacante"); sel.blockFrom = null; jgRedraw(); return; } }
+    if (q.kind === "blockers" && gc) { const id = gc.dataset.c; if (q.allowed[id]) { const opts = q.allowed[id] || []; if (sel.decl[id]) delete sel.decl[id]; else if (sel.blockFrom === id) sel.blockFrom = null; else if (opts.length === 1) { sel.decl[id] = opts[0]; sel.blockFrom = null; } else sel.blockFrom = id; jgRedraw(); return; } if (q.attackers.includes(id) && sel.blockFrom) { if ((q.allowed[sel.blockFrom] || []).includes(id)) sel.decl[sel.blockFrom] = id; else toast("Essa criatura não pode bloquear esse atacante"); sel.blockFrom = null; jgRedraw(); return; } }
   }
   if (gc && !G.over && !t.closest(".gmodal") && !t.closest(".ghist") && !t.closest(".gstackview") && !e.shiftKey && !e.altKey && !t.closest(".gmenu") && jgQuickPlay(G, me, gc.dataset.c)) { JG.menu = null; jgZoomHide(); return; }
   if (gc && !G.over && !t.closest(".gmodal") && !t.closest(".ghist") && !t.closest(".gstackview")) { const r = gc.getBoundingClientRect(); JG.menu = { id: gc.dataset.c, x: Math.max(8, Math.min(innerWidth - 300, r.left)), y: Math.max(8, Math.min(innerHeight - 360, r.bottom - 20)) }; jgRedraw(); }
