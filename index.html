@@ -1193,6 +1193,19 @@ body.lite .gphase b { animation: none; }
 .campot.on { border-color: #ffd36e; box-shadow: 0 0 0 1px #ffd36e, 0 0 16px rgba(255,211,110,.3); }
 .campopanel { margin-top: 14px; }
 body[data-campo] .gseatbody, body[data-campo] .gseatbody small, body[data-campo] .gboard { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.7); }
+/* sem a linha do meio: só o marcador de turno na lateral */
+.ghedron { display: none !important; }
+/* mão de quem está na vez: só um contorno branco */
+.ghand .gc.can, .gc.can:not(.gcomp) { box-shadow: none; }
+.ghand.vez .gc { box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 0 12px rgba(255,255,255,.28); }
+.gohand.vez .gc { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 10px rgba(255,255,255,.25); }
+/* partida em tela cheia: some o menu e a lista de decks */
+body.gfull .app { grid-template-columns: minmax(0, 1fr) !important; }
+body.gfull .app > nav, body.gfull .app > aside { display: none !important; }
+body.gfull.gnav .app > nav { display: block !important; position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 8000; overflow: auto; box-shadow: 12px 0 40px rgba(0,0,0,.6); }
+.gnavbtn { display: none; }
+body.gfull .gnavbtn { display: block; position: fixed; left: 10px; top: 10px; z-index: 8100; padding: 5px 10px; border-radius: 999px; background: rgba(10,6,12,.85); border: 1px solid rgba(255,255,255,.15); color: #eee; font: 600 12px system-ui, sans-serif; cursor: pointer; opacity: .55; }
+body.gfull .gnavbtn:hover, body.gnav .gnavbtn { opacity: 1; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=a8b4fcd44c"></script>
@@ -4518,10 +4531,16 @@ function jgAbPt(d, en) {
 function jgImgUrl(c, size) {
   if (c.fd) return "";
   const seat = !c.tok && JG.game && JG.game.seats.find(x => x.uid === c.own); const sart = seat && seat.deck.art && seat.deck.art[c.n];   // a arte que o dono escolheu
-  const rec = c.tok && c.def.tkey ? IMG_MAP["tok:" + c.def.tkey] : (sart || IMG_MAP[c.n]);   // ficha comum → foto da ficha; cópia de carta → foto da carta
+  const okRec = r => r && r.normal && !/errors\.scryfall|soon\.jpg/.test(r.normal) ? r : null;
+  // arte escolhida em português que não existe (só o aviso "Localized Image Not Available"): ignora
+  const sOk = sart && !(sart.pt && typeof PT_IMG !== "undefined" && PT_IMG[c.n] === 0) ? okRec(sart) : null;
+  const rec = c.tok && c.def.tkey ? IMG_MAP["tok:" + c.def.tkey] : (sOk || okRec(IMG_MAP[c.n]));   // ficha comum → foto da ficha; cópia de carta → foto da carta
   if (!rec && c.tok && c.def.tkey && !JG_TOK_ASKED.has(c.def.tkey)) setTimeout(() => jgTokenImages([c.def.tkey]), 0);
+  if (!rec && !c.tok) { if (!JG_IMG_ASKED.has(c.n)) setTimeout(() => jgImages([c.n]), 0); return jgNamedImg(c.n, size); }   // sem foto guardada: a da Scryfall em inglês
   return (rec && rec[size || "small"]) || "";
 }
+function jgNamedImg(n, size) { return "https://api.scryfall.com/cards/named?format=image&version=" + (size || "small") + "&exact=" + encodeURIComponent(n); }
+function jgImgFail(img, n, size) { if (!img.dataset.fb && n) { img.dataset.fb = "1"; img.src = jgNamedImg(n, size); return; } img.parentNode && img.parentNode.classList.add("noimg"); img.remove(); }
 function jgCardHtml(G, c, opt) {
   opt = opt || {};
   const o = MTG.ch(G, c); const url = opt.hidden ? "" : jgImgUrl(c, opt.big ? "normal" : "small");
@@ -4539,7 +4558,7 @@ function jgCardHtml(G, c, opt) {
   if (cov && cov.status !== "auto") badges.push(`<b class="b-man" title="${esc("Parte manual: " + cov.missing.join("; "))}">✋</b>`);
   const pt = o.p != null && (MTG.isCreature(G, c) || c.zone !== "bf") ? `<span class="gpt${o.p !== +c.def.P || o.t !== +c.def.T ? " mod" : ""}">${o.p}/${o.t}</span>` : "";
   const frame = opt.hidden ? "" : `<div class="gframe"><div class="gfn">${esc(MTG.nm(c))}<span>${c.def.token ? "" : pipH(c.def.cost)}</span></div><div class="gft">${esc(jgTypeLine(G, c, o))}</div><div class="gfo">${esc(jgOracle(c)).slice(0, 260)}</div></div>`;
-  return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" draggable="false" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
+  return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" draggable="false" onerror="jgImgFail(this, ${esc(JSON.stringify(c.tok ? "" : c.n))}, '${opt.big ? "normal" : "small"}')">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
 }
 function jgKindPt(k) { return ({ priority: "jogar ou passar", mulligan: "decidir o mulligan", cards: "escolher cartas", targets: "escolher alvos", yesno: "decidir", number: "escolher um número", modes: "escolher modos", attackers: "declarar atacantes", blockers: "declarar bloqueadores", manual: "resolver um efeito à mão", text: "escrever uma escolha", color: "escolher a cor", info: "ler um aviso", order: "escolher a ordem das cartas" })[k] || k; }
 function jgSelFor(G) {
@@ -4607,7 +4626,7 @@ function jgPiles(G, p, me) {
 }
 function jgOppHand(G, p, me) {
   const n = p.hand.length; const rev = G.revealed && G.revealed[p.id];
-  return `<div class="gohand" data-zone="${esc(p.id)}|hand" title="Mão de ${esc(p.name)}: ${n} carta(s)" style="--n:${n}">${p.hand.map((id, i) => rev ? jgCardHtml(G, MTG.card(G, id), { attrs: `style="--k:${i - (n - 1) / 2}"` }) : `<div class="gc back" style="--k:${i - (n - 1) / 2}"></div>`).join("")}<b>${n}</b></div>`;
+  return `<div class="gohand${G.pending && G.pending.who === p.id && !G.over ? " vez" : ""}" data-zone="${esc(p.id)}|hand" title="Mão de ${esc(p.name)}: ${n} carta(s)" style="--n:${n}">${p.hand.map((id, i) => rev ? jgCardHtml(G, MTG.card(G, id), { attrs: `style="--k:${i - (n - 1) / 2}"` }) : `<div class="gc back" style="--k:${i - (n - 1) / 2}"></div>`).join("")}<b>${n}</b></div>`;
 }
 function jgPrompt(G, me) {
   if (G.over) return `<div class="gprompt over"><span>🏁 Partida encerrada — a mesa está só para consulta.</span><button class="btn act-ok" data-jg="showover">Ver resultado</button><button class="btn" data-jg="rematch">${JG.game && JG.game.next ? "Entrar na revanche" : "Revanche"}</button><button class="btn" data-jg="leave">Sair da mesa</button></div>`;
@@ -4826,7 +4845,7 @@ function jgTableHtml() {
       <div class="gmid"><div class="ghedron ${G.turn.team === myTeam.id ? "me" : "opp"}" aria-hidden="true"><i></i></div>${jgPhaseHtml(G, me)}</div>
       <div class="gside bottom">${bottom.map(p => seat(p, false)).join("")}</div>
       ${jgPrompt(G, me)}
-      <div class="ghand" style="--n:${meP ? meP.hand.length : 0}">${hand}</div>
+      <div class="ghand${G.pending && G.pending.who === me && !G.over ? " vez" : ""}" style="--n:${meP ? meP.hand.length : 0}">${hand}</div>
     </div>
     ${jgStackView(G, me)}
     ${logOpen ? `<aside class="gright"><div class="glog"><h4>Registro ${unsup ? `<small title="Cartas com parte manual nesta partida">✋ ${unsup}</small>` : ""}</h4>${jgLogHtml(G, me)}</div></aside>` : ""}
@@ -5154,7 +5173,7 @@ async function artCloudLoad() {
 }
 function artPick(n, rec) {
   if (!rec) { const p = ART_PICK[n]; if (p && p.orig) IMG_MAP[n] = { ...(IMG_MAP[n] || {}), ...p.orig }; delete ART_PICK[n]; if (typeof ptApply === "function") ptApply(n); }
-  else { const prev = ART_PICK[n]; ART_PICK[n] = { id: rec.id, small: rec.small, normal: rec.normal, large: rec.large, art: rec.art, set: rec.set, full: !!rec.full, orig: prev && prev.orig }; artApply(n); }
+  else { const prev = ART_PICK[n]; ART_PICK[n] = { id: rec.id, small: rec.small, normal: rec.normal, large: rec.large, art: rec.art, set: rec.set, full: !!rec.full, ...(rec.pt ? { pt: true } : {}), orig: prev && prev.orig }; artApply(n); }
   artSave();
   try { store("eldrazi-imgmap", IMG_MAP); } catch (e) {}
   if (typeof render === "function") { try { render(); renderDeck(); } catch (e) {} }
@@ -5183,7 +5202,7 @@ document.addEventListener("click", e => {
 { const _of = openFicha; openFicha = function (n) { _of(n); if (n) setTimeout(() => artFill(n), 0); }; }
 { const _cs = cloudSync; cloudSync = async function (...a) { const r = await _cs(...a); await artCloudLoad(); return r; }; }
 /* partidas: o deck leva as artes escolhidas, para o adversário ver igual */
-{ const _db = jgDeckById; jgDeckById = function (id) { const d = _db(id); if (!d) return d; const art = {}; [...d.main, ...d.side].forEach(e => { const p = ART_PICK[e[1]]; if (p) art[e[1]] = { small: p.small, normal: p.normal, large: p.large, full: !!p.full }; }); if (Object.keys(art).length) d.art = art; return d; }; }
+{ const _db = jgDeckById; jgDeckById = function (id) { const d = _db(id); if (!d) return d; const art = {}; [...d.main, ...d.side].forEach(e => { const p = ART_PICK[e[1]]; if (p) art[e[1]] = { small: p.small, normal: p.normal, large: p.large, full: !!p.full, ...(p.pt ? { pt: true } : {}) }; }); if (Object.keys(art).length) d.art = art; return d; }; }
 /* botão "Artes do deck": todas as cartas do deck numa tela só, para trocar as versões */
 HOOKS.deckView.push(() => {
   const hero = document.querySelector("#deckView .dhero");
@@ -5243,7 +5262,7 @@ async function ptFetch(names) {
       const j = r.ok ? await r.json() : { data: [] };
       const seen = {};
       (j.data || []).forEach(c => { const n = part.includes(c.name) ? c.name : String(c.name || "").split(" // ")[0]; if (seen[n] || !part.includes(n) || PT_BAD(c)) return; const x = artRec(c); if (x) { seen[n] = 1; PT_IMG[n] = { id: x.id, small: x.small, normal: x.normal, large: x.large, set: x.set, pt: c.printed_name || "" }; got++; } });
-      if (r.ok || r.status === 404) part.forEach(n => { if (!(n in PT_IMG)) PT_IMG[n] = 0; });
+      if (r.ok || r.status === 404) part.forEach(n => { if (!(n in PT_IMG)) { PT_IMG[n] = 0; if (ART_PICK[n] && ART_PICK[n].pt) { artPick(n, null); got++; } } });
     } catch (e) {}
     await new Promise(res => setTimeout(res, 120));
   }
@@ -5549,6 +5568,20 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.getElementById("campoDlg"); if (d) d.classList.remove("on"); } });
 /* no lobby: escolha antes de começar */
 { const _lob = jgLobbyHtml; jgLobbyHtml = function () { const h = _lob(); if (!BK.user) return h; return h + `<div class="g-panel campopanel">${campoPickHtml(false)}</div>`; }; }
+/* partida em andamento: a mesa ocupa a tela toda (o menu volta pelo botão ☰) */
+function gFullSync() {
+  const on = VIEW === "jogar" && !!(JG.gid && JG.G && JG.game && (JG.game.status === "jogo" || JG.game.status === "fim"));
+  document.body.classList.toggle("gfull", on); if (!on) document.body.classList.remove("gnav");
+  let b = document.getElementById("gNavBtn");
+  if (on && !b) { b = document.createElement("button"); b.id = "gNavBtn"; b.className = "gnavbtn"; b.type = "button"; b.title = "Mostrar o menu do site"; b.textContent = "☰ Menu"; document.body.appendChild(b);
+    b.addEventListener("click", ev => { ev.stopPropagation(); document.body.classList.toggle("gnav"); b.textContent = document.body.classList.contains("gnav") ? "✕ Fechar menu" : "☰ Menu"; }); }
+}
+{ const _rd = jgRedraw; jgRedraw = function () { const r = _rd.apply(this, arguments); gFullSync(); return r; }; }
+HOOKS.view.push(() => { gFullSync(); document.body.classList.remove("gnav"); const b = document.getElementById("gNavBtn"); if (b) b.textContent = "☰ Menu"; });
+document.addEventListener("click", e => { if (document.body.classList.contains("gnav") && e.target.closest && e.target.closest(".app > nav") && e.target.closest("button, a, [data-view], [data-id]")) setTimeout(() => { document.body.classList.remove("gnav"); const b = document.getElementById("gNavBtn"); if (b) b.textContent = "☰ Menu"; }, 50); });
+{ const _cl = jgClose; jgClose = function () { const r = _cl.apply(this, arguments); setTimeout(gFullSync, 0); return r; }; }
+{ const _lv = jgLeave; jgLeave = async function () { const r = await _lv.apply(this, arguments); gFullSync(); return r; }; }
+setInterval(() => { if (document.body.classList.contains("gfull")) gFullSync(); }, 1500);
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
