@@ -765,7 +765,7 @@
       }
       if (step === 'main1') G.bf.map(id => card(G, id)).filter(c => act.includes(c.ctl) && c.def.K.some(k => /^Chapter:/.test(k))).forEach(c => { c.ctr.LORE = (c.ctr.LORE || 0) + 1; G.trigQ.push({ src: c.id, ctl: c.ctl, kw: 'Chapter', n: c.ctr.LORE, ev: { type: 'lore', card: c.id } }); });
       if (step === 'end') G.bf.map(id => card(G, id)).forEach(c => {
-        if (c.warped && c.warpTurn === G.turn.n) { c.warped = false; moveCard(G, c, 'exile'); c.warpExiled = true; c.warpTurn = G.turn.n; log(G, `${nm(c)} volta para o exílio (dobra) — poderá ser conjurada de novo depois`); }
+        if (c.warped && c.warpTurn === G.turn.n) { c.warped = false; moveCard(G, c, 'exile'); c.warpExiled = true; c.warpTurn = G.turn.n; log(G, `${nm(c)} volta para o exílio (warp) — poderá ser conjurada de novo depois`); }
         else if (c.unearthed) moveCard(G, c, 'exile');
         else if (c.blitzed && c.blitzTurn === G.turn.n) { log(G, `${nm(c)} é sacrificada (investida)`); moveCard(G, c, 'gy', { cause: 'sac' }); }
       });
@@ -1556,7 +1556,7 @@
     G.stack.push(so); G.ver++;
     G.flags.castCount[pid] = (G.flags.castCount[pid] || 0) + 1;
     so.play = play(G, { k: 'cast', who: pid, src: c.id, tg: so.targets.slice(), x });
-    log(G, `${P(G, pid).name} conjurou ${nm(c)}${x ? ` (X=${x})` : ''}${how.how !== 'normal' ? ` [${({ evoke: 'evocar', flashback: 'recapitular', warp: 'dobra', adventure: 'aventura', blitz: 'investida', alt: 'custo alternativo', free: 'sem pagar o custo', mayplay: from === 'gy' ? 'do cemitério' : 'do exílio', escape: 'fuga' })[how.how] || (/^split/.test(how.how) ? (how.aftermath ? 'consequências, do cemitério' : 'outra metade') : how.how)}]` : ''}`, pid);
+    log(G, `${P(G, pid).name} conjurou ${nm(c)}${x ? ` (X=${x})` : ''}${how.how !== 'normal' ? ` [${({ evoke: 'evocar', flashback: 'recapitular', warp: 'warp', adventure: 'aventura', blitz: 'investida', alt: 'custo alternativo', free: 'sem pagar o custo', mayplay: from === 'gy' ? 'do cemitério' : 'do exílio', escape: 'fuga' })[how.how] || (/^split/.test(how.how) ? (how.aftermath ? 'consequências, do cemitério' : 'outra metade') : how.how)}]` : ''}`, pid);
     if (!coverOk(G, c)) noteUnsupportedFromCoverage(G, c);
     emit(G, { type: 'cast', card: c.id, pid, so });
     for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
