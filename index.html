@@ -1143,11 +1143,11 @@ body.lite .gc.foil::after { animation: none; }
 
 /* ==== 34_campo.css ==== */
 /* ---- 34. campo de batalha (plano de fundo do Arena) ---- */
-body[data-campo="vazio"] .gmain { --campo-img: url("img/campos/vazio.jpg"); --campo-acc: #b48cff; }
-body[data-campo="engrenagens"] .gmain { --campo-img: url("img/campos/engrenagens.jpg"); --campo-acc: #e8a04a; }
-body[data-campo="vulcao"] .gmain { --campo-img: url("img/campos/vulcao.jpg"); --campo-acc: #ff6a2a; }
-body[data-campo="floresta"] .gmain { --campo-img: url("img/campos/floresta.jpg"); --campo-acc: #5fe0b0; }
-body[data-campo="ceu"] .gmain { --campo-img: url("img/campos/ceu.jpg"); --campo-acc: #e8c66a; }
+body[data-campo="vazio"] { --campo-img: url("img/campos/vazio.jpg"); --campo-acc: #b48cff; }
+body[data-campo="engrenagens"] { --campo-img: url("img/campos/engrenagens.jpg"); --campo-acc: #e8a04a; }
+body[data-campo="vulcao"] { --campo-img: url("img/campos/vulcao.jpg"); --campo-acc: #ff6a2a; }
+body[data-campo="floresta"] { --campo-img: url("img/campos/floresta.jpg"); --campo-acc: #5fe0b0; }
+body[data-campo="ceu"] { --campo-img: url("img/campos/ceu.jpg"); --campo-acc: #e8c66a; }
 
 body[data-campo] .gmain { position: relative; background: #07050a var(--campo-img) center / 100% 100% no-repeat; border-radius: 14px; padding: 3.2% 6.5% 0; box-shadow: 0 0 0 1px rgba(255,255,255,.05), 0 18px 60px rgba(0,0,0,.55); isolation: isolate; }
 body[data-campo] .gmain::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,.18), transparent 70%); pointer-events: none; z-index: -1; }
@@ -1206,6 +1206,20 @@ body.gfull.gnav .app > nav { display: block !important; position: fixed; left: 0
 .gnavbtn { display: none; }
 body.gfull .gnavbtn { display: block; position: fixed; left: 10px; top: 10px; z-index: 8100; padding: 5px 10px; border-radius: 999px; background: rgba(10,6,12,.85); border: 1px solid rgba(255,255,255,.15); color: #eee; font: 600 12px system-ui, sans-serif; cursor: pointer; opacity: .55; }
 body.gfull .gnavbtn:hover, body.gnav .gnavbtn { opacity: 1; }
+
+/* partida em tela cheia: a arte do campo ocupa a tela toda; o histórico fica por cima dela, à esquerda */
+body.gfull[data-campo] .gtable { position: fixed; inset: 0; height: 100vh; box-sizing: border-box; min-height: 0; z-index: 40; padding: 2.4vh 6.2vw 0; gap: 0; grid-template-columns: minmax(0, 1fr); background: #07050a var(--campo-img) center / 100% 100% no-repeat; }
+body.gfull[data-campo] .gtable.logopen { grid-template-columns: minmax(0, 1fr) 290px; gap: 10px; }
+body.gfull[data-campo] .gtable::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,.16), transparent 70%); pointer-events: none; }
+body.gfull[data-campo] .gmain { background: none; padding: 0; border-radius: 0; box-shadow: none; }
+body.gfull[data-campo] .gmain::before { display: none; }
+body.gfull[data-campo] .ghand { margin: 0; }
+body.gfull[data-campo] .ghist { position: absolute; left: 10px; top: 48px; bottom: 12px; width: 62px; z-index: 30; background: transparent; border: 0; overflow: visible; }
+body.gfull[data-campo] .gright { position: relative; z-index: 2; background: rgba(8,6,12,.82); border-radius: 12px; padding: 8px; margin: 0 0 12px; }
+body.gfull .toast { z-index: 9500; }
+.ghist.empty { background: transparent; border: 0; }
+.gempty { display: none; }
+body.gfull #tendrils { display: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=a8b4fcd44c"></script>
@@ -4537,7 +4551,7 @@ function jgImgUrl(c, size) {
   const rec = c.tok && c.def.tkey ? IMG_MAP["tok:" + c.def.tkey] : (sOk || okRec(IMG_MAP[c.n]));   // ficha comum → foto da ficha; cópia de carta → foto da carta
   if (!rec && c.tok && c.def.tkey && !JG_TOK_ASKED.has(c.def.tkey)) setTimeout(() => jgTokenImages([c.def.tkey]), 0);
   if (!rec && !c.tok) { if (!JG_IMG_ASKED.has(c.n)) setTimeout(() => jgImages([c.n]), 0); return jgNamedImg(c.n, size); }   // sem foto guardada: a da Scryfall em inglês
-  return (rec && rec[size || "small"]) || "";
+  return (rec && (rec[size || "small"] || rec.normal || rec.small || rec.large)) || (c.tok ? "" : jgNamedImg(c.n, size));
 }
 function jgNamedImg(n, size) { return "https://api.scryfall.com/cards/named?format=image&version=" + (size || "small") + "&exact=" + encodeURIComponent(n); }
 /* foto que não carregou: busca de novo a foto padrão da carta (em lote) e, enquanto isso, usa a da Scryfall pelo nome */
@@ -4620,7 +4634,7 @@ function jgBoard(G, pid, me) {
   };
   const free = others.filter(c => !isAttached(c));
   const landsFree = lands.filter(c => !isAttached(c));
-  const rowC = `<div class="grow">${free.map(unit).join("") || `<span class="gempty">Sem criaturas ou outras permanentes</span>`}</div>`, rowL = `<div class="grow lands">${landsFree.map(unit).join("")}</div>`;
+  const rowC = `<div class="grow">${free.map(unit).join("") || ""}</div>`, rowL = `<div class="grow lands">${landsFree.map(unit).join("")}</div>`;
   const far = MTG.teamOf(G, pid) !== MTG.teamOf(G, me);   // lado de cima: terrenos atrás, criaturas na frente (perto do centro)
   return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}">${far ? rowL + rowC : rowC + rowL}</div>`;
 }
@@ -4800,7 +4814,7 @@ function jgHistTarget(G, t) {
 }
 function jgHistHtml(G, me) {
   const plays = (G.plays || []).filter(x => x.k !== "land" || JG.histLands).slice(-16).reverse();
-  if (!plays.length) return `<div class="ghist"><div class="ghempty">Jogadas aparecem aqui</div></div>`;
+  if (!plays.length) return `<div class="ghist empty"></div>`;
   let lastN = null; const out = [];
   for (const pl of plays) {
     if (pl.n !== lastN) { out.push(`<div class="ghturn">T${pl.n}</div>`); lastN = pl.n; }
