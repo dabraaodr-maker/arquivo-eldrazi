@@ -357,8 +357,8 @@
       return sos.reduce((a, so2) => a + (so2.targets || []).filter(t => t.c && G.cards[t.c] && matchCard(G, card(G, t.c), m[1], ctx)).length, 0); }
     if (s === 'Count$CardToughness' && ctx.src) return ch(G, ctx.src).t || 0;
     if ((m = s.match(/^Remembered\$Valid (.+)$/))) return (ctx.rem || []).filter(id => G.cards[id] && matchCard(G, card(G, id), m[1], ctx)).length;
-    if ((m = s.match(/^(Targeted|ParentTargeted|TriggeredCard|Sacrificed|Remembered|Discarded|Exiled|Revealed|Imprinted|Tapped)\$Card(Power|Toughness|ManaCost)$/))) {
-      const pick = { Targeted: (ctx.targets || []).find(t => t.c), ParentTargeted: (ctx.targets || []).find(t => t.c), Tapped: ctx.so && ctx.so.tapped && { c: ctx.so.tapped[0] }, TriggeredCard: ctx.trig && ctx.trig.card && { c: ctx.trig.card }, Sacrificed: ctx.sac && { c: ctx.sac[0] }, Remembered: ctx.rem && { c: ctx.rem[0] }, Discarded: ctx.disc && { c: ctx.disc[0] }, Exiled: ctx.exiled && { c: ctx.exiled[0] }, Revealed: ctx.revealed && { c: ctx.revealed[0] }, Imprinted: ctx.imp && { c: ctx.imp[0] } }[m[1]];
+    if ((m = s.match(/^(Targeted|ParentTargeted|TriggeredCard|Sacrificed|RememberedLKI|Remembered|Discarded|Exiled|Revealed|Imprinted|Tapped)\$Card(Power|Toughness|ManaCost)$/))) {
+      const pick = { Targeted: (ctx.targets || []).find(t => t.c), ParentTargeted: (ctx.targets || []).find(t => t.c), Tapped: ctx.so && ctx.so.tapped && { c: ctx.so.tapped[0] }, TriggeredCard: ctx.trig && ctx.trig.card && { c: ctx.trig.card }, Sacrificed: ctx.sac && { c: ctx.sac[0] }, Remembered: ctx.rem && { c: ctx.rem[0] }, RememberedLKI: (ctx.rem && ctx.rem[0] && { c: ctx.rem[0] }) || (ctx.targets || []).find(t => t.c), Discarded: ctx.disc && { c: ctx.disc[0] }, Exiled: ctx.exiled && { c: ctx.exiled[0] }, Revealed: ctx.revealed && { c: ctx.revealed[0] }, Imprinted: ctx.imp && { c: ctx.imp[0] } }[m[1]];
       const c = pick && card(G, pick.c); if (!c) return 0;
       const lk = (ctx.trig && ctx.trig.lki && ctx.trig.card === c.id) ? ctx.trig.lki : ch(G, c);
       return m[2] === 'ManaCost' ? F.manaValue(c.def.cost) : (m[2] === 'Power' ? lk.p : lk.t) || 0;
@@ -465,6 +465,16 @@
         tapped = true;
       } else if (rep.api === 'PutCounter' && rep.p.ETB) { ctr[rep.p.CounterType] = (ctr[rep.p.CounterType] || 0) + num(G, rep.p.CounterNum || 1, { src: c, you: ctl, ab: { svars: c.def.SVar }, x: c.xPaid }); }
       else noteUnsupported(G, c, 'Ao entrar: ' + (p.Description || rep.api));
+    }
+    // "as criaturas dos seus oponentes entram viradas" (Autoridade dos Cônsules, Thalia Herética, Obediência Cega…)
+    for (const s of staticSources(G)) {
+      if (!s || s.id === c.id || s.fd) continue;
+      for (const r of s.def.R) {
+        const p = r.p; if (p.Event !== 'Moved' || !/Battlefield/.test(p.Destination || '') || (p.ActiveZones && p.ActiveZones !== 'Battlefield') || !p.ValidCard || /Self/.test(p.ValidCard)) continue;
+        const rep = svarLine(s.def, p.ReplaceWith); if (!rep || rep.api !== 'Tap' || !rep.p.ETB) continue;
+        const old = c.ctl; c.ctl = ctl; let hit = false; try { hit = matchCard(G, c, p.ValidCard, { src: s, you: s.ctl }); } finally { c.ctl = old; }
+        if (hit && !tapped) { tapped = true; log(G, `${nm(c)} entra virada por causa de ${nm(s)}`); }
+      }
     }
     if (c.def.K.includes('Sunburst')) { const n = c.colorsSpent || 0; if (c.def.types.types.includes('Creature')) ctr.P1P1 = (ctr.P1P1 || 0) + n; else ctr.CHARGE = (ctr.CHARGE || 0) + n; }
     for (const k of c.def.K) { const m = k.match(/^ETBReplacement:(\w+):(\w+)/); if (m && svarLine(c.def, m[2]) && svarLine(c.def, m[2]).api === 'NameCard') { const a = yield ask(ctl, { kind: 'text', text: `${nm(c)}: diga o nome de uma carta (em português ou inglês)`, card: c.id }); c.chosen = { ...(c.chosen || {}), name: (a && a.v) || '' }; log(G, `${P(G, ctl).name} nomeou "${(a && a.v) || ''}" com ${nm(c)}`); continue; } if (m) { const ab0 = svarLine(c.def, m[2]);
