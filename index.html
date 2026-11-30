@@ -4533,14 +4533,23 @@ function jgImgUrl(c, size) {
   const seat = !c.tok && JG.game && JG.game.seats.find(x => x.uid === c.own); const sart = seat && seat.deck.art && seat.deck.art[c.n];   // a arte que o dono escolheu
   const okRec = r => r && r.normal && !/errors\.scryfall|soon\.jpg/.test(r.normal) ? r : null;
   // arte escolhida em português que não existe (só o aviso "Localized Image Not Available"): ignora
-  const sOk = sart && !(sart.pt && typeof PT_IMG !== "undefined" && PT_IMG[c.n] === 0) ? okRec(sart) : null;
+  const sOk = sart && !sart.pt ? okRec(sart) : null;
   const rec = c.tok && c.def.tkey ? IMG_MAP["tok:" + c.def.tkey] : (sOk || okRec(IMG_MAP[c.n]));   // ficha comum → foto da ficha; cópia de carta → foto da carta
   if (!rec && c.tok && c.def.tkey && !JG_TOK_ASKED.has(c.def.tkey)) setTimeout(() => jgTokenImages([c.def.tkey]), 0);
   if (!rec && !c.tok) { if (!JG_IMG_ASKED.has(c.n)) setTimeout(() => jgImages([c.n]), 0); return jgNamedImg(c.n, size); }   // sem foto guardada: a da Scryfall em inglês
   return (rec && rec[size || "small"]) || "";
 }
 function jgNamedImg(n, size) { return "https://api.scryfall.com/cards/named?format=image&version=" + (size || "small") + "&exact=" + encodeURIComponent(n); }
-function jgImgFail(img, n, size) { if (!img.dataset.fb && n) { img.dataset.fb = "1"; img.src = jgNamedImg(n, size); return; } img.parentNode && img.parentNode.classList.add("noimg"); img.remove(); }
+/* foto que não carregou: busca de novo a foto padrão da carta (em lote) e, enquanto isso, usa a da Scryfall pelo nome */
+const JG_IMG_BAD = new Set(); let JG_IMG_BAD_T = 0;
+function jgImgFail(img, n, size) {
+  if (!img.dataset.fb && n) {
+    img.dataset.fb = "1"; const bad = img.getAttribute("src") || ""; const rec = IMG_MAP[n];
+    if (rec && Object.values(rec).includes(bad) && !JG_IMG_BAD.has(n)) { JG_IMG_BAD.add(n); delete IMG_MAP[n]; JG_IMG_ASKED.delete(n); clearTimeout(JG_IMG_BAD_T); JG_IMG_BAD_T = setTimeout(() => jgImages([...JG_IMG_BAD]), 400); }
+    img.src = jgNamedImg(n, size); return;
+  }
+  img.parentNode && img.parentNode.classList.add("noimg"); img.remove();
+}
 function jgCardHtml(G, c, opt) {
   opt = opt || {};
   const o = MTG.ch(G, c); const url = opt.hidden ? "" : jgImgUrl(c, opt.big ? "normal" : "small");
@@ -5188,7 +5197,7 @@ function artFill(n) {
     const cur = ART_PICK[n] && ART_PICK[n].id;
     if (!v.list.length) { box2.innerHTML = `<span class="g-hint">A Scryfall não tem outras versões desta carta.</span>`; return; }
     box2.innerHTML = `<p class="g-hint">${v.full ? `${v.list.length} versão(ões) full art${v.total > v.list.length ? ` (sorteadas entre as que existem)` : ""}.` : "Esta carta não tem versão full art; estas são as artes estendidas ou de outras edições."} A escolhida aparece no site e nas partidas, também para o adversário.</p>
-      <button class="artv${cur ? "" : " on"}" data-artpick="">Padrão${PT_IMG[n] && PT_ON ? "<small>(em português)</small>" : ""}</button>
+      <button class="artv${cur ? "" : " on"}" data-artpick="">Padrão</button>
       ${v.list.map(x => `<button class="artv${cur === x.id ? " on" : ""}" data-artpick="${esc(x.id)}" title="${esc(x.set)} #${esc(x.num)} (${esc(x.year)})"><img src="${esc(x.small)}" alt="" loading="lazy"><small>${esc(x.code.toUpperCase())} ${esc(x.year)}${x.full ? " · full art" : ""}</small></button>`).join("")}`;
     if (v.ptList && v.ptList.length) box2.insertAdjacentHTML("beforeend", `<p class="g-hint" style="margin-top:8px">Em português:</p>${v.ptList.map(x => `<button class="artv${cur === x.id ? " on" : ""}" data-artpick="${esc(x.id)}" title="${esc(x.ptName || "")} — ${esc(x.set)} (${esc(x.year)})"><img src="${esc(x.small)}" alt="" loading="lazy"><small>PT · ${esc(x.code.toUpperCase())} ${esc(x.year)}</small></button>`).join("")}`);
     else if (v.ptList) box2.insertAdjacentHTML("beforeend", `<p class="g-hint" style="margin-top:8px">Esta carta não tem impressão em português; o texto dela aparece traduzido na ficha e nas partidas.</p>`);
@@ -5213,7 +5222,7 @@ function artDeckHtml() {
   if (!deck) return "";
   const names = [...new Set([...deck.main.keys(), ...deck.side.keys()])].sort((a, b) => (groupOf(a) === "Land") - (groupOf(b) === "Land") || a.localeCompare(b));
   const pt = n => (BY.get(n) || {}).pt || n;
-  return `<div class="artdeck"><header><h3>Artes do deck — ${esc(deck.name)}</h3><label class="ptbox"><input type="checkbox" id="ptOnBox" ${PT_ON ? "checked" : ""}> Fotos em português quando existirem</label><button class="btn small" data-artclose="1">Fechar ✕</button></header>
+  return `<div class="artdeck"><header><h3>Artes do deck — ${esc(deck.name)}</h3><button class="btn small" data-artclose="1">Fechar ✕</button></header>
     <p class="g-hint">Clique numa carta para ver as versões full art dela. A escolhida aparece no site e nas partidas (o adversário também vê).</p>
     <div class="artcards">${names.map(n => `<button class="artc${ART_SEL === n ? " on" : ""}${ART_PICK[n] ? " picked" : ""}" data-artsel="${esc(n)}" title="${esc(n)}"><img src="${esc(imgUrl(n, "small"))}" alt="" loading="lazy"><small>${esc(pt(n))}</small>${ART_PICK[n] ? `<i>✓</i>` : ""}</button>`).join("")}</div>
     ${ART_SEL ? `<section class="fsec fart" data-artfor="${esc(ART_SEL)}"><h4>Versões de ${esc(pt(ART_SEL))}</h4><div class="artgrid"><span class="g-hint">Carregando versões…</span></div></section>` : ""}</div>`;
@@ -5231,59 +5240,27 @@ document.addEventListener("click", e => {
   const s = t.closest("[data-artsel]"); if (s) { ART_SEL = ART_SEL === s.dataset.artsel ? null : s.dataset.artsel; artDeckOpen(); const sec = document.querySelector("#artDlg .fart"); if (sec) sec.scrollIntoView({ block: "nearest" }); }
 });
 { const _ap = artPick; artPick = function (n, rec) { _ap(n, rec); const d = document.getElementById("artDlg"); if (d && d.open) artDeckOpen(); }; }
-/* ---- Fotos em português: usa a impressão em português da Scryfall quando ela existir ---- */
-let PT_IMG = {}; try { PT_IMG = store("eldrazi-ptimg-map2") || {}; } catch (e) {}
-// impressão em português sem foto ("Localized Image Not Available"): não serve, fica a foto em inglês
-const PT_BAD = c => /placeholder|missing/.test(String((c && c.image_status) || ""));
-// versão antiga do cache não sabia disso: volta para a foto original e busca de novo
-try { const old = store("eldrazi-ptimg-map"); if (old && typeof old === "object") { let ch = 0;
-  Object.entries(old).forEach(([n, r]) => { const cur = IMG_MAP[n]; if (!r || !cur || cur.normal !== r.normal || (ART_PICK[n] && ART_PICK[n].normal === cur.normal)) return; if (r.orig && r.orig.normal) IMG_MAP[n] = { ...cur, ...r.orig }; else delete IMG_MAP[n]; ch++; });
-  localStorage.removeItem("eldrazi-ptimg-map"); if (ch) store("eldrazi-imgmap", IMG_MAP); } } catch (e) {}
-let PT_ON = true; try { PT_ON = store("eldrazi-ptimg") !== false; } catch (e) {}
-const PT_ASKED = new Set();
-function ptApply(n) {
-  const r = PT_IMG[n]; if (!r || ART_PICK[n]) return;
-  const cur = IMG_MAP[n] || {};
-  if (!r.orig && cur.normal && cur.normal !== r.normal) r.orig = { small: cur.small, normal: cur.normal, large: cur.large };
-  if (PT_ON) IMG_MAP[n] = { ...cur, small: r.small, normal: r.normal, large: r.large };
-  else if (r.orig) IMG_MAP[n] = { ...cur, ...r.orig };
-}
-function ptApplyAll() { Object.keys(PT_IMG).forEach(ptApply); }
-ptApplyAll();
-async function ptFetch(names) {
-  const need = [...new Set(names)].filter(n => n && !(n in PT_IMG) && !PT_ASKED.has(n) && !/^(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(n));
-  need.forEach(n => PT_ASKED.add(n)); if (!need.length) return;
-  let got = 0;
-  for (let i = 0; i < need.length; i += 10) {
-    const part = need.slice(i, i + 10);
-    const q = `lang:pt (${part.map(n => `!"${n.replace(/"/g, "")}"`).join(" or ")})`;
-    try {
-      const r = await fetch("https://api.scryfall.com/cards/search?unique=prints&order=released&dir=desc&include_multilingual=true&q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } });
-      const j = r.ok ? await r.json() : { data: [] };
-      const seen = {};
-      (j.data || []).forEach(c => { const n = part.includes(c.name) ? c.name : String(c.name || "").split(" // ")[0]; if (seen[n] || !part.includes(n) || PT_BAD(c)) return; const x = artRec(c); if (x) { seen[n] = 1; PT_IMG[n] = { id: x.id, small: x.small, normal: x.normal, large: x.large, set: x.set, pt: c.printed_name || "" }; got++; } });
-      if (r.ok || r.status === 404) part.forEach(n => { if (!(n in PT_IMG)) { PT_IMG[n] = 0; if (ART_PICK[n] && ART_PICK[n].pt) { artPick(n, null); got++; } } });
-    } catch (e) {}
-    await new Promise(res => setTimeout(res, 120));
+/* ---- Fotos em português: desligadas. As fotos voltam a ser as originais (inglês); o texto em português continua ao lado da carta. ---- */
+const PT_IMG = {}; const PT_ON = false;
+function ptApply() {} function ptFetch() {} function ptToggle() {}
+// desfaz o que a versão anterior trocou: devolve a foto original de cada carta e tira as artes escolhidas em português
+try {
+  if (!store("eldrazi-ptimg-off")) {
+    let ch = 0;
+    ["eldrazi-ptimg-map2", "eldrazi-ptimg-map"].forEach(key => { const m = store(key); if (!m || typeof m !== "object") return;
+      Object.entries(m).forEach(([n, r]) => {
+        if (!r) return;
+        if (ART_PICK[n] && (ART_PICK[n].pt || ART_PICK[n].id === r.id)) { const o = ART_PICK[n].orig; delete ART_PICK[n]; if (o && o.normal) IMG_MAP[n] = { ...(IMG_MAP[n] || {}), ...o }; else delete IMG_MAP[n]; ch++; return; }
+        const cur = IMG_MAP[n]; if (!cur || cur.normal !== r.normal) return;
+        if (r.orig && r.orig.normal && r.orig.normal !== r.normal) IMG_MAP[n] = { ...cur, ...r.orig }; else delete IMG_MAP[n]; ch++;
+      });
+      try { localStorage.removeItem(key); } catch (e) {} });
+    Object.keys(ART_PICK).forEach(n => { if (ART_PICK[n] && ART_PICK[n].pt) { const o = ART_PICK[n].orig; delete ART_PICK[n]; if (o && o.normal) IMG_MAP[n] = { ...(IMG_MAP[n] || {}), ...o }; else delete IMG_MAP[n]; ch++; } });
+    try { localStorage.removeItem("eldrazi-ptimg"); } catch (e) {}
+    store("eldrazi-art", ART_PICK); store("eldrazi-imgmap", IMG_MAP); store("eldrazi-ptimg-off", 1);
+    if (ch) setTimeout(() => { try { artSave(); } catch (e) {} }, 3000);
   }
-  try { store("eldrazi-ptimg-map2", PT_IMG); } catch (e) {}
-  if (got) { ptApplyAll(); try { store("eldrazi-imgmap", IMG_MAP); } catch (e) {} try { render(); renderDeck(); } catch (e) {} if (typeof jgRedraw === "function" && VIEW === "jogar") jgRedraw(); }
-}
-function ptToggle(on) { PT_ON = !!on; try { store("eldrazi-ptimg", PT_ON); } catch (e) {} ptApplyAll(); try { store("eldrazi-imgmap", IMG_MAP); } catch (e) {} try { render(); renderDeck(); } catch (e) {} const d = document.getElementById("artDlg"); if (d && d.open) artDeckOpen(); }
-HOOKS.init.push(() => { setTimeout(() => { try { ptFetch([...CARDS.map(c => c.n), ...saved.flatMap(d => [...(d.main || []), ...(d.side || [])].map(e => e[1]))]); } catch (e) {} }, 2500); });
-{ const _ji = jgImages; jgImages = function (names) { const r = _ji(names); ptFetch(names); return r; }; }
-/* na escolha de artes: também as versões em português */
-{ const _av = artVersions; artVersions = async function (n) {
-  const v = await _av(n); if (v.ptList) return v;
-  try {
-    const r = await fetch("https://api.scryfall.com/cards/search?unique=prints&order=released&dir=desc&include_multilingual=true&q=" + encodeURIComponent(`!"${n}" lang:pt`), { headers: { Accept: "application/json" } });
-    const j = r.ok ? await r.json() : { data: [] }; const m = new Map();
-    (j.data || []).forEach(c => { if (PT_BAD(c)) return; const x = artRec(c); if (x && !m.has(x.normal)) m.set(x.normal, { ...x, pt: true, ptName: c.printed_name || "" }); });
-    v.ptList = [...m.values()].slice(0, 10);
-  } catch (e) { v.ptList = []; }
-  return v;
-}; }
-document.addEventListener("change", e => { if (e.target && e.target.id === "ptOnBox") ptToggle(e.target.checked); });
+} catch (e) {}
 
 /* ==== 32_mesa_fx.js ==== */
 /* ---- 32. Mesa imersiva: tapetes por deck, animações, setas de combate, foil, brasões e sons ---- */
