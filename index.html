@@ -1301,15 +1301,32 @@ body.lite .gplayer.cand { animation: none; }
 .gabandon[hidden] { display: none; }
 body:not(.gfull) .gabandon { left: auto; right: 14px; top: 12px; }
 #abandonDlg { z-index: 9400; }
+
+/* ==== 36_adm.css ==== */
+/* páginas e decks só para administradores */
+body:not(.adm) .navpage[data-view="diario"], body:not(.adm) .navpage[data-view="partida"], body:not(.adm) .navpage[data-view="automacao"] { display: none !important; }
+body:not(.adm) #navMine, body:not(.adm) #navPartner, body:not(.adm) #navFriend, body:not(.adm) #navRef,
+body:not(.adm) .navsec.first, body:not(.adm) .navsec[data-for="navPartner"], body:not(.adm) .navsec[data-for="navFriend"], body:not(.adm) .navsec[data-for="navRef"] { display: none !important; }
+body.nodeckyet .app { grid-template-columns: 250px minmax(0, 1fr) !important; }
+body.nodeckyet aside.deck { display: none !important; }
+.welcome { max-width: 640px; margin: 8vh auto; text-align: center; padding: 34px 28px; border-radius: 18px; background: linear-gradient(180deg, rgba(224,40,63,.1), rgba(0,0,0,.25)); border: 1px solid rgba(224,40,63,.3); }
+.welc-ic { width: 60px; height: 60px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; color: #ffd36e; background: rgba(255,211,110,.1); border: 1px solid rgba(255,211,110,.3); }
+.welcome h2 { font: 700 26px var(--display, serif); margin: 0 0 10px; }
+.welcome p { margin: 0 auto 16px; max-width: 520px; line-height: 1.5; }
+.welc-btns { display: flex; gap: 10px; justify-content: center; margin: 18px 0; }
+.btn.big { padding: 12px 26px; font-size: 15px; }
+.impcall { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin: 14px 0; padding: 18px 20px; border-radius: 14px; background: rgba(255,211,110,.07); border: 1px dashed rgba(255,211,110,.45); }
+.impcall h3 { margin: 0 0 6px; font-size: 17px; } .impcall p { margin: 0; line-height: 1.5; opacity: .9; }
+#impDlg .mtga { margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; background: rgba(255,211,110,.08); border: 1px solid rgba(255,211,110,.3); font-size: 13px; line-height: 1.45; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=1e13242af2"></script>
-<script src="game/forge.js?v=1e13242af2"></script>
-<script src="game/tokens_pt.js?v=1e13242af2"></script>
-<script src="game/engine.js?v=1e13242af2"></script>
-<script src="game/effects.js?v=1e13242af2"></script>
-<script src="game/ai.js?v=1e13242af2"></script>
-<meta name="eldrazi-ver" content="1e13242af2">
+<script src="config.js?v=410c09e9b4"></script>
+<script src="game/forge.js?v=410c09e9b4"></script>
+<script src="game/tokens_pt.js?v=410c09e9b4"></script>
+<script src="game/engine.js?v=410c09e9b4"></script>
+<script src="game/effects.js?v=410c09e9b4"></script>
+<script src="game/ai.js?v=410c09e9b4"></script>
+<meta name="eldrazi-ver" content="410c09e9b4">
 </head>
 <body>
 <div class="app">
@@ -2429,7 +2446,9 @@ function wire() {
     const txt = document.getElementById("impTxt").value;
     const r = typeof importListFull === "function" ? await importListFull(txt) : importList(txt);
     if (!total(r.main) && !total(r.side)) { document.getElementById("impMsg").textContent = "Não reconheci nenhuma carta. Confira o formato: quantidade, espaço, nome."; return; }
-    deck = {id:"d"+Date.now(), name:"Deck importado", note:"", companion:r.companion || null, main:r.main, side:r.side, preset:false, group:"saved"};
+    // deck novo e vazio aberto: a lista entra nele mesmo (não cria um segundo deck)
+    const reuse = deck && !deck.preset && !total(deck.main) && !total(deck.side);
+    deck = {id: reuse ? deck.id : "d"+Date.now(), name: reuse && deck.name && deck.name !== "Novo deck Eldrazi" ? deck.name : "Deck importado", note:"", companion:r.companion || null, main:r.main, side:r.side, preset:false, group:"saved"};
     persist(); store("eldrazi-current", deck.id); renderDeckSel(); renderDeck(); render(); dlg.close();
     toast(r.miss.length ? `Importado. Fora da base: ${r.miss.slice(0,4).join(", ")}${r.miss.length>4?"…":""}` : "Lista importada");
   });
@@ -4803,6 +4822,17 @@ function jgGroupCards(G, ids) {
 function jgMinBar(q) { return `<div class="gminbar"><span>Escolha pendente: <b>${esc(q.text)}</b></span><button class="btn act-ok" data-jg="modalmax">Voltar à escolha ▴</button></div>`; }
 function jgModal(G, me) {
   const q = G.pending;
+  // alvo que está no cemitério, no exílio ou na mão: mostra as cartas possíveis numa janela
+  if (q && q.who === me && q.kind === "targets" && q.cands.some(t => t.c && MTG.card(G, t.c) && MTG.card(G, t.c).zone !== "bf")) {
+    if (JG.modalMin === q.seq) return jgMinBar(q);
+    const sel = jgSelFor(G); const zc = q.cands.filter(t => t.c && MTG.card(G, t.c) && MTG.card(G, t.c).zone !== "bf").map(t => MTG.card(G, t.c));
+    const ZN = { gy: "do cemitério", exile: "do exílio", hand: "da mão", lib: "do grimório" }; const z = ZN[zc[0].zone] || "";
+    const src = q.src && MTG.card(G, q.src); const n = sel.picked.length;
+    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${src ? esc(MTG.nm(src)) + ": " : ""}escolha ${q.max > 1 ? "até " + q.max + " cartas" : "a carta"} ${z}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa">Ver a mesa ▾</button></div>
+      <p class="gmhint">${esc(jgAbPt(src && src.def, q.text))} — ${n} de ${q.max} escolhida(s).</p>
+      <div class="gmcards">${zc.map(c => { const on = sel.picked.some(x => x.c === c.id); return `<div class="gord${on ? " on" : ""}" data-tpick="${c.id}">${jgCardHtml(G, c, { big: true, cls: on ? "picked" : "cand" })}${on ? `<b class="gordn">✓</b>` : ""}</div>`; }).join("")}</div>
+      <div class="gmbtns">${q.cancel ? `<button class="btn" data-jg="cancel">Cancelar</button>` : q.min === 0 ? `<button class="btn" data-jg="tgnone">Não escolher</button>` : ""}<button class="btn act-ok" data-jg="tgok" ${n < q.min || n > q.max ? "disabled" : ""}>Confirmar</button></div></div></div>`;
+  }
   if (q && q.who === me && (q.kind === "cards" || q.kind === "mulligan")) {
     const sel = jgSelFor(G);
     if (q.kind === "mulligan") {
@@ -5041,6 +5071,7 @@ document.addEventListener("click", e => {
   const sbs = t.closest("[data-sbs]"); if (sbs) return jgSbMove(sbs.dataset.sbs, "side", "main");
   const he = t.closest(".ghe"); if (he) { JG.histPin = JG.histPin === he.dataset.h ? null : he.dataset.h; jgRedraw(); return; }
   if (JG.histPin && !t.closest(".ghist")) { JG.histPin = null; jgRedraw(); }
+  const tp = t.closest("[data-tpick]"); if (tp && G && G.pending && G.pending.kind === "targets" && G.pending.who === me) { const s2 = jgSelFor(G); const ref = { c: tp.dataset.tpick }; const i = s2.picked.findIndex(x => x.c === ref.c); if (i >= 0) s2.picked.splice(i, 1); else if (s2.picked.length < G.pending.max) s2.picked.push(ref); else if (G.pending.max === 1) s2.picked = [ref]; jgRedraw(); return; }
   const od = t.closest("[data-ord]"); if (od && G && G.pending && G.pending.kind === "order" && JG.sel) { const id = od.dataset.ord; const k = JG.sel.picked.indexOf(id); if (k >= 0) JG.sel.picked.splice(k, 1); else JG.sel.picked.push(id); if (!G.pending.partial && JG.sel.picked.length === G.pending.from.length - 1) JG.sel.picked.push(G.pending.from.find(x => !JG.sel.picked.includes(x))); jgRedraw(); return; }
   const tb = t.closest("[data-tok]"); if (tb) { const n = Math.max(1, Math.min(20, +(document.getElementById("jgTokN") || {}).value || 1)); JG.tokPick = null; jgSend({ t: "m", op: "token", key: tb.dataset.tok, n }); return; }
   const mi = t.closest("[data-mi]"); if (mi) { jgMenuItem(mi.dataset.mi, mi.textContent.trim()); return; }
@@ -5174,6 +5205,7 @@ function jgButton(k, el) {
     case "mull": return jgSend({ t: "mull" });
     case "cardsok": return jgSend({ ids: sel.picked.slice() });
     case "tgok": return jgSend({ tg: sel.picked.slice() });
+    case "tgnone": return jgSend({ tg: [] });
     case "cancel": return jgSend({ t: "cancel" });
     case "attok": return jgSend({ decl: { ...sel.decl } });
     case "attall": q.cands.forEach(id => sel.decl[id] = q.targets[0]); return jgRedraw();
@@ -5620,7 +5652,7 @@ function botPanelHtml() {
   const s = (() => { try { return store("eldrazi-solo"); } catch (e) { return null; } })();
   const going = s && s.game && s.game.status === "jogo";
   return `<div class="g-panel jgbot"><h2>🤖 Jogar contra o bot</h2><p class="gmhint">Para testar sozinho: o bot joga com o deck que você escolher, decide mulligan, terrenos, mágicas, alvos, ataques e bloqueios. A partida fica só neste navegador.</p>
-    <div class="jgnew"><label>Seu deck<select id="botMine">${jgDeckOptions()}</select></label><label>Deck do bot<select id="botDeck">${jgDeckOptions()}</select></label><button class="btn act-att" data-botgo="1">Começar contra o bot</button>
+    <div class="jgnew"><label>Seu deck<select id="botMine">${jgDeckOptions()}</select></label><label>Deck do bot<select id="botDeck">${jgDeckOptions(true)}</select></label><button class="btn act-att" data-botgo="1">Começar contra o bot</button>
     ${going ? `<button class="btn" data-botresume="1">Continuar a partida contra o bot</button>` : ""}</div></div>`;
 }
 { const _lob = jgLobbyHtml; jgLobbyHtml = function () { const h = _lob(); if (!BK.user || (JG.gid && JG.game && JG.game.status === "sala")) return h; return botPanelHtml() + h; }; }
@@ -5785,6 +5817,59 @@ async function abandonNow() {
 { const _rd = jgRedraw; jgRedraw = function () { const r = _rd.apply(this, arguments); abandonSync(); return r; }; }
 HOOKS.view.push(abandonSync);
 setInterval(abandonSync, 1500);
+
+/* ==== 36_adm.js ==== */
+/* ---- 36. Perfis: administradores veem tudo; os outros usuários veem um site limpo, só com os próprios decks ---- */
+var ADMINS = ["egod"];   // nomes de usuário (sem diferença de maiúscula) com a tag de administrador
+function isAdm() { return !!(BK.user && (ADMINS.includes(fold(BK.user.name)) || window.__eldTestAdm === true)); }
+const ADM_PAGES = ["diario", "partida", "automacao"];
+function admSync() {
+  const adm = isAdm();
+  document.body.classList.toggle("adm", adm);
+  // títulos das seções do menu de decks
+  document.querySelectorAll("nav.nav .navsec").forEach(h => { const nx = h.nextElementSibling; if (nx && nx.id) h.dataset.for = nx.id; });
+  const hs = document.querySelector('nav.nav .navsec[data-for="navSaved"]'); if (hs) hs.textContent = adm ? "Salvos neste navegador" : "Seus decks";
+  if (!adm && ADM_PAGES.includes(VIEW)) setView("deck");
+  if (!adm && deck && deck.preset) { const mine = saved.filter(d => !d.owner || (BK.user && d.owner === BK.user.uid)); if (mine.length) loadDeck(mine[0].id); else if (VIEW === "deck") renderDeckView(); }
+  else if (VIEW === "deck") renderDeckView();
+}
+{ const _ra = renderAcc; renderAcc = function () { const r = _ra.apply(this, arguments); setTimeout(admSync, 0); return r; }; }
+HOOKS.init.push(() => setTimeout(admSync, 0));
+HOOKS.view.push(v => { if (!isAdm() && ADM_PAGES.includes(v)) setTimeout(() => setView("deck"), 0); });
+/* visão do deck: tela de boas-vindas para quem ainda não tem deck; deck novo já mostra o importar */
+const MTGA_HINT = `Na <b>Liga Magic</b>, abra o seu deck, clique em <b>Exportar</b> e escolha o formato <b>Magic Arena (MTGA)</b>. Copie a lista e cole aqui.`;
+HOOKS.deckView.push(() => {
+  const box = document.getElementById("deckView"); if (!box || VIEW !== "deck" || !deck) return;
+  const empty = !isAdm() && deck.preset;
+  document.body.classList.toggle("nodeckyet", empty);
+  if (empty) {
+    box.innerHTML = `<div class="welcome"><div class="welc-ic">✦</div><h2>Bem-vindo ao Arquivo Eldrazi</h2>
+      <p>Crie o seu primeiro deck para montar, estudar e jogar. O jeito mais rápido é importar a lista que você já tem na Liga Magic.</p>
+      <div class="welc-btns"><button class="btn primary big" data-welc="new">+ Novo deck</button></div>
+      <p class="gmhint">${MTGA_HINT}</p></div>`;
+    return;
+  }
+  if (!deck.preset && !total(deck.main) && !total(deck.side) && !box.querySelector(".impcall")) {
+    const hero = box.firstElementChild;
+    const html = `<div class="impcall"><div><h3>Comece importando a sua lista</h3><p>${MTGA_HINT}</p></div><button class="btn primary big" data-welc="import">Importar lista</button></div>`;
+    if (hero) hero.insertAdjacentHTML("afterend", html); else box.insertAdjacentHTML("afterbegin", html);
+  }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-welc]"); if (!b) return;
+  if (b.dataset.welc === "new") { document.getElementById("newDeck").click(); setTimeout(() => { if (VIEW !== "deck") setView("deck"); }, 0); }
+  if (b.dataset.welc === "import") document.getElementById("importBtn").click();
+});
+/* janela de importar: o aviso do formato MTGA */
+HOOKS.init.push(() => { const n = document.querySelector("#impDlg .note"); if (n && !document.querySelector("#impDlg .mtga")) n.insertAdjacentHTML("beforebegin", `<p class="mtga">${MTGA_HINT}</p>`); });
+/* deck para jogar: quem não é administrador escolhe entre os próprios decks; o bot usa os decks prontos */
+{ const _o = jgDeckOptions; jgDeckOptions = function (forBot) {
+  if (isAdm()) return _o.apply(this, arguments);
+  if (forBot) return `<optgroup label="Decks prontos">${PRESETS.map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${d.main.reduce((a, e) => a + e[0], 0)})</option>`).join("")}</optgroup>`;
+  const mine = saved.filter(d => !d.owner || (BK.user && d.owner === BK.user.uid));
+  return mine.length ? mine.map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${d.main.reduce((a, e) => a + e[0], 0)})</option>`).join("") : `<option value="">Crie um deck em Decks primeiro</option>`;
+}; }
+{ const _cs = cloudSync; cloudSync = async function () { const r = await _cs.apply(this, arguments); admSync(); return r; }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;

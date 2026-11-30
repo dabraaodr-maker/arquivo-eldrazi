@@ -187,6 +187,9 @@
     if (prop === 'NamedCard') { const n = src && src.chosen && src.chosen.name; return !!n && (foldTxt(n) === foldTxt(c.n) || foldTxt(n) === foldTxt(c.def.pt)); }
     if (prop === 'ChosenType') { const t = ctx.chosenType || (src && src.chosen && src.chosen.type); return !!t && hasType(G, c, MTG.typeFromText(t)); }
     if (prop === 'wasCastFromExile') return c.castFrom === 'exile';
+    if (prop === 'wasCastFromYourGraveyardByYou' || prop === 'wasCastFromGraveyard') return c.castFrom === 'gy' && (prop === 'wasCastFromGraveyard' || c.ctl === you);
+    if (prop === 'wasCastFromYourHandByYou' || prop === 'wasCastFromHand') return c.castFrom === 'hand' && (prop === 'wasCastFromHand' || c.ctl === you);
+    if (prop === 'wasCast') return !!c.castFrom;
     if (prop === 'ExiledWithSource' || prop === 'ExiledWithEffectSource') return c.zone === 'exile' && !!ctx.src && c.exiledWith === ctx.src.id;
     if (prop === 'kicked') { const so = G.stack.find(x => x.card === c.id); return !!(so ? so.kicked : c.kicked); }
     if ((mm = prop.match(/^ManaCost(\d+)$/))) return c.def.cost.g === +mm[1] && !c.def.cost.s.length && !c.def.cost.x;
@@ -385,6 +388,7 @@
     removeFromZone(G, c);
     const prevCtl = c.ctl;
     if (from === 'exile' && to !== 'exile') c.exiledWith = null;
+    if (from !== 'stack' && to !== 'stack') c.castFrom = null;   // "foi conjurada de…" só vale para a permanente que acabou de sair da pilha
     if (to !== 'bf' && to !== 'stack') { c.tap = false; c.ctr = opt.ctr ? { ...opt.ctr } : {}; c.dmg = 0; c.dt = false; c.att = null; c.ctl = c.own; c.fd = !!opt.fd; c.xPaid = 0; c.chosen = null; if (to !== 'exile') { c.onAdv = false; c.warpExiled = false; } }
     if (c.tok && to !== 'bf' && to !== 'stack') { c.zone = 'gone'; }
     else {
