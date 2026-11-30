@@ -845,11 +845,13 @@
   }
   MTG.askCards = askCards;
   /* ordem das cartas: devolve os ids na ordem escolhida (o primeiro fica no topo) */
-  function* askOrder(pid, ids, text) {
-    if (!ids || ids.length < 2) return (ids || []).slice();
-    const a = yield ask(pid, { kind: 'order', from: ids.slice(), text: text || 'Escolha a ordem: a 1ª fica no topo', hiddenFromOthers: true });
+  function* askOrder(pid, ids, text, partial) {
+    if (!ids || (ids.length < 2 && !partial) || !ids.length) return (ids || []).slice();
+    const a = yield ask(pid, { kind: 'order', from: ids.slice(), text: text || 'Escolha a ordem: a 1ª fica no topo', hiddenFromOthers: true, partial: !!partial });
     const got = (a && a.ids) || [];
-    return got.length === ids.length && new Set(got).size === ids.length && got.every(id => ids.includes(id)) ? got : ids.slice();
+    const okSet = new Set(got).size === got.length && got.every(id => ids.includes(id));
+    if (partial) return okSet ? got : ids.slice();   // vidência: as escolhidas ficam no topo nessa ordem; o resto vai para o fundo
+    return got.length === ids.length && okSet ? got : ids.slice();
   }
   function putOnTop(G, pid, ids) { const lib = P(G, pid).lib; ids.forEach(id => { const i = lib.indexOf(id); if (i >= 0) lib.splice(i, 1); }); lib.unshift(...ids); G.ver = (G.ver || 0) + 1; }
   MTG.askOrder = askOrder; MTG.putOnTop = putOnTop;

@@ -261,10 +261,11 @@
       const n = amt(G, ctx, ab.p.ScryNum, 1);
       for (const pid of players(G, ctx, ab)) {
         const top = P(G, pid).lib.slice(0, n); if (!top.length) continue;
-        const bottom = yield* askCards(pid, { text: `Vidência ${n}: escolha as que vão para o FUNDO (as outras ficam no topo)`, from: top, min: 0, max: top.length, always: true, hiddenFromOthers: true });
+        // uma escolha só: clique na ordem das que ficam no topo; as não escolhidas vão para o fundo
+        const keep = yield* MTG.askOrder(pid, top, `Vidência ${n}: clique, na ordem, nas que ficam no TOPO — as outras vão para o fundo`, true);
+        const bottom = top.filter(id => !keep.includes(id));
         bottom.forEach(id => MTG.moveCard(G, card(G, id), 'lib', { pos: 'bottom' }));
-        const keep = top.filter(id => !bottom.includes(id));
-        if (keep.length > 1) MTG.putOnTop(G, pid, yield* MTG.askOrder(pid, keep, `Vidência: ordem das cartas que ficam no TOPO (a 1ª é a próxima compra)`));
+        if (keep.length) MTG.putOnTop(G, pid, keep);
         log(G, `${P(G, pid).name} fez vidência ${n} (${bottom.length} para o fundo)`);
       }
     },

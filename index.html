@@ -1245,15 +1245,65 @@ body.gfull #tendrils { display: none; }
 .gswitch input:checked + i::after { transform: translateX(11px); }
 body.lite .gact.off .gpassbig { animation: none; filter: grayscale(1) brightness(.55); }
 .gplayer .gpst { display: none; }
+
+/* shields: verso das cartas com a arte escolhida por cada jogador */
+.gc.back.sl-vazio { background: #0c0810 url("img/sleeves/vazio.jpg") center / cover no-repeat !important; }
+.gc.back.sl-vulcao { background: #0c0810 url("img/sleeves/vulcao.jpg") center / cover no-repeat !important; }
+.gc.back.sl-engrenagens { background: #0c0810 url("img/sleeves/engrenagens.jpg") center / cover no-repeat !important; }
+.gc.back.sl-floresta { background: #0c0810 url("img/sleeves/floresta.jpg") center / cover no-repeat !important; }
+.gc.back.sl-ceu { background: #0c0810 url("img/sleeves/ceu.jpg") center / cover no-repeat !important; }
+.gc.back[class*="sl-"] { border: 1px solid rgba(0,0,0,.6); box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.gc.back[class*="sl-"]::before, .gc.back[class*="sl-"]::after { display: none !important; }
+.slh { margin: 16px 0 0; }
+.sleevegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 6px; }
+.sleevet { display: grid; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); color: inherit; cursor: pointer; font: inherit; text-align: center; }
+.sleevet img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; display: block; }
+.sleevet b { font-size: 11.5px; }
+.sleevet.on { border-color: #ffd36e; box-shadow: 0 0 0 1px #ffd36e, 0 0 14px rgba(255,211,110,.3); }
+/* alvo: o painel do jogador que pode ser escolhido fica bem marcado */
+.gplayer.cand { box-shadow: 0 0 0 3px #4fd08a, 0 0 24px rgba(79,208,138,.65) !important; cursor: pointer; animation: gcandp 1.1s ease-in-out infinite; }
+.gplayer.picked { box-shadow: 0 0 0 3px #ffd36e, 0 0 26px rgba(255,211,110,.7) !important; background: rgba(255,211,110,.16) !important; animation: none; }
+@keyframes gcandp { 50% { box-shadow: 0 0 0 3px #7dffb8, 0 0 34px rgba(79,208,138,.9) !important; } }
+body.lite .gplayer.cand { animation: none; }
+/* campo: criaturas e mana no centro; artefatos e encantamentos soltos à esquerda */
+.gboard { grid-template-columns: minmax(0, 1fr); }
+.gboard.hasside { grid-template-columns: 172px minmax(0, 1fr) 172px; }
+.gbside { display: none; }
+.gboard.hasside .gbside { display: flex; flex-wrap: wrap; gap: 6px; align-content: center; justify-content: flex-start; }
+.gbsp { display: none; } .gboard.hasside .gbsp { display: block; }
+.gbmid { display: grid; gap: 4px; min-width: 0; }
+.gbmid .grow { justify-content: center; }
+.gbmid .grow:empty { min-height: 40px; }
+.gseatbody { grid-template-columns: minmax(0, 1fr) auto; }
+/* cemitério e exílio: canto esquerdo, na linha da mão */
+.gohrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.gohrow::after { content: ""; width: 140px; }
+.gpilesx { display: grid; grid-auto-flow: column; gap: 6px; }
+.gmyx { position: absolute; left: 0; bottom: 10px; z-index: 6; }
+.gpilesx .gpile .gc, .gpilesx .gpile0 { width: 62px; height: 86px; }
+.gohrow .gpilesx .gpile .gc, .gohrow .gpilesx .gpile0 { width: 50px; height: 70px; }
+.gohrow .gpilesx .gpile { width: 54px; }
+.gordn.bot { background: rgba(0,0,0,.7); color: #bbb; font-size: 11px; }
+.gordn.bot { width: auto; padding: 0 8px; border-radius: 999px; height: 22px; top: -6px; }
+
+/* ==== 35_auto.css ==== */
+.autoblock { position: fixed; inset: 0; z-index: 9200; display: none; place-items: center; background: rgba(0,0,0,.65); padding: 20px; }
+.autoblock.on { display: grid; }
+.abbox { width: min(620px, 100%); max-height: 88vh; overflow: auto; background: #140c14; border: 1px solid rgba(255,211,110,.35); border-radius: 16px; padding: 20px 22px; box-shadow: 0 24px 70px rgba(0,0,0,.6); text-align: left; }
+.abicon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: rgba(255,211,110,.12); color: #ffd36e; margin-bottom: 6px; }
+.abbox h3 { margin: 4px 0 8px; } .abbox h4 { margin: 12px 0 4px; font-size: 13px; color: #ffcf96; }
+.abbox ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.abbox li b { color: #fff; } .abbox li small { opacity: .65; } .abbox li em { display: block; font-style: normal; font-size: 11.5px; opacity: .6; }
+.absoon { margin: 16px 0 4px; font-size: 18px; font-weight: 800; color: #ffd36e; text-align: center; letter-spacing: .02em; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=a8b4fcd44c"></script>
-<script src="game/forge.js?v=a8b4fcd44c"></script>
-<script src="game/tokens_pt.js?v=a8b4fcd44c"></script>
-<script src="game/engine.js?v=a8b4fcd44c"></script>
-<script src="game/effects.js?v=a8b4fcd44c"></script>
-<script src="game/ai.js?v=a8b4fcd44c"></script>
-<meta name="eldrazi-ver" content="a8b4fcd44c">
+<script src="config.js?v=3fd6e42365"></script>
+<script src="game/forge.js?v=3fd6e42365"></script>
+<script src="game/tokens_pt.js?v=3fd6e42365"></script>
+<script src="game/engine.js?v=3fd6e42365"></script>
+<script src="game/effects.js?v=3fd6e42365"></script>
+<script src="game/ai.js?v=3fd6e42365"></script>
+<meta name="eldrazi-ver" content="3fd6e42365">
 </head>
 <body>
 <div class="app">
@@ -4578,6 +4628,16 @@ function jgImgUrl(c, size) {
   if (!rec && !c.tok) { if (!JG_IMG_ASKED.has(c.n)) setTimeout(() => jgImages([c.n]), 0); return jgNamedImg(c.n, size); }   // sem foto guardada: a da Scryfall em inglês
   return (rec && (rec[size || "small"] || rec.normal || rec.small || rec.large)) || (c.tok ? "" : jgNamedImg(c.n, size));
 }
+/* shield (verso das cartas) de cada jogador: vem no assento da sala; o bot usa um diferente do seu */
+var JG_SLEEVES = ["vazio", "vulcao", "engrenagens", "floresta", "ceu"];
+function jgSleeveOf(pid) {
+  const seat = JG.game && JG.game.seats && JG.game.seats.find(x => x.uid === pid);
+  let k = seat && seat.deck && seat.deck.sleeve;
+  if (!k && pid === jgMe() && typeof SLEEVE !== "undefined") k = SLEEVE;
+  if (pid === "bot" || (seat && /bot/i.test(seat.uid || ""))) { const mine = typeof SLEEVE !== "undefined" ? SLEEVE : "vazio"; k = mine === "vulcao" ? "engrenagens" : "vulcao"; }
+  return JG_SLEEVES.includes(k) ? k : "vazio";
+}
+function jgSleeveCls(pid) { return "sl-" + jgSleeveOf(pid); }
 function jgNamedImg(n, size) { return "https://api.scryfall.com/cards/named?format=image&version=" + (size || "small") + "&exact=" + encodeURIComponent(n); }
 /* foto que não carregou: busca de novo a foto padrão da carta (em lote) e, enquanto isso, usa a da Scryfall pelo nome */
 const JG_IMG_BAD = new Set(); let JG_IMG_BAD_T = 0;
@@ -4592,7 +4652,7 @@ function jgImgFail(img, n, size) {
 function jgCardHtml(G, c, opt) {
   opt = opt || {};
   const o = MTG.ch(G, c); const url = opt.hidden ? "" : jgImgUrl(c, opt.big ? "normal" : "small");
-  const cls = ["gc", c.tap ? "tap" : "", typeof jgIsFoil === "function" && c.zone !== "hand" && !opt.hidden && jgIsFoil(c) ? "foil" : "", G.combat && c.zone === "bf" && G.combat.att[c.id] ? "attacking" + (MTG.teamOf(G, c.ctl) === MTG.teamOf(G, jgMe()) ? " up" : " down") : "", opt.cls || "", opt.hidden ? "back" : "", url ? "" : "noimg", c.sick && c.zone === "bf" && MTG.isCreature(G, c) && !MTG.hasKw(G, c, "Haste") ? "sick" : ""].join(" ");
+  const cls = ["gc", c.tap ? "tap" : "", typeof jgIsFoil === "function" && c.zone !== "hand" && !opt.hidden && jgIsFoil(c) ? "foil" : "", G.combat && c.zone === "bf" && G.combat.att[c.id] ? "attacking" + (MTG.teamOf(G, c.ctl) === MTG.teamOf(G, jgMe()) ? " up" : " down") : "", opt.cls || "", opt.hidden ? "back " + jgSleeveCls(c.own) : "", url || opt.hidden ? "" : "noimg", c.sick && c.zone === "bf" && MTG.isCreature(G, c) && !MTG.hasKw(G, c, "Haste") ? "sick" : ""].join(" ");
   const cov = !opt.hidden && MTG.coverage(c.def);
   const badges = [];
   if (c.zone === "bf") {
@@ -4659,22 +4719,34 @@ function jgBoard(G, pid, me) {
   };
   const free = others.filter(c => !isAttached(c));
   const landsFree = lands.filter(c => !isAttached(c));
-  const rowC = `<div class="grow">${free.map(unit).join("") || ""}</div>`, rowL = `<div class="grow lands">${landsFree.map(unit).join("")}</div>`;
+  // no centro: criaturas (e planeswalkers/batalhas) e a mana; à esquerda: artefatos soltos e encantamentos que não são criatura
+  const isSide = c => !MTG.isCreature(G, c) && !MTG.hasType(G, c, "Planeswalker") && !MTG.hasType(G, c, "Battle") && (MTG.hasType(G, c, "Artifact") || MTG.hasType(G, c, "Enchantment"));
+  const side = free.filter(isSide), mid = free.filter(c => !isSide(c));
+  const rowC = `<div class="grow">${mid.map(unit).join("")}</div>`, rowL = `<div class="grow lands">${landsFree.map(unit).join("")}</div>`;
   const far = MTG.teamOf(G, pid) !== MTG.teamOf(G, me);   // lado de cima: terrenos atrás, criaturas na frente (perto do centro)
-  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}">${far ? rowL + rowC : rowC + rowL}</div>`;
+  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}${side.length ? " hasside" : ""}"><div class="gbside">${side.map(unit).join("")}</div><div class="gbmid">${far ? rowL + rowC : rowC + rowL}</div><div class="gbsp"></div></div>`;
 }
 /* pilhas de grimório, cemitério e exílio (o topo aparece) */
 function jgPiles(G, p, me) {
   const pile = (z, label) => {
     const ids = p[z]; const top = ids.length ? MTG.card(G, ids[z === "lib" ? 0 : ids.length - 1]) : null;
-    const face = z === "lib" ? `<div class="gc back pilecard"></div>` : top ? jgCardHtml(G, top, { cls: "pilecard", hidden: top.fd && top.own !== me }) : `<div class="gpile0"></div>`;
+    const face = z === "lib" ? `<div class="gc back pilecard ${jgSleeveCls(p.id)}"></div>` : top ? jgCardHtml(G, top, { cls: "pilecard", hidden: top.fd && top.own !== me }) : `<div class="gpile0"></div>`;
     return `<button class="gpile z-${z}" data-zone="${esc(p.id)}|${z}" title="${esc(label)} de ${esc(p.name)}">${face}<span class="gpn2">${esc(label)}</span><b class="gpc">${ids.length}</b></button>`;
   };
-  return `<div class="gpiles">${pile("lib", "Grimório")}${pile("gy", "Cemitério")}${pile("ex", "Exílio")}</div>`;
+  return `<div class="gpiles">${pile("lib", "Grimório")}</div>`;
+}
+/* cemitério e exílio: no canto, na mesma linha da mão do jogador */
+function jgGyEx(G, p, me) {
+  const pile = (z, label) => {
+    const ids = p[z]; const top = ids.length ? MTG.card(G, ids[ids.length - 1]) : null;
+    const face = top ? jgCardHtml(G, top, { cls: "pilecard", hidden: top.fd && top.own !== me }) : `<div class="gpile0"></div>`;
+    return `<button class="gpile z-${z}" data-zone="${esc(p.id)}|${z}" title="${esc(label)} de ${esc(p.name)}">${face}<span class="gpn2">${esc(label)}</span><b class="gpc">${ids.length}</b></button>`;
+  };
+  return `<div class="gpilesx">${pile("gy", "Cemitério")}${pile("ex", "Exílio")}</div>`;
 }
 function jgOppHand(G, p, me) {
   const n = p.hand.length; const rev = G.revealed && G.revealed[p.id];
-  return `<div class="gohand${G.pending && G.pending.who === p.id && !G.over ? " vez" : ""}" data-zone="${esc(p.id)}|hand" title="Mão de ${esc(p.name)}: ${n} carta(s)" style="--n:${n}">${p.hand.map((id, i) => rev ? jgCardHtml(G, MTG.card(G, id), { attrs: `style="--k:${i - (n - 1) / 2}"` }) : `<div class="gc back" style="--k:${i - (n - 1) / 2}"></div>`).join("")}<b>${n}</b></div>`;
+  return `<div class="gohand${G.pending && G.pending.who === p.id && !G.over ? " vez" : ""}" data-zone="${esc(p.id)}|hand" title="Mão de ${esc(p.name)}: ${n} carta(s)" style="--n:${n}">${p.hand.map((id, i) => rev ? jgCardHtml(G, MTG.card(G, id), { attrs: `style="--k:${i - (n - 1) / 2}"` }) : `<div class="gc back ${jgSleeveCls(p.id)}" style="--k:${i - (n - 1) / 2}"></div>`).join("")}<b>${n}</b></div>`;
 }
 /* botões de passar no canto da mesa (estilo Arena): sem caixa de texto; quando não é a sua vez ficam apagados */
 function jgActHtml(G, me, on) {
@@ -4747,10 +4819,10 @@ function jgModal(G, me) {
   if (q && q.who === me && q.kind === "order") {
     const sel = jgSelFor(G); const cs = q.from.map(id => MTG.card(G, id));
     if (JG.modalMin === q.seq) return jgMinBar(q);
-    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${esc(q.text)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div><p class="gmhint">Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.</p>
-      <div class="gmcards">${cs.map(c => { const k = sel.picked.indexOf(c.id); return `<div class="gord${k >= 0 ? " on" : ""}" data-ord="${c.id}">${jgCardHtml(G, c, { big: true, cls: k >= 0 ? "picked" : "cand" })}${k >= 0 ? `<b class="gordn">${k + 1}</b>` : ""}</div>`; }).join("")}</div>
+    return `<div class="gmodal"><div class="gmbox"><div class="gmhead"><h3>${esc(q.text)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div><p class="gmhint">${q.partial ? `Clique nas que ficam no topo, na ordem em que você quer comprá-las (a nº 1 é a próxima). As que você não clicar vão para o fundo. ${sel.picked.length} no topo, ${q.from.length - sel.picked.length} para o fundo.` : `Clique nas cartas na ordem em que você quer comprá-las: a nº 1 fica no topo. ${sel.picked.length} de ${q.from.length} numeradas.`}</p>
+      <div class="gmcards">${cs.map(c => { const k = sel.picked.indexOf(c.id); return `<div class="gord${k >= 0 ? " on" : ""}" data-ord="${c.id}">${jgCardHtml(G, c, { big: true, cls: k >= 0 ? "picked" : "cand" })}${k >= 0 ? `<b class="gordn">${k + 1}</b>` : q.partial ? `<b class="gordn bot">fundo</b>` : ""}</div>`; }).join("")}</div>
       ${sel.picked.length ? `<p class="gmhint">Topo do grimório: ${sel.picked.map((id, i) => `${i + 1}. ${esc(MTG.nm(MTG.card(G, id)))}`).join(" · ")}</p>` : ""}
-      <div class="gmbtns"><button class="btn" data-jg="order0">Recomeçar</button><button class="btn act-ok" data-jg="orderok" ${sel.picked.length !== q.from.length ? "disabled" : ""}>Confirmar ordem</button></div></div></div>`;
+      <div class="gmbtns"><button class="btn" data-jg="order0">Recomeçar</button><button class="btn act-ok" data-jg="orderok" ${!q.partial && sel.picked.length !== q.from.length ? "disabled" : ""}>${q.partial ? `Confirmar (${sel.picked.length} no topo, ${q.from.length - sel.picked.length} no fundo)` : "Confirmar ordem"}</button></div></div></div>`;
   }
   if (JG.confirm) return `<div class="gmodal" data-jg="cfno"><div class="gmbox gsurrbox" data-stop="1"><h3>Confirmar</h3><p>${esc(JG.confirm.text)}</p><div class="gmbtns center"><button class="btn" data-jg="cfno">Cancelar</button><button class="btn act-ok" data-jg="cfyes">Confirmar</button></div></div></div>`;
   if (JG.surr && JG.surr === JG.gid + "|" + G.seed && !G.over) return `<div class="gmodal" data-jg="surrno"><div class="gmbox gsurrbox" data-stop="1"><div class="gsurrflag">🏳</div><h3>Render-se?</h3><p>A partida termina agora e ${G.mode === "2hg" ? "a sua dupla perde" : "o adversário vence"}. Depois dá para pedir revanche.</p><div class="gmbtns center"><button class="btn" data-jg="surrno">Continuar jogando</button><button class="btn act-att" data-jg="surryes">Render-se</button></div></div></div>`;
@@ -4807,8 +4879,7 @@ function jgMenuHtml(G, me) {
   else man.push(["mv:bf", "Pôr no campo de batalha"], ["mv:hand", "Pôr na mão"], ["mv:gy", "Pôr no cemitério"], ["mv:exile", "Exilar"], ["mv:top", "Topo do grimório"], ["mv:bottom", "Fundo do grimório"]);
   const cov = MTG.coverage(c.def);
   return `<div class="gmenu" style="left:${m.x}px;top:${m.y}px" data-stop="1"><div class="gmh">${esc(MTG.nm(c))}</div>${items.map(([k, l]) => `<button data-mi="${esc(k)}">${esc(l)}</button>`).join("")}
-    <details ${items.length ? "" : "open"}><summary>Controles manuais</summary>${man.map(([k, l]) => `<button data-mi="${esc(k)}">${esc(l)}</button>`).join("")}</details>
-    ${cov.status !== "auto" ? `<div class="gmcov">✋ Parte manual: ${esc(cov.missing.join("; "))}</div>` : ""}</div>`;
+    ${items.length ? "" : `<div class="gmcov">Nada para fazer com esta carta agora.</div>`}</div>`;
 }
 const jgOpps = (G, pid) => G.players.filter(p => MTG.teamOf(G, p.id).id !== MTG.teamOf(G, pid).id).map(p => p.id);
 /* pilha no centro: a carta conjurada aparece grande, com texto e alvos, para todos */
@@ -4862,7 +4933,7 @@ function jgHistHtml(G, me) {
     const srcs = pl.k === "att" ? (pl.all || [pl.src]).map(id => MTG.card(G, id)).filter(Boolean) : [src].filter(Boolean);
     const tgs = (pl.tg || []).map(t => jgHistTarget(G, t)).filter(Boolean);
     const ZT = { exile: "exilada", gy: "ao cemitério", bf: "ao campo", hand: "à mão", lib: "ao grimório" };
-    const hits = (pl.hit || []).map(h => { const c = MTG.card(G, h.c); if (!c) return ""; const hid = h.fd && c.own !== me; return `<div class="ghhit">${hid ? `<div class="gc back hpop"></div>` : jgCardHtml(G, c, { big: true, cls: "hpop" })}<small>${h.from === "nova" ? "criada" : ZT[h.to] || h.to}</small></div>`; }).filter(Boolean);
+    const hits = (pl.hit || []).map(h => { const c = MTG.card(G, h.c); if (!c) return ""; const hid = h.fd && c.own !== me; return `<div class="ghhit">${hid ? `<div class="gc back hpop ${jgSleeveCls(c.own)}"></div>` : jgCardHtml(G, c, { big: true, cls: "hpop" })}<small>${h.from === "nova" ? "criada" : ZT[h.to] || h.to}</small></div>`; }).filter(Boolean);
     const cap = `${esc(MTG.P(G, pl.who).name)} ${verb} ${esc(srcs.map(c => MTG.nm(c)).join(", "))}${pl.x ? ` (X=${pl.x})` : ""}${pl.res === "anulada" ? " — anulada" : ""}`;
     const hk = String((G.plays || []).indexOf(pl));
     out.push(`<div class="ghe ${side} k-${pl.k}${pl.res ? " res" : ""}${JG.histOn === hk || JG.histPin === hk ? " on" : ""}${JG.histPin === hk ? " pin" : ""}" data-h="${hk}">${jgHistThumb(G, src)}<i>${ic}</i>${pl.res === "anulada" ? `<s>⊘</s>` : ""}${srcs.length > 1 ? `<u>${srcs.length}</u>` : ""}
@@ -4896,10 +4967,10 @@ function jgTableHtml() {
   const hand = meP ? meP.hand.map((id, i, all) => { const c = MTG.card(G, id); const can = JG._legal.lands.includes(id) || JG._legal.casts.some(x => x.id === id); const tcand = q && q.who === me && q.kind === "targets" && q.cands.some(x => x.c === id); return jgCardHtml(G, c, { big: true, cls: (can ? "can" : "") + (tcand ? " cand" : ""), attrs: `style="--k:${i - (all.length - 1) / 2}" draggable="true"` }); }).join("") : "";
   const unsup = Object.entries(G.unsupported || {}).filter(([k, v]) => v.size).length;
   const logOpen = JG.logOpen;
-  const tools = `<div class="gtools"><button class="chip" data-man="token" title="Criar ficha">◈ Ficha</button><button class="chip" data-man="untapall" title="Desvirar tudo">↻ Desvirar</button><button class="chip" data-man="lifem" title="Perder 1 de vida">−1 ❤</button><button class="chip" data-man="lifep" title="Ganhar 1 de vida">+1 ❤</button><button class="chip glogbtn" data-jg="logtoggle" title="Registro em texto">${logOpen ? "Fechar registro" : "☰ Registro"}${unsup ? ` ✋${unsup}` : ""}</button><button class="chip" data-campo-open="1" title="Escolher o campo de batalha (só você vê)">🖼 Campo</button><button class="chip gsurr" data-jg="concede" title="Render-se">🏳 Render-se</button><button class="chip gsfx${typeof SFX !== "undefined" && SFX.on ? "" : " off"}" data-jg="sfx" title="Sons da mesa">${typeof SFX !== "undefined" && SFX.on ? "🔊 Sons" : "🔇 Sons"}</button></div>`;
+  const tools = `<div class="gtools"><button class="chip glogbtn" data-jg="logtoggle" title="Registro em texto">${logOpen ? "Fechar registro" : "☰ Registro"}${unsup ? ` ✋${unsup}` : ""}</button><button class="chip" data-campo-open="1" title="Escolher o campo de batalha (só você vê)">🖼 Campo</button><button class="chip gsurr" data-jg="concede" title="Render-se">🏳 Render-se</button><button class="chip gsfx${typeof SFX !== "undefined" && SFX.on ? "" : " off"}" data-jg="sfx" title="Sons da mesa">${typeof SFX !== "undefined" && SFX.on ? "🔊 Sons" : "🔇 Sons"}</button></div>`;
   const seat = (p, isTop) => { const turn = MTG.isActive(G, p.id), prio = G.pending && G.pending.who === p.id && !G.over;
     const st = JG.game && JG.game.seats.find(x => x.uid === p.id);
-    return `<div class="gseat${p.id === me ? " me" : ""}${turn ? " turn" : ""}${prio ? " prio" : ""}${isTop ? " top" : ""}">${typeof jgMatHtml === "function" ? jgMatHtml(st) : ""}${jgPlayerBox(G, p, me, p.id === me ? tools : "")}<div class="gseatmain">${isTop || p.id !== me ? jgOppHand(G, p, me) : ""}<div class="gseatbody">${jgBoard(G, p.id, me)}${jgPiles(G, p, me)}</div></div></div>`; };
+    return `<div class="gseat${p.id === me ? " me" : ""}${turn ? " turn" : ""}${prio ? " prio" : ""}${isTop ? " top" : ""}">${typeof jgMatHtml === "function" ? jgMatHtml(st) : ""}${jgPlayerBox(G, p, me, p.id === me ? tools : "")}<div class="gseatmain">${isTop || p.id !== me ? `<div class="gohrow">${jgGyEx(G, p, me)}${jgOppHand(G, p, me)}</div>` : ""}<div class="gseatbody">${jgBoard(G, p.id, me)}${jgPiles(G, p, me)}</div></div></div>`; };
   return `<div class="gtable${G.mode === "2hg" ? " hg" : ""}${logOpen ? " logopen" : ""}">
     ${jgHistHtml(G, me)}
     <div class="gmain">
@@ -4908,6 +4979,7 @@ function jgTableHtml() {
       <div class="gside bottom">${bottom.map(p => seat(p, false)).join("")}</div>
       ${jgPrompt(G, me)}
       <div class="ghand${G.pending && G.pending.who === me && !G.over ? " vez" : ""}" style="--n:${meP ? meP.hand.length : 0}">${hand}</div>
+      ${meP ? `<div class="gmyx">${jgGyEx(G, meP, me)}</div>` : ""}
     </div>
     ${jgStackView(G, me)}
     ${logOpen ? `<aside class="gright"><div class="glog"><h4>Registro ${unsup ? `<small title="Cartas com parte manual nesta partida">✋ ${unsup}</small>` : ""}</h4>${jgLogHtml(G, me)}</div></aside>` : ""}
@@ -4963,7 +5035,7 @@ document.addEventListener("click", e => {
   const sbs = t.closest("[data-sbs]"); if (sbs) return jgSbMove(sbs.dataset.sbs, "side", "main");
   const he = t.closest(".ghe"); if (he) { JG.histPin = JG.histPin === he.dataset.h ? null : he.dataset.h; jgRedraw(); return; }
   if (JG.histPin && !t.closest(".ghist")) { JG.histPin = null; jgRedraw(); }
-  const od = t.closest("[data-ord]"); if (od && G && G.pending && G.pending.kind === "order" && JG.sel) { const id = od.dataset.ord; const k = JG.sel.picked.indexOf(id); if (k >= 0) JG.sel.picked.splice(k, 1); else JG.sel.picked.push(id); if (JG.sel.picked.length === G.pending.from.length - 1) JG.sel.picked.push(G.pending.from.find(x => !JG.sel.picked.includes(x))); jgRedraw(); return; }
+  const od = t.closest("[data-ord]"); if (od && G && G.pending && G.pending.kind === "order" && JG.sel) { const id = od.dataset.ord; const k = JG.sel.picked.indexOf(id); if (k >= 0) JG.sel.picked.splice(k, 1); else JG.sel.picked.push(id); if (!G.pending.partial && JG.sel.picked.length === G.pending.from.length - 1) JG.sel.picked.push(G.pending.from.find(x => !JG.sel.picked.includes(x))); jgRedraw(); return; }
   const tb = t.closest("[data-tok]"); if (tb) { const n = Math.max(1, Math.min(20, +(document.getElementById("jgTokN") || {}).value || 1)); JG.tokPick = null; jgSend({ t: "m", op: "token", key: tb.dataset.tok, n }); return; }
   const mi = t.closest("[data-mi]"); if (mi) { jgMenuItem(mi.dataset.mi, mi.textContent.trim()); return; }
   const man = t.closest("[data-man]"); if (man) { jgManualTool(man.dataset.man); return; }
@@ -5228,10 +5300,10 @@ async function artVersions(n) {
   return ART_LIST[n];
 }
 function artSave() { try { store("eldrazi-art", ART_PICK); } catch (e) {} clearTimeout(artSave.t); artSave.t = setTimeout(artCloudSave, 800); }
-async function artCloudSave() { if (!BK.user || BK.mode !== "firebase") return; try { await bkSet(`users/${BK.user.uid}`, { name: BK.user.name, art: ART_PICK, ...(typeof CAMPO !== "undefined" ? { campo: CAMPO } : {}) }, { owner: BK.user.uid }); } catch (e) { console.warn(e); } }
+async function artCloudSave() { if (!BK.user || BK.mode !== "firebase") return; try { await bkSet(`users/${BK.user.uid}`, { name: BK.user.name, art: ART_PICK, ...(typeof CAMPO !== "undefined" ? { campo: CAMPO } : {}), ...(typeof SLEEVE !== "undefined" ? { sleeve: SLEEVE } : {}) }, { owner: BK.user.uid }); } catch (e) { console.warn(e); } }
 async function artCloudLoad() {
   if (!BK.user) return;
-  try { const d = await bkGet(`users/${BK.user.uid}`); if (d && d.art) { ART_PICK = { ...d.art, ...ART_PICK }; Object.keys(ART_PICK).forEach(artApply); store("eldrazi-art", ART_PICK); } if (d && d.campo != null && typeof campoSet === "function" && store("eldrazi-campo") == null) campoSet(d.campo, true); } catch (e) {}
+  try { const d = await bkGet(`users/${BK.user.uid}`); if (d && d.art) { ART_PICK = { ...d.art, ...ART_PICK }; Object.keys(ART_PICK).forEach(artApply); store("eldrazi-art", ART_PICK); } if (d && d.campo != null && typeof campoSet === "function" && store("eldrazi-campo") == null) campoSet(d.campo, true); if (d && d.sleeve && typeof sleeveSet === "function" && store("eldrazi-sleeve") == null) sleeveSet(d.sleeve, true); } catch (e) {}
 }
 function artPick(n, rec) {
   if (!rec) { const p = ART_PICK[n]; if (p && p.orig) IMG_MAP[n] = { ...(IMG_MAP[n] || {}), ...p.orig }; delete ART_PICK[n]; if (typeof ptApply === "function") ptApply(n); }
@@ -5566,6 +5638,21 @@ var CAMPOS = [
   { k: "floresta", nome: "Floresta Ancestral", d: "Raízes, musgo e cogumelos" },
   { k: "ceu", nome: "Cidadela Celeste", d: "Mármore, ouro e nuvens" }
 ];
+var SLEEVES = [
+  { k: "vazio", nome: "Fenda Eldrazi" }, { k: "vulcao", nome: "Crânio de Lava" }, { k: "engrenagens", nome: "Núcleo de Engrenagens" },
+  { k: "floresta", nome: "Árvore Ancestral" }, { k: "ceu", nome: "Sol Alado" }
+];
+var SLEEVE = "vazio"; try { const v = store("eldrazi-sleeve"); if (v) SLEEVE = v; } catch (e) {}
+function sleeveSet(k, fromCloud) {
+  SLEEVE = SLEEVES.some(x => x.k === k) ? k : "vazio";
+  try { store("eldrazi-sleeve", SLEEVE); } catch (e) {}
+  if (!fromCloud && typeof artSave === "function") artSave();
+  const box = document.getElementById("campoDlg"); if (box && box.classList.contains("on")) box.innerHTML = campoPickHtml(true);
+  document.querySelectorAll(".campopanel").forEach(x => { x.innerHTML = campoPickHtml(false); });
+  if (typeof jgRedraw === "function") jgRedraw();
+}
+/* o shield vai junto com o deck no assento da sala: o adversário vê o seu */
+{ const _db = jgDeckById; jgDeckById = function (id) { const d = _db(id); if (d) d.sleeve = SLEEVE; return d; }; }
 var CAMPO = "vazio"; try { const v = store("eldrazi-campo"); if (v != null) CAMPO = v; } catch (e) {}
 function campoApply() { document.body.dataset.campo = CAMPO || ""; if (!CAMPO) delete document.body.dataset.campo; }
 function campoSet(k, fromCloud) {
@@ -5581,7 +5668,9 @@ function campoPickHtml(modal) {
   const it = (k, nome, d, img) => `<button class="campot${CAMPO === k ? " on" : ""}" data-campok="${k}">${img ? `<img src="img/campos/${k}-mini.jpg" alt="" loading="lazy">` : `<span class="campo0">Tapetes<br>por deck</span>`}<b>${esc(nome)}</b><small>${esc(d)}</small></button>`;
   return `${modal ? `<div class="campobox">` : ""}${modal ? `<header><h3>Campo de batalha</h3><button class="btn small" data-campo-close="1">Fechar ✕</button></header>` : `<h3>Campo de batalha</h3>`}
     <p class="gmhint">Só você vê o campo que escolher; o seu amigo vê a mesa com o campo dele.</p>
-    <div class="campogrid">${CAMPOS.map(c => it(c.k, c.nome, c.d, true)).join("")}${it("", "Tapetes por deck", "Cada lado com o tapete do próprio deck", false)}</div>${modal ? "</div>" : ""}`;
+    <div class="campogrid">${CAMPOS.map(c => it(c.k, c.nome, c.d, true)).join("")}${it("", "Tapetes por deck", "Cada lado com o tapete do próprio deck", false)}</div>
+    <h3 class="slh">Shield (verso das suas cartas)</h3><p class="gmhint">O shield aparece no seu grimório e na sua mão para o adversário. Vale a partir da próxima partida.</p>
+    <div class="sleevegrid">${SLEEVES.map(x => `<button class="sleevet${SLEEVE === x.k ? " on" : ""}" data-sleevek="${x.k}"><img src="img/sleeves/${x.k}.jpg" alt="" loading="lazy"><b>${esc(x.nome)}</b></button>`).join("")}</div>${modal ? "</div>" : ""}`;
 }
 function campoOpen() {
   let d = document.getElementById("campoDlg");
@@ -5591,6 +5680,7 @@ function campoOpen() {
 document.addEventListener("click", e => {
   const t = e.target; if (!t.closest) return;
   if (t.closest("[data-campo-open]")) { e.stopPropagation(); campoOpen(); return; }
+  const sl = t.closest("[data-sleevek]"); if (sl) { e.stopPropagation(); sleeveSet(sl.dataset.sleevek); return; }
   const b = t.closest("[data-campok]"); if (b) { e.stopPropagation(); campoSet(b.dataset.campok); return; }
   const d = document.getElementById("campoDlg");
   if (d && d.classList.contains("on") && (t.closest("[data-campo-close]") || t === d)) { d.classList.remove("on"); }
@@ -5612,6 +5702,42 @@ document.addEventListener("click", e => { if (document.body.classList.contains("
 { const _cl = jgClose; jgClose = function () { const r = _cl.apply(this, arguments); setTimeout(gFullSync, 0); return r; }; }
 { const _lv = jgLeave; jgLeave = async function () { const r = await _lv.apply(this, arguments); gFullSync(); return r; }; }
 setInterval(() => { if (document.body.classList.contains("gfull")) gFullSync(); }, 1500);
+
+/* ==== 35_auto.js ==== */
+/* ---- 35. Jogo só automático: deck com carta que o simulador ainda não faz sozinho não começa partida ---- */
+async function autoBadCards(deck) {
+  if (!deck) return [];
+  const names = [...new Set([...(deck.main || []), ...(deck.side || [])].map(e => e[1]))];
+  try { await jgDefs(names); } catch (e) {}
+  return names.filter(n => { const d = MTG.DEFS[n]; return !d || MTG.coverage(d).status !== "auto"; });
+}
+function autoBlockShow(groups) {
+  let d = document.getElementById("autoBlock");
+  if (!d) { d = document.createElement("div"); d.id = "autoBlock"; d.className = "autoblock"; document.body.appendChild(d);
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-abclose]")) d.classList.remove("on"); }); }
+  const ptn = n => (MTG.DEFS[n] && MTG.DEFS[n].pt) || (typeof BY !== "undefined" && BY.get(n) && BY.get(n).pt) || n;
+  d.innerHTML = `<div class="abbox"><div class="abicon">⚙</div><h3>Esta partida ainda não pode começar</h3>
+    <p>O jogo agora é 100% automático, e ${groups.length > 1 || groups[0].who ? "estes decks têm" : "este deck tem"} carta(s) com regra ou habilidade que o simulador ainda não faz sozinho:</p>
+    ${groups.map(g => `${g.who ? `<h4>${esc(g.who)} — ${esc(g.deck)}</h4>` : `<h4>${esc(g.deck)}</h4>`}<ul>${g.cards.map(n => { const cv = MTG.DEFS[n] ? MTG.coverage(MTG.DEFS[n]) : { missing: ["carta fora da base"] };
+      return `<li><b>${esc(ptn(n))}</b>${ptn(n) !== n ? ` <small>(${esc(n)})</small>` : ""}<em>${esc((cv.missing || []).slice(0, 2).join("; "))}</em></li>`; }).join("")}</ul>`).join("")}
+    <p class="absoon">Atualizaremos em Breve</p>
+    <p class="gmhint">Enquanto isso, tire essa(s) carta(s) do deck ou escolha outro deck.</p>
+    <div class="gmbtns center"><button class="btn act-ok" data-abclose="1">Entendi</button></div></div>`;
+  d.classList.add("on");
+}
+async function autoCheckDecks(list) {   // list: [{ deck, who }]
+  const groups = [];
+  for (const it of list) { const bad = await autoBadCards(it.deck); if (bad.length) groups.push({ who: it.who || "", deck: (it.deck && it.deck.name) || "Deck", cards: bad }); }
+  if (groups.length) { autoBlockShow(groups); return false; }
+  return true;
+}
+{ const _c = jgCreate; jgCreate = async function (mode, deckId) { if (!(await autoCheckDecks([{ deck: jgDeckById(deckId) }]))) return; return _c.apply(this, arguments); }; }
+{ const _j = jgJoin; jgJoin = async function (gid, deckId) { if (!(await autoCheckDecks([{ deck: jgDeckById(deckId) }]))) return; return _j.apply(this, arguments); }; }
+{ const _s = jgStart; jgStart = async function () { const g = JG.game; if (g && g.seats && !(await autoCheckDecks(g.seats.map(x => ({ deck: x.deck, who: x.name }))))) return; return _s.apply(this, arguments); }; }
+{ const _b = botStart; botStart = async function (myDeckId, botDeckId, keepSeats) {
+  const a = keepSeats ? keepSeats[0].deck : jgDeckById(myDeckId), b = keepSeats ? keepSeats[1].deck : jgDeckById(botDeckId);
+  if (!(await autoCheckDecks([{ deck: a, who: "Seu deck" }, { deck: b, who: "Deck do bot" }]))) return;
+  return _b.apply(this, arguments); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
