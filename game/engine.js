@@ -444,7 +444,7 @@
       else noteUnsupported(G, c, 'Ao entrar: ' + (p.Description || rep.api));
     }
     if (c.def.K.includes('Sunburst')) { const n = c.colorsSpent || 0; if (c.def.types.types.includes('Creature')) ctr.P1P1 = (ctr.P1P1 || 0) + n; else ctr.CHARGE = (ctr.CHARGE || 0) + n; }
-    for (const k of c.def.K) { const m = k.match(/^ETBReplacement:(\w+):(\w+)/); if (m && svarLine(c.def, m[2]) && svarLine(c.def, m[2]).api === 'NameCard') { const a = yield ask(ctl, { kind: 'text', text: `${nm(c)}: diga o nome de uma carta (em português ou inglês)`, card: c.id }); c.chosen = { ...(c.chosen || {}), name: (a && a.v) || '' }; log(G, `${P(G, ctl).name} nomeou "${(a && a.v) || ''}" com ${nm(c)}`); continue; } if (m) { const ab = svarLine(c.def, m[2]); if (ab && ab.api === 'ChooseType') { const a = yield ask(ctl, { kind: 'text', text: `${nm(c)}: escolha um tipo de ${ab.p.Defined === 'Creature' || /Creature/.test(ab.p.Type || '') ? 'criatura' : 'carta'}`, card: c.id }); c.chosen = { type: (a && a.v) || '' }; } else if (ab && ab.api !== 'Tap') noteUnsupported(G, c, 'Ao entrar: ' + (ab.api || m[2])); } }
+    for (const k of c.def.K) { const m = k.match(/^ETBReplacement:(\w+):(\w+)/); if (m && svarLine(c.def, m[2]) && svarLine(c.def, m[2]).api === 'NameCard') { const a = yield ask(ctl, { kind: 'text', text: `${nm(c)}: diga o nome de uma carta (em português ou inglês)`, card: c.id }); c.chosen = { ...(c.chosen || {}), name: (a && a.v) || '' }; log(G, `${P(G, ctl).name} nomeou "${(a && a.v) || ''}" com ${nm(c)}`); continue; } if (m) { const ab = svarLine(c.def, m[2]); if (ab && ab.api === 'ChooseType') { const a = yield ask(ctl, { kind: 'text', ctype: true, text: `${nm(c)}: escolha um tipo de ${ab.p.Defined === 'Creature' || /Creature/.test(ab.p.Type || '') ? 'criatura' : 'carta'}`, card: c.id }); c.chosen = { type: (a && a.v) || '' }; } else if (ab && ab.api !== 'Tap') noteUnsupported(G, c, 'Ao entrar: ' + (ab.api || m[2])); } }
     c.ctl = ctl; c.tap = tapped; c.sick = true; c.ctr = { ...ctr, ...(c.ctr && c.zone === 'stack' ? {} : {}) };
     if (c.def.loyalty != null && !c.ctr.LOYALTY) c.ctr.LOYALTY = c.def.loyalty;
     if (c.def.defense != null && !c.ctr.DEFENSE) c.ctr.DEFENSE = c.def.defense;
@@ -711,7 +711,7 @@
     G.events = [];
   }
   function* takeTurn(G, team) {
-    G.turn.n++; G.turn.team = team; G.turn.step = 'untap'; G.flags = { revolt: {}, castCount: {}, attacked: false };
+    G.turn.n++; G.turn.team = team; (G.turnsOf || (G.turnsOf = {}))[team] = (G.turnsOf[team] || 0) + 1; G.turn.step = 'untap'; G.flags = { revolt: {}, castCount: {}, attacked: false };
     const act = G.teams.find(t => t.id === team).players.filter(id => !teamOf(G, id).lost);
     act.forEach(id => { P(G, id).landsPlayed = 0; P(G, id).pwUsed = {}; });
     log(G, `— Turno ${G.turn.n}: ${act.map(id => P(G, id).name).join(' e ')} —`);

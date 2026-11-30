@@ -219,7 +219,7 @@
         case 'number': { const M = mem(G, me); const tries = (q.card && M.x[q.card]) || 0; let v = q.max - tries; if (/X/.test(q.text || '') && v > 6) v = 6; a = { v: Math.max(q.min || 0, v) }; break; }
         case 'modes': a = { v: modes(G, me, q) }; break;
         case 'color': { const cnt = {}; MTG.P(G, me).hand.forEach(id => (C(G, id).def.colors || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1)); const best = q.options.slice().sort((x, y) => (cnt[y] || 0) - (cnt[x] || 0))[0]; a = { v: best }; break; }
-        case 'text': a = { v: 'Eldrazi' }; break;
+        case 'text': { let v = 'Eldrazi'; if (q.ctype) { const P0 = MTG.P(G, me); const cnt = {}; [...P0.lib, ...P0.hand, ...P0.gy, ...G.bf].forEach(id => { const c = C(G, id); if (!c || c.own !== me || !c.def.types || !c.def.types.types.includes('Creature')) return; c.def.types.sub.forEach(t => cnt[t] = (cnt[t] || 0) + 1); }); const best = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]; if (best) v = best[0]; } a = { v }; break; }
         case 'order': a = { ids: q.from.slice() }; break;
         default: a = { t: 'ok' };
       }

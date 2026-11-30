@@ -368,7 +368,7 @@
       G.fx.push(e); G.ver++;
       if (p.staticAbilities || p.Replacements) MTG.noteUnsupported(G, ctx.src, 'Animar com estáticas novas');
     },
-    *ChooseType(G, ctx, ab) { const a = yield ask(ctx.you, { kind: 'text', text: `${nm(ctx.src)}: escolha um tipo (${ab.p.Type || 'criatura'})`, card: ctx.src.id }); ctx.src.chosen = { ...(ctx.src.chosen || {}), type: (a && a.v) || '' }; },
+    *ChooseType(G, ctx, ab) { const a = yield ask(ctx.you, { kind: 'text', ctype: true, text: `${nm(ctx.src)}: escolha um tipo (${ab.p.Type || 'criatura'})`, card: ctx.src.id }); ctx.src.chosen = { ...(ctx.src.chosen || {}), type: (a && a.v) || '' }; },
     *NameCard(G, ctx, ab) { const a = yield ask(ctx.you, { kind: 'text', text: `${nm(ctx.src)}: diga o nome de uma carta`, card: ctx.src.id }); ctx.src.chosen = { ...(ctx.src.chosen || {}), name: (a && a.v) || '' }; log(G, `${P(G, ctx.you).name} nomeou "${(a && a.v) || ''}"`); },
     *GainControl(G, ctx, ab) {
       const p = ab.p; const to = p.NewController ? (players(G, ctx, ab, 'NewController')[0] || ctx.you) : ctx.you;
