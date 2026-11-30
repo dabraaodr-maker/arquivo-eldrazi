@@ -1683,6 +1683,7 @@
     const tc = c.def.K.find(k => /^TypeCycling:/.test(k)); if (tc && c.zone === 'hand') { const [, type, cost, desc] = tc.split(':'); list.push({ i: 'tcycling', a: { kind: 'AB', api: 'ChangeZone', p: { Cost: cost + ' Discard<1/CARDNAME>', ActivationZone: 'Hand', Origin: 'Library', Destination: 'Hand', ChangeType: type, ChangeNum: '1', SpellDescription: `Ciclagem de ${desc || type} {${cost}}: busque e ponha na mão` }, svars: c.def.SVar } }); }
     const nj = kwVal(G, c, 'Ninjutsu'); if (nj && c.zone === 'hand') list.push({ i: 'ninjutsu', a: { kind: 'AB', api: 'Ninjutsu', p: { Cost: nj + ' Return<1/Creature.attacking+unblocked+YouCtrl>', ActivationZone: 'Hand', SpellDescription: `Ninjutsu ${nj}: devolva um atacante não bloqueado e ponha esta carta atacando` }, svars: c.def.SVar } });
     const ue = kwVal(G, c, 'Unearth'); if (ue && c.zone === 'gy') list.push({ i: 'unearth', a: { kind: 'AB', api: 'Unearth', p: { Cost: ue, ActivationZone: 'Graveyard', SorcerySpeed: 'True', SpellDescription: `Desenterrar ${ue}: volta com ímpeto e é exilada no fim do turno` }, svars: c.def.SVar } });
+    const crew = kwVal(G, c, 'Crew'); if (crew && c.zone === 'bf') list.push({ i: 'crew', a: { kind: 'AB', api: 'Animate', crew: +crew || 1, p: { Defined: 'Self', Types: 'Artifact,Creature', SpellDescription: `Tripular ${crew}: vire criaturas suas com poder total ${crew} ou mais — este Veículo vira criatura artefato até o fim do turno` }, svars: c.def.SVar } });
     const eq = kwVal(G, c, 'Equip'); if (eq && c.zone === 'bf') list.push({ i: 'equip', a: { kind: 'AB', api: 'Attach', p: { Cost: eq, ValidTgts: 'Creature.YouCtrl', SorcerySpeed: 'True', TgtPrompt: 'Equipar: escolha uma criatura sua', SpellDescription: `Equipar ${eq}` }, svars: c.def.SVar } });
     if (c.companion && c.zone === 'cmd') list.push({ i: 'companion', a: { kind: 'AB', api: 'CompanionHand', special: true, p: { Cost: '3', ActivationZone: 'Command', SorcerySpeed: 'True', SpellDescription: 'Companheiro: pague {3} para pôr esta carta na sua mão' }, svars: c.def.SVar } });
     if (c.zone === 'bf' && c.def.K.includes('Station')) list.push({ i: 'station', a: { kind: 'AB', api: 'Station', p: { Cost: 'tapXType<1/Creature.Other+YouCtrl>', SorcerySpeed: 'True', SpellDescription: 'Estação: vire outra criatura sua para pôr marcadores de carga iguais ao poder dela' }, svars: c.def.SVar } });
@@ -1691,6 +1692,9 @@
     const cy = kwVal(G, c, 'Cycling'); if (cy && c.zone === 'hand') list.push({ i: 'cycling', a: { kind: 'AB', api: 'Draw', p: { Cost: cy + ' Discard<1/CARDNAME>', ActivationZone: 'Hand', SpellDescription: `Reciclar ${cy}` }, svars: c.def.SVar } });
     return list;
   }
+  const crewCands = (G, pid, c) => G.bf.map(id => card(G, id)).filter(x => x && x.id !== c.id && x.ctl === pid && !x.tap && isCreature(G, x));
+  const crewPower = (G, x) => Math.max(0, ch(G, x).p || 0);
+  MTG.crewCands = crewCands;
   function canActivateNow(G, pid, c, a) {
     const p = a.p; const zone = p.ActivationZone || 'Battlefield';
     if (abilityBlocked(G, c, a.api === 'Mana')) return false;
@@ -1703,6 +1707,7 @@
     if (p.ActivationLimit && ((c.used || {})[a.raw] || 0) >= +p.ActivationLimit) return false;
     if (p.PlayerTurn && !isActive(G, pid)) return false;
     if (p.Activation && !condOk(G, c, { Condition: p.Activation }, pid)) return false;   // Delírio, Limiar…
+    if (a.crew && crewCands(G, pid, c).reduce((n, x) => n + crewPower(G, x), 0) < a.crew) return false;   // Tripular: precisa de poder total suficiente
     const cost = F.parseCost(p.Cost);
     if (cost.tap && (c.tap || (isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')))) return false;
     if (cost.untap && !c.tap) return false;
@@ -1730,6 +1735,14 @@
     if (mcost) { const plan = planPayment(G, pid, mcost, { card: c, activated: true, src: c }); if (!plan) throw cancel('Mana insuficiente'); yield* confirmSacPay(G, pid, plan); plan.costForRecheck = mcost; if (!executePayment(G, pid, plan, { card: c, activated: true, src: c })) throw cancel('Falha ao pagar'); }
     if (cost.tap) c.tap = true; if (cost.untap) c.tap = false;
     yield* payExtraCosts(G, pid, cost, c, ctx);
+    if (a.crew) {   // Tripular N: vire criaturas suas (pode ser com enjoo) com poder total N ou mais
+      const from = crewCands(G, pid, c).map(x => x.id);
+      const ids = yield* askCards(pid, { text: `Tripular ${a.crew}: escolha criaturas suas para virar (poder total ${a.crew} ou mais)`, from, min: 1, max: from.length, cancel: true, crew: a.crew, card: c.id });
+      const tot = ids.reduce((n, id) => n + crewPower(G, card(G, id)), 0);
+      if (tot < a.crew) throw cancel(`Poder total ${tot}: precisa de ${a.crew} para tripular`);
+      ids.forEach(id => { card(G, id).tap = true; }); ctx.tapped = ids;
+      log(G, `${P(G, pid).name} tripulou ${nm(c)} virando ${ids.map(id => nm(card(G, id))).join(', ')}`, pid);
+    }
     so.sac = ctx.sac; so.disc = ctx.disc; so.retTarget = ctx.retTarget; so.revealed = ctx.revealed; so.tapped = ctx.tapped;
     if (a.p.Planeswalker) P(G, pid).pwUsed[c.id] = true;
     c.used = c.used || {}; c.used[a.raw] = (c.used[a.raw] || 0) + 1;

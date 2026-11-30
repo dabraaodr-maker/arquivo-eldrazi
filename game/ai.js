@@ -27,6 +27,14 @@
     if (/cmcLEX/.test(p.ChangeType || '')) { let best = 0, bs = 0; for (let X = 0; X <= top; X++) { let sc = 0; for (const id of G.bf) { const x = MTG.card(G, id); if ((MTG.ch(G, x).mv || 0) > X || !(MTG.ch(G, x).colors || []).length) continue; sc += (MTG.teamOf(G, x.ctl) === MTG.teamOf(G, me) ? -1.2 : 1) * val(x); } if (sc > bs) { bs = sc; best = X; } } return best; }
     return Math.min(top, 3);
   }
+  /* criaturas para tripular: primeiro as com enjoo (não atacariam), depois as mais fracas que bastem */
+  function crewPick(G, me, veh, n) {
+    const cands = MTG.crewCands(G, me, veh).filter(x => (MTG.ch(G, x).p || 0) > 0).slice(0, 14);
+    const pw = x => MTG.ch(G, x).p || 0; const cost = x => x.sick ? 0.1 + pw(x) * 0.01 : 1 + pw(x);   // com enjoo quase não custa (não atacaria mesmo)
+    let best = null, bc = Infinity;
+    for (let m = 1; m < (1 << cands.length); m++) { let t = 0, c = 0; for (let k = 0; k < cands.length; k++) if (m & (1 << k)) { t += pw(cands[k]); c += cost(cands[k]); } if (t >= n && c < bc) { bc = c; best = m; } }
+    return best == null ? [] : cands.filter((x, k) => best & (1 << k));
+  }
   function mem(G, me) { const k = G.cfg.seed + '|' + me; const m = MEM[k] || (MEM[k] = { failed: new Set(), last: null, x: {}, modeTry: {} }); const key = G.turn.n + '|' + G.turn.step; if (m.key !== key) { m.key = key; m.failed = new Set(); } return m; }
   /* ---------- prioridade ---------- */
   function priority(G, me, q) {
@@ -89,6 +97,10 @@
         return { t: 'act', id: pick.x.id, i: pick.x.i };
       }
       const myCreatures = G.bf.map(id => C(G, id)).filter(c => c.ctl === me && MTG.isCreature(G, c));
+      // Tripular: em main1, se o Veículo bate mais forte do que as criaturas que seriam viradas (as com enjoo não atacariam mesmo)
+      const crewA = acts.find(o => o.ab.crew && step === 'main1' && !MTG.isCreature(G, o.c) && !o.c.sick);   // Veículo que acabou de entrar não ataca: não vale virar ninguém
+      if (crewA) { const set = crewPick(G, me, crewA.c, crewA.ab.crew); const lost = set.filter(x => !x.sick).reduce((n, x) => n + (MTG.ch(G, x).p || 0), 0);
+        if (set.length && (MTG.ch(G, crewA.c).p || 0) > lost) { M.failed.add(crewA.x.id + '|' + crewA.x.i); return { t: 'act', id: crewA.x.id, i: crewA.x.i }; } }
       const equip = acts.find(o => o.ab.api === 'Attach' && !o.c.att && myCreatures.length);
       if (equip && step === 'main1') { M.failed.add(equip.x.id + '|' + equip.x.i); return { t: 'act', id: equip.x.id, i: equip.x.i }; }
       if (step === 'main2') {
@@ -227,7 +239,7 @@
         case 'targets': a = targets(G, me, q); break;
         case 'attackers': a = attackers(G, me, q); break;
         case 'blockers': a = blockers(G, me, q); break;
-        case 'cards': a = cards(G, me, q); break;
+        case 'cards': a = q.crew ? { ids: crewPick(G, me, MTG.card(G, q.card), q.crew).map(x => x.id) } : cards(G, me, q); break;
         case 'yesno': if (q.piles) { const val = l => l.reduce((t, id) => t + value(G, C(G, id)), 0); a = { v: val(q.piles[0]) <= val(q.piles[1]) }; break; }
           a = { v: !/sacrificar.*para pagar/i.test(q.text || '') || true }; if (/Pagar .* para não ter/.test(q.text || '')) a = { v: /sem mana/.test(q.text) ? false : true }; break;
         case 'number': { if (q.loyX) { a = { v: loyX(G, me, q) }; break; } const M = mem(G, me); const tries = (q.card && M.x[q.card]) || 0; let v = q.max - tries; if (/X/.test(q.text || '') && v > 6) v = 6; a = { v: Math.max(q.min || 0, v) }; break; }
