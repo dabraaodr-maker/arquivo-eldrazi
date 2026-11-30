@@ -3,7 +3,10 @@
   const MTG = root.MTG; const F = MTG.forge;
   const { P, teamOf, opps, card, log, num, ch, hasType, hasKw, isCreature, shuffle, askCards, ask, emit, cancel, protectedFrom, sameT } = MTG;
   const nm = MTG.nm;
-  const ZONE = { Battlefield: 'bf', Graveyard: 'gy', Hand: 'hand', Exile: 'exile', Library: 'lib', Stack: 'stack', Command: 'cmd' };
+  const ZONE = { Battlefield: 'bf', Graveyard: 'gy', Hand: 'hand', Exile: 'exile', Library: 'lib', Stack: 'stack', Command: 'cmd', Sideboard: 'side' };
+  /* cartas de fora do jogo (sideboard): uma carta de verdade por nome, criada só quando alguma habilidade procura lá */
+  function sideCards(G, pid) { const p = P(G, pid); const tmp = G.sideTmp || (G.sideTmp = {}); return (p.side || []).filter(e => e[0] > 0 && MTG.DEFS[e[1]]).map(e => { const k = pid + '|' + e[1]; let c = tmp[k] && card(G, tmp[k]); if (!c || c.zone !== 'side') { c = MTG.mkCard(G, e[1], pid); if (!c) return null; c.zone = 'side'; tmp[k] = c.id; } return c.id; }).filter(Boolean); }
+  function takeFromSide(G, c) { const p = P(G, c.own); const e = (p.side || []).find(x => x[1] === c.n && x[0] > 0); if (e) { e[0]--; if (e[0] <= 0) p.side.splice(p.side.indexOf(e), 1); } if (G.sideTmp) delete G.sideTmp[c.own + '|' + c.n]; c.zone = 'outside'; }
   const pzone = { lib: 'lib', hand: 'hand', gy: 'gy', exile: 'ex', cmd: 'cmd' };
 
   /* ---------- alvos e "Defined" ---------- */
@@ -178,19 +181,20 @@
         const who = p.DefinedPlayer ? players(G, ctx, { p: { Defined: p.DefinedPlayer } }) : [ctx.you];
         for (const pid of who) {
           const zones = origin.length ? origin : ['lib'];
-          const pool = zones.flatMap(z => P(G, pid)[pzone[z]].slice());
+          const pool = zones.flatMap(z => z === 'side' ? sideCards(G, pid) : P(G, pid)[pzone[z]].filter(id => z !== 'exile' || !card(G, id).fd));
           const valid = pool.filter(id => MTG.matchCard(G, card(G, id), p.ChangeType || 'Card', { ...ctx, you: pid === ctx.you ? ctx.you : ctx.you }));
           const nmax = p.ChangeNum === 'All' ? valid.length : amt(G, ctx, p.ChangeNum, 1);
           const chooser = p.Chooser === 'Targeted' ? pid : (p.Chooser === 'You' || !p.Chooser ? ctx.you : pid);
           if (zones.includes('hand') && pid !== chooser) { G.revealed[pid] = P(G, pid).hand.slice(); MTG.know(G, pid, P(G, pid).hand); }
           const k = Math.min(nmax, valid.length);
-          const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: escolha até ${k}${dest === 'bf' ? ' (vai para o campo)' : dest === 'hand' ? ' (vai para a mão)' : ''}`, from: valid, min: (p.Mandatory || (zones.includes('hand') && !p.Optional && pid !== chooser)) ? k : 0, max: k, show: pool, always: true, hiddenFromOthers: zones.includes('lib') }) : [];
+          const ids = k ? yield* askCards(chooser, { text: `${nm(ctx.src)}: escolha até ${k}${zones.includes('side') ? ` — do seu sideboard${zones.includes('exile') ? ' ou do exílio' : ''}` : ''}${dest === 'bf' ? ' (vai para o campo)' : dest === 'hand' ? ' (vai para a mão)' : ''}`, from: valid, min: (p.Mandatory || (zones.includes('hand') && !p.Optional && pid !== chooser)) ? k : 0, max: k, show: pool, always: true, hiddenFromOthers: zones.includes('lib') }) : [];
           delete G.revealed[pid];
           const shuf = zones.includes('lib') && p.Shuffle !== 'False';
           if (shuf && dest === 'lib') shuffle(G, P(G, pid).lib);   // "embaralhe e ponha a carta no topo"
           let order = ids;
           if (p.Reorder && dest === 'lib' && ids.length > 1) order = (yield* MTG.askOrder(chooser, ids, `${nm(ctx.src)}: ordem em que voltam para o topo (a nº 1 fica por cima)`)).slice().reverse();
-          for (const id of order) { yield* moveTo(G, card(G, id), dest, { ...opt, by: ctx.src && ctx.src.id, ctl: opt.ctl || (dest === 'bf' ? (p.GainControl ? ctx.you : chooser === ctx.you && pid === ctx.you ? ctx.you : card(G, id).own) : undefined) }); if (p.RememberChanged) ctx.rem.push(id); if (p.Imprint) (ctx.imp = ctx.imp || []).push(id); if (p.StaticEffect && card(G, id).zone === 'bf') applyStaticEffect(G, ctx, p.StaticEffect, card(G, id)); }
+          for (const id of order) { const sc = card(G, id); if (sc.zone === 'side') { takeFromSide(G, sc); if (dest === 'hand') { sc.zone = 'hand'; P(G, sc.own).hand.push(sc.id); MTG.know(G, sc.own, [sc.id]); if (p.RememberChanged) ctx.rem.push(id); continue; } }
+            yield* moveTo(G, card(G, id), dest, { ...opt, by: ctx.src && ctx.src.id, ctl: opt.ctl || (dest === 'bf' ? (p.GainControl ? ctx.you : chooser === ctx.you && pid === ctx.you ? ctx.you : card(G, id).own) : undefined) }); if (p.RememberChanged) ctx.rem.push(id); if (p.Imprint) (ctx.imp = ctx.imp || []).push(id); if (p.StaticEffect && card(G, id).zone === 'bf') applyStaticEffect(G, ctx, p.StaticEffect, card(G, id)); }
           if (ids.length) log(G, `${P(G, chooser).name} pegou ${ids.map(id => nm(card(G, id))).join(', ')} → ${({ bf: 'campo', hand: 'mão', gy: 'cemitério', exile: 'exílio', lib: 'grimório' })[dest]}`);
           if (shuf && dest !== 'lib') shuffle(G, P(G, pid).lib);
         }

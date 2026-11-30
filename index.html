@@ -1523,15 +1523,19 @@ body.gblk .gboard.mine .gc.cand:not(.picked):hover { transform: translateY(-8px)
 .gboard .gc.gblocking.up { transform: translateY(-26px); } .gboard .gc.gblocking.down { transform: translateY(26px); }
 .gboard .gc.gblocking.tap.up { transform: translateY(-26px) rotate(90deg); } .gboard .gc.gblocking.tap.down { transform: translateY(26px) rotate(90deg); }
 .gboard .gc.gblocking { box-shadow: 0 0 0 2px rgba(90,168,255,.85), 0 10px 22px rgba(40,120,255,.4); }
+
+/* planeswalkers (e batalhas) separados no canto direito da mesa */
+.gboard.hasside .gbpw { display: flex; flex-wrap: wrap; gap: 8px; align-content: center; justify-content: flex-end; }
+.gboard.hasside { grid-template-columns: 172px minmax(0, 1fr) 190px; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=b64406825a"></script>
-<script src="game/forge.js?v=b64406825a"></script>
-<script src="game/tokens_pt.js?v=b64406825a"></script>
-<script src="game/engine.js?v=b64406825a"></script>
-<script src="game/effects.js?v=b64406825a"></script>
-<script src="game/ai.js?v=b64406825a"></script>
-<meta name="eldrazi-ver" content="b64406825a">
+<script src="config.js?v=45a9fd2bb0"></script>
+<script src="game/forge.js?v=45a9fd2bb0"></script>
+<script src="game/tokens_pt.js?v=45a9fd2bb0"></script>
+<script src="game/engine.js?v=45a9fd2bb0"></script>
+<script src="game/effects.js?v=45a9fd2bb0"></script>
+<script src="game/ai.js?v=45a9fd2bb0"></script>
+<meta name="eldrazi-ver" content="45a9fd2bb0">
 </head>
 <body>
 <div class="app">
@@ -4987,10 +4991,11 @@ function jgBoard(G, pid, me) {
   const landsFree = lands.filter(c => !isAttached(c));
   // no centro: criaturas (e planeswalkers/batalhas) e a mana; à esquerda: artefatos soltos e encantamentos que não são criatura
   const isSide = c => !MTG.isCreature(G, c) && !MTG.hasType(G, c, "Planeswalker") && !MTG.hasType(G, c, "Battle") && (MTG.hasType(G, c, "Artifact") || MTG.hasType(G, c, "Enchantment"));
-  const side = free.filter(isSide), mid = free.filter(c => !isSide(c));
+  const isPw = c => !MTG.isCreature(G, c) && (MTG.hasType(G, c, "Planeswalker") || MTG.hasType(G, c, "Battle"));   // planeswalkers e batalhas: canto direito da mesa
+  const side = free.filter(isSide), pws = free.filter(isPw), mid = free.filter(c => !isSide(c) && !isPw(c));
   const rowC = `<div class="grow">${mid.map(unit).join("")}</div>`, rowL = `<div class="grow lands">${landsFree.map(unit).join("")}</div>`;
   const far = MTG.teamOf(G, pid) !== MTG.teamOf(G, me);   // lado de cima: terrenos atrás, criaturas na frente (perto do centro)
-  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}${side.length ? " hasside" : ""}"><div class="gbside">${side.map(unit).join("")}</div><div class="gbmid">${far ? rowL + rowC : rowC + rowL}</div><div class="gbsp"></div></div>`;
+  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}${side.length || pws.length ? " hasside" : ""}"><div class="gbside">${side.map(unit).join("")}</div><div class="gbmid">${far ? rowL + rowC : rowC + rowL}</div><div class="gbsp gbpw">${pws.map(unit).join("")}</div></div>`;
 }
 /* pilhas de grimório, cemitério e exílio (o topo aparece) */
 function jgPiles(G, p, me) {
