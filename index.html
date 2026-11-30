@@ -1534,6 +1534,11 @@ body.gblk .gboard.mine .gc.cand:not(.picked):hover { transform: translateY(-8px)
 .bsbp.ok { background: rgba(79,208,138,.25); box-shadow: 0 0 0 1px rgba(79,208,138,.7) inset; }
 .gfanok.bsbready { background: linear-gradient(180deg, #4fd08a, #23935a); box-shadow: 0 0 0 2px rgba(255,255,255,.25) inset, 0 0 22px rgba(79,208,138,.5), 0 8px 20px rgba(0,0,0,.5); }
 .prepline { font-size: 15px; } .prepline b { color: #ffd36e; }
+/* mesa estável: nada recomeça a cada carta jogada */
+.gphase b { animation: none !important; }
+.gact.off .gpassbig { animation-delay: var(--offd, .55s) !important; }
+.gsv.top.still { animation: none !important; }
+.gtable [class*="mat-"] i, .gtable .gc.foil::after, .gtable .ghedron i, .gtable .garrows .ga, .gtable .gseat.prio, .gtable .gplayer.cand, .gtable .gc.cand, .gtable .gc.atktg.atkon, .gtable .gplayer.atktg.atkon, body.gtgt .gtable .gc.cand, body.gtgt .gtable .gplayer.cand { animation-delay: calc(var(--now, 0) * -1s) !important; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=535b6f09b7"></script>
@@ -6746,6 +6751,20 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   return h;
 }; }
 { const _jr = jgRedraw; jgRedraw = function () { if (BSB.on && BSB.pvp && JG.game && JG.game.status !== "sala") { BSB.on = false; BSB.pvp = false; bsbRender(); } return _jr(); }; }
+
+/* ---------- mesa estável: redesenhar (a cada carta jogada) não reinicia as animações ----------
+   - a fase/turno não "pisca" (sem animação de entrada)
+   - brilhos que pulsam, fumaça do enjoo, voo, tapetes e setas continuam de onde estavam (--now = relógio da página)
+   - o botão de passar só escurece uma vez, contando o tempo desde que ficou apagado
+   - o topo da pilha só anima quando é uma carta nova */
+{ const _th2 = jgTableHtml; jgTableHtml = function () {
+  let h = _th2(); const now = performance.now() / 1000;
+  h = h.replace(/^<div class="gtable/, `<div style="--now:${now.toFixed(2)}" class="gtable`);
+  if (/class="gact off/.test(h)) { if (JG._offSince == null) JG._offSince = now; h = h.replace('class="gact off', `style="--offd:${Math.max(0, .55 - (now - JG._offSince)).toFixed(2)}s" class="gact off`); } else JG._offSince = null;
+  const G = JG.G; const top = G && G.stack.length ? G.stack[G.stack.length - 1].id : null;
+  if (top && top === JG._topSv) h = h.replace(/class="gsv top/, 'class="gsv top still'); JG._topSv = top;
+  return h;
+}; }
 
 /* ==== 40_iniciais.js ==== */
 /* ---- 40. Decks iniciais: quem entra sem nenhum deck recebe dois decks prontos para jogar ---- */
