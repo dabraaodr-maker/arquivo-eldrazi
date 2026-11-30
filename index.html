@@ -5870,6 +5870,25 @@ HOOKS.init.push(() => { const n = document.querySelector("#impDlg .note"); if (n
   return mine.length ? mine.map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${d.main.reduce((a, e) => a + e[0], 0)})</option>`).join("") : `<option value="">Crie um deck em Decks primeiro</option>`;
 }; }
 { const _cs = cloudSync; cloudSync = async function () { const r = await _cs.apply(this, arguments); admSync(); return r; }; }
+/* decks que já eram de um usuário: entram (uma vez) como decks salvos na conta dele */
+var USER_DECKS = { kaducfc: ["amigo-golgari", "amigo-izzet", "amigo-afinidade", "amigo-rakdos"] };
+function userDecksSeed() {
+  if (!BK.user) return; const ids = USER_DECKS[fold(BK.user.name)]; if (!ids) return;
+  const uid = BK.user.uid, key = "eldrazi-seeded-" + uid; let done = []; try { done = store(key) || []; } catch (e) {}
+  let added = 0;
+  for (const pid of ids) {
+    if (done.includes(pid)) continue;
+    if (saved.some(d => d.base === pid && (!d.owner || d.owner === uid))) { done.push(pid); continue; }
+    const p = PRESETS.find(x => x.id === pid); if (!p) continue;
+    const g = (typeof GUIDES !== "undefined" && GUIDES[pid]) || {};
+    const rec = { id: "d" + Date.now().toString(36) + "_" + pid, base: pid, name: p.name.replace(/\s*\(kaducfc\)\s*/i, "").trim(), note: g.tagline || "", ...(p.companion ? { companion: p.companion } : {}),
+      main: p.main.map(e => e.slice()), side: (p.side || []).map(e => e.slice()), owner: uid };
+    saved.push(rec); try { cloudSaveDeck(rec); } catch (e) {} done.push(pid); added++;
+  }
+  try { store(key, done); store("eldrazi-decks", saved); } catch (e) {}
+  if (added) { try { renderDeckSel(); } catch (e) {} admSync(); toast(`${added} deck(s) seus voltaram para a sua conta`); }
+}
+{ const _cs2 = cloudSync; cloudSync = async function () { const r = await _cs2.apply(this, arguments); userDecksSeed(); return r; }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
