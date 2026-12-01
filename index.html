@@ -1596,13 +1596,13 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 .gfx-draw .gc { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=dd1f58e344"></script>
-<script src="game/forge.js?v=dd1f58e344"></script>
-<script src="game/tokens_pt.js?v=dd1f58e344"></script>
-<script src="game/engine.js?v=dd1f58e344"></script>
-<script src="game/effects.js?v=dd1f58e344"></script>
-<script src="game/ai.js?v=dd1f58e344"></script>
-<meta name="eldrazi-ver" content="dd1f58e344">
+<script src="config.js?v=c8a6edcda7"></script>
+<script src="game/forge.js?v=c8a6edcda7"></script>
+<script src="game/tokens_pt.js?v=c8a6edcda7"></script>
+<script src="game/engine.js?v=c8a6edcda7"></script>
+<script src="game/effects.js?v=c8a6edcda7"></script>
+<script src="game/ai.js?v=c8a6edcda7"></script>
+<meta name="eldrazi-ver" content="c8a6edcda7">
 </head>
 <body>
 <div class="app">
@@ -7208,6 +7208,30 @@ function drawFx(box) {
   const box = document.getElementById("pageView");
   requestAnimationFrame(() => { try { drawFx(box || document); } catch (e) { console.warn(e); } try { if (JG.G.d20 && JG.G.turn.n <= 1) d20Show(JG.G); } catch (e) { console.warn(e); } });
 }; }
+
+/* ==== 45_importa_side.js ==== */
+/* ---- 45. Importar lista: reconhece o sideboard também quando ele vem só separado por uma linha em branco (formato do MTGO/Goldfish)
+   ou com "SB:" na frente de cada linha. Antes essas cartas iam para o deck principal (75 cartas, sideboard vazio). ---- */
+function sideNormalize(txt) {
+  let lines = String(txt).split(/\r?\n/);
+  // "SB: 2 Carta" → seção Sideboard
+  if (lines.some(l => /^\s*SB:\s*\d/i.test(l))) {
+    const main = lines.filter(l => !/^\s*SB:/i.test(l)), side = lines.filter(l => /^\s*SB:/i.test(l)).map(l => l.replace(/^\s*SB:\s*/i, ""));
+    lines = [...main, "", "Sideboard", ...side];
+  }
+  if (lines.some(l => /^\s*(sideboard|side|reserva)\b/i.test(l.trim()))) return lines.join("\n");
+  // sem cabeçalho: o último bloco depois de uma linha em branco é o sideboard, se o resto já tem 60+ e ele tem até 15
+  const isCard = l => /^\s*\d+\s*x?\s+\S/i.test(l);
+  const blocks = []; let cur = [];
+  lines.forEach(l => { if (!l.trim()) { if (cur.length) blocks.push(cur); cur = []; } else cur.push(l); }); if (cur.length) blocks.push(cur);
+  if (blocks.length < 2) return lines.join("\n");
+  const count = b => b.filter(isCard).reduce((a, l) => a + parseInt(l.trim().match(/^(\d+)/)[1], 10), 0);
+  const last = blocks[blocks.length - 1]; const rest = blocks.slice(0, -1);
+  const nRest = rest.reduce((a, b) => a + count(b), 0), nLast = count(last);
+  if (nLast > 0 && nLast <= 15 && nRest >= 60 && last.every(l => isCard(l) || /^\s*\/\//.test(l))) return [...rest.flat(), "", "Sideboard", ...last].join("\n");
+  return lines.join("\n");
+}
+{ const _il = importList; importList = function (txt) { return _il(sideNormalize(txt)); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
