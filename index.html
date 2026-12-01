@@ -1556,6 +1556,10 @@ body.lite #jgStackArrows path { animation: none; filter: none; }
 .gtable .gmain .gside { overflow: visible; }
 body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 
+/* fileira do campo numa linha só (encolhe para caber) */
+.gboard .gbmid .grow.gnowrap { flex-wrap: nowrap; }
+.gboard .gbmid .grow.gwrap { flex-wrap: wrap; }
+
 /* ==== 44_revela_d20.css ==== */
 /* carta revelada no topo do grimório */
 .gpile .grevtop { box-shadow: 0 0 0 2px #7ec8ff, 0 0 14px rgba(126, 200, 255, .55); }
@@ -7068,19 +7072,47 @@ async function closeMyRooms(except) {
    A área de jogo (.gmain) é reduzida com zoom até que o campo dos dois lados caiba inteiro na altura da janela
    (as cartas atacando/bloqueando, a mão e os botões ficam sempre visíveis e clicáveis). As linhas do campo
    recebem a altura proporcional ao que cada lado tem em jogo. Nada muda em telas grandes (zoom máximo 1). */
-const JGS = { z: 1, rows: null, n: 0, last: "" };
+const JGS = { z: 1, rows: null, n: 0, last: "", rowZ: {} };
 const JGS_MIN = 0.45;
 { const _th3 = jgTableHtml; jgTableHtml = function () {
   let h = _th3();
   const st = `zoom:${JGS.z.toFixed(3)};${JGS.rows ? `grid-template-rows:${JGS.rows};` : ""}`;
-  return h.replace('<div class="gmain">', `<div class="gmain" style="${st}">`);
+  h = h.replace('<div class="gmain">', `<div class="gmain" style="${st}">`);
+  let ri = 0; h = h.replace(/<div class="grow( lands)?">/g, (m0, l) => { const r = JGS.rowZ[ri++]; if (!r || (r.z === 1 && !r.wrap)) return `<div class="grow${l || ""} gnowrap">`; return `<div class="grow${l || ""} ${r.wrap ? "gwrap" : "gnowrap"}" style="zoom:${r.z.toFixed(3)}">`; });
+  return h;
 }; }
 function jgsContent(side) {   // altura do que há no lado (px da própria mesa)
   let h = 0; for (const c of side.children) { if (getComputedStyle(c).position === "absolute") continue; h = Math.max(h, c.offsetHeight, c.scrollHeight); }
   return h;
 }
+/* fileiras do campo largas demais (muitas criaturas, viradas para atacar ocupam mais espaço): encolhem para caber
+   entre o quadro do jogador e o grimório/fase, em vez de passar por cima deles ou jogar cartas para fora da mesa.
+   O tamanho de cada fileira entra já no desenho seguinte (para as setas do combate apontarem para o lugar certo). */
+function jgsRows(m) {
+  const rows = [...m.querySelectorAll(".gboard .gbmid .grow")]; if (!rows.length) return false;
+  const obst = [...m.querySelectorAll('.gplayer, .gpiles, .gpilesx, [class*="gphase"], .gact')].map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+  const next = {}; let changed = false;
+  rows.forEach((row, i) => {
+    const cur = JGS.rowZ[i] || { z: 1, wrap: false };
+    const kids = [...row.children].map(c => c.getBoundingClientRect()).filter(r => r.width);
+    if (!kids.length) { next[i] = { z: 1, wrap: false }; if (cur.z !== 1) changed = true; return; }
+    const R = row.getBoundingClientRect(); const seat = row.closest(".gseat"); const S = seat ? seat.getBoundingClientRect() : R;
+    let L = Math.max(R.left, S.left + 8, 0), Rt = Math.min(R.right, S.right - 8, innerWidth); const cx = (L + Rt) / 2;
+    obst.forEach(o => { if (o.bottom < R.top - 20 || o.top > R.bottom + 20) return; if (o.right <= cx) L = Math.max(L, o.right + 10); else if (o.left >= cx) Rt = Math.min(Rt, o.left - 10); });
+    const avail = Math.max(120, Rt - L);
+    const sum = kids.reduce((a, r) => a + r.width, 0) * 1.07;   // soma das larguras + espaços (não depende de como quebrou a linha)
+    const at1 = sum / (cur.z || 1);   // largura que a fileira teria sem encolher, numa linha só
+    let z = Math.min(1, avail / at1), wrap = false;
+    if (z < 0.55) { wrap = true; z = Math.min(1, Math.max(0.55, z * 2)); }   // muitíssimas: duas linhas
+    if (Math.abs(z - (cur.z || 1)) < 0.015 && wrap === !!cur.wrap) z = cur.z || 1;
+    next[i] = { z, wrap }; if (z !== (cur.z || 1) || wrap !== !!cur.wrap) changed = true;
+  });
+  JGS.rowZ = next; return changed;
+}
 function jgsFit() {
   const m = document.querySelector(".gtable .gmain"); if (!m) return;
+  let rowsChanged = false; try { rowsChanged = jgsRows(m); } catch (e) { console.warn(e); }
+  if (rowsChanged) { if (++JGS.n <= 4) { jgRedraw(); return; } JGS.n = 0; }
   const top = m.querySelector(".gside.top"), bot = m.querySelector(".gside.bottom"); if (!top || !bot) return;
   const cT = jgsContent(top) + 4, cB = jgsContent(bot) + 4;
   const H = m.clientHeight; const fixed = H - top.clientHeight - bot.clientHeight;   // mão, faixa do meio, espaçamentos
