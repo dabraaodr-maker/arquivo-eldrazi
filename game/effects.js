@@ -156,8 +156,8 @@
           const alt = hand.filter(id => MTG.matchCard(G, card(G, id), ab.p.UnlessType, ctx));
           const what = MTG.vPt(ab.p.UnlessType) || 'carta'; const a = yield ask(pid, { kind: 'yesno', text: `${nm(ctx.src)}: descartar só 1 ${what} em vez de ${n} cartas?`, card: ctx.src.id });
           if (a && a.v) ids = yield* askCards(pid, { text: `Descarte 1 ${what}`, from: alt, min: 1, max: 1, hiddenFromOthers: true });
-          else { const k = Math.min(n, valid.length); ids = k ? yield* askCards(pid, { text: `Descarte ${k} carta(s)`, from: valid, min: k, max: k, hiddenFromOthers: true }) : []; }
-        } else { const k = Math.min(n, valid.length); ids = k ? yield* askCards(pid, { text: `Descarte ${k} carta(s)`, from: valid, min: k, max: k, hiddenFromOthers: true }) : []; }
+          else { const k = Math.min(n, valid.length); ids = k ? yield* askCards(pid, { text: `Descarte ${k} carta(s)`, from: valid, min: k, max: k, hiddenFromOthers: true, src: ctx.src && ctx.src.id }) : []; }
+        } else { const k = Math.min(n, valid.length); ids = k ? yield* askCards(pid, { text: `Descarte ${k} carta(s)`, from: valid, min: k, max: k, hiddenFromOthers: true, src: ctx.src && ctx.src.id }) : []; }
         ids.forEach(id => MTG.moveCard(G, card(G, id), 'gy', { cause: 'discard' })); allDisc.push(...ids); ctx.disc = allDisc.slice(); if (ab.p.RememberDiscarded) ctx.rem.push(...ids);
         if (ids.length) log(G, `${P(G, pid).name} descartou ${ids.map(id => nm(card(G, id))).join(', ')}`);
       }
@@ -293,12 +293,13 @@
       const owner2 = ab.p.ValidTgts && /Player/.test(ab.p.ValidTgts) && ab.p.TokenOwner ? tg(G, ctx, ab).filter(x => x.p).map(x => x.p) : owners;
       const scripts = String(ab.p.TokenScript || '').split(',').map(s => s.trim()).filter(Boolean);
       if (!scripts.length) { yield* manualStep(G, ctx, ab); return; }
+      if (!owners.length && !owner2.length) return;   // "o controlador dele cria…" sem alvo (até um alvo, nenhum escolhido)
       for (const pid of (owner2.length ? owner2 : owners)) for (let i = 0; i < n; i++) for (const sc of scripts) {
         const tk = MTG.mkToken(G, sc, pid); if (!tk) { MTG.noteUnsupported(G, ctx.src, 'Ficha desconhecida: ' + sc); continue; }
         yield* MTG.enterBFgen(G, tk, { ctl: pid, tapped: !!ab.p.TokenTapped, attacking: ab.p.TokenAttacking && G.combat ? (Object.values(G.combat.att)[0] || null) : null });
         if (ab.p.RememberTokens) ctx.rem.push(tk.id); if (ab.p.ImprintTokens) ctx.imp.push(tk.id);
       }
-      log(G, `${P(G, owners[0]).name} cria ${n * scripts.length} ficha(s) ${scripts.map(s => { const d = MTG.tokenDef(s); return d ? (d.pt || d.name) : s; }).join(', ')}`);
+      log(G, `${P(G, owners[0] || owner2[0]).name} cria ${n * scripts.length} ficha(s) ${scripts.map(s => { const d = MTG.tokenDef(s); return d ? (d.pt || d.name) : s; }).join(', ')}`);
     },
     *Investigate(G, ctx, ab) { const n = amt(G, ctx, ab.p.Num, 1); for (const pid of players(G, ctx, ab)) { for (let i = 0; i < n; i++) { const tk = MTG.mkToken(G, 'c_a_clue_draw', pid); if (tk) yield* MTG.enterBFgen(G, tk, { ctl: pid }); } log(G, `${P(G, pid).name} investigou (ficha de Pista)`); } },
     *Amass(G, ctx, ab) {
