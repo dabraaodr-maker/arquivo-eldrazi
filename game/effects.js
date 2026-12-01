@@ -197,6 +197,12 @@
             yield* moveTo(G, card(G, id), dest, { ...opt, by: ctx.src && ctx.src.id, ctl: opt.ctl || (dest === 'bf' ? (p.GainControl ? ctx.you : chooser === ctx.you && pid === ctx.you ? ctx.you : card(G, id).own) : undefined) }); if (p.RememberChanged) ctx.rem.push(id); if (p.Imprint) (ctx.imp = ctx.imp || []).push(id); if (p.StaticEffect && card(G, id).zone === 'bf') applyStaticEffect(G, ctx, p.StaticEffect, card(G, id)); }
           if (ids.length) log(G, `${P(G, chooser).name} pegou ${ids.map(id => nm(card(G, id))).join(', ')} → ${({ bf: 'campo', hand: 'mão', gy: 'cemitério', exile: 'exílio', lib: 'grimório' })[dest]}`);
           if (shuf && dest !== 'lib') shuffle(G, P(G, pid).lib);
+          // "procure … revele-a … coloque na mão / no topo": todos continuam vendo a carta (como a mão revelada)
+          if (ids.length && (dest === 'hand' || dest === 'lib') && zones.includes('lib') && !p.NoLooking && (p.Reveal || /search(?:es)? (?:your|their|his or her|that player's) library for [^.]*?reveal/i.test((ctx.src && ctx.src.def.oracle) || ''))) {
+            const shown = ids.filter(id => { const sc = card(G, id); return sc.zone === dest; }); shown.forEach(id => MTG.know(G, card(G, id).own, [id]));
+            const onTop = dest === 'lib' && String(p.LibraryPosition) === '0';
+            if (shown.length) log(G, `${P(G, chooser).name} revelou ${shown.map(id => nm(card(G, id))).join(', ')}${onTop ? ' e colocou no topo do grimório (fica à mostra)' : dest === 'hand' ? ' e colocou na mão (fica à mostra)' : ''}`);
+          }
         }
         return;
       }
@@ -354,7 +360,7 @@
         for (const id of ids) yield* moveTo(G, card(G, id), d1, { by: ctx.src && ctx.src.id, tapped: !!p.Tapped, ctl: ctx.you, pos: p.LibraryPosition === '-1' ? 'bottom' : undefined, fd: d1 === 'exile' && !!p.ExileFaceDown });
         if (p.RememberChanged) ctx.rem.push(...ids);
         // "revele um card incolor dentre eles e coloque na mão": o oponente vê qual foi
-        if (!p.Reveal && p.ChangeValid && d1 === 'hand' && ids.length && /reveal/i.test((ctx.src && ctx.src.def.oracle) || '')) { MTG.know(G, ctx.you, ids); log(G, `${P(G, ctx.you).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')} e colocou na mão`); }
+        if ((p.Reveal || (p.ChangeValid && /reveal/i.test((ctx.src && ctx.src.def.oracle) || ''))) && (d1 === 'hand' || d1 === 'lib') && ids.length) { ids.forEach(id => MTG.know(G, card(G, id).own, [id])); log(G, `${P(G, ctx.you).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')} e colocou na mão`); }
         let rest = top.filter(id => !ids.includes(id));
         // "coloque o restante no fundo em qualquer ordem"
         if (d2 === 'lib' && p.LibraryPosition2 !== '0' && rest.length > 1 && /any order/i.test((ctx.src && ctx.src.def.oracle) || '') && P(G, pid).lib.length > rest.length) rest = yield* MTG.askOrder(chooser, rest, `${nm(ctx.src)}: ordem das cartas que vão para o FUNDO do grimório (a 1ª fica mais acima; a última é a carta do fundo)`);

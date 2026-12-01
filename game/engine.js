@@ -37,7 +37,8 @@
 
   /* ---------- aleatório determinístico ---------- */
   function rnd(G) { let t = (G.rng = (G.rng + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
-  function shuffle(G, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(G) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffle(G, a) { if (G.known) a.forEach(id => { for (const k of Object.values(G.known)) delete k[id]; });   // embaralhou: ninguém sabe mais onde está a carta revelada
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(G) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   /* ---------- criação da partida ---------- */
   MTG.newGame = function (cfg) {
@@ -548,6 +549,7 @@
     if (c.frontDef && c.zone === 'bf' && to !== 'bf') { c.def = c.frontDef; c.frontDef = null; c.transformed = false; }   // saiu do campo: volta à face da frente
     if (!opt.noRepl) { const r2 = replaceMove(G, c, c.zone, to); if (r2 === null) return c; to = r2; if (c._repCtr) { opt = { ...opt, ctr: { ...(opt.ctr || {}), [c._repCtr]: 1 } }; c._repCtr = null; } }
     if (c.zone === 'hand' && to !== 'hand' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // saiu da mão: deixa de estar revelada
+    if (c.zone === 'lib' && to !== 'hand' && to !== 'lib' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // revelada no grimório: comprada continua conhecida na mão; indo para outro lugar fica pública
     const from = c.zone; const lki = from === 'bf' ? { ...ch(G, c), ctl: c.ctl, ctr: { ...c.ctr }, att: c.att, tok: c.tok } : null;
     if (from === 'bf' && to !== 'bf') {
       if (c.ctl !== undefined) (G.flags.revolt || (G.flags.revolt = {}))[c.ctl] = true;
@@ -659,7 +661,7 @@
       return [base, ...adj].join(' '); };
     const parts = String(v || '').split(',').map(one); return parts.every(Boolean) ? parts.join(' ou ') : '';
   };
-  MTG.know = function (G, pid, ids) { const k = (G.known || (G.known = {}))[pid] || (G.known[pid] = {}); (ids || []).forEach(id => { const c = card(G, id); if (c && c.zone === 'hand') k[id] = true; }); };
+  MTG.know = function (G, pid, ids) { const k = (G.known || (G.known = {}))[pid] || (G.known[pid] = {}); (ids || []).forEach(id => { const c = card(G, id); if (c && (c.zone === 'hand' || c.zone === 'lib')) k[id] = true; }); G.ver++; };
   MTG.draw = draw; MTG.moveCard = moveCard; MTG.enterBF = enterBF;
 
   /* ---------- vida e dano ---------- */
@@ -864,7 +866,15 @@
   }
   function* gameFlow(G) {
     // quem começa
-    const firstTeam = G.cfg.first != null ? teamOf(G, G.cfg.first).id : G.teams[Math.floor(rnd(G) * G.teams.length)].id;
+    let firstTeam;
+    if (G.cfg.first != null) firstTeam = teamOf(G, G.cfg.first).id;
+    else {   // D20: cada time rola um dado de 20 faces; o maior começa (empate: os empatados rolam de novo)
+      const rounds = []; let cand = G.teams.map(t => t.id); let win = null; let guard = 0;
+      while (!win && guard++ < 12) { const r = cand.map(t => ({ t, v: 1 + Math.floor(rnd(G) * 20) })); rounds.push(r); const mx = Math.max(...r.map(x => x.v)); const top = r.filter(x => x.v === mx); if (top.length === 1) win = top[0].t; else cand = top.map(x => x.t); }
+      firstTeam = win || cand[0]; G.d20 = { rounds, winner: firstTeam };
+      const tn = id => G.teams.find(t => t.id === id).players.map(pid => P(G, pid).name).join(' e ');
+      rounds.forEach((r, i) => log(G, `🎲 D20${rounds.length > 1 ? ` (rodada ${i + 1})` : ''}: ${r.map(x => `${tn(x.t)} tirou ${x.v}`).join(', ')}`));
+    }
     G.turn.first = firstTeam; G.turn.step = 'mulligan';
     log(G, `${G.teams.find(t => t.id === firstTeam).players.map(id => P(G, id).name).join(' e ')} começa${G.mode === '2hg' ? 'm' : ''}`);
     yield* mulligans(G);

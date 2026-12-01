@@ -1555,15 +1555,54 @@ body.lite #jgStackArrows path { animation: none; filter: none; }
 /* a mesa nunca rola dentro de cada lado: ela encolhe (zoom) para caber */
 .gtable .gmain .gside { overflow: visible; }
 body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
+
+/* ==== 44_revela_d20.css ==== */
+/* carta revelada no topo do grimório */
+.gpile .grevtop { box-shadow: 0 0 0 2px #7ec8ff, 0 0 14px rgba(126, 200, 255, .55); }
+.gpile .grevtag { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 700; color: #dff1ff; background: rgba(20, 60, 100, .92); border: 1px solid #7ec8ff; border-radius: 9px; padding: 1px 7px; pointer-events: none; z-index: 3; }
+.gpile.z-lib { position: relative; }
+/* minha carta que o oponente conhece */
+.ghand .gc.gknownme::after { content: "👁"; position: absolute; top: 3px; left: 3px; font-size: 13px; line-height: 1; padding: 2px 3px; border-radius: 6px; background: rgba(20, 60, 100, .9); box-shadow: 0 0 0 1px #7ec8ff; z-index: 4; pointer-events: none; }
+
+/* D20 de quem começa */
+.gd20 { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(10, 6, 20, .72), rgba(5, 3, 10, .88)); animation: gd20in .35s ease-out; cursor: pointer; }
+.gd20.out { animation: gd20out .45s ease-in forwards; }
+@keyframes gd20in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gd20out { to { opacity: 0; } }
+.gd20in { text-align: center; color: #f3e9ff; padding: 26px 34px; border-radius: 18px; background: rgba(28, 18, 44, .9); border: 1px solid rgba(190, 150, 255, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); min-width: min(560px, 92vw); }
+.gd20t { font-size: 22px; font-weight: 800; letter-spacing: .5px; margin-bottom: 18px; }
+.gd20row { display: flex; gap: 46px; justify-content: center; flex-wrap: wrap; }
+.gd20p { display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity .3s, transform .3s; }
+.gd20n { font-weight: 700; font-size: 15px; max-width: 200px; }
+.gd20n small { opacity: .7; font-weight: 500; }
+.gd20die { width: 104px; height: 104px; display: grid; place-items: center; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: linear-gradient(150deg, #b48cff, #6a3fd0 55%, #3b1f8a); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .15); position: relative; }
+.gd20die::before { content: ""; position: absolute; inset: 22%; clip-path: polygon(50% 0, 100% 86%, 0 86%); background: rgba(255, 255, 255, .12); }
+.gd20die span { position: relative; font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
+.gd20p.me .gd20die { background: linear-gradient(150deg, #8fd6ff, #2f7fd0 55%, #17407a); }
+.gd20die.roll { animation: gd20spin .26s linear infinite; }
+@keyframes gd20spin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.92); } 100% { transform: rotate(360deg) scale(1); } }
+.gd20die.land { animation: gd20land .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes gd20land { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.gd20p.win .gd20die { filter: drop-shadow(0 0 16px rgba(255, 220, 120, .9)); }
+.gd20p.win { transform: scale(1.08); }
+.gd20p.lose { opacity: .45; }
+.gd20p.tie .gd20die { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .6)); }
+.gd20res { margin-top: 18px; min-height: 26px; font-size: 18px; }
+.gd20res b { color: #ffd36e; }
+.gd20skip { margin-top: 8px; font-size: 11px; opacity: .45; }
+
+/* compra: carta voando do grimório */
+.gfx-draw { position: fixed; z-index: 8000; pointer-events: none; transform-origin: top left; }
+.gfx-draw .gc { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=2c71cca767"></script>
-<script src="game/forge.js?v=2c71cca767"></script>
-<script src="game/tokens_pt.js?v=2c71cca767"></script>
-<script src="game/engine.js?v=2c71cca767"></script>
-<script src="game/effects.js?v=2c71cca767"></script>
-<script src="game/ai.js?v=2c71cca767"></script>
-<meta name="eldrazi-ver" content="2c71cca767">
+<script src="config.js?v=dd1f58e344"></script>
+<script src="game/forge.js?v=dd1f58e344"></script>
+<script src="game/tokens_pt.js?v=dd1f58e344"></script>
+<script src="game/engine.js?v=dd1f58e344"></script>
+<script src="game/effects.js?v=dd1f58e344"></script>
+<script src="game/ai.js?v=dd1f58e344"></script>
+<meta name="eldrazi-ver" content="dd1f58e344">
 </head>
 <body>
 <div class="app">
@@ -7063,6 +7102,112 @@ function jgsFit() {
 }; }
 let JGS_RT = 0;
 window.addEventListener("resize", () => { clearTimeout(JGS_RT); JGS_RT = setTimeout(() => { if (VIEW === "jogar" && JG.G) { JGS.n = 0; jgsFit(); } }, 120); });
+
+/* ==== 44_revela_d20.js ==== */
+/* ---- 44. Cartas reveladas no grimório, D20 de quem começa e animação de compra ---- */
+
+/* 1) grimório: se a carta do topo foi revelada (Conduit of Ruin, Mystical Tutor…), ela fica virada para cima para todos,
+      como a mão revelada; some quando o grimório é embaralhado ou a carta sai de lá (comprada continua à mostra na mão) */
+{ const _pl = jgPiles; jgPiles = function (G, p, me) {
+  const h = _pl(G, p, me); const known = (G.known && G.known[p.id]) || {};
+  const top = p.lib.length ? MTG.card(G, p.lib[0]) : null;
+  const deeper = p.lib.slice(1).filter(id => known[id]).length;
+  if (!top || (!known[top.id] && !deeper)) return h;
+  let out = h;
+  if (known[top.id]) out = out.replace(/<div class="gc back pilecard[^"]*"><\/div>/, jgCardHtml(G, top, { cls: "pilecard grevtop" }) + `<span class="grevtag" title="Carta revelada: todos sabem que ela está no topo do grimório">👁 revelada</span>`);
+  if (deeper) out = out.replace(/(title="Grimório de [^"]*)"/, `$1 — ${deeper} carta(s) revelada(s) mais abaixo"`);
+  return out;
+}; }
+/* minhas cartas que o oponente conhece (revelei e coloquei na mão): um olho mostra que ele vê */
+{ const _ch5 = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  let h = _ch5(G, c, opt);
+  if (c && c.zone === "hand" && G.known && G.known[c.own] && G.known[c.own][c.id] && !(opt && opt.hidden) && c.own === jgMe()) h = h.replace(/^<div class="gc/, '<div title="O oponente sabe que esta carta está na sua mão (foi revelada)" class="gknownme gc');
+  return h;
+}; }
+
+/* 2) D20 de quem começa: animação automática no começo da partida */
+const D20_SEEN = new Set();
+function d20Show(G) {
+  if (!G || !G.d20 || document.querySelector(".gd20")) return;
+  const key = (JG.gid || "local") + "|" + G.seed; if (D20_SEEN.has(key)) return;
+  try { if (sessionStorage.getItem("d20:" + key)) { D20_SEEN.add(key); return; } sessionStorage.setItem("d20:" + key, "1"); } catch (e) {}
+  D20_SEEN.add(key);
+  const me = jgMe(); const myTeam = MTG.teamOf(G, me) && MTG.teamOf(G, me).id;
+  const tName = id => G.teams.find(t => t.id === id).players.map(pid => MTG.P(G, pid).name).join(" e ");
+  const teams = G.teams.map(t => t.id);
+  const lite = document.body.classList.contains("lite");
+  const box = document.createElement("div"); box.className = "gd20";
+  box.innerHTML = `<div class="gd20in"><div class="gd20t">🎲 Quem começa?</div><div class="gd20row">${teams.map(t => `<div class="gd20p${t === myTeam ? " me" : ""}" data-t="${esc(t)}"><div class="gd20die"><span>?</span></div><div class="gd20n">${esc(tName(t))}${t === myTeam ? " <small>(você)</small>" : ""}</div></div>`).join("")}</div><div class="gd20res"></div><div class="gd20skip">clique para fechar</div></div>`;
+  document.body.appendChild(box);
+  let closed = false; const close = () => { if (closed) return; closed = true; box.classList.add("out"); setTimeout(() => box.remove(), 450); };
+  box.addEventListener("click", close);
+  const rounds = G.d20.rounds; let ri = 0;
+  const spinMs = lite ? 200 : 1300;
+  const playRound = () => {
+    const r = rounds[ri]; const res = box.querySelector(".gd20res"); res.textContent = ri ? "Empate! Rolando de novo…" : "";
+    const dice = r.map(x => box.querySelector(`.gd20p[data-t="${CSS.escape(x.t)}"] .gd20die`));
+    box.querySelectorAll(".gd20p").forEach(el => el.classList.remove("win", "lose", "tie"));
+    dice.forEach(d => d.classList.add("roll"));
+    const iv = setInterval(() => dice.forEach(d => { d.firstChild.textContent = 1 + Math.floor(Math.random() * 20); }), 70);
+    if (typeof sfx === "function") sfx("tap");
+    setTimeout(() => {
+      clearInterval(iv);
+      r.forEach((x, k) => { dice[k].classList.remove("roll"); dice[k].firstChild.textContent = x.v; dice[k].classList.add("land"); });
+      const mx = Math.max(...r.map(x => x.v)); const tops = r.filter(x => x.v === mx);
+      if (tops.length > 1 && ri + 1 < rounds.length) { r.forEach(x => box.querySelector(`.gd20p[data-t="${CSS.escape(x.t)}"]`).classList.add(x.v === mx ? "tie" : "lose")); ri++; setTimeout(playRound, lite ? 300 : 1100); return; }
+      const w = G.d20.winner;
+      teams.forEach(t => box.querySelector(`.gd20p[data-t="${CSS.escape(t)}"]`).classList.add(t === w ? "win" : "lose"));
+      res.innerHTML = `<b>${esc(tName(w))}</b> ${w === myTeam ? (G.mode === "2hg" ? "começam!" : "começa! É você.") : G.mode === "2hg" ? "começam." : "começa."}`;
+      if (typeof sfx === "function") sfx(w === myTeam ? "gain" : "cast");
+      setTimeout(close, lite ? 1200 : 2600);
+    }, spinMs);
+  };
+  setTimeout(playRound, lite ? 50 : 350);
+}
+
+/* 3) compra: a carta sai do grimório e voa até a mão (as minhas viram de frente; as do oponente vão de costas) */
+const DRAWFX = { key: null, zones: {} };
+function drawFx(box) {
+  const G = JG.G; if (!G) return;
+  const key = (JG.gid || "local") + "|" + G.seed; const zones = {};
+  Object.values(G.cards || {}).forEach(c => { zones[c.id] = c.zone; });
+  const first = DRAWFX.key !== key; const prev = DRAWFX.zones; DRAWFX.key = key; DRAWFX.zones = zones;
+  if (first || document.body.classList.contains("lite")) return;
+  const drawn = Object.keys(zones).filter(id => prev[id] === "lib" && zones[id] === "hand");
+  if (!drawn.length || drawn.length > 12) return;
+  const me = jgMe(); const byOwner = {};
+  drawn.forEach(id => { const o = MTG.card(G, id).own; (byOwner[o] || (byOwner[o] = [])).push(id); });
+  Object.entries(byOwner).forEach(([own, ids]) => {
+    const pile = box.querySelector(`.gpile.z-lib[data-zone="${CSS.escape(own)}|lib"]`) || box.querySelector(`.gpile.z-lib`); if (!pile) return;
+    const pc = pile.querySelector(".gc") || pile; const pr = pc.getBoundingClientRect(); if (!pr.width) return;
+    ids.slice(-8).forEach((id, i) => {
+      const delay = i * 110;
+      if (own === me) {
+        const el = box.querySelector(`.ghand .gc[data-c="${CSS.escape(id)}"]`); if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+        const endT = getComputedStyle(el).transform; const end = endT && endT !== "none" ? endT : "none";
+        const dx = pr.left + pr.width / 2 - (r.left + r.width / 2), dy = pr.top + pr.height / 2 - (r.top + r.height / 2), sc = Math.max(.3, pr.width / r.width);
+        el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotateY(180deg)`, filter: "brightness(.6)", offset: 0 }, { transform: `translate(${dx * .45}px, ${dy * .45 - 40}px) scale(${(sc + 1) / 2}) rotateY(90deg)`, filter: "brightness(.9)", offset: .5 }, { transform: end, filter: "none", offset: 1 }], { duration: 620, delay, easing: "cubic-bezier(.25,.8,.25,1)", fill: "backwards" });
+      } else {
+        const hand = box.querySelector(`.gohand[data-zone="${CSS.escape(own)}|hand"]`); const tgt = hand && ([...hand.querySelectorAll(".gc")].slice(-ids.length)[i] || hand); if (!tgt) return;
+        const r = tgt.getBoundingClientRect(); if (!r.width) return;
+        const g = document.createElement("div"); g.className = "gfx-draw"; g.style.cssText = `left:${pr.left}px;top:${pr.top}px;width:${pr.width}px;height:${pr.height}px`;
+        g.innerHTML = `<div class="gc back ${typeof jgSleeveCls === "function" ? jgSleeveCls(own) : ""}"></div>`; document.body.appendChild(g);
+        const dx = r.left - pr.left, dy = r.top - pr.top, sc = r.width / pr.width;
+        tgt.style.visibility = "hidden";
+        const a = g.animate([{ transform: "none", opacity: .95 }, { transform: `translate(${dx * .5}px, ${dy * .5 + 30}px) scale(${(1 + sc) / 2}) rotate(-8deg)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, opacity: 1 }], { duration: 560, delay, easing: "cubic-bezier(.25,.8,.25,1)", fill: "both" });
+        a.onfinish = () => { g.remove(); tgt.style.visibility = ""; };
+        setTimeout(() => { if (g.isConnected) { g.remove(); tgt.style.visibility = ""; } }, 1400 + delay);
+      }
+    });
+    if (typeof sfx === "function") sfx("tap");
+  });
+}
+{ const _jr6 = jgRedraw; jgRedraw = function () {
+  _jr6.apply(this, arguments);
+  if (VIEW !== "jogar" || !JG.G) return;
+  const box = document.getElementById("pageView");
+  requestAnimationFrame(() => { try { drawFx(box || document); } catch (e) { console.warn(e); } try { if (JG.G.d20 && JG.G.turn.n <= 1) d20Show(JG.G); } catch (e) { console.warn(e); } });
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
