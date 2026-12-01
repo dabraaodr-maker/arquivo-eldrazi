@@ -240,10 +240,59 @@
     if (prop === 'RememberedPlayerOwn') return ctx.remP != null && c.own === ctx.remP;
     if (prop === 'RememberedPlayerCtrl') return ctx.remP != null && c.ctl === ctx.remP;
     if (prop === 'IsImprinted') return (ctx.imp || []).includes(c.id);
-    if (prop === 'TargetedPlayerCtrl') return (ctx.tgtPlayers || []).includes(c.ctl);
+    if (prop === 'TargetedPlayerCtrl' || prop === 'TargetedPlayerOwn') { const ps = (ctx.tgtPlayers || []).concat((ctx.targets || []).filter(t => t.p).map(t => t.p)); return ps.includes(prop === 'TargetedPlayerOwn' ? c.own : c.ctl); }
     if (prop === 'nonToken') return !c.tok;
     if (prop === 'Historic') return hasType(G, c, 'Artifact') || hasType(G, c, 'Legendary') || hasType(G, c, 'Saga');
     if (prop === 'Permanent') return ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'].some(t => hasType(G, c, t));
+    // filtros a mais (auditoria de todas as cartas)
+    { const ev = turnEv(G);
+      switch (prop) {
+        case 'TopLibrary': return c.zone === 'lib' && P(G, c.own).lib[0] === c.id;
+        case 'BottomLibrary': return c.zone === 'lib' && P(G, c.own).lib[P(G, c.own).lib.length - 1] === c.id;
+        case 'wasDealtDamageThisTurn': case 'dealtDamageThisTurn': return ev.some(e => e.type === 'damage' && e.tgt && e.tgt.c === c.id) || (c.dmg || 0) > 0;
+        case 'HasCounters': return Object.values(c.ctr || {}).some(n => n > 0);
+        case 'ThisTurnEntered': return ev.some(e => e.type === 'zone' && e.card === c.id && e.to === c.zone);
+        case 'enchanted': return G.bf.some(id => card(G, id).att === c.id && hasType(G, card(G, id), 'Aura'));
+        case 'equipped': return G.bf.some(id => card(G, id).att === c.id && hasType(G, card(G, id), 'Equipment'));
+        case 'modified': return Object.values(c.ctr || {}).some(n => n > 0) || G.bf.some(id => card(G, id).att === c.id && card(G, id).ctl === c.ctl);
+        case 'wasCastByYou': return !!c.castFrom && c.castBy === you;
+        case 'wasCastFromYourHand': return c.castFrom === 'hand' && c.castBy === you;
+        case 'wasCastFromYourGraveyard': return c.castFrom === 'gy' && c.castBy === you;
+        case 'DamagedBy': return !!src && ev.some(e => e.type === 'damage' && e.src === src.id && e.tgt && e.tgt.c === c.id);
+        case 'DefenderCtrl': { const t = src && G.combat && G.combat.att[src.id]; const def = t ? (t.p || (t.c && G.cards[t.c] && card(G, t.c).ctl)) : null; return !!def && c.ctl === def; }
+        case 'targetedBy': return !!(ctx.so && (ctx.so.targets || []).some(t => t.c === c.id)) || G.stack.some(so => so.src === (src && src.id) && (so.targets || []).some(t => t.c === c.id));
+        case 'NotDefinedTargeted': return !(ctx.targets || []).some(t => t.c === c.id);
+        case 'attackingYou': { const t = G.combat && G.combat.att[c.id]; return !!t && t.p === you; }
+        case 'attackedThisTurn': return c.attackedT === G.turn.n;
+        case 'blocked': return !!(G.combat && G.combat.att[c.id] && Object.values(G.combat.blk).some(a => (a || []).includes(c.id)));
+        case 'blockingSource': return !!(src && G.combat && (G.combat.blk[c.id] || []).includes(src.id));
+        case 'blockedBySource': return !!(src && G.combat && (G.combat.blk[src.id] || []).includes(c.id));
+        case 'NoAbilities': return !(c.def.A || []).length && !(c.def.Tr || []).length && !(c.def.S || []).length && !(c.def.K || []).length;
+        case 'AdventureCard': return c.def.mode === 'Adventure';
+        case 'IsCommander': return false;
+        case 'faceDown': return !!c.fd; case 'faceUp': return !c.fd;
+        case 'YouDontOwn': return c.own !== you;
+        case 'hasKeywordFlash': return (c.def.K || []).includes('Flash');   // só o impresso (senão entra em laço com 'tem lampejo enquanto você controla permanente com lampejo')
+        case 'hasXCost': return !!(c.def.cost && c.def.cost.x);
+        case 'greatestPower': { const all = G.bf.map(id => card(G, id)).filter(x => isCreature(G, x)); return isCreature(G, c) && (ch(G, c).p || 0) >= Math.max(0, ...all.map(x => ch(G, x).p || 0)); }
+        case 'StrictlySelf': return !!src && c.id === src.id;
+        case 'equalPT': return isCreature(G, c) && ch(G, c).p === ch(G, c).t;
+        case 'DoubleFaced': return (c.def.faces || []).length > 1 && /Transform|DoubleFaced|Modal/.test(c.def.mode || '');
+        case 'IsNotChosenType': { const t = ctx.chosenType || (src && src.chosen && src.chosen.type); return !t || !hasType(G, c, MTG.typeFromText(t)); }
+        case 'ChosenColor': { const k = src && src.chosen && src.chosen.color; return !!k && colorsOf(G, c).includes(k); }
+        case 'EnchantedControllerCtrl': { const h = src && src.att && G.cards[src.att] ? card(G, src.att) : null; return !!h && c.ctl === h.ctl; }
+      }
+      let mm2;
+      if ((mm2 = prop.match(/^ControlledBy (\w+)$/))) { const who = mm2[1]; const pids = who === 'TriggeredTarget' ? [ctx.trig && ctx.trig.tgt && (ctx.trig.tgt.p || (ctx.trig.tgt.c && G.cards[ctx.trig.tgt.c] && card(G, ctx.trig.tgt.c).ctl))] : who === 'TriggeredDefendingPlayer' ? [ctx.trig && ctx.trig.tgt && (ctx.trig.tgt.p || null)] : who === 'TriggeredPlayer' ? [ctx.trig && ctx.trig.player] : who === 'TargetedController' ? (ctx.targets || []).filter(t => t.c && G.cards[t.c]).map(t => card(G, t.c).ctl) : who === 'TargetedPlayer' ? (ctx.targets || []).filter(t => t.p).map(t => t.p) : [];
+        return pids.filter(Boolean).includes(c.ctl); }
+      if ((mm2 = prop.match(/^OwnedBy (\w+)$/))) { const h = src && src.att && G.cards[src.att] ? card(G, src.att) : null; return mm2[1] === 'EnchantedController' ? !!h && c.own === h.ctl : false; }
+      if ((mm2 = prop.match(/^sharesNameWith (\w+)$/))) { const ids = mm2[1] === 'Targeted' ? (ctx.targets || []).filter(t => t.c).map(t => t.c) : (ctx.rem || []); return ids.some(id => G.cards[id] && card(G, id).n === c.n && id !== c.id); }
+      if ((mm2 = prop.match(/^named(.+)$/))) return c.n === mm2[1] || c.n.startsWith(mm2[1] + ',') || c.n.startsWith(mm2[1] + ' ') || (c.def.pt || '') === mm2[1];
+      if ((mm2 = prop.match(/^AttachedTo (.+)$/))) return !!(c.att && G.cards[c.att] && matchCard(G, card(G, c.att), mm2[1], ctx));
+      if ((mm2 = prop.match(/^EnchantedBy (.+)$/))) return G.bf.some(id => card(G, id).att === c.id && matchCard(G, card(G, id), mm2[1], ctx));
+      if ((mm2 = prop.match(/^DamagedBy Equipped$/))) { const eqd = src && src.att; return !!eqd && ev.some(e => e.type === 'damage' && e.src === eqd && e.tgt && e.tgt.c === c.id); }
+      if (/^[A-Z][\w'-]*$/.test(prop)) return hasType(G, c, prop);   // subtipos com hífen (Assembly-Worker)
+    }
     let m;
     if ((m = prop.match(/^(cmc|power|toughness)(LT|LE|EQ|NE|GE|GT)(.+)$/))) {
       const v = m[1] === 'cmc' ? F.manaValue(c.def.cost) + (c.zone === 'stack' && c.xPaid ? c.xPaid : 0) : (m[1] === 'power' ? ch(G, c).p : ch(G, c).t);
@@ -263,6 +312,7 @@
       const ty = dot < 0 ? alt : alt.slice(0, dot), props = dot < 0 ? [] : alt.slice(dot + 1).split('+');
       let ok;
       if (ty === 'Card' || ty === 'Any') ok = true;
+      else if (ty === 'TargetedCard') return (ctx.targets || []).some(t => t.c === c.id);
       else if (ty === 'Permanent') ok = c.zone === 'bf' || propOk(G, c, 'Permanent', ctx);
       else if (ty === 'Spell') ok = c.zone === 'stack' || !!ctx.spell;
       else if (ty === 'Activated') ok = !!ctx.activated;
@@ -287,9 +337,19 @@
   }
   const isPlayerExpr = e => String(e || '').split(',').some(a => /^(Player|Opponent|You|Any)\b/.test(a.trim()));
   function countValid(G, expr, ctx, zone) {
-    const ids = zone && zone !== 'Battlefield' ? G.players.flatMap(p => p[{ Graveyard: 'gy', Hand: 'hand', Exile: 'ex', Library: 'lib' }[zone] || 'gy']) : G.bf;
+    const zs = String(zone || '').split(',').filter(Boolean);
+    const zid = z => z === 'Battlefield' ? G.bf : G.players.flatMap(p => p[{ Graveyard: 'gy', Hand: 'hand', Exile: 'ex', Library: 'lib' }[z] || 'gy']);
+    const ids = zs.length ? zs.flatMap(zid) : G.bf;
+    // agregados: Creature.YouCtrl$GreatestCardPower, $CardPower (soma), $DifferentCardNames, $Colors…
+    const ag = String(expr).match(/^(.*)\$(LeastCardPower|GreatestCardPower|GreatestCardToughness|GreatestCardManaCost|CardPower|CardToughness|CardManaCost|DifferentCardNames|DifferentCardPower|DifferentCardManaCost|Colors|CreatureType|SumPower)$/);
+    if (ag) { const cs = ids.map(id => card(G, id)).filter(c => matchCard(G, c, ag[1], ctx)); const pw = c => ch(G, c).p || 0, tg = c => ch(G, c).t || 0, mv = c => F.manaValue(c.def.cost);
+      switch (ag[2]) { case 'LeastCardPower': return cs.length ? Math.min(...cs.map(pw)) : 0; case 'GreatestCardPower': return Math.max(0, ...cs.map(pw)); case 'GreatestCardToughness': return Math.max(0, ...cs.map(tg)); case 'GreatestCardManaCost': return Math.max(0, ...cs.map(mv));
+        case 'CardPower': case 'SumPower': return cs.reduce((a, c) => a + pw(c), 0); case 'CardToughness': return cs.reduce((a, c) => a + tg(c), 0); case 'CardManaCost': return cs.reduce((a, c) => a + mv(c), 0);
+        case 'DifferentCardNames': return new Set(cs.map(c => c.n)).size; case 'DifferentCardPower': return new Set(cs.map(pw)).size; case 'DifferentCardManaCost': return new Set(cs.map(mv)).size;
+        case 'Colors': return new Set(cs.flatMap(c => colorsOf(G, c))).size; case 'CreatureType': return new Set(cs.flatMap(c => ch(G, c).sub)).size; } }
     return ids.filter(id => matchCard(G, card(G, id), expr, ctx)).length;
   }
+  const turnEv = G => (G.flags && G.flags.ev) || [];
   MTG.matchCard = matchCard; MTG.matchPlayer = matchPlayer; MTG.countValid = countValid;
 
   /* ---------- quantidades (SVar / Count$) ---------- */
@@ -317,13 +377,14 @@
   }
   function evalBase(G, ctx, s) {
     let m;
+    { const r = evalMore(G, ctx, s); if (r != null) return r; }
     if ((m = s.match(/^Number\$(-?\d+)$/))) return +m[1];
     if (s === 'Count$xPaid' || s === 'Count$CastTotalManaSpent' && false) return ctx.x || 0;
     if ((m = s.match(/^SVar\$(\w+)$/))) return MTG.evalNum(G, ctx, m[1]);
     if ((m = s.match(/^TriggeredPlayer\$CardsIn(Library|Hand|Graveyard)$/))) { const pid = ctx.trig && ctx.trig.player; return pid ? P(G, pid)[{ Library: 'lib', Hand: 'hand', Graveyard: 'gy' }[m[1]]].length : 0; }
     if ((m = s.match(/^(TargetedPlayer|You|Opponent)\$CardsIn(Library|Hand|Graveyard)$/))) { const z = { Library: 'lib', Hand: 'hand', Graveyard: 'gy' }[m[2]]; const pid = m[1] === 'You' ? ctx.you : m[1] === 'Opponent' ? opps(G, ctx.you)[0] : ((ctx.targets || []).find(t => t.p) || {}).p; return pid ? P(G, pid)[z].length : 0; }
     if ((m = s.match(/^Count\$Valid(Graveyard|Hand|Exile|Library|Battlefield)? (.+)\$CardTypes$/))) { const ids = m[1] && m[1] !== 'Battlefield' ? G.players.flatMap(p => p[{ Graveyard: 'gy', Hand: 'hand', Exile: 'ex', Library: 'lib' }[m[1]]]) : G.bf; const ts = new Set(); ids.filter(id => matchCard(G, card(G, id), m[2], ctx)).forEach(id => card(G, id).def.types.types.forEach(t => ts.add(t))); return ts.size; }
-    if ((m = s.match(/^Count\$Valid(Graveyard|Hand|Exile|Library|Battlefield)? (.+)$/))) return countValid(G, m[2], ctx, m[1]);
+    if ((m = s.match(/^Count\$Valid((?:Graveyard|Hand|Exile|Library|Battlefield)(?:,(?:Graveyard|Hand|Exile|Library|Battlefield))*)? (.+)$/))) return countValid(G, m[2], ctx, m[1]);
     if ((m = s.match(/^Count\$CardCounters\.(\w+)$/))) return (ctx.src && ctx.src.ctr[m[1]]) || 0;
     if ((m = s.match(/^Count\$Devotion\.(\w+)$/))) { const cols = m[1].split(/(?=[A-Z])/).map(w => ({ White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' })[w]).filter(Boolean); let n = 0; G.bf.forEach(id => { const c = card(G, id); if (c.ctl !== ctx.you) return; c.def.cost.s.forEach(sym => { if (cols.some(x => sym.split('/').includes(x))) n++; }); }); return n; }
     if ((m = s.match(/^PlayerCount(Opponents|RegisteredOpponents|Players)\$(Highest|Lowest)Valid (.+)$/))) { const ps = m[1] === 'Players' ? MTG.alive(G).map(p => p.id) : opps(G, ctx.you); const v = ps.map(pid => countValid(G, m[3], { ...ctx, you: pid })); return v.length ? (m[2] === 'Highest' ? Math.max(...v) : Math.min(...v)) : 0; }
@@ -367,6 +428,80 @@
     if (s === 'Count$Converge' || s === 'Count$Sunburst') return ctx.colorsSpent || 0;
     return null;
   }
+  /* contas a mais (auditoria de todas as cartas): o que aconteceu no turno, domínio, grupo, chutes… */
+  function evalMore(G, ctx, s) {
+    let m; const you = ctx.you; const ev = turnEv(G);
+    const lifeEv = (pid, gain) => ev.filter(e => e.type === 'life' && e.pid === pid && !!e.gain === gain).reduce((a, e) => a + (e.amount || 0), 0);
+    const zoneEv = (from, to, valid, cause) => ev.filter(e => e.type === 'zone' && (!from || e.from === from) && (!to || e.to === to) && (!cause || e.cause === cause) && (!valid || (G.cards[e.card] && matchCard(G, card(G, e.card), valid, { ...ctx, you }))));
+    const ab = (a, b, cond) => cond ? +a : +b;
+    switch (s) {
+      case 'Count$AttackersDeclared': case 'TriggerObjectsAttackers$Amount': return G.combat ? Object.keys(G.combat.att).length : 0;
+      case 'Count$LifeYouGainedThisTurn': return lifeEv(you, true);
+      case 'Count$LifeYouLostThisTurn': case 'PlayerCountPropertyYou$LifeLostThisTurn': return ((G.flags.lifeLostN || {})[you]) || 0;
+      case 'Count$LifeOppsLostThisTurn': return opps(G, you).reduce((a, p) => a + (((G.flags.lifeLostN || {})[p]) || 0), 0);
+      case 'Count$YouDrewThisTurn': return ((G.flags.drawnN || {})[you]) || 0;
+      case 'Count$YourStartingLife': return G.mode === '2hg' ? 30 : 20;
+      case 'Count$RememberedSize': case 'Count$RememberedNumber': return (ctx.rem || []).length;
+      case 'Count$TotalOppPoisonCounters': return opps(G, you).reduce((a, p) => a + (teamOf(G, p).poison || 0), 0);
+      case 'Count$Domain': { const ts = new Set(); G.bf.map(id => card(G, id)).filter(c => c.ctl === you && hasType(G, c, 'Land')).forEach(c => ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].forEach(t => { if (hasType(G, c, t)) ts.add(t); })); return ts.size; }
+      case 'Count$Party': { const cs = G.bf.map(id => card(G, id)).filter(c => c.ctl === you && isCreature(G, c)); const roles = ['Cleric', 'Rogue', 'Warrior', 'Wizard']; let best = 0;
+        const rec = (i, used, n) => { if (i === roles.length) { best = Math.max(best, n); return; } rec(i + 1, used, n); for (const c of cs) if (!used.has(c.id) && hasType(G, c, roles[i])) { used.add(c.id); rec(i + 1, used, n + 1); used.delete(c.id); break; } }; rec(0, new Set(), 0); return best; }
+      case 'Count$CastTotalManaSpent': return (ctx.so && ctx.so.manaSpent != null) ? ctx.so.manaSpent : (ctx.src ? F.manaValue(ctx.src.def.cost) + (ctx.x || 0) : 0);
+      case 'Count$TimesKicked': return ctx.kicked ? 1 : 0;
+      case 'Count$TotalDamageDoneByThisTurn': return ev.filter(e => e.type === 'damage' && ctx.src && e.src === ctx.src.id).reduce((a, e) => a + (e.amount || 0), 0);
+      case 'Count$MostProminentCreatureType': { const cnt = {}; G.bf.map(id => card(G, id)).filter(c => c.ctl === you && isCreature(G, c)).forEach(c => ch(G, c).sub.forEach(t => { cnt[t] = (cnt[t] || 0) + 1; })); return Math.max(0, ...Object.values(cnt)); }
+      case 'Count$CardNumColors': return ctx.src ? colorsOf(G, ctx.src).length : 0;
+      case 'Count$ResolvedThisTurn': return 1;
+      case 'Double': { const t = (ctx.targets || []).find(x => x.c && G.cards[x.c]); return t ? Math.max(0, ch(G, card(G, t.c)).p || 0) : 0; }
+      case 'Count$NumDamageThisTurn': return ev.filter(e => e.type === 'damage').length;
+      case 'Count$LeftGraveyardThisTurn': return ev.filter(e => e.type === 'zone' && e.from === 'gy' && G.cards[e.card] && card(G, e.card).own === you).length;
+      case 'TargetedObjects$Amount': return (ctx.targets || []).length;
+      case 'Count$IfCastInOwnMainPhase.2.1': return isActive(G, you) && /main/.test(G.turn.step) ? 2 : 1;
+      case 'PlayerCountPropertyYou$CardsDiscardedThisTurn': return zoneEv('hand', 'gy', null, 'discard').filter(e => G.cards[e.card] && card(G, e.card).own === you).length;
+      case 'PlayerCountPropertyYou$SacrificedThisTurn': return zoneEv('bf', null, null, 'sac').filter(e => e.ctl === you).length;
+      case 'TargetedPlayer$LifeTotal': { const t = (ctx.targets || []).find(x => x.p); return t ? teamOf(G, t.p).life : 0; }
+      case 'TargetedController$CardsInHand': case 'TargetedController$CardsInLibrary': { const t = (ctx.targets || []).find(x => x.c); const pid = t && G.cards[t.c] ? card(G, t.c).ctl : null; return pid ? P(G, pid)[/Hand/.test(s) ? 'hand' : 'lib'].length : 0; }
+    }
+    if ((m = s.match(/^Count\$(Morbid|Void|Kicked|Delirium|wasCastFromGraveyard|CommittedCrimeThisTurn|Hellbent|Metalcraft|Threshold|Ferocious|Raid|FatefulHour|Landfall|Formidable|Coven|IfCastInOwnMainPhase|Spectacle|Corrupted)\.(\w+)\.(\w+)$/))) {
+      const A = MTG.evalNum(G, ctx, m[2]) ?? 0, B = MTG.evalNum(G, ctx, m[3]) ?? 0;
+      const cond = { Morbid: () => ev.some(e => e.type === 'zone' && e.from === 'bf' && e.to === 'gy' && (e.lkiT ? e.lkiT.includes('Creature') : G.cards[e.card] && card(G, e.card).def.types.types.includes('Creature'))),
+        Void: () => ev.some(e => e.type === 'zone' && e.from === 'bf' && G.cards[e.card] && !card(G, e.card).def.types.types.includes('Land')) || ev.some(e => e.type === 'cast' && ctx.src && G.cards[e.card] && card(G, e.card).castFrom === 'exile'),
+        Kicked: () => !!ctx.kicked, Delirium: () => { const ts = new Set(); P(G, you).gy.forEach(id => card(G, id).def.types.types.forEach(t => ts.add(t))); return ts.size >= 4; },
+        wasCastFromGraveyard: () => !!(ctx.src && ctx.src.castFrom === 'gy'),
+        Hellbent: () => P(G, you).hand.filter(id => !ctx.src || id !== ctx.src.id).length === 0,
+        Metalcraft: () => G.bf.filter(id => card(G, id).ctl === you && hasType(G, card(G, id), 'Artifact')).length >= 3,
+        Threshold: () => P(G, you).gy.length >= 7,
+        Ferocious: () => G.bf.some(id => card(G, id).ctl === you && isCreature(G, card(G, id)) && (ch(G, card(G, id)).p || 0) >= 4),
+        Raid: () => G.bf.some(id => card(G, id).ctl === you && card(G, id).attackedT === G.turn.n) || ev.some(e => e.type === 'attack' && G.cards[e.card] && card(G, e.card).ctl === you),
+        FatefulHour: () => teamOf(G, you).life <= 5,
+        Landfall: () => ev.some(e => e.type === 'zone' && e.to === 'bf' && G.cards[e.card] && card(G, e.card).ctl === you && hasType(G, card(G, e.card), 'Land')),
+        Formidable: () => G.bf.filter(id => card(G, id).ctl === you && isCreature(G, card(G, id))).reduce((a, id) => a + (ch(G, card(G, id)).p || 0), 0) >= 8,
+        Coven: () => new Set(G.bf.filter(id => card(G, id).ctl === you && isCreature(G, card(G, id))).map(id => ch(G, card(G, id)).p)).size >= 3,
+        IfCastInOwnMainPhase: () => isActive(G, you) && /main/.test(G.turn.step),
+        Spectacle: () => opps(G, you).some(p => ((G.flags.lifeLostN || {})[p] || 0) > 0),
+        Corrupted: () => opps(G, you).some(p => (teamOf(G, p).poison || 0) >= 3), CommittedCrimeThisTurn: () => ev.some(e => e.type === 'target' && e.so && e.so.ctl === you && e.tgt && ((e.tgt.p && opps(G, you).includes(e.tgt.p)) || (e.tgt.c && G.cards[e.tgt.c] && opps(G, you).includes(card(G, e.tgt.c).ctl)))) }[m[1]];
+      return ab(A, B, cond()); }
+    if ((m = s.match(/^Count\$Compare (\S+) (LT|LE|EQ|NE|GE|GT)(\S+?)\.(\w+)\.(\w+)$/))) { const a = MTG.evalNum(G, ctx, m[1]); if (a == null) return null; const T = MTG.evalNum(G, ctx, m[4]) ?? 0, Fv = MTG.evalNum(G, ctx, m[5]) ?? 0; return cmp(a, m[2] + m[3], G, ctx) ? T : Fv; }
+    if ((m = s.match(/^(?:This)?TargetedPlayer\$Valid (.+)$/))) { const t = (ctx.targets || []).find(x => x.p); return t ? countValid(G, m[1], { ...ctx, you: t.p }) : 0; }
+    if ((m = s.match(/^(?:CastSA>)?Count\$Adamant(?:_\d+)?\.\w+\.(\w+)\.(\w+)$/))) { return MTG.evalNum(G, ctx, m[2]) ?? 0; }   // adamante: o simulador não guarda as cores gastas — usa o valor sem o bônus
+    if (s === 'ChosenCard$Amount') { const chs = ctx.chosen || (ctx.src && ctx.src.chosen); return chs && chs.cards ? chs.cards.length : (chs && chs.card ? 1 : 0); }
+    if ((m = s.match(/^Count\$ThisTurnEntered_(\w+?)(?:_from_(\w+?))?_(.+)$/))) { const Z = { Battlefield: 'bf', Graveyard: 'gy', Hand: 'hand', Exile: 'exile', Library: 'lib' }; return zoneEv(m[2] ? Z[m[2]] : null, Z[m[1]], m[3]).length; }
+    if ((m = s.match(/^Count\$ThisTurnCast_(.+)$/))) return ev.filter(e => e.type === 'cast' && G.cards[e.card] && matchCard(G, card(G, e.card), m[1].replace(/wasCastFromYourHandByYou/, 'wasCastFromHand'), { ...ctx, you: e.pid === you ? you : ctx.you }) && (!/YouCtrl|ByYou/.test(m[1]) || e.pid === you)).length;
+    if ((m = s.match(/^(Targeted|Sacrificed)\$Valid (.+)$/))) { const ids = m[1] === 'Targeted' ? (ctx.targets || []).filter(t => t.c).map(t => t.c) : (ctx.sac || []); return ids.filter(id => G.cards[id] && matchCard(G, card(G, id), m[2], ctx)).length; }
+    if ((m = s.match(/^Count\$DevotionDual\.(\w+)\.(\w+)$/))) { const cols = [m[1], m[2]].map(w => ({ White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' })[w]); let n = 0; G.bf.forEach(id => { const c = card(G, id); if (c.ctl !== you) return; c.def.cost.s.forEach(sym => { if (cols.some(x => sym.split('/').includes(x))) n++; }); }); return n; }
+    if ((m = s.match(/^TriggeredCard\$CardCounters\.(\w+)$/))) { const c = ctx.trig && ctx.trig.card && G.cards[ctx.trig.card] ? card(G, ctx.trig.card) : null; const l = ctx.trig && ctx.trig.lki; return (l && l.ctr ? l.ctr[m[1]] : c && c.ctr[m[1]]) || 0; }
+    if ((m = s.match(/^PlayerCount(Opponents|Players)\$Highest(CardsInHand|CardsInGraveyard|CardsInLibrary|Counters\.Poison|LifeTotal)$/))) { const ps = m[1] === 'Players' ? MTG.alive(G).map(p => p.id) : opps(G, you); const f = pid => m[2] === 'CardsInHand' ? P(G, pid).hand.length : m[2] === 'CardsInGraveyard' ? P(G, pid).gy.length : m[2] === 'CardsInLibrary' ? P(G, pid).lib.length : m[2] === 'LifeTotal' ? teamOf(G, pid).life : teamOf(G, pid).poison || 0; return ps.length ? Math.max(...ps.map(f)) : 0; }
+    if ((m = s.match(/^PlayerCountRemembered\$LifeTotal$/))) { const pid = ctx.remP; return pid ? teamOf(G, pid).life : 0; }
+    return null;
+  }
+  /* regeneração: escudo até o fim do turno — em vez de ser destruída, vira, tira o dano e sai do combate */
+  function regenerate(G, c, noRegen) {
+    if (!c || !c.regen || noRegen) return false;
+    c.regen--; c.tap = true; c.dmg = 0; c.dt = false;
+    if (G.combat) { delete G.combat.att[c.id]; delete G.combat.blk[c.id]; Object.values(G.combat.blk).forEach(l => { const i = (l || []).indexOf(c.id); if (i >= 0) l.splice(i, 1); }); }
+    log(G, `${nm(c)} regenerou`); G.ver++; return true;
+  }
+  MTG.regenerate = regenerate;
   MTG.cmp = cmp;
 
   /* ---------- zonas ---------- */
@@ -426,7 +561,7 @@
     removeFromZone(G, c);
     const prevCtl = c.ctl;
     if (from === 'exile' && to !== 'exile') c.exiledWith = null;
-    if (from !== 'stack' && to !== 'stack') c.castFrom = null;   // "foi conjurada de…" só vale para a permanente que acabou de sair da pilha
+    if (from !== 'stack' && to !== 'stack') { c.castFrom = null; c.castBy = null; }   // "foi conjurada de…" só vale para a permanente que acabou de sair da pilha
     if (to !== 'bf' && to !== 'stack') { c.tap = false; c.ctr = opt.ctr ? { ...opt.ctr } : {}; c.dmg = 0; c.dt = false; c.att = null; c.ctl = c.own; c.fd = !!opt.fd; c.xPaid = 0; c.chosen = null; if (to !== 'exile') { c.onAdv = false; c.warpExiled = false; } }
     if (c.tok && to !== 'bf' && to !== 'stack') { c.zone = 'gone'; }
     else {
@@ -579,7 +714,7 @@
   MTG.dealDamage = dealDamage; MTG.gainLife = gainLife; MTG.loseLife = loseLife;
 
   /* ---------- gatilhos ---------- */
-  function emit(G, ev) { (G.events || (G.events = [])).push(ev); collectTriggers(G, ev); }
+  function emit(G, ev) { (G.events || (G.events = [])).push(ev); if (G.events.length > 400) G.events.splice(0, 200); if (G.flags) { const tl = G.flags.ev || (G.flags.ev = []); if (tl.length < 600) tl.push(ev.lki ? { ...ev, lki: null, lkiT: ev.lki && ev.lki.types } : ev); } collectTriggers(G, ev); }
   function trigMatches(G, t, src, ev) {
     const p = t.p; const ctx = { src, you: src.ctl, rem: src.rem, imp: src.imp };
     const zoneMap = { Battlefield: 'bf', Graveyard: 'gy', Hand: 'hand', Exile: 'exile', Library: 'lib', Stack: 'stack', Command: 'cmd' };
@@ -825,7 +960,7 @@
       const p = P(G, id); const extra = p.hand.length - 7;
       if (extra > 0) { const a = yield* askCards(id, { text: `Descarte ${extra} carta(s) (limite de 7 na mão)`, from: p.hand.slice(), min: extra, max: extra, hiddenFromOthers: true }); a.forEach(cid => { moveCard(G, card(G, cid), 'gy', { cause: 'discard' }); }); }
     }
-    G.bf.forEach(id => { const c = card(G, id); c.dmg = 0; c.dt = false; });
+    G.bf.forEach(id => { const c = card(G, id); c.dmg = 0; c.dt = false; c.regen = 0; });
     G.fx.filter(e => e.until === 'eot' && e.ctlBack).forEach(e => { const c = card(G, e.ctlBack.id); if (c && c.zone === 'bf' && c.ctl === e.ctlBack.to) { c.ctl = e.ctlBack.from; c.sick = true; log(G, `${nm(c)} volta para o controle de ${P(G, c.ctl).name}`); } });
     G.fx.filter(e => e.until === 'eot' && e.revert).forEach(e => { const c = card(G, e.revert); if (c && c._origDef) { c.def = c._origDef; c._origDef = null; } });
     G.fx = G.fx.filter(e => e.until !== 'eot');
@@ -887,7 +1022,7 @@
         if (isCreature(G, c)) {
           const o = ch(G, c);
           if (o.t <= 0) { log(G, `${nm(c)} vai para o cemitério (resistência 0)`); moveCard(G, c, 'gy'); any = true; continue; }
-          if ((c.dmg >= o.t || (c.dt && c.dmg > 0)) && !hasKw(G, c, 'Indestructible')) { log(G, `${nm(c)} morreu`); moveCard(G, c, 'gy', { cause: 'destroy' }); any = true; continue; }
+          if ((c.dmg >= o.t || (c.dt && c.dmg > 0)) && !hasKw(G, c, 'Indestructible') && !regenerate(G, c)) { log(G, `${nm(c)} morreu`); moveCard(G, c, 'gy', { cause: 'destroy' }); any = true; continue; }
         }
         if (hasType(G, c, 'Planeswalker') && (c.ctr.LOYALTY || 0) <= 0) { log(G, `${nm(c)} ficou sem lealdade`); moveCard(G, c, 'gy'); any = true; continue; }
         if (hasType(G, c, 'Battle') && c.def.defense != null && (c.ctr.DEFENSE || 0) <= 0) { moveCard(G, c, 'gy'); any = true; continue; }
@@ -1408,7 +1543,7 @@
   function* chooseTargets(G, ctx, ab, so, optional) {
     const p = ab.p; if (!p.ValidTgts) return true;
     const cands = targetCandidates(G, ctx, ab);
-    const min = p.TargetMin != null ? num(G, p.TargetMin, ctx) : 1, max = p.TargetMax != null ? num(G, p.TargetMax, ctx) : Math.max(1, min);
+    const min = p.TargetMin != null ? num(G, p.TargetMin, ctx) : 1, max = Math.max(min, p.TargetMax != null ? num(G, p.TargetMax, ctx) : Math.max(1, min));   // nunca pede menos que o mínimo (conta desconhecida não trava)
     if (cands.length < min) return false;
     if (!cands.length && min === 0) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = []; return true; }
     // escolha óbvia (ex.: "oponente alvo" no X1): escolhe sozinho
@@ -1418,6 +1553,7 @@
     const picked = ((a && a.tg) || []).filter(t => cands.some(c => sameT(c, t)));
     if (picked.length < min || picked.length > max) return yield* chooseTargets(G, ctx, ab, so, optional);
     if (p.TargetUnique || p.TargetsWithDifferentControllers) { /* simplificado */ }
+    picked.forEach(t => { if (t.c && G.cards[t.c]) t.z = card(G, t.c).zone; });   // zona em que o alvo estava (cemitério, exílio…)
     (so.tmap || (so.tmap = {}))[ab.raw || '?'] = picked; so.targets.push(...picked);
     return true;
   }
@@ -1625,7 +1761,7 @@
     so.colorsSpent = pay.colors; c.colorsSpent = pay.colors; if (pay.nc) so.uncounterable = true;
     so.manaSpent = total.g + total.s.length; c.manaSpent = so.manaSpent;
     { const cl = G.flags.castIds || (G.flags.castIds = {}); (cl[pid] = cl[pid] || []).push(c.id); }
-    c.castFrom = from; c.onAdv = false; c.warpExiled = false;
+    c.castFrom = from; c.castBy = pid; c.onAdv = false; c.warpExiled = false;
     if (how.by) { const u = G.flags.mayPlayUsed || (G.flags.mayPlayUsed = {}); u[how.by] = (u[how.by] || 0) + 1; }
     if (how.aftermath || how.exileAfter) so.exileAfter = true;
     yield* payExtraCosts(G, pid, extra, c, ctx);
@@ -1759,6 +1895,7 @@
     if (t.p) return !teamOf(G, t.p).lost;
     if (t.s) return G.stack.some(s => s.id === t.s);
     const c = card(G, t.c); if (!c) return false;
+    if (c.zone !== 'bf' && t.z && t.z !== 'bf') return c.zone === t.z;   // alvo escolhido no cemitério/exílio: continua válido enquanto estiver lá
     if (c.zone !== 'bf' && !(so.ab && /Graveyard|Exile|Hand/.test(JSON.stringify(so.ab.p.TgtZone || '') + (so.ab.api === 'ChangeZone' ? tgtZoneOf(so.ab) : '')))) return c.zone === 'bf';
     if (c.zone === 'bf' && c.ctl !== so.ctl && (hasKw(G, c, 'Hexproof') || hasKw(G, c, 'Shroud'))) return false;
     if (c.zone === 'bf' && protectedFrom(G, c, card(G, so.card || so.src))) return false;
@@ -1842,7 +1979,7 @@
     if (!any) return false;
     G.flags.attacked = true;
     act.forEach(pid => emit(G, { type: 'attackers', pid }));
-    Object.keys(G.combat.att).forEach(id => emit(G, { type: 'attack', card: id, tgt: G.combat.att[id] }));
+    Object.keys(G.combat.att).forEach(id => { const ac = card(G, id); if (ac) ac.attackedT = G.turn.n; emit(G, { type: 'attack', card: id, tgt: G.combat.att[id] }); });
     emit(G, { type: 'phase', step: 'attackers' });
     yield* priority(G);
     return true;

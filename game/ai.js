@@ -228,6 +228,7 @@
     if (cost.mana) pen += 0.25 * (cost.mana.g + cost.mana.s.length);
     gain += abGain(G, me, c, ab, 0);
     if (ab.api === 'Pump' || ab.api === 'PumpAll') gain = G.combat ? gain + 1.5 : -5;   // bombas só no combate
+    if (ab.api === 'Regenerate') { const tgt = /Self|CARDNAME/.test(ab.p.Defined || 'Self') ? c : null; return (tgt ? sacTarget.has(tgt.id) : sacTarget.size) ? value(G, tgt || c) + 1 - pen : -9; }   // regenerar só quando vai morrer
     if (ab.api === 'ChangeZone' && /Land/.test(ab.p.ChangeType || '') && /Library/.test(ab.p.Origin || '')) {   // buscar terreno (fetch, mapa): só se a vida aguenta e o terreno faz falta
       const lifeC = cost.parts.filter(p => p.k === 'PayLife').reduce((a, p) => a + (+p.n || 1), 0);
       if (lifeC && lifeOf(G, me) <= 6) return -9;
@@ -282,6 +283,7 @@
       if (mine(G, me, top.ctl)) return { t: 'pass' };
       // remoção do oponente numa permanente minha: sacrificar em resposta (dispara os gatilhos de morte) ou proteger
       if (underFire.size) {
+        const regen = acts.find(o => o.ab.api === 'Regenerate' && actScore(G, me, o, ctx) > 0 && !(o.c.regen > 0)); if (regen) return { t: 'act', id: regen.x.id, i: regen.x.i };
         const sacs = acts.filter(o => (MTG.forge.parseCost(o.ab.p.Cost).parts || []).some(p => p.k === 'Sac')).map(o => [actScore(G, me, o, ctx), o]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]);
         if (sacs.length) return { t: 'act', id: sacs[0][1].x.id, i: sacs[0][1].x.i };
         const prot = L.casts.find(x => { const c = C(G, x.id); const sp = (c.def.A || []).find(a => a.kind === 'SP'); return sp && isInstantish(G, c) && /Pump|Protection|ProtectionAll/.test(sp.api) && /Hexproof|Indestructible|Protection|Shroud/.test(JSON.stringify(sp.p)); });
@@ -344,6 +346,7 @@
       const rem = L.casts.find(x => { const c = C(G, x.id); return isInstantish(G, c) && !MTG.isCreature(G, c) && spellApis(c.def).some(a => ['Destroy', 'DealDamage', 'ChangeZone'].includes(a)) && x.how !== 'evoke'; });
       if (rem) return { t: 'cast', id: rem.id, how: rem.how };
     }
+    if (inCombat && step === 'blockers') { const regen = acts.find(o => o.ab.api === 'Regenerate' && !(o.c.regen > 0) && actScore(G, me, o, ctx) > 0); if (regen) return { t: 'act', id: regen.x.id, i: regen.x.i }; }
     if (inCombat && step === 'blockers') {   // truque de combate: bomba na minha criatura bloqueada / que bloqueia e perderia a luta
       const mineFight = Object.keys(G.combat.att).concat(Object.keys(G.combat.blk)).map(id => C(G, id)).filter(c => c && c.ctl === me && c.zone === 'bf');
       const losing = mineFight.some(c => { const foes = G.combat.att[c.id] ? Object.entries(G.combat.blk).filter(([b, l]) => (l || []).includes(c.id)).map(([b]) => C(G, b)) : (G.combat.blk[c.id] || []).map(id => C(G, id)); return foes.some(f => f && pw(G, f) >= tg(G, c)); });
