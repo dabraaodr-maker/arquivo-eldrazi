@@ -293,6 +293,9 @@
       const ctr = L.casts.find(x => { const c = C(G, x.id); return (spellApis(c.def).includes('Counter') || (kw(G, c, 'Flash') && (c.def.Tr || []).some(t => /Self/.test(t.p.ValidCard || '') && t.p.Destination === 'Battlefield' && (svarLine(c, t.p.Execute) || {}).api === 'Counter'))) && x.how !== 'evoke'; });
       const bad = top.kind === 'spell' && (tv >= 3 || underFire.size || (tc && (MTG.isCreature(G, tc) || MTG.hasType(G, tc, 'Planeswalker')) && value(G, tc) >= 5));
       if (ctr && top.kind === 'spell' && (tv >= 2 || bad)) return { t: 'cast', id: ctr.id, how: ctr.how };
+      // habilidade que anula (Kozilek, a Grande Distorção: descarte carta de valor X → anula mágica de valor X)
+      const actr = top.kind === 'spell' && (tv >= 2 || bad) && acts.find(o => o.ab.api === 'Counter' && o.ab.p.TargetType === 'Spell' && !M.failed.has(o.x.id + '|' + o.x.i + '|' + top.id));
+      if (actr) { M.failed.add(actr.x.id + '|' + actr.x.i + '|' + top.id); M.ctrTop = top.id; return { t: 'act', id: actr.x.id, i: actr.x.i }; }
       return { t: 'pass' };
     }
     const main = myTurn && (step === 'main1' || step === 'main2');

@@ -420,10 +420,11 @@
     if (s === 'Count$CardToughness' && ctx.src) return ch(G, ctx.src).t || 0;
     if ((m = s.match(/^Remembered\$Valid (.+)$/))) return (ctx.rem || []).filter(id => G.cards[id] && matchCard(G, card(G, id), m[1], ctx)).length;
     if ((m = s.match(/^(Targeted|ParentTargeted|TriggeredCard|Sacrificed|RememberedLKI|Remembered|Discarded|Exiled|Revealed|Imprinted|Tapped)\$Card(Power|Toughness|ManaCost)$/))) {
-      const pick = { Targeted: (ctx.targets || []).find(t => t.c), ParentTargeted: (ctx.targets || []).find(t => t.c), Tapped: ctx.so && ctx.so.tapped && { c: ctx.so.tapped[0] }, TriggeredCard: ctx.trig && ctx.trig.card && { c: ctx.trig.card }, Sacrificed: ctx.sac && { c: ctx.sac[0] }, Remembered: ctx.rem && { c: ctx.rem[0] }, RememberedLKI: (ctx.rem && ctx.rem[0] && { c: ctx.rem[0] }) || (ctx.targets || []).find(t => t.c), Discarded: ctx.disc && { c: ctx.disc[0] }, Exiled: ctx.exiled && { c: ctx.exiled[0] }, Revealed: ctx.revealed && { c: ctx.revealed[0] }, Imprinted: ctx.imp && { c: ctx.imp[0] } }[m[1]];
+      const tgtC = () => { const ts = ctx.targets || []; const t = ts.find(x => x.c); if (t) return t; const ss = ts.find(x => x.s); const so2 = ss && G.stack.find(x => x.id === ss.s); return so2 && so2.card ? { c: so2.card } : null; };   // mágica alvo na pilha (Kozilek: "valor de mana X" = o da mágica)
+      const pick = { Targeted: tgtC(), ParentTargeted: tgtC(), Tapped: ctx.so && ctx.so.tapped && { c: ctx.so.tapped[0] }, TriggeredCard: ctx.trig && ctx.trig.card && { c: ctx.trig.card }, Sacrificed: ctx.sac && { c: ctx.sac[0] }, Remembered: ctx.rem && { c: ctx.rem[0] }, RememberedLKI: (ctx.rem && ctx.rem[0] && { c: ctx.rem[0] }) || (ctx.targets || []).find(t => t.c), Discarded: ctx.disc && { c: ctx.disc[0] }, Exiled: ctx.exiled && { c: ctx.exiled[0] }, Revealed: ctx.revealed && { c: ctx.revealed[0] }, Imprinted: ctx.imp && { c: ctx.imp[0] } }[m[1]];
       const c = pick && card(G, pick.c); if (!c) return 0;
       const lk = (ctx.trig && ctx.trig.lki && ctx.trig.card === c.id) ? ctx.trig.lki : ch(G, c);
-      return m[2] === 'ManaCost' ? F.manaValue(c.def.cost) : (m[2] === 'Power' ? lk.p : lk.t) || 0;
+      return m[2] === 'ManaCost' ? F.manaValue(c.def.cost) + (c.zone === 'stack' && c.xPaid ? c.xPaid : 0) : (m[2] === 'Power' ? lk.p : lk.t) || 0;
     }
     if (s === 'TriggerCount$DamageAmount' || s === 'TriggerCount$LifeAmount' || s === 'TriggerCount$Amount') return (ctx.trig && ctx.trig.amount) || 0;
     if (s === 'Count$Converge' || s === 'Count$Sunburst') return ctx.colorsSpent || 0;
@@ -546,11 +547,12 @@
     opt = opt || {};
     if (c.def.effect && to !== 'cmd') { removeFromZone(G, c); c.zone = 'gone'; G.ver = (G.ver || 0) + 1; return c; }
     if (c._realDef && to !== 'stack') { c.def = c._realDef; c._realDef = null; }
+    const bfDef = c.zone === 'bf' ? c.def : null;   // face que estava no campo (gatilhos de "sair do campo" olham para ela)
     if (c.frontDef && c.zone === 'bf' && to !== 'bf') { c.def = c.frontDef; c.frontDef = null; c.transformed = false; }   // saiu do campo: volta à face da frente
     if (!opt.noRepl) { const r2 = replaceMove(G, c, c.zone, to); if (r2 === null) return c; to = r2; if (c._repCtr) { opt = { ...opt, ctr: { ...(opt.ctr || {}), [c._repCtr]: 1 } }; c._repCtr = null; } }
     if (c.zone === 'hand' && to !== 'hand' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // saiu da mão: deixa de estar revelada
     if (c.zone === 'lib' && to !== 'hand' && to !== 'lib' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // revelada no grimório: comprada continua conhecida na mão; indo para outro lugar fica pública
-    const from = c.zone; const lki = from === 'bf' ? { ...ch(G, c), ctl: c.ctl, ctr: { ...c.ctr }, att: c.att, tok: c.tok } : null;
+    const from = c.zone; const lki = from === 'bf' ? { ...ch(G, c), ctl: c.ctl, ctr: { ...c.ctr }, att: c.att, tok: c.tok, def: bfDef } : null;
     if (from === 'bf' && to !== 'bf') {
       if (c.ctl !== undefined) (G.flags.revolt || (G.flags.revolt = {}))[c.ctl] = true;
       G.bf.filter(id => card(G, id).att === c.id).forEach(id => { card(G, id).att = null; });
@@ -622,6 +624,7 @@
     if (c.def.loyalty != null && !c.ctr.LOYALTY) c.ctr.LOYALTY = c.def.loyalty;
     if (c.def.defense != null && !c.ctr.DEFENSE) c.ctr.DEFENSE = c.def.defense;
     c.ts = ++G.ts;
+    if (opt.att && G.cards[opt.att] && card(G, opt.att).zone === 'bf') c.att = opt.att;
     moveCard(G, c, 'bf', opt);
     if (c.zone !== 'bf') return c;
     if (opt.attacking && G.combat) G.combat.att[c.id] = opt.attacking;
@@ -802,7 +805,8 @@
       const leaving = ev.type === 'zone' && ev.card === c.id && ev.lki;
       const inZone = c.zone === 'bf' ? 'Battlefield' : c.zone === 'gy' ? 'Graveyard' : c.zone === 'cmd' ? 'Command' : null;
       if (!leaving && c.zone === 'bf' && ch(G, c).noAb) continue;
-      trigsOf(G, c).forEach((t, i) => {
+      const tc = leaving && ev.lki.def && ev.lki.def !== c.def ? Object.assign(Object.create(c), { def: ev.lki.def, zone: 'bf' }) : c;   // transformada (aura do Estrangulador): só os gatilhos da face que estava no campo
+      trigsOf(G, tc).forEach((t, i) => {
         if (t.p.Mode === 'TapsForMana') return;
         const tz = t.p.TriggerZones || (c.zone === 'cmd' ? 'Command' : 'Battlefield');
         if (leaving) { if (!(t.p.Mode === 'ChangesZone' && /Battlefield/.test(t.p.Origin || '') && ev.card === c.id)) { if (!tz.includes('Battlefield') || t.p.Mode !== 'ChangesZone') return; } }
@@ -1457,11 +1461,12 @@
         const ids = yield* askCards(pid, { text: `Sacrifique ${n}${part.desc || MTG.vPt(part.v) ? ': ' + (part.desc || MTG.vPt(part.v)) : ''}`, from, min: n, max: n, cancel: true });
         ctx.sac = ids; ids.forEach(id => moveCard(G, card(G, id), 'gy', { cause: 'sac' }));
       } else if (part.k === 'Discard') {
-        const hand = P(G, pid).hand.filter(id => id !== src.id && (part.v === 'Card' || part.v === 'Hand' || matchCard(G, card(G, id), part.v, { src, you: pid })));
+        const hand = P(G, pid).hand.filter(id => id !== src.id && (part.v === 'Card' || part.v === 'Hand' || matchCard(G, card(G, id), part.v, { ...ctx, src, you: pid })));   // ctx com os alvos: "valor de mana X" do Kozilek depende da mágica alvo
         if (part.v === 'Hand') { ctx.disc = P(G, pid).hand.slice(); ctx.disc.forEach(id => moveCard(G, card(G, id), 'gy', { cause: 'discard' })); continue; }
         if (/CARDNAME/.test(part.v)) { moveCard(G, src, 'gy', { cause: 'discard' }); ctx.disc = [src.id]; continue; }
-        if (hand.length < n) throw cancel('Não há cartas para descartar');
-        const ids = yield* askCards(pid, { text: `Descarte ${n} ${MTG.vPt(part.v) && part.v !== 'Card' ? MTG.vPt(part.v) : 'carta(s)'}${src.zone === 'gy' || src.zone === 'stack' ? ` para ${nm(src)}` : ''}`, from: hand, min: n, max: n, hiddenFromOthers: true });
+        if (hand.length < n) throw cancel(/X/.test(part.v) ? 'Você não tem na mão uma carta com o valor de mana pedido (X) para descartar' : 'Não há cartas para descartar');
+        const xv = /X/.test(part.v) ? num(G, 'X', { ...ctx, src, you: pid }) : null;
+        const ids = yield* askCards(pid, { text: `Descarte ${n} ${xv != null && Number.isFinite(xv) ? `carta com valor de mana ${xv}` : MTG.vPt(part.v) && part.v !== 'Card' ? MTG.vPt(part.v) : 'carta(s)'}${src.zone === 'gy' || src.zone === 'stack' ? ` para ${nm(src)}` : ''}`, from: hand, min: n, max: n, hiddenFromOthers: true });
         ctx.disc = ids; ids.forEach(id => moveCard(G, card(G, id), 'gy', { cause: 'discard' }));
       } else if (part.k === 'AddCounter') { const t = part.v || 'P1P1'; src.ctr[t] = (src.ctr[t] || 0) + n; }
       else if (part.k === 'SubCounter') { const t = part.v || 'P1P1'; if ((src.ctr[t] || 0) < n) throw cancel('Marcadores insuficientes'); src.ctr[t] -= n; }
@@ -1500,7 +1505,18 @@
       }
     }
   }
-  function canPayExtra(G, pid, cost, src) {
+  /* custo cujo filtro depende do alvo (Kozilek: descarte carta de valor de mana X, X = valor da mágica alvo): testa cada alvo possível */
+  function tgtDepCtxs(G, src, filt, pid, ab) {
+    const base = { src, you: pid };
+    const vars = String(filt).match(/(?:cmc|power|toughness)(?:LT|LE|EQ|NE|GE|GT)([A-Za-z]\w*)/g); if (!vars) return [base];
+    const sv = (src.def && src.def.SVar) || {};
+    const dep = vars.some(v => /^Targeted/.test(String(sv[v.replace(/^(?:cmc|power|toughness)(?:LT|LE|EQ|NE|GE|GT)/, '')] || '')));
+    if (!dep) return [base];
+    const out = G.stack.filter(so => so.kind === 'spell').map(so => ({ ...base, targets: [{ s: so.id }] }));
+    if (!(ab && ab.p && ab.p.TargetType === 'Spell')) G.bf.forEach(id => out.push({ ...base, targets: [{ c: id }] }));   // "mágica alvo": só o que está na pilha
+    return out;
+  }
+  function canPayExtra(G, pid, cost, src, ab) {
     for (const part of cost.parts) {
       const n = parseInt(part.n, 10) || 1;
       if (part.k === 'PayLife' && teamOf(G, pid).life < n) return false;
@@ -1511,7 +1527,7 @@
       if (part.k === 'ExileFromHand' && !/CARDNAME/.test(part.v) && P(G, pid).hand.filter(id => id !== src.id && matchCard(G, card(G, id), part.v, { src, you: pid })).length < n) return false;
       if (part.k === 'Return' && !/CARDNAME/.test(part.v) && G.bf.filter(id => card(G, id).ctl === pid && matchCard(G, card(G, id), part.v, { src, you: pid })).length < n) return false;
       if (part.k === 'Reveal' && P(G, pid).hand.filter(id => id !== src.id && matchCard(G, card(G, id), part.v, { src, you: pid })).length < n) return false;
-      if (part.k === 'Discard' && part.v !== 'Hand' && !/CARDNAME/.test(part.v) && P(G, pid).hand.filter(id => id !== src.id && (part.v === 'Card' || matchCard(G, card(G, id), part.v, { src, you: pid }))).length < n) return false;
+      if (part.k === 'Discard' && part.v !== 'Hand' && !/CARDNAME/.test(part.v) && !tgtDepCtxs(G, src, part.v, pid, ab).some(cx => P(G, pid).hand.filter(id => id !== src.id && (part.v === 'Card' || matchCard(G, card(G, id), part.v, cx))).length >= n)) return false;
     }
     return true;
   }
@@ -1857,7 +1873,7 @@
     const cost = F.parseCost(p.Cost);
     if (cost.tap && (c.tap || (isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')))) return false;
     if (cost.untap && !c.tap) return false;
-    return canPayExtra(G, pid, cost, c);
+    return canPayExtra(G, pid, cost, c, a);
   }
   function* activate(G, pid, id, i, act) {
     const c = card(G, id); if (!c) throw cancel('Carta não encontrada');
@@ -2097,6 +2113,8 @@
         if (!canActivateNow(G, pid, c, a)) return;
         const cost = F.parseCost(a.p.Cost);
         if (cost.mana && !planPayment(G, pid, { g: cost.mana.g, x: 0, s: cost.mana.s }, { card: c, activated: true, src: c })) return;
+        // sem alvo possível (Eiganjo sem criatura em combate, Júri sem mágica de criatura na pilha): não oferece a habilidade
+        if (a.p.ValidTgts && a.api !== 'Charm' && String(a.p.TargetMin || '1') !== '0') { try { if (!targetCandidates(G, { G, src: c, you: pid, ab: a, self: null, targets: [], x: 0 }, a).length) return; } catch (e) { /* na dúvida, oferece */ } }
         out.acts.push({ id, i, d: a.p.SpellDescription || a.api });
       });
     });

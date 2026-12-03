@@ -108,7 +108,7 @@
   /* ---------- efeitos ---------- */
   function* moveTo(G, c, dest, opt) {
     opt = opt || {};
-    if (dest === 'bf') return yield* MTG.enterBFgen(G, c, { ctl: opt.ctl || c.own, tapped: opt.tapped, transformed: opt.transformed });
+    if (dest === 'bf') return yield* MTG.enterBFgen(G, c, { ctl: opt.ctl || c.own, tapped: opt.tapped, transformed: opt.transformed, att: opt.att });
     MTG.moveCard(G, c, dest, opt);
     if (dest === 'exile' && opt.by && c.zone === 'exile') c.exiledWith = opt.by;   // "exilada com" (Labirinto de Ugin, Karn…)
   }
@@ -177,6 +177,7 @@
       const origin = String(p.Origin || '').split(',').map(o => ZONE[o.trim()]).filter(Boolean);
       const hidden = p.Hidden || p.ChangeType || (origin.includes('lib') && !p.ValidTgts && !p.Defined);
       const opt = { pos: p.LibraryPosition === '-1' ? 'bottom' : p.LibraryPosition != null ? +p.LibraryPosition : undefined, tapped: !!p.Tapped, transformed: p.Transformed === 'True', ctl: p.GainControl ? ctx.you : undefined };
+      if (p.AttachedTo && dest === 'bf') { const at = cards(G, ctx, { p: { Defined: p.AttachedTo } }).find(id => G.cards[id] && card(G, id).zone === 'bf'); if (at) opt.att = at; }   // volta presa a… (Estrangulador Vingativo vira aura na criatura alvo)
       if (hidden && !p.ValidTgts && (!p.Defined || p.DefinedPlayer)) {
         const who = p.DefinedPlayer ? players(G, ctx, { p: { Defined: p.DefinedPlayer } }) : [ctx.you];
         for (const pid of who) {

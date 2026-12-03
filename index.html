@@ -1548,6 +1548,14 @@ body.gblk .gboard.mine .gc.cand:not(.picked):hover { transform: translateY(-8px)
 #jgStackArrows path { fill: none; stroke: #7fd0ff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 12 9; animation: gaDash .8s linear infinite; filter: drop-shadow(0 0 6px #3ea6ff) drop-shadow(0 0 12px rgba(62,166,255,.55)); }
 #jgStackArrows circle { fill: rgba(127,208,255,.12); stroke: #9fe0ff; stroke-width: 2.5; filter: drop-shadow(0 0 8px #3ea6ff); }
 body.lite #jgStackArrows path { animation: none; filter: none; }
+/* voar não para quando a criatura vira alvo, é marcada ou ataca: o brilho de alvo roda junto com o voo */
+body .gtable .gboard .gc.gfly.cand, body.gtgt .gtable .gboard .gc.gfly.cand, body .gtable .gboard .gc.gfly.atktg.atkon { animation: gfly 3.2s ease-in-out infinite, gtgtp 1.1s ease-in-out infinite !important; animation-delay: var(--fd, 0s), calc(var(--now, 0) * -1s) !important; }
+body .gtable .gboard .gc.gfly.picked, body.gtgt .gtable .gboard .gc.gfly.picked { animation: gfly 3.2s ease-in-out infinite !important; animation-delay: var(--fd, 0s) !important; }
+body .gtable .gboard .gc.gfly.gfx-hit { animation: gfly 3.2s ease-in-out infinite, gfxHit .45s ease-out !important; animation-delay: var(--fd, 0s), 0s !important; }
+body.lite .gtable .gboard .gc.gfly.cand, body.lite .gtable .gboard .gc.gfly.picked, body.lite .gtable .gboard .gc.gfly.atktg.atkon, body.lite .gtable .gboard .gc.gfly.gfx-hit { animation: none !important; translate: 0 -4px; }
+/* menu de habilidades aberto: a seta da pilha fica bem fraca para não passar por cima do texto */
+#jgStackArrows { transition: opacity .15s; }
+body:has(.gmenu) #jgStackArrows, body:has(.gpwpick) #jgStackArrows { opacity: .12; }
 
 /* ==== 43_escala.css ==== */
 /* espaço para as criaturas atacando/bloqueando irem "para a frente" sem serem cortadas pela borda do assento */
@@ -1601,13 +1609,13 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 .gfx-draw .gc { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=c8a6edcda7"></script>
-<script src="game/forge.js?v=c8a6edcda7"></script>
-<script src="game/tokens_pt.js?v=c8a6edcda7"></script>
-<script src="game/engine.js?v=c8a6edcda7"></script>
-<script src="game/effects.js?v=c8a6edcda7"></script>
-<script src="game/ai.js?v=c8a6edcda7"></script>
-<meta name="eldrazi-ver" content="c8a6edcda7">
+<script src="config.js?v=2a86909805"></script>
+<script src="game/forge.js?v=2a86909805"></script>
+<script src="game/tokens_pt.js?v=2a86909805"></script>
+<script src="game/engine.js?v=2a86909805"></script>
+<script src="game/effects.js?v=2a86909805"></script>
+<script src="game/ai.js?v=2a86909805"></script>
+<meta name="eldrazi-ver" content="2a86909805">
 </head>
 <body>
 <div class="app">
@@ -6315,9 +6323,11 @@ function pwCostTxt(a) {
 }
 function pwAbilities(G, c, me) {
   const L = JG._legal || MTG.legal(G, me);
-  return MTG.abilityList(G, c).filter(({ a }) => a.api !== "Mana" && (a.p.Planeswalker || L.acts.some(x => x.id === c.id && String(x.i) === String(a.i)))).map(({ i, a }) => ({
-    i, cost: pwCostTxt(a), text: jgAbPt(c.def, a.p.SpellDescription || a.p.StackDescription || a.api),
-    ok: L.acts.some(x => x.id === c.id && String(x.i) === String(i)),
+  // inclui as habilidades de lealdade que geram mana (Ugin, Olho das Tempestades: 0: adicione {C}{C}{C})
+  const isMana = a => a.api === "Mana";
+  return MTG.abilityList(G, c).filter(({ i, a }) => isMana(a) ? !!a.p.Planeswalker : (a.p.Planeswalker || L.acts.some(x => x.id === c.id && String(x.i) === String(i)))).map(({ i, a }) => ({
+    i, mana: isMana(a), cost: pwCostTxt(a), text: jgAbPt(c.def, a.p.SpellDescription || a.p.StackDescription || a.api),
+    ok: isMana(a) ? (L.mana || []).some(x => x.id === c.id && String(x.i) === String(i)) : L.acts.some(x => x.id === c.id && String(x.i) === String(i)),
   }));
 }
 function pwCanPick(G, me, id) {
@@ -6325,14 +6335,14 @@ function pwCanPick(G, me, id) {
   if (!c || c.zone !== "bf" || c.ctl !== me || !q || q.who !== me || q.kind !== "priority" || G.over) return false;
   if (!MTG.hasType(G, c, "Planeswalker")) return false;
   const L = JG._legal || MTG.legal(G, me);
-  return L.acts.some(x => x.id === id);
+  return L.acts.some(x => x.id === id) || (L.mana || []).some(x => x.id === id);
 }
 function pwPickHtml(G, me) {
   const c = MTG.card(G, JG.pwPick); if (!c) return "";
   const abs = pwAbilities(G, c, me); const art = jgImgUrl(c, "normal");
   const loy = c.ctr.LOYALTY != null ? c.ctr.LOYALTY : "";
   return `<div class="gpwpick" data-jg="pwclose"><div class="gpwhead"><h2>Escolha uma</h2><p>Clique numa habilidade para ativá-la · ${esc(MTG.nm(c))} tem <b>${esc(String(loy))}</b> de lealdade</p></div>
-    <div class="gpwrow">${abs.map((ab, k) => `<button class="gpwab${ab.ok ? "" : " off"}" ${ab.ok ? `data-jg="pwact" data-i="${esc(String(ab.i))}"` : `data-jg="pwnoop" disabled`} style="--d:${k}">
+    <div class="gpwrow">${abs.map((ab, k) => `<button class="gpwab${ab.ok ? "" : " off"}" ${ab.ok ? `data-jg="pwact" data-i="${esc(String(ab.i))}"${ab.mana ? ` data-mana="1"` : ""}` : `data-jg="pwnoop" disabled`} style="--d:${k}">
       <span class="gpwart"${art ? ` style="background-image:url('${esc(art)}')"` : ""}></span>
       <span class="gpwnm">${esc(MTG.nm(c))}</span><span class="gpwty">Habilidade</span>
       <span class="gpwtx">${esc(ab.text)}</span>
@@ -6348,7 +6358,9 @@ function pwPickHtml(G, me) {
 { const _jb = jgButton; jgButton = function (k, el) {
   if (k === "pwclose") { JG.pwPick = null; return jgRedraw(); }
   if (k === "pwnoop") return;
-  if (k === "pwact") { const id = JG.pwPick; JG.pwPick = null; if (!id) return jgRedraw(); const v = el.dataset.i; return jgSend({ t: "act", id, i: isNaN(+v) ? v : +v }); }
+  if (k === "pwact") { const id = JG.pwPick; JG.pwPick = null; if (!id) return jgRedraw(); const v = el.dataset.i; const i = isNaN(+v) ? v : +v;
+    if (el.dataset.mana) { const G = JG.G, c = MTG.card(G, id); const ab = c && (MTG.abilityList(G, c).find(e => String(e.i) === String(i)) || {}).a; const m = (MTG.legal(G, jgMe()).mana || []).find(x => x.id === id && String(x.i) === String(i)); return jgSend({ t: "mana", id, i, color: (m && m.opts && m.opts[0]) || (ab && String(ab.p.Produced || "C").split(" ")[0]) || "C" }); }
+    return jgSend({ t: "act", id, i }); }
   if (k === "fanok") { JG.zone = null; return jgRedraw(); }
   return _jb(k, el);
 }; }
