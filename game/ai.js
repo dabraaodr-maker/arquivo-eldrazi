@@ -497,6 +497,8 @@
       if (kw(G, a, 'Menace')) { if (opts.length < 2) return; assign(opts[1], a); }
       assign(opts[0], a); incoming -= dmgOf(a);
     });
+    // atacante que exige 2+ (ameaça) ou 3+ (Troll de Khazad-dûm) bloqueadores: se não deu para juntar o mínimo, não bloqueia ele
+    if (MTG.minBlockers) { const cnt = {}; Object.values(decl).forEach(at => { cnt[at] = (cnt[at] || 0) + 1; }); Object.keys(decl).forEach(b => { const at = decl[b]; if (cnt[at] < MTG.minBlockers(G, C(G, at))) delete decl[b]; }); }
     return { decl };
   }
   /* ---------- escolhas de cartas ---------- */
@@ -547,6 +549,13 @@
     return { ids: sorted };
   }
   function modes(G, me, q) {
+    // tipo de terreno básico (Passagem Multiversal): a cor que mais aparece nos custos das cartas da mão e do grimório
+    if (/tipo de terreno básico/.test(q.text || '')) {
+      const col = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G' }; const P = MTG.P(G, me); const need = {};
+      [...P.hand, ...P.lib.slice(0, 20)].forEach(id => { const c = C(G, id); if (c && c.def.cost) (c.def.cost.s || []).forEach(sym => String(sym).split('').forEach(ch => { if ('WUBRG'.includes(ch)) need[ch] = (need[ch] || 0) + 1; })); });
+      const best = q.options.slice().sort((a, b) => (need[col[b.k]] || 0) - (need[col[a.k]] || 0))[0];
+      return { v: [best.k] };
+    }
     const M = mem(G, me); const tries = (q.card && M.modeTry[q.card]) || 0; const opps = oppsOf(G, me);
     const oppCr = G.bf.some(id => opps.includes(C(G, id).ctl) && MTG.isCreature(G, C(G, id)));
     const oppGy = opps.some(p => MTG.P(G, p).gy.length);

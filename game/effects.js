@@ -241,7 +241,7 @@
     *Counter(G, ctx, ab) {
       for (const so of stackTargets(G, ctx, ab)) {
         const c = card(G, so.card || so.src);
-        if (so.kind === 'spell' && c && (c.def.K.some(k => /can't be countered/i.test(k)) || so.uncounterable || c.def.R.some(r => r.p.Event === 'Counter' && /Self/.test(r.p.ValidCard || '')))) { log(G, `${nm(c)} não pode ser anulada`); continue; }
+        if (so.kind === 'spell' && c && (c.def.K.some(k => /can't be countered/i.test(k)) || so.uncounterable || c.def.R.some(r => r.p.Event === 'Counter' && /Self/.test(r.p.ValidCard || '')) || MTG.uncounterableBy(G, c))) { log(G, `${nm(c)} não pode ser anulada`); continue; }
         if (ab.p.UnlessCost) {
           const payer = ab.p.UnlessPayer ? (players(G, { ...ctx, targets: [{ c: so.card || so.src }] }, { p: { Defined: ab.p.UnlessPayer.replace('TriggeredSourceSAController', 'TargetedController') } })[0] || so.ctl) : so.ctl;
           const paid = yield* payUnless(G, payer, ab.p.UnlessCost, ctx, c);
@@ -409,7 +409,11 @@
       G.fx.push(e); G.ver++;
       if (p.staticAbilities || p.Replacements) MTG.noteUnsupported(G, ctx.src, 'Animar com estáticas novas');
     },
-    *ChooseType(G, ctx, ab) { const a = yield ask(ctx.you, { kind: 'text', ctype: true, text: `${nm(ctx.src)}: escolha um tipo (${ab.p.Type || 'criatura'})`, card: ctx.src.id }); ctx.src.chosen = { ...(ctx.src.chosen || {}), type: (a && a.v) || '' }; },
+    *ChooseType(G, ctx, ab) {
+      if (/Basic Land/.test(ab.p.Type || '')) { const opts = [['Plains', 'Planície'], ['Island', 'Ilha'], ['Swamp', 'Pântano'], ['Mountain', 'Montanha'], ['Forest', 'Floresta']];
+        const a = yield ask(ctx.you, { kind: 'modes', text: `${nm(ctx.src)}: escolha um tipo de terreno básico`, options: opts.map(([k, d]) => ({ k, d })), min: 1, max: 1, card: ctx.src.id });
+        const v = ((a && a.v) || [])[0] || 'Plains'; ctx.src.chosen = { ...(ctx.src.chosen || {}), type: v }; log(G, `${nm(ctx.src)}: escolheu ${(opts.find(o => o[0] === v) || [v, v])[1]}`); G.ver++; return; }
+      const a = yield ask(ctx.you, { kind: 'text', ctype: true, text: `${nm(ctx.src)}: escolha um tipo (${ab.p.Type || 'criatura'})`, card: ctx.src.id }); ctx.src.chosen = { ...(ctx.src.chosen || {}), type: (a && a.v) || '' }; },
     *NameCard(G, ctx, ab) { const a = yield ask(ctx.you, { kind: 'text', text: `${nm(ctx.src)}: diga o nome de uma carta`, card: ctx.src.id }); ctx.src.chosen = { ...(ctx.src.chosen || {}), name: (a && a.v) || '' }; log(G, `${P(G, ctx.you).name} nomeou "${(a && a.v) || ''}"`); },
     *GainControl(G, ctx, ab) {
       const p = ab.p; const to = p.NewController ? (players(G, ctx, ab, 'NewController')[0] || ctx.you) : ctx.you;
@@ -511,8 +515,63 @@
       G.ver++;
     },
     *TargetOnly() {},
+    // Empoderar Jace N: põe N de lealdade numa ficha Jace sua; se não tiver, cria a ficha antes (Maquinações de Jace, Contraescultura, Santuário do Teórico)
+    *Empower(G, ctx, ab) {
+      const type = ab.p.Type || 'Jace', n = amt(G, ctx, ab.p.Num, 1);
+      let tk = G.bf.map(id => card(G, id)).find(c => c.tok && c.ctl === ctx.you && hasType(G, c, 'Planeswalker') && hasType(G, c, type));
+      if (!tk) { tk = MTG.mkToken(G, 'u_empower_' + type.toLowerCase(), ctx.you); if (!tk) { MTG.noteUnsupported(G, ctx.src, 'Ficha ' + type + ' desconhecida'); return; } yield* MTG.enterBFgen(G, tk, { ctl: ctx.you }); tk.ctr.LOYALTY = 0; log(G, `${P(G, ctx.you).name} cria uma ficha de planeswalker ${type}`); }
+      tk.ctr.LOYALTY = (tk.ctr.LOYALTY || 0) + n; G.ver++;
+      log(G, `Empoderar ${type} ${n}: ${nm(tk)} fica com ${tk.ctr.LOYALTY} de lealdade`);
+    },
+    // ficha que é cópia de uma permanente (Esfinge das Falsas Conclusões ao morrer, Explorador Mutável, Gêmeos Fendidos...)
+    *CopyPermanent(G, ctx, ab) {
+      const p = ab.p;
+      if (Object.keys(p).some(k => !COPY_OK.has(k))) { yield* manualStep(G, ctx, ab); return; }
+      let src;
+      if (p.DefinedName) { const d = MTG.DEFS[p.DefinedName]; if (!d) { MTG.noteUnsupported(G, ctx.src, 'Cópia de carta não carregada: ' + p.DefinedName); return; } src = [{ def: d, n: d.name }]; }
+      else src = cards(G, ctx, ab).map(id => card(G, id)).filter(Boolean);
+      const pid = p.Controller === 'Targeted' ? ((ctx.targets || []).find(t => t.p) || {}).p || ctx.you : ctx.you;
+      const made = [];
+      for (const c of src) {
+        let def = c.frontDef || c.def;
+        if (p.NonLegendary || p.SetPower || p.SetToughness || p.AddKeywords || p.AddTypes) {
+          def = Object.assign({}, def, { types: { sup: def.types.sup.filter(x => !(p.NonLegendary && x === 'Legendary')), types: def.types.types.slice(), sub: def.types.sub.slice() }, K: def.K.slice(), _cov: null });
+          if (p.SetPower != null) def.P = num(G, p.SetPower, ctx); if (p.SetToughness != null) def.T = num(G, p.SetToughness, ctx);
+          if (p.AddKeywords) def.K.push(...String(p.AddKeywords).split(' & '));
+          if (p.AddTypes) String(p.AddTypes).split(' & ').forEach(x => { const arr = F.CTYPES.includes(x) ? def.types.types : def.types.sub; if (!arr.includes(x)) arr.push(x); });
+        }
+        const n = amt(G, ctx, p.NumCopies, 1);
+        for (let i = 0; i < n; i++) {
+          const tk = MTG.mkCard(G, def.name, pid, def); if (!tk) continue; tk.tok = true;
+          if (p.AtEOT === 'Sacrifice') tk.sacEnd = true; else if (p.AtEOT === 'Exile') tk.exileEnd = true;
+          const atk = p.TokenAttacking && G.combat ? (G.combat.att[ctx.src.id] || Object.values(G.combat.att)[0] || null) : null;
+          yield* MTG.enterBFgen(G, tk, { ctl: pid, tapped: !!p.TokenTapped, attacking: atk }); made.push(tk.id);
+        }
+        log(G, `${P(G, pid).name} cria ${n > 1 ? n + ' fichas que são cópias' : 'uma ficha que é cópia'} de ${c.n || nm(c)}${p.TokenTapped ? ' (virada)' : ''}`);
+      }
+      if (p.RememberTokens) ctx.src.rem = [...(ctx.src.rem || []), ...made];
+    },
+    // olhar o topo do grimório de um jogador (Bijuteria de Mishra): só quem ativou vê
+    *PeekAndReveal(G, ctx, ab) {
+      const pids = (ctx.targets || []).filter(t => t.p).map(t => t.p); const list = pids.length ? pids : players(G, ctx, ab);
+      for (const pid of list) {
+        const n = amt(G, ctx, ab.p.PeekAmount, 1); const top = P(G, pid).lib.slice(0, n); if (!top.length) { log(G, `${P(G, pid).name} não tem cartas no grimório`); continue; }
+        if (ab.p.NoReveal) { log(G, `${P(G, ctx.you).name} olhou a carta do topo do grimório de ${P(G, pid).name}`); yield ask(ctx.you, { kind: 'cards', text: `Topo do grimório de ${P(G, pid).name}: ${top.map(id => nm(card(G, id))).join(', ')}`, from: top.slice(), min: 0, max: 0, peek: true, hiddenFromOthers: true, card: ctx.src.id }); }
+        else { log(G, `${P(G, ctx.you).name} revelou o topo do grimório de ${P(G, pid).name}: ${top.map(id => nm(card(G, id))).join(', ')}`); if (MTG.know) MTG.know(G, pid, top); }
+      }
+    },
+    // fase de combate adicional depois desta (Medo de Ficar de Fora)
+    *AddPhase(G, ctx, ab) {
+      if (/Combat/.test(ab.p.ExtraPhase || '')) { G.extraCombat = (G.extraCombat || 0) + 1; log(G, 'Haverá uma fase de combate adicional depois desta'); return; }
+      yield* manualStep(G, ctx, ab);
+    },
     // turno extra depois de um turno controlado: já é feito pelo ControlPlayer
-    *DelayedTrigger(G, ctx, ab) { const ex = ab.svars && ab.svars[ab.p.Execute]; if (/AddTurn/.test(ex || '') && ctx._ctlTurn) return; yield* manualStep(G, ctx, ab); },
+    *DelayedTrigger(G, ctx, ab) { const ex = ab.svars && ab.svars[ab.p.Execute]; if (/AddTurn/.test(ex || '') && ctx._ctlTurn) return;
+      const ph = { Upkeep: 'upkeep', Draw: 'draw', 'End of Turn': 'end', 'Main1': 'main1', 'Main2': 'main2', 'BeginCombat': 'begincombat', 'EndCombat': 'endcombat', Cleanup: 'cleanup' }[ab.p.Phase];
+      if (ab.p.Mode === 'Phase' && ph && ex) {
+        (G.delayed = G.delayed || []).push({ step: ph, minTurn: ab.p.NextTurn ? G.turn.n + 1 : G.turn.n, ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, rem: (ctx.rem || []).slice(), validPlayer: ab.p.ValidPlayer || null, text: ab.p.SpellDescription || ab.p.StackDescription || '' });
+        log(G, `${nm(ctx.src)}: ${(MTG.abPt && MTG.abPt(ctx.src, ab)) || ab.p.SpellDescription || 'efeito atrasado registrado'}`); return; }
+      yield* manualStep(G, ctx, ab); },
     *ControlPlayer(G, ctx, ab) {
       const ps = players(G, ctx, ab); if (!ps.length) return;
       ctx._ctlTurn = true;
@@ -673,7 +732,12 @@
       return;
     }
     if (so.kw === 'Ingest') { const pid = so.trig.target && so.trig.target.p; if (pid && P(G, pid).lib.length) { const c = card(G, P(G, pid).lib[0]); MTG.moveCard(G, c, 'exile'); log(G, `${P(G, pid).name} exilou ${nm(c)} (ingerir)`); } return; }
-    if (so.kw === 'Chapter') { if (so.ab) yield* MTG.runChain(G, ctx, so.ab); return; }
+    if (so.kw === 'Chapter' || so.kw === 'Delayed') { if (so.ab) yield* MTG.runChain(G, ctx, so.ab); return; }
+    if (so.kw === 'Mobilize') {
+      const tgt = (G.combat && G.combat.att[src.id]) || (G.combat && Object.values(G.combat.att)[0]) || null;
+      for (let i = 0; i < so.n; i++) { const tk = MTG.mkToken(G, 'r_1_1_warrior', so.ctl); if (!tk) break; tk.sacEnd = true; yield* MTG.enterBFgen(G, tk, { ctl: so.ctl, tapped: true, attacking: tgt }); }
+      log(G, `Mobilizar ${so.n}: ${P(G, so.ctl).name} cria ${so.n} Guerreiro(s) 1/1 vermelho(s) virado(s) e atacando`); G.ver++; return;
+    }
     if (so.kw === 'LivingWeapon') { const g = MTG.mkToken(G, 'b_0_0_phyrexian_germ', so.ctl); if (!g) return; yield* MTG.enterBFgen(G, g, { ctl: so.ctl }); if (src.zone === 'bf' && g.zone === 'bf') { src.att = g.id; log(G, `${nm(src)} está equipada numa ficha Germe 0/0`); } G.ver++; return; }
     if (so.kw === 'Champion') {
       if (src.zone !== 'bf') return; const type = so.cost;
@@ -729,10 +793,11 @@
   };
 
   /* ---------- cobertura: o que é automático em cada carta ---------- */
-  const KW_OK = ['Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath', 'Level up', 'Battle cry', 'Retrace', 'Class', 'Escalate', 'Extort', 'Crew'];
-  const COST_OK = ['PayLife', 'Sac', 'Discard', 'AddCounter', 'SubCounter', 'Exile', 'ExileFromGrave', 'ExileFromHand', 'tapXType', 'Return', 'Reveal'];
-  const STATIC_OK = ['Continuous', 'ReduceCost', 'RaiseCost', 'CantBlockBy', 'CantAttack', 'CantBlock', 'CantBeCast', 'CantBeActivated', 'UntapOtherPlayer', 'SetCost', 'AlternativeCost', 'DisableTriggers'];
-  const CONT_OK = new Set(['AddSVar', 'Mode', 'Affected', 'AffectedDefined', 'AddPower', 'AddToughness', 'AddKeyword', 'SetPower', 'SetToughness', 'CharacteristicDefining', 'Description', 'EffectZone', 'AffectedZone', 'Condition', 'Metalcraft', 'CheckSVar', 'SVarCompare', 'IsPresent', 'PresentCompare', 'RemoveAllAbilities', 'AddType', 'Secondary', 'Threshold', 'RemoveType', 'RemoveCardTypes', 'MayPlay', 'MayPlayWithoutManaCost', 'AddAbility', 'MayLookAt', 'AffectedAmount', 'ValidSA', 'Static', 'MayPlayLimit', 'ValidAfterStack']);
+  const KW_OK = ['Mobilize', 'Bestow', 'Landwalk', 'Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath', 'Level up', 'Battle cry', 'Retrace', 'Class', 'Escalate', 'Extort', 'Crew'];
+  const COST_OK = ['Behold', 'CollectEvidence', 'PayLife', 'Sac', 'Discard', 'AddCounter', 'SubCounter', 'Exile', 'ExileFromGrave', 'ExileFromHand', 'tapXType', 'Return', 'Reveal'];
+  const STATIC_OK = ['CastWithFlash', 'MinMaxBlocker', 'Continuous', 'ReduceCost', 'RaiseCost', 'CantBlockBy', 'CantAttack', 'CantBlock', 'CantBeCast', 'CantBeActivated', 'UntapOtherPlayer', 'SetCost', 'AlternativeCost', 'DisableTriggers'];
+  const CONT_OK = new Set(['RemoveLandTypes', 'AddSVar', 'Mode', 'Affected', 'AffectedDefined', 'AddPower', 'AddToughness', 'AddKeyword', 'SetPower', 'SetToughness', 'CharacteristicDefining', 'Description', 'EffectZone', 'AffectedZone', 'Condition', 'Metalcraft', 'CheckSVar', 'SVarCompare', 'IsPresent', 'PresentCompare', 'RemoveAllAbilities', 'AddType', 'Secondary', 'Threshold', 'RemoveType', 'RemoveCardTypes', 'MayPlay', 'MayPlayWithoutManaCost', 'AddAbility', 'MayLookAt', 'AffectedAmount', 'ValidSA', 'Static', 'MayPlayLimit', 'ValidAfterStack']);
+  const COPY_OK = new Set(['Defined', 'ValidTgts', 'TgtPrompt', 'TargetMin', 'TargetMax', 'DefinedName', 'NumCopies', 'TokenTapped', 'TokenAttacking', 'NonLegendary', 'SetPower', 'SetToughness', 'AddKeywords', 'AddTypes', 'AtEOT', 'RememberTokens', 'Controller', 'SpellDescription', 'StackDescription', 'SubAbility', 'Cost', 'AILogic', 'SorcerySpeed', 'Planeswalker', 'ValidTgtsDesc', 'ConditionPresent', 'ConditionCompare', 'ConditionDefined', 'ConditionCheckSVar', 'ConditionSVarCompare']);
   const EFFECT_OK = new Set(['ReplacementEffects', 'OneOff', 'StaticAbilities', 'Triggers', 'RememberObjects', 'ImprintCards', 'Duration', 'ForgetOnMoved', 'ExileOnMoved', 'Name', 'Image', 'AILogic', 'SpellDescription', 'StackDescription', 'SubAbility', 'Cost', 'Planeswalker', 'Ultimate', 'ValidTgts', 'TgtPrompt', 'ActivationZone', 'Stackable', 'ConditionDefined', 'ConditionPresent', 'ConditionCompare', 'IsCurse', 'TargetMin', 'TargetMax', 'AILogic2']);
   MTG.coverage = function (def) {
     if (!def) return { status: 'manual', missing: ['Carta desconhecida'] };
@@ -742,7 +807,7 @@
       let cur = ab; let guard = 0;
       while (cur && guard++ < 20) {
         parts++;
-        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '')))) missing.push(`${label}: efeito ${cur.api}`);
+        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '') && !(cur.p.Mode === 'Phase' && /^(Upkeep|Draw|End of Turn|Main1|Main2|BeginCombat|EndCombat|Cleanup)$/.test(cur.p.Phase || ''))))) missing.push(`${label}: efeito ${cur.api}`);
         if (cur.api === 'Charm') String(cur.p.Choices || '').split(',').forEach(k => { const l = def.SVar[k.trim()]; if (l && !seen.has(k)) { seen.add(k); chain(F.parseLine(l), label, seen); } });
         if (cur.api === 'Effect') {
           const bad = Object.keys(cur.p).filter(k => !EFFECT_OK.has(k)); if (bad.length) missing.push(`${label}: efeito especial (${bad.join(', ')})`);
@@ -752,9 +817,10 @@
         if (cur.api === 'RepeatEach' && cur.p.RepeatSubAbility && def.SVar[cur.p.RepeatSubAbility] && !seen.has(cur.p.RepeatSubAbility)) { seen.add(cur.p.RepeatSubAbility); chain(F.parseLine(def.SVar[cur.p.RepeatSubAbility]), label, seen); }
         if (cur.api === 'ImmediateTrigger' && cur.p.Execute && def.SVar[cur.p.Execute] && !seen.has(cur.p.Execute)) { seen.add(cur.p.Execute); chain(F.parseLine(def.SVar[cur.p.Execute]), label, seen); }
         if (cur.api === 'Animate' && (cur.p.staticAbilities || cur.p.Replacements)) missing.push(`${label}: animar com estáticas novas`);
+        if (cur.api === 'CopyPermanent') { const bad = Object.keys(cur.p).filter(k => !COPY_OK.has(k) || k === 'DefinedName'); if (bad.length) missing.push(`${label}: cópia com ${bad.join(', ')}`); }
         if (cur.api === 'Animate' && cur.p.Abilities) String(cur.p.Abilities).split(',').forEach(k => { const l = def.SVar[k.trim()]; if (l && !seen.has(k)) { seen.add(k); chain(F.parseLine(l), label, seen); } });
         const c = cur.p.Cost ? F.parseCost(cur.p.Cost) : null; if (c) { c.parts.forEach(x => { if (!COST_OK.includes(x.k)) missing.push(`${label}: custo ${x.k}`); }); c.unknown.forEach(x => missing.push(`${label}: custo ${x}`)); }
-        if (cur.p.UnlessCost && !/^(\d+|[WUBRGC ]+|PayLife<\d+>|Discard<\d+\/Card>)$/.test(cur.p.UnlessCost.trim())) missing.push(`${label}: custo "a menos que" ${cur.p.UnlessCost}`);
+        if (cur.p.UnlessCost && !/^(\d+|[WUBRGC ]+|PayLife<\d+>|Discard<\d+\/Card>|Sac<\d+\/[^>]+>|Behold<\d+\/\w+>)$/.test(cur.p.UnlessCost.trim())) missing.push(`${label}: custo "a menos que" ${cur.p.UnlessCost}`);
         // qualquer parâmetro que aponte para outra habilidade (Repeat, RollDice, Choose…): confere também
         for (const [k, v] of Object.entries(cur.p)) { if (k === 'SubAbility' || k === 'Execute' && cur.api !== 'Effect' || typeof v !== 'string') continue; for (const tok of v.split(/[,:\s]+/)) { const l = def.SVar[tok]; if (l && /^DB\$/.test(l.trim()) && !seen.has(tok)) { seen.add(tok); chain(F.parseLine(l), label, seen); } } }
         const sub = cur.p.SubAbility; cur = sub && def.SVar[sub] && !seen.has(sub) ? (seen.add(sub), F.parseLine(def.SVar[sub])) : null;
@@ -764,9 +830,9 @@
     def.Tr.forEach(t => { parts++; if (!MTG.SUPPORTED_TRIG.includes(t.p.Mode)) missing.push(`Gatilho ${t.p.Mode}: ${(t.p.TriggerDescription || '').slice(0, 80)}`); else { const ex = def.SVar[t.p.Execute]; if (ex) chain(F.parseLine(ex), 'Gatilho'); else missing.push('Gatilho sem efeito'); } });
     def.S.forEach(s => { parts++; if (!String(s.p.Mode).split(',').every(m => STATIC_OK.includes(m))) missing.push(`Estática ${s.p.Mode}: ${(s.p.Description || '').slice(0, 80)}`); else if (s.p.Mode === 'Continuous') { const bad = Object.keys(s.p).filter(k => !CONT_OK.has(k)); if (bad.length) missing.push(`Estática: ${bad.join(', ')} — ${(s.p.Description || '').slice(0, 60)}`); } });
     def.R.forEach(r => { parts++; const p = r.p; const rep = def.SVar[p.ReplaceWith] ? F.parseLine(def.SVar[p.ReplaceWith]) : null;
-      const etb = p.Event === 'Moved' && /Battlefield/.test(p.Destination || '') && rep && ((rep.api === 'Tap' && rep.p.ETB) || (rep.api === 'PutCounter' && rep.p.ETB));
+      const etb = p.Event === 'Moved' && /Battlefield/.test(p.Destination || '') && rep && ((rep.api === 'Tap' && rep.p.ETB) || (rep.api === 'PutCounter' && rep.p.ETB) || (rep.api === 'ChooseType' && rep.p.ETB && (!rep.p.SubAbility || /^DB\$ Tap .*ETB\$ True/.test(def.SVar[rep.p.SubAbility] || ''))));
       const redirect = p.Event === 'Moved' && (p.ActiveZones === 'Battlefield' || !p.ActiveZones) && ((rep && rep.api === 'ChangeZone') || p.Prevent);
-      const drawRep = (p.Event === 'Draw' && rep) || (p.Event === 'GainLife' && rep && rep.api === 'LoseLife'); const noCounter = p.Event === 'Counter' && /Self/.test(p.ValidCard || '');
+      const drawRep = (p.Event === 'Draw' && rep) || (p.Event === 'GainLife' && rep && rep.api === 'LoseLife'); const noCounter = p.Event === 'Counter' && (/Self/.test(p.ValidCard || '') || (p.ValidSA && (!p.ActiveZones || p.ActiveZones === 'Battlefield')));
       if (!(etb || redirect || drawRep || noCounter)) missing.push(`Substituição: ${(p.Description || p.Event || '').slice(0, 80)}`); else if (rep && !etb) chain(rep, 'Substituição'); });
     def.S.forEach(st => { if (st.p.AddAbility) String(st.p.AddAbility).split(' & ').forEach(k => { const l = def.SVar[k.trim()]; if (l) chain(F.parseLine(l), 'Habilidade concedida'); }); });
     def.K.forEach(k => { parts++; const m = k.match(/^ETBReplacement:(\w+):(\w+)/); if (m) { const l = def.SVar[m[2]]; if (!l || !['ChooseType', 'NameCard', 'ChooseCard', 'ChoosePlayer'].includes(F.parseLine(l).api)) missing.push(`Ao entrar: ${m[1]}`); return; }
