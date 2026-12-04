@@ -1631,11 +1631,12 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 /* 2. fundo em camadas (pedra, névoa, poeira) atrás do conteúdo central */
 #eldBg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 #eldBg i { position: absolute; inset: -4%; display: block; }
-#eldBg .b1 { background: linear-gradient(180deg, rgba(9,6,11,.55), rgba(9,6,11,.88) 70%), url("img/ui/biblioteca.webp") center / cover no-repeat; transform: translate(calc(var(--px) * -14px), calc(var(--py) * -10px)) scale(1.03); }
-#eldBg .b2 { background: radial-gradient(60% 40% at 30% 85%, rgba(155,79,209,.16), transparent 70%), radial-gradient(50% 35% at 75% 90%, rgba(224,40,63,.10), transparent 70%); animation: eldMist 26s ease-in-out infinite alternate; transform: translate(calc(var(--px) * -26px), calc(var(--py) * -16px)); }
-#eldBg .b3 { background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(230,210,255,.55), transparent 60%), radial-gradient(1px 1px at 68% 34%, rgba(230,210,255,.45), transparent 60%), radial-gradient(1.8px 1.8px at 42% 76%, rgba(255,220,240,.4), transparent 60%), radial-gradient(1px 1px at 86% 62%, rgba(230,210,255,.5), transparent 60%), radial-gradient(1.4px 1.4px at 24% 58%, rgba(230,210,255,.35), transparent 60%), radial-gradient(1.2px 1.2px at 56% 12%, rgba(230,210,255,.4), transparent 60%); background-size: 520px 520px; animation: eldDust 60s linear infinite; transform: translate(calc(var(--px) * -40px), calc(var(--py) * -26px)); opacity: .8; }
-@keyframes eldMist { to { transform: translate(3%, -2%) scale(1.06); } }
-@keyframes eldDust { to { background-position: 520px -1040px; } }
+#eldBg i { contain: strict; }
+#eldBg .b1 { background: linear-gradient(180deg, rgba(9,6,11,.55), rgba(9,6,11,.88) 70%), url("img/ui/biblioteca.webp") center / cover no-repeat; scale: 1.03; }
+#eldBg .b2 { background: radial-gradient(60% 40% at 30% 85%, rgba(155,79,209,.16), transparent 70%), radial-gradient(50% 35% at 75% 90%, rgba(224,40,63,.10), transparent 70%); }
+#eldBg .b3 { background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(230,210,255,.55), transparent 60%), radial-gradient(1px 1px at 68% 34%, rgba(230,210,255,.45), transparent 60%), radial-gradient(1.8px 1.8px at 42% 76%, rgba(255,220,240,.4), transparent 60%), radial-gradient(1px 1px at 86% 62%, rgba(230,210,255,.5), transparent 60%), radial-gradient(1.4px 1.4px at 24% 58%, rgba(230,210,255,.35), transparent 60%), radial-gradient(1.2px 1.2px at 56% 12%, rgba(230,210,255,.4), transparent 60%); background-size: 520px 520px; inset: -4% -4% -60% -4% !important; opacity: .8; }
+@keyframes eldMist { to { translate: 3% -2%; scale: 1.06; } }
+@keyframes eldDust { to { translate: 0 -520px; } }
 body.lite #eldBg .b2, body.lite #eldBg .b3, body.eld-noparallax #eldBg .b3 { display: none; }
 body.eld-noparallax #eldBg i { transform: none; }
 .main { background: transparent; }
@@ -1705,9 +1706,8 @@ body.eld-cursor.gtgt, body.eld-cursor.gtgt * { cursor: url("data:image/svg+xml,%
 .grid > .empty, #lists .empty { border: 1px dashed #3d2a44; border-radius: 10px; padding: 18px; text-align: center; background: rgba(18,12,20,.5); }
 
 /* 13. skeleton com brilho enquanto a imagem carrega */
-.dimg img, .card img, .lthumb, .cimg img, .eld-cimg { background: linear-gradient(100deg, #1a111c 30%, #2c1d30 50%, #1a111c 70%) 0 0 / 220% 100%; animation: eldShim 1.4s linear infinite; }
+.dimg img, .card img, .lthumb, .cimg img, .eld-cimg { background: linear-gradient(135deg, #1d1420, #2a1c2e 50%, #1d1420); }
 @keyframes eldShim { to { background-position: -220% 0; } }
-body.lite .dimg img, body.lite .card img, body.lite .lthumb { animation: none; }
 
 /* 15. símbolos de mana desenhados */
 .pip.W, .pip.U, .pip.B, .pip.R, .pip.G, .pip.C { font-size: 0 !important; position: relative; box-shadow: inset 0 -1px 0 rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.45), 0 0 6px color-mix(in srgb, currentColor 0%, transparent); }
@@ -1760,8 +1760,8 @@ nav.nav.eld-nav { padding-bottom: 0; background-color: #0f0a11; background-image
   linear-gradient(90deg, rgba(0,0,0,.0) 0%, rgba(0,0,0,.35) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .58 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
   linear-gradient(180deg, #181019 0%, #120c14 40%, #0e0910 100%); border-right: 0; box-shadow: inset -1px 0 0 #2b1d30, 6px 0 24px rgba(0,0,0,.45); }
-nav.nav.eld-nav::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 9px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='90' viewBox='0 0 9 90' fill='none' stroke='%23b77cff' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M4.5 6v10M2 9l5 4M4.5 34l-2.5 4 2.5 4 2.5-4zM2.5 60h4M4.5 56v10M2.5 66l4-4'/%3E%3C/svg%3E") repeat-y center / 9px 90px, linear-gradient(90deg, #1b131d, #0c080e); border-left: 1px solid #2f2135; opacity: .9; animation: eldRunes 6s ease-in-out infinite alternate; }
-@keyframes eldRunes { from { filter: drop-shadow(0 0 0 transparent) brightness(.75); } to { filter: drop-shadow(0 0 3px #b77cff) brightness(1.15); } }
+nav.nav.eld-nav::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 9px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='90' viewBox='0 0 9 90' fill='none' stroke='%23b77cff' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M4.5 6v10M2 9l5 4M4.5 34l-2.5 4 2.5 4 2.5-4zM2.5 60h4M4.5 56v10M2.5 66l4-4'/%3E%3C/svg%3E") repeat-y center / 9px 90px, linear-gradient(90deg, #1b131d, #0c080e); border-left: 1px solid #2f2135; opacity: .9; filter: drop-shadow(0 0 2px #b77cff); }
+@keyframes eldRunes { from { opacity: .55; } to { opacity: 1; } }
 .brand { position: relative; display: grid !important; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; }
 .brand .eld-logo { grid-row: 1 / 3; width: 44px; height: auto; filter: drop-shadow(0 0 8px rgba(155,79,209,.5)); }
 .brand .brand-t, .brand .brand-s { grid-column: 2; }
@@ -1774,9 +1774,10 @@ nav.nav.eld-nav::after { content: ""; position: absolute; top: 0; right: 0; bott
 .navpage svg { width: 22px !important; height: 22px !important; transition: transform .2s, filter .2s; }
 .navpage:hover svg { transform: scale(1.1) rotate(-4deg); }
 .navpage[aria-current="true"] { background: linear-gradient(90deg, rgba(155,79,209,.22), rgba(155,79,209,.04) 70%, transparent) !important; border-color: rgba(183,124,255,.35) !important; }
-.navpage[aria-current="true"]::before { content: ""; position: absolute; left: 3px; top: 15%; bottom: 15%; width: 3px; border-radius: 3px; background: linear-gradient(180deg, transparent, #e7cfff 30%, #b77cff 50%, #e7cfff 70%, transparent); box-shadow: 0 0 10px #b77cff, 0 0 20px rgba(183,124,255,.6); animation: eldFissure 2.4s ease-in-out infinite; }
-.navpage[aria-current="true"] svg { color: #e2c8ff !important; filter: drop-shadow(0 0 6px rgba(183,124,255,.8)); animation: eldIcon 2.4s ease-in-out infinite; }
-@keyframes eldFissure { 50% { transform: scaleY(1.12); filter: brightness(1.4); } }
+.navpage[aria-current="true"]::before { content: ""; position: absolute; left: 3px; top: 15%; bottom: 15%; width: 3px; border-radius: 3px; background: linear-gradient(180deg, transparent, #e7cfff 30%, #b77cff 50%, #e7cfff 70%, transparent); box-shadow: 0 0 10px #b77cff, 0 0 20px rgba(183,124,255,.6); }
+.navpage[aria-current="true"]:hover::before { animation: eldFissure 1.2s ease-in-out infinite; }
+.navpage[aria-current="true"] svg { color: #e2c8ff !important; filter: drop-shadow(0 0 6px rgba(183,124,255,.8)); }
+@keyframes eldFissure { 50% { transform: scaleY(1.12); opacity: .75; } }
 @keyframes eldIcon { 50% { transform: scale(1.08); } }
 .navpage[data-view="automacao"] svg { color: var(--gold); filter: drop-shadow(0 0 4px rgba(201,164,90,.5)); }
 .navpage[data-view="automacao"]:hover svg { animation: eldSpin 2.5s linear infinite; }
@@ -1788,14 +1789,16 @@ nav.nav.eld-nav::after { content: ""; position: absolute; top: 0; right: 0; bott
 /* 4. botão Jogar */
 .navpage.eld-play { margin: 4px 0 14px; min-height: 58px; padding: 0 16px !important; justify-content: flex-start; gap: 12px; overflow: hidden; border-radius: 12px !important; color: #fff !important; font: 900 18px/1 "Cinzel Decorative", var(--display) !important; letter-spacing: .06em; text-shadow: 0 2px 4px #000, 0 0 12px rgba(255,90,110,.7);
   background: linear-gradient(180deg, #ff6276 0%, #d61f3a 42%, #7d0d1d 58%, #a8162c 100%) !important; border: 1px solid #f3a2ae !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.35), 0 0 0 2px #0b0608, 0 0 0 3px #6a5124, 0 0 22px rgba(224,40,63,.55); animation: eldPlay 2.6s ease-in-out infinite; }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.35), 0 0 0 2px #0b0608, 0 0 0 3px #6a5124, 0 0 22px rgba(224,40,63,.55); }
+.navpage.eld-play::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 30px 4px rgba(224,40,63,.75); opacity: 0; }
+.navpage.eld-play:hover::after { animation: eldPlay 1.6s ease-in-out infinite; }
 .navpage.eld-play .eld-play-bg { position: absolute; inset: 0; background: url("img/ui/portal.webp") center 45% / cover no-repeat; mix-blend-mode: screen; opacity: .35; pointer-events: none; transition: opacity .2s, transform .4s; }
 .navpage.eld-play:hover .eld-play-bg { opacity: .6; transform: scale(1.08); }
 .navpage.eld-play svg { position: relative; width: 26px !important; height: 26px !important; color: #fff !important; filter: drop-shadow(0 0 6px #fff); }
 .navpage.eld-play span { position: relative; }
 .navpage.eld-play::before { display: none; }
 .navpage.eld-play[aria-current="true"] { background: linear-gradient(180deg, #ff6276 0%, #d61f3a 42%, #7d0d1d 58%, #a8162c 100%) !important; }
-@keyframes eldPlay { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.35), 0 0 0 2px #0b0608, 0 0 0 3px #8a6a2e, 0 0 34px rgba(224,40,63,.85); } }
+@keyframes eldPlay { 50% { opacity: 1; } }
 
 /* 5. decks como caixas de deck com a arte na tampa */
 .navitem.eld-box { position: relative; overflow: hidden; min-height: 62px; padding: 9px 10px 9px 12px !important; border-radius: 9px !important; border: 1px solid #2d1f31 !important; background: linear-gradient(90deg, rgba(14,9,16,.96) 0%, rgba(14,9,16,.82) 48%, rgba(14,9,16,.35) 100%), var(--art, none) right 30% / 62% auto no-repeat, #140d16 !important;
@@ -1856,7 +1859,7 @@ nav.nav.eld-nav::after { content: ""; position: absolute; top: 0; right: 0; bott
 #eldVol { grid-column: 1 / -1; width: 100%; accent-color: var(--rune); height: 14px; }
 
 /* 12. trilha no topo da área central */
-#eldCrumb { position: sticky; top: -20px; z-index: 25; display: flex; align-items: center; gap: 10px; margin: -20px -24px 16px; padding: 10px 24px; background: linear-gradient(180deg, rgba(10,7,12,.94), rgba(10,7,12,.78)); backdrop-filter: blur(8px); border-bottom: 1px solid #2b1d30; }
+#eldCrumb { position: sticky; top: -20px; z-index: 25; display: flex; align-items: center; gap: 10px; margin: -20px -24px 16px; padding: 10px 24px; background: linear-gradient(180deg, rgba(10,7,12,.94), rgba(10,7,12,.78)); border-bottom: 1px solid #2b1d30; }
 .eld-cr-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .eld-cr-t b { font: 700 13.5px var(--display); letter-spacing: .06em; color: var(--stone); }
 .eld-cr-t i { font-style: normal; color: #5b4566; }
@@ -1912,16 +1915,17 @@ body:has(#pageView .gmain) { padding-bottom: 0 !important; }
 #deckView .dhero .art { inset: -60px 0 -20px 0; transform: translateY(calc(var(--sy, 0) * .35px)) scale(1.04); transition: transform .05s linear; animation: eldHeroIn 1.2s ease-out both; }
 @keyframes eldHeroIn { from { opacity: 0; transform: scale(1.12); filter: blur(4px); } }
 #deckView .dhero::after { background: linear-gradient(180deg, rgba(9,6,11,0) 0%, rgba(9,6,11,.35) 45%, rgba(9,6,11,.96) 100%), linear-gradient(90deg, rgba(9,6,11,.8), rgba(9,6,11,0) 60%); }
-#deckView .dhero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(1px 1px at 20% 70%, rgba(255,200,230,.7), transparent 60%), radial-gradient(1.5px 1.5px at 62% 40%, rgba(230,200,255,.6), transparent 60%), radial-gradient(1px 1px at 78% 80%, rgba(255,220,240,.6), transparent 60%), radial-gradient(1.2px 1.2px at 40% 30%, rgba(230,200,255,.5), transparent 60%); background-size: 340px 300px; animation: eldEmbers 18s linear infinite; opacity: .8; }
-@keyframes eldEmbers { to { background-position: 0 -600px; } }
+#deckView .dhero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(1px 1px at 20% 70%, rgba(255,200,230,.7), transparent 60%), radial-gradient(1.5px 1.5px at 62% 40%, rgba(230,200,255,.6), transparent 60%), radial-gradient(1px 1px at 78% 80%, rgba(255,220,240,.6), transparent 60%), radial-gradient(1.2px 1.2px at 40% 30%, rgba(230,200,255,.5), transparent 60%); background-size: 340px 300px; inset: 0; opacity: .8; }
+@keyframes eldEmbers { to { translate: 0 -600px; } }
 #deckView .dtitle { font: 900 clamp(32px, 4vw, 52px)/1.02 "Cinzel Decorative", var(--display) !important; letter-spacing: .02em; }
 #deckView .dhero .hc { padding: 26px 28px; }
 .dhero .eld-exp { position: absolute; top: 14px; right: 290px; z-index: 3; }
 @media (max-width: 1150px) { .dhero .eld-exp { right: auto; left: 14px; } }
 /* 2. brasão vivo */
-#deckView .dhero .hero-crest { animation: eldCrest 5s ease-in-out infinite; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ha, #e0283f) 70%, transparent)); }
-#deckView .dhero .hero-crest svg, #deckView .dhero .hero-crest > * { animation: eldCrestSpin 60s linear infinite; transform-origin: 50% 50%; }
-@keyframes eldCrest { 50% { transform: translateY(-5px) scale(1.04); filter: drop-shadow(0 0 30px color-mix(in srgb, var(--ha, #e0283f) 90%, transparent)); } }
+#deckView .dhero .hero-crest { transition: transform .4s; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ha, #e0283f) 70%, transparent)); }
+#deckView .dhero:hover .hero-crest { animation: eldCrest 3s ease-in-out infinite; }
+#deckView .dhero:hover .hero-crest svg { animation: eldCrestSpin 30s linear infinite; transform-origin: 50% 50%; }
+@keyframes eldCrest { 50% { transform: translateY(-5px) scale(1.04); } }
 @keyframes eldCrestSpin { to { transform: rotate(360deg); } }
 
 /* 3. números como cristais */
@@ -8014,13 +8018,15 @@ document.addEventListener("pointerover", e => {
   document.addEventListener("pointerdown", hide, true); addEventListener("scroll", hide, true);
 })();
 
-/* ---------- 2. fundo em camadas que acompanha o mouse ---------- */
+/* ---------- 2. fundo em camadas que acompanha o mouse (só transform nas camadas: não recalcula a página) ---------- */
 (function () {
-  let raf = 0, x = 0, y = 0;
+  let raf = 0, x = 0, y = 0, L = null;
   addEventListener("pointermove", e => {
-    if (!EUI.parallax || e.pointerType === "touch") return;
+    if (!EUI.parallax || e.pointerType === "touch" || document.body.classList.contains("lite") || document.body.classList.contains("eld-reduce")) return;
     x = e.clientX / innerWidth - 0.5; y = e.clientY / innerHeight - 0.5;
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; document.documentElement.style.setProperty("--px", x.toFixed(3)); document.documentElement.style.setProperty("--py", y.toFixed(3)); });
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (!L || !L[0].isConnected) L = [...document.querySelectorAll("#eldBg i")]; const k = [14, 26, 40];
+      L.forEach((el, i) => { el.style.transform = `translate3d(${(-x * k[i]).toFixed(1)}px, ${(-y * k[i] * 0.65).toFixed(1)}px, 0)`; }); });
   }, { passive: true });
 })();
 
@@ -8166,7 +8172,7 @@ function eldDecorateNav() {
     pl = document.getElementById("eldPinned");
   }
   pl.innerHTML = "";
-  EUI.pins.forEach(id => { const src = nav.querySelector(`.navlist:not(#eldPinned) .navitem[data-deck="${CSS.escape(id)}"]`); if (src) { const c = src.cloneNode(true); c.querySelector(".eld-pin").textContent = "★"; pl.appendChild(c); } });
+  EUI.pins.forEach(id => { const src = nav.querySelector(`.navlist:not(#eldPinned) .navitem[data-deck="${CSS.escape(id)}"]`); if (src) { const c = src.cloneNode(true); const pe = c.querySelector(".eld-pin"); if (pe) pe.textContent = "★"; pl.appendChild(c); } });
   document.getElementById("eldPinnedH").hidden = pl.hidden = !pl.children.length;
   eldSecs();
 }
@@ -8198,14 +8204,14 @@ document.addEventListener("click", e => {
 const ELD_SEC = { "Meus decks": ["mine", "me"], "Favoritos": ["fav", "star"], "Decks dela": ["dela", "D"], "Decks do amigo": ["amigo", "A"], "Salvos neste navegador": ["saved", "save"], "Listas de referência": ["ref", "ref"] };
 function eldSecs() {
   document.querySelectorAll("nav.nav .navsec").forEach(h => {
-    const t = (h.dataset.lbl || h.textContent).trim(); const m = ELD_SEC[t]; if (!m) return;
-    if (!h.dataset.lbl) {
+    const raw = h.querySelector(".eld-st") ? h.dataset.lbl : h.textContent.trim(); const t = ELD_SEC[raw] ? raw : (h.dataset.lbl || raw); const m = ELD_SEC[t]; if (!m) return;
+    if (!h.querySelector(".eld-st")) {
       h.dataset.lbl = t; h.dataset.sec = m[0]; h.classList.add("eld-sec"); h.setAttribute("role", "button"); h.tabIndex = 0;
       const av = m[1] === "me" ? `<img src="${EIMG("avatar1.webp")}" alt="">` : m[1] === "star" ? "★" : m[1] === "save" ? "⛁" : m[1] === "ref" ? "❖" : m[1];
       h.innerHTML = `<span class="eld-av ${m[1] === "me" ? "img" : ""}">${av}</span><span class="eld-st">${t}</span><span class="eld-cnt"></span><span class="eld-chev" aria-hidden="true">▾</span>`;
     }
     const list = h.nextElementSibling && h.nextElementSibling.classList.contains("navlist") ? h.nextElementSibling : null;
-    if (list) { const n = list.querySelectorAll(".navitem").length; h.querySelector(".eld-cnt").textContent = n || ""; const c = !!EUI.coll[m[0]]; h.classList.toggle("coll", c); h.setAttribute("aria-expanded", !c); list.classList.toggle("eld-collapsed", c); }
+    if (list) { const n = list.querySelectorAll(".navitem").length; const ce = h.querySelector(".eld-cnt"); if (ce) ce.textContent = n || ""; const c = !!EUI.coll[m[0]]; h.classList.toggle("coll", c); h.setAttribute("aria-expanded", !c); list.classList.toggle("eld-collapsed", c); }
   });
 }
 document.addEventListener("click", e => {
@@ -8655,7 +8661,8 @@ function eldPack() {
     try {
       // 9. curva que cresce/encolhe
       const bars = [...document.querySelectorAll("#curve .bar")];
-      if (old.length === bars.length) { const nw = bars.map(b => b.style.height); bars.forEach((b, i) => { if (old[i] !== nw[i]) { b.style.transition = "none"; b.style.height = old[i]; } }); void document.getElementById("curve").offsetWidth; bars.forEach((b, i) => { b.style.transition = ""; b.style.height = nw[i]; if (old[i] !== nw[i]) b.classList.add("eld-bump"); }); }
+      // sem medir a página: põe a altura antiga e troca para a nova no próximo quadro (a transição do CSS anima)
+      if (old.length === bars.length) { const nw = bars.map(b => b.style.height); const ch = bars.filter((b, i) => old[i] !== nw[i]); if (ch.length) { bars.forEach((b, i) => { if (old[i] !== nw[i]) b.style.height = old[i]; }); requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((b, i) => { if (old[i] !== nw[i]) { b.style.height = nw[i]; b.classList.add("eld-bump"); } }))); } }
       eldBuilderGroups(); eldValidator(); eldFuncCounts(); eldBuilderExtras();
     } catch (e) { console.warn(e); }
     return r;
