@@ -1607,6 +1607,606 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 /* compra: carta voando do grimório */
 .gfx-draw { position: fixed; z-index: 8000; pointer-events: none; transform-origin: top left; }
 .gfx-draw .gc { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+
+/* ==== 50_base.css ==== */
+/* ==== 50. Base visual ==== */
+:root { --gold: #c9a45a; --gold-hi: #f1d79a; --gold-lo: #6d5321; --rune: #b77cff; --px: 0; --py: 0;
+  --metal: linear-gradient(180deg, #59505b 0%, #2c252e 46%, #1b161d 54%, #3a323c 100%); }
+
+/* 1. carregamento */
+#eldLoad { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; align-content: center; gap: 22px; background: #07050a; pointer-events: none; transition: opacity .8s ease, visibility .8s; }
+#eldLoad .ell-bg { position: absolute; inset: -3%; background: linear-gradient(180deg, rgba(7,5,10,.25), rgba(7,5,10,.85) 85%), url("img/ui/titan.webp") center 30% / cover no-repeat; animation: eldBreath 7s ease-in-out infinite alternate; }
+#eldLoad .ell-rift { position: absolute; left: 50%; top: 50%; width: 70vmin; height: 70vmin; translate: -50% -50%; background: url("img/ui/fenda.webp") center / contain no-repeat; mix-blend-mode: screen; opacity: .0; animation: eldRiftIn 1.4s .1s ease-out forwards; }
+#eldLoad .ell-logo { position: relative; width: min(420px, 62vw); filter: drop-shadow(0 0 28px rgba(155,79,209,.55)); animation: eldLogoIn 1.1s cubic-bezier(.2,.8,.2,1) both; }
+#eldLoad .ell-bar { position: relative; width: min(340px, 60vw); height: 10px; border-radius: 99px; background: #120c14; box-shadow: inset 0 0 0 1px #3d2a44, 0 0 0 3px #0b080d, 0 0 0 4px #5a4a2a; overflow: hidden; }
+#eldLoad .ell-bar i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #5d2c8c, #b77cff 60%, #f3e2ff); box-shadow: 0 0 14px #b77cff; animation: eldBar 1.4s cubic-bezier(.4,.1,.2,1) forwards; }
+#eldLoad .ell-tip { position: relative; font: 600 13px var(--display); letter-spacing: .18em; text-transform: uppercase; color: #cdb8e0; text-shadow: 0 0 10px #000; }
+#eldLoad.quick .ell-bar i { animation-duration: .3s; } #eldLoad.quick .ell-logo, #eldLoad.quick .ell-rift { animation-duration: .3s; }
+#eldLoad.out { opacity: 0; visibility: hidden; }
+@keyframes eldBar { from { transform: scaleX(0); } 70% { transform: scaleX(.82); } to { transform: scaleX(1); } }
+@keyframes eldLogoIn { from { opacity: 0; transform: scale(.86); filter: blur(8px) drop-shadow(0 0 0 transparent); } }
+@keyframes eldRiftIn { to { opacity: .75; } }
+@keyframes eldBreath { from { transform: scale(1); filter: brightness(.9); } to { transform: scale(1.04); filter: brightness(1.08); } }
+
+/* 2. fundo em camadas (pedra, névoa, poeira) atrás do conteúdo central */
+#eldBg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#eldBg i { position: absolute; inset: -4%; display: block; }
+#eldBg .b1 { background: linear-gradient(180deg, rgba(9,6,11,.55), rgba(9,6,11,.88) 70%), url("img/ui/biblioteca.webp") center / cover no-repeat; transform: translate(calc(var(--px) * -14px), calc(var(--py) * -10px)) scale(1.03); }
+#eldBg .b2 { background: radial-gradient(60% 40% at 30% 85%, rgba(155,79,209,.16), transparent 70%), radial-gradient(50% 35% at 75% 90%, rgba(224,40,63,.10), transparent 70%); animation: eldMist 26s ease-in-out infinite alternate; transform: translate(calc(var(--px) * -26px), calc(var(--py) * -16px)); }
+#eldBg .b3 { background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(230,210,255,.55), transparent 60%), radial-gradient(1px 1px at 68% 34%, rgba(230,210,255,.45), transparent 60%), radial-gradient(1.8px 1.8px at 42% 76%, rgba(255,220,240,.4), transparent 60%), radial-gradient(1px 1px at 86% 62%, rgba(230,210,255,.5), transparent 60%), radial-gradient(1.4px 1.4px at 24% 58%, rgba(230,210,255,.35), transparent 60%), radial-gradient(1.2px 1.2px at 56% 12%, rgba(230,210,255,.4), transparent 60%); background-size: 520px 520px; animation: eldDust 60s linear infinite; transform: translate(calc(var(--px) * -40px), calc(var(--py) * -26px)); opacity: .8; }
+@keyframes eldMist { to { transform: translate(3%, -2%) scale(1.06); } }
+@keyframes eldDust { to { background-position: 520px -1040px; } }
+body.lite #eldBg .b2, body.lite #eldBg .b3, body.eld-noparallax #eldBg .b3 { display: none; }
+body.eld-noparallax #eldBg i { transform: none; }
+.main { background: transparent; }
+
+/* 3. títulos em pedra com fio de ouro */
+h1, .dtitle, .brand-t, .eld-cfg h2, .g-panel > h2 { background: linear-gradient(180deg, #fff6e6 0%, #e9d6b8 42%, #b89660 58%, #f4e3c0 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; filter: drop-shadow(0 2px 0 #2a0a14) drop-shadow(0 0 14px color-mix(in srgb, var(--glow) 40%, transparent)); text-shadow: none !important; }
+.navsec, .flabel, .sec h3, .dstat .k { font-family: var(--display); letter-spacing: .14em; }
+
+/* 4. moldura de pedra (9 fatias) — desenhada por fora, não muda o tamanho do painel */
+.eld-frame { position: relative; }
+.eld-frame::after { content: ""; position: absolute; inset: -9px; pointer-events: none; z-index: 3; border: 24px solid transparent; border-image: url("img/ui/moldura_painel.webp") 118 / 24px / 0 round; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.filters.eld-frame { overflow: visible; margin: 12px 8px 22px; }
+dialog.eld-dlg { overflow: visible; border: 1px solid #3d2a44; background: linear-gradient(180deg, #171019, #0f0a11); box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px #000; }
+dialog.eld-dlg::backdrop { background: radial-gradient(circle at 50% 40%, rgba(40,14,50,.55), rgba(4,2,6,.88)); backdrop-filter: blur(3px); }
+dialog.eld-dlg[open] { animation: eldGate .32s cubic-bezier(.2,.9,.25,1); }
+@keyframes eldGate { from { opacity: 0; transform: scale(.94) translateY(10px); clip-path: inset(0 50% 0 50%); } 60% { clip-path: inset(0 0 0 0); } }
+
+/* 5. botões: placa de metal (principal) e pedra (secundário) */
+.btn { position: relative; overflow: hidden; background: linear-gradient(180deg, #2a2129 0%, #1a141b 100%); border-color: #44323f; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.4); transition: transform .08s, box-shadow .15s, border-color .15s, filter .15s; }
+.btn:hover { border-color: color-mix(in srgb, var(--glow) 55%, #6a5060); filter: brightness(1.12); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+.btn.primary, .eldbtn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 72%, #fff 10%) 0%, var(--glow) 44%, color-mix(in srgb, var(--glow) 60%, #000) 56%, color-mix(in srgb, var(--glow) 80%, #000) 100%); border-color: color-mix(in srgb, var(--glow) 40%, #f3d9a4); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.3), 0 0 0 1px #0a0608, 0 0 16px color-mix(in srgb, var(--glow) 35%, transparent); }
+.btn::after, .eldbtn::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-20deg); pointer-events: none; opacity: 0; }
+.btn:hover::after, .eldbtn:hover::after { opacity: 1; animation: eldSheen .7s ease-out; left: 130%; }
+@keyframes eldSheen { from { left: -60%; } to { left: 130%; } }
+.chip { transition: border-color .15s, background .15s, box-shadow .15s; }
+.chip[aria-pressed="true"] { box-shadow: 0 0 12px color-mix(in srgb, var(--glow) 30%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--glow) 40%, transparent); }
+
+/* 6. transição de fenda com a arte da fenda */
+#rift i { background: url("img/ui/fenda.webp") center / 60% auto no-repeat !important; mix-blend-mode: screen; }
+#rift.go i { animation: eldRiftGo .7s ease-out both !important; }
+@keyframes eldRiftGo { 0% { opacity: 0; transform: scaleX(.05) scaleY(.6); } 35% { opacity: 1; transform: scaleX(1) scaleY(1.05); } 100% { opacity: 0; transform: scaleX(2.2) scaleY(1.3); } }
+.main.rifting > * { animation: eldRise .5s .12s ease-out both; }
+@keyframes eldRise { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } }
+
+/* 9. cursor */
+body.eld-cursor, body.eld-cursor .main, body.eld-cursor .nav, body.eld-cursor .deck { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2 L21 13 L13 14.5 L9.5 23 Z' fill='%23ebe1d3' stroke='%232a1030' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5.5 5.5 L16 12.3 L11.8 13.1' fill='none' stroke='%23b77cff' stroke-width='1.2'/%3E%3C/svg%3E") 3 2, auto; }
+body.eld-cursor button, body.eld-cursor a, body.eld-cursor [role=tab], body.eld-cursor summary, body.eld-cursor .card, body.eld-cursor .dcard, body.eld-cursor label { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M4 2 L22 13 L14 14.5 L10.5 23 Z' fill='%23f3d9a4' stroke='%232a1030' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='21' r='5' fill='none' stroke='%23b77cff' stroke-width='1.8'/%3E%3Ccircle cx='21' cy='21' r='1.6' fill='%23b77cff'/%3E%3C/svg%3E") 4 2, pointer; }
+body.eld-cursor input[type=search], body.eld-cursor input[type=text], body.eld-cursor textarea, body.eld-cursor input:not([type]) { cursor: text; }
+body.eld-cursor.gtgt, body.eld-cursor.gtgt * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff4b6b' stroke-width='2'/%3E%3Cpath d='M16 1v8M16 23v8M1 16h8M23 16h8' stroke='%23ff4b6b' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23ff4b6b'/%3E%3C/svg%3E") 16 16, crosshair !important; }
+
+/* 10. dicas em pergaminho */
+#eldTip { position: fixed; z-index: 9500; max-width: 300px; padding: 8px 11px; border-radius: 6px; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .14s, transform .14s; background: linear-gradient(180deg, #2a2030, #1a131d); border: 1px solid #5b4566; box-shadow: 0 10px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); color: #eadff0; font: 13px/1.4 var(--body); }
+#eldTip.on { opacity: 1; transform: none; }
+#eldTip b { display: block; font: 700 12.5px var(--display); letter-spacing: .06em; color: var(--gold-hi); margin-bottom: 2px; }
+#eldTip::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -6px; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg; background: #1a131d; border-right: 1px solid #5b4566; border-bottom: 1px solid #5b4566; }
+#eldTip.below::after { bottom: auto; top: -6px; border: 0; border-left: 1px solid #5b4566; border-top: 1px solid #5b4566; background: #2a2030; }
+
+/* 11. avisos */
+#toast { display: none !important; }
+#eldToasts { position: fixed; right: 20px; bottom: 20px; z-index: 9400; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.eldtoast { display: flex; align-items: center; gap: 10px; min-width: 200px; max-width: 380px; padding: 10px 16px 10px 12px; color: #f3e9f6; font: 600 13.5px var(--body); background: linear-gradient(135deg, #2b2130, #17111a); border: 1px solid #574262; clip-path: polygon(0 12%, 6% 0, 100% 0, 100% 78%, 95% 100%, 0 100%); box-shadow: 0 12px 30px rgba(0,0,0,.55); animation: eldToastIn .35s cubic-bezier(.2,.9,.3,1.3) both; }
+.eldtoast.out { animation: eldToastOut .35s ease-in forwards; }
+.eldtoast .ti { width: 26px; height: 26px; flex: 0 0 26px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #6a3a9a, #2a1440); color: #fff; font-size: 14px; box-shadow: 0 0 12px rgba(183,124,255,.5); }
+.eldtoast.ok .ti { background: radial-gradient(circle, #3e8a52, #163a20); box-shadow: 0 0 12px rgba(124,207,138,.5); }
+.eldtoast.bad .ti { background: radial-gradient(circle, #b8283c, #4a0d16); box-shadow: 0 0 12px rgba(238,122,110,.5); }
+@keyframes eldToastIn { from { opacity: 0; transform: translateX(40px) rotate(2deg); } }
+@keyframes eldToastOut { to { opacity: 0; transform: translateX(30px); } }
+
+/* 12. vazios */
+.eld-empty { display: grid; justify-items: center; gap: 6px; padding: 28px 16px; text-align: center; color: var(--muted); }
+.eld-empty svg { width: 120px; height: 80px; fill: none; stroke: #6a5470; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.eld-empty svg .eld-e-g { stroke: var(--rune); filter: drop-shadow(0 0 4px var(--rune)); }
+.eld-empty b { font: 700 15px var(--display); color: var(--stone); letter-spacing: .04em; }
+.navempty.eld-done { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px dashed #3d2a44; border-radius: 10px; background: rgba(18,12,20,.6); }
+.eld-ne-ic { width: 30px; height: 30px; flex: 0 0 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b77cff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6.5 5.5h9A1.5 1.5 0 0 1 17 7v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 19V7a1.5 1.5 0 0 1 1.5-1.5z' stroke-dasharray='2 2'/%3E%3Cpath d='M11 10v6M8 13h6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.grid > .empty, #lists .empty { border: 1px dashed #3d2a44; border-radius: 10px; padding: 18px; text-align: center; background: rgba(18,12,20,.5); }
+
+/* 13. skeleton com brilho enquanto a imagem carrega */
+.dimg img, .card img, .lthumb, .cimg img, .eld-cimg { background: linear-gradient(100deg, #1a111c 30%, #2c1d30 50%, #1a111c 70%) 0 0 / 220% 100%; animation: eldShim 1.4s linear infinite; }
+@keyframes eldShim { to { background-position: -220% 0; } }
+body.lite .dimg img, body.lite .card img, body.lite .lthumb { animation: none; }
+
+/* 15. símbolos de mana desenhados */
+.pip.W, .pip.U, .pip.B, .pip.R, .pip.G, .pip.C { font-size: 0 !important; position: relative; box-shadow: inset 0 -1px 0 rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.45), 0 0 6px color-mix(in srgb, currentColor 0%, transparent); }
+.pip.W::before, .pip.U::before, .pip.B::before, .pip.R::before, .pip.G::before, .pip.C::before { content: ""; position: absolute; inset: 17%; background: center / contain no-repeat; }
+.pip.W { background: radial-gradient(circle at 35% 30%, #fffbe8, var(--m-w) 70%); } .pip.W::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23302818'%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Cpath d='M12 1.5l1.4 4.6h-2.8zM12 22.5l-1.4-4.6h2.8zM1.5 12l4.6-1.4v2.8zM22.5 12l-4.6 1.4v-2.8zM4.6 4.6l4.2 2.3-1.9 1.9zM19.4 19.4l-4.2-2.3 1.9-1.9zM4.6 19.4l2.3-4.2 1.9 1.9zM19.4 4.6l-2.3 4.2-1.9-1.9z'/%3E%3C/svg%3E"); }
+.pip.U { background: radial-gradient(circle at 35% 30%, #e4f3ff, var(--m-u) 70%); } .pip.U::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2312283a'%3E%3Cpath d='M12 2C9 7 5.5 10.5 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2zm-2.6 12.2c.2 1.7 1.2 2.8 2.7 3.2-.3.6-2.8.2-3.4-1.6-.2-.6.2-1.6.7-1.6z'/%3E%3C/svg%3E"); }
+.pip.B { background: radial-gradient(circle at 35% 30%, #e7ddd9, var(--m-b) 70%); } .pip.B::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a1416'%3E%3Cpath d='M12 2.5c-4.8 0-8 3.2-8 7.6 0 2.6 1.3 4.4 3 5.4V19h2v-2h1.6v2h2.8v-2H15v2h2v-3.5c1.7-1 3-2.8 3-5.4 0-4.4-3.2-7.6-8-7.6zM8.6 13.2a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm6.8 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM12 15.4l-1.1-1.9h2.2z'/%3E%3C/svg%3E"); }
+.pip.R { background: radial-gradient(circle at 35% 30%, #ffe4d6, var(--m-r) 70%); } .pip.R::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233a1208'%3E%3Cpath d='M12.6 1.8c.6 3.4 4.9 5.5 5.2 10.4.3 4.9-2.9 9.3-6.4 9.8-3.7.5-6.9-2.6-6.8-6.6.1-3.1 2-4.9 3.3-6.3-.1 2 .5 3.6 2 4.1-.9-4 1.6-7.6 2.7-11.4zm-.9 12c-1.3 1.6-2.4 2.7-2.2 4.4.2 1.3 1.3 2.1 2.5 2 1.6-.1 2.6-1.6 2.4-3.2-.2-1.4-1.2-2.1-1.6-3.2z'/%3E%3C/svg%3E"); }
+.pip.G { background: radial-gradient(circle at 35% 30%, #e2f6e3, var(--m-g) 70%); } .pip.G::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23142a16'%3E%3Cpath d='M12 1.8c-1.6 2.2-4.8 3.6-4.8 6.9 0 .8.2 1.4.5 2-1.9.6-3.6 2.4-3.6 4.6 0 2.7 2.3 4.6 5 4.6h1.6V22h2.6v-2.1h1.6c2.7 0 5-1.9 5-4.6 0-2.2-1.7-4-3.6-4.6.3-.6.5-1.2.5-2 0-3.3-3.2-4.7-4.8-6.9z'/%3E%3C/svg%3E"); }
+.pip.C { background: radial-gradient(circle at 35% 30%, #f6f2ea, #a9a194 75%) !important; border: 0 !important; } .pip.C::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a2620' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 19.5 12 12 21.5 4.5 12z'/%3E%3Cpath d='M12 8.5 14.8 12 12 15.5 9.2 12z' fill='%232a2620'/%3E%3C/svg%3E"); }
+
+/* 16. cartas lendárias: brilho dourado na borda (a base não traz raridade) */
+.card.eld-leg, .dcard.eld-leg { box-shadow: 0 0 0 1px rgba(201,164,90,.55), 0 0 18px rgba(201,164,90,.18); }
+.card.eld-leg::after, .dcard.eld-leg::after { content: "Lendária"; position: absolute; right: 8px; bottom: 8px; font: 700 9.5px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); text-shadow: 0 0 8px rgba(201,164,90,.6); pointer-events: none; }
+
+/* 17. menos movimento */
+body.eld-reduce *, body.eld-reduce *::before, body.eld-reduce *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+body.eld-reduce #eldBg i { transform: none !important; }
+
+/* 18. configurações */
+.eld-cfg { width: min(560px, 94vw); padding: 0; color: var(--stone); }
+.eld-cfg-h { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 8px; }
+.eld-cfg h2 { margin: 0; font: 900 24px/1.1 "Cinzel Decorative", var(--display); }
+.eld-x { all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 22px; color: var(--muted); border: 1px solid #3d2a44; }
+.eld-x:hover { color: #fff; border-color: var(--glow); }
+.eld-tabs { display: flex; gap: 4px; padding: 0 18px; border-bottom: 1px solid #3d2a44; }
+.eld-tab { all: unset; cursor: pointer; padding: 10px 14px; font: 700 13px var(--display); letter-spacing: .08em; color: var(--muted); border-bottom: 2px solid transparent; }
+.eld-tab[aria-selected="true"] { color: #fff; border-bottom-color: var(--rune); text-shadow: 0 0 10px rgba(183,124,255,.6); }
+.eld-cfg-b { display: grid; gap: 10px; padding: 18px 22px 24px; min-height: 250px; align-content: start; }
+.eld-sw, .eld-rng { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.025); border: 1px solid #2c1f30; cursor: pointer; }
+.eld-sw small, .eld-rng small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.eld-sw input { position: absolute; opacity: 0; pointer-events: none; }
+.eld-swk { width: 42px; height: 22px; border-radius: 99px; background: #241a27; box-shadow: inset 0 0 0 1px #4a3550; position: relative; transition: background .2s; }
+.eld-swk::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #8a7690; transition: transform .2s, background .2s; }
+.eld-sw input:checked + .eld-swk { background: #4a2470; box-shadow: inset 0 0 0 1px var(--rune), 0 0 10px rgba(183,124,255,.4); }
+.eld-sw input:checked + .eld-swk::after { transform: translateX(20px); background: #f0e2ff; }
+.eld-sw input:focus-visible + .eld-swk { outline: 2px solid var(--violet); outline-offset: 2px; }
+.eld-rng { grid-template-columns: 1fr; } .eld-rng input { width: 100%; accent-color: var(--rune); }
+.eld-keys { display: grid; gap: 8px; } .eld-keys div { display: flex; align-items: center; gap: 12px; }
+kbd { min-width: 64px; text-align: center; padding: 4px 8px; border-radius: 6px; font: 600 12px var(--mono); background: linear-gradient(180deg, #2e2433, #1b141e); border: 1px solid #4a3550; box-shadow: inset 0 -2px 0 rgba(0,0,0,.4); color: var(--gold-hi); }
+
+/* 20. erro do site no tema */
+#bootErr.eld-err { background: linear-gradient(135deg, #2a0f1f, #14080e) !important; border-color: #8a2a4a !important; font-family: var(--body) !important; box-shadow: 0 20px 50px rgba(0,0,0,.7), 0 0 30px rgba(224,40,63,.25); }
+#bootErr.eld-err::before { content: "O Vazio engoliu parte do site"; display: block; font: 700 15px var(--display); color: #ffd7e0; margin-bottom: 6px; letter-spacing: .04em; }
+
+/* ==== 51_menu.css ==== */
+/* ==== 51. Menu lateral ==== */
+/* 1. coluna de pedra com runas na borda */
+nav.nav.eld-nav { padding-bottom: 0; background-color: #0f0a11; background-image:
+  linear-gradient(90deg, rgba(0,0,0,.0) 0%, rgba(0,0,0,.35) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .58 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(180deg, #181019 0%, #120c14 40%, #0e0910 100%); border-right: 0; box-shadow: inset -1px 0 0 #2b1d30, 6px 0 24px rgba(0,0,0,.45); }
+nav.nav.eld-nav::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 9px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='90' viewBox='0 0 9 90' fill='none' stroke='%23b77cff' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M4.5 6v10M2 9l5 4M4.5 34l-2.5 4 2.5 4 2.5-4zM2.5 60h4M4.5 56v10M2.5 66l4-4'/%3E%3C/svg%3E") repeat-y center / 9px 90px, linear-gradient(90deg, #1b131d, #0c080e); border-left: 1px solid #2f2135; opacity: .9; animation: eldRunes 6s ease-in-out infinite alternate; }
+@keyframes eldRunes { from { filter: drop-shadow(0 0 0 transparent) brightness(.75); } to { filter: drop-shadow(0 0 3px #b77cff) brightness(1.15); } }
+.brand { position: relative; display: grid !important; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; }
+.brand .eld-logo { grid-row: 1 / 3; width: 44px; height: auto; filter: drop-shadow(0 0 8px rgba(155,79,209,.5)); }
+.brand .brand-t, .brand .brand-s { grid-column: 2; }
+.eld-mini-b { all: unset; grid-column: 3; grid-row: 1 / 3; cursor: pointer; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; color: var(--muted); border: 1px solid #33243a; font-size: 16px; }
+.eld-mini-b:hover { color: #fff; border-color: var(--rune); }
+
+@media (min-width: 901px) { nav.nav.eld-nav { position: relative; z-index: 45; } }
+/* 2/3. páginas: item ativo com fenda roxa e ícone vivo */
+.navpage { position: relative; padding: 9px 10px 9px 14px !important; transition: background .15s, color .15s; }
+.navpage svg { width: 22px !important; height: 22px !important; transition: transform .2s, filter .2s; }
+.navpage:hover svg { transform: scale(1.1) rotate(-4deg); }
+.navpage[aria-current="true"] { background: linear-gradient(90deg, rgba(155,79,209,.22), rgba(155,79,209,.04) 70%, transparent) !important; border-color: rgba(183,124,255,.35) !important; }
+.navpage[aria-current="true"]::before { content: ""; position: absolute; left: 3px; top: 15%; bottom: 15%; width: 3px; border-radius: 3px; background: linear-gradient(180deg, transparent, #e7cfff 30%, #b77cff 50%, #e7cfff 70%, transparent); box-shadow: 0 0 10px #b77cff, 0 0 20px rgba(183,124,255,.6); animation: eldFissure 2.4s ease-in-out infinite; }
+.navpage[aria-current="true"] svg { color: #e2c8ff !important; filter: drop-shadow(0 0 6px rgba(183,124,255,.8)); animation: eldIcon 2.4s ease-in-out infinite; }
+@keyframes eldFissure { 50% { transform: scaleY(1.12); filter: brightness(1.4); } }
+@keyframes eldIcon { 50% { transform: scale(1.08); } }
+.navpage[data-view="automacao"] svg { color: var(--gold); filter: drop-shadow(0 0 4px rgba(201,164,90,.5)); }
+.navpage[data-view="automacao"]:hover svg { animation: eldSpin 2.5s linear infinite; }
+@keyframes eldSpin { to { transform: rotate(360deg); } }
+.eld-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 99px; font: 700 11px var(--mono); color: #fff; background: radial-gradient(circle at 35% 30%, #ff6b80, #b3122a); box-shadow: 0 0 10px rgba(224,40,63,.6); }
+.eld-badge.gold { color: #2a1b05; background: radial-gradient(circle at 35% 30%, #ffe9b0, #c9a45a); box-shadow: 0 0 10px rgba(201,164,90,.6); }
+.eld-badge[hidden] { display: none; }
+
+/* 4. botão Jogar */
+.navpage.eld-play { margin: 4px 0 14px; min-height: 58px; padding: 0 16px !important; justify-content: flex-start; gap: 12px; overflow: hidden; border-radius: 12px !important; color: #fff !important; font: 900 18px/1 "Cinzel Decorative", var(--display) !important; letter-spacing: .06em; text-shadow: 0 2px 4px #000, 0 0 12px rgba(255,90,110,.7);
+  background: linear-gradient(180deg, #ff6276 0%, #d61f3a 42%, #7d0d1d 58%, #a8162c 100%) !important; border: 1px solid #f3a2ae !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.35), 0 0 0 2px #0b0608, 0 0 0 3px #6a5124, 0 0 22px rgba(224,40,63,.55); animation: eldPlay 2.6s ease-in-out infinite; }
+.navpage.eld-play .eld-play-bg { position: absolute; inset: 0; background: url("img/ui/portal.webp") center 45% / cover no-repeat; mix-blend-mode: screen; opacity: .35; pointer-events: none; transition: opacity .2s, transform .4s; }
+.navpage.eld-play:hover .eld-play-bg { opacity: .6; transform: scale(1.08); }
+.navpage.eld-play svg { position: relative; width: 26px !important; height: 26px !important; color: #fff !important; filter: drop-shadow(0 0 6px #fff); }
+.navpage.eld-play span { position: relative; }
+.navpage.eld-play::before { display: none; }
+.navpage.eld-play[aria-current="true"] { background: linear-gradient(180deg, #ff6276 0%, #d61f3a 42%, #7d0d1d 58%, #a8162c 100%) !important; }
+@keyframes eldPlay { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.35), 0 0 0 2px #0b0608, 0 0 0 3px #8a6a2e, 0 0 34px rgba(224,40,63,.85); } }
+
+/* 5. decks como caixas de deck com a arte na tampa */
+.navitem.eld-box { position: relative; overflow: hidden; min-height: 62px; padding: 9px 10px 9px 12px !important; border-radius: 9px !important; border: 1px solid #2d1f31 !important; background: linear-gradient(90deg, rgba(14,9,16,.96) 0%, rgba(14,9,16,.82) 48%, rgba(14,9,16,.35) 100%), var(--art, none) right 30% / 62% auto no-repeat, #140d16 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset -4px 0 0 rgba(0,0,0,.35), 0 3px 0 #0a070b, 0 4px 10px rgba(0,0,0,.4); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.navitem.eld-box::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(180deg, rgba(255,255,255,.12), transparent); pointer-events: none; }
+.navitem.eld-box:hover { transform: translateY(-2px) translateX(2px); border-color: #57405f !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset -4px 0 0 rgba(0,0,0,.35), 0 5px 0 #0a070b, 0 8px 18px rgba(0,0,0,.5); }
+.navitem.eld-box[aria-current="true"] { border-color: color-mix(in srgb, var(--glow) 70%, #fff 0%) !important; box-shadow: inset 3px 0 0 var(--glow), 0 3px 0 #0a070b, 0 0 18px color-mix(in srgb, var(--glow) 35%, transparent) !important; }
+.navitem.eld-box .nn, .navitem.eld-box .meta { position: relative; text-shadow: 0 1px 3px #000; }
+.navitem.eld-box .nav-crest { position: relative; }
+.eld-pin { position: absolute; right: 6px; top: 5px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; color: var(--gold-hi); background: rgba(10,6,12,.75); opacity: 0; transition: opacity .15s; cursor: pointer; }
+.navitem:hover .eld-pin, #eldPinned .eld-pin { opacity: 1; }
+.navitem.eld-new::after { content: "novo"; position: absolute; right: 8px; bottom: 7px; padding: 1px 6px; border-radius: 99px; font: 700 9.5px var(--display); letter-spacing: .1em; text-transform: uppercase; color: #1b0b22; background: linear-gradient(180deg, #f3e2ff, #b77cff); box-shadow: 0 0 10px rgba(183,124,255,.7); }
+.navitem.eld-drag { opacity: .45; transform: scale(.97); }
+
+/* 7. grupos */
+.navsec.eld-sec { display: flex !important; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 4px 4px; border-radius: 7px; }
+.navsec.eld-sec:hover { background: rgba(255,255,255,.03); color: var(--stone); }
+.eld-av { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border-radius: 50%; overflow: hidden; font: 700 11px var(--display); letter-spacing: 0; color: #e8d6f5; background: radial-gradient(circle at 35% 30%, #5a3a72, #24152e); box-shadow: 0 0 0 1.5px #6d5321, 0 0 8px rgba(183,124,255,.35); text-transform: none; }
+.eld-av.img img { width: 100%; height: 100%; object-fit: cover; }
+.eld-st { flex: 1; }
+.eld-cnt { font: 600 11px var(--mono); color: var(--muted); letter-spacing: 0; }
+.eld-chev { transition: transform .2s; font-size: 11px; } .navsec.coll .eld-chev { transform: rotate(-90deg); }
+.navlist.eld-collapsed { display: none !important; }
+
+/* 6. prévia em leque */
+#eldFan { position: fixed; z-index: 80; width: 260px; height: 250px; pointer-events: none; opacity: 0; transform: translateX(-10px) scale(.96); transition: opacity .2s, transform .25s cubic-bezier(.2,.9,.3,1.2); }
+#eldFan.on { opacity: 1; transform: none; }
+#eldFan img { position: absolute; left: 70px; top: 10px; width: 130px; aspect-ratio: 488 / 680; border-radius: 6px; box-shadow: 0 10px 26px rgba(0,0,0,.7), 0 0 0 1px #000; transform-origin: 50% 120%; transform: rotate(calc(var(--i) * 14deg)) translateX(calc(var(--i) * 26px)); background: #1a111c; }
+#eldFan span { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 700 13px var(--display); color: #fff; text-shadow: 0 2px 6px #000, 0 0 10px rgba(0,0,0,.9); }
+
+/* 8. busca rápida */
+.eld-pal { width: min(620px, 94vw); padding: 0; top: 12vh; margin: 0 auto; color: var(--stone); }
+.eld-pal-in { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #3d2a44; }
+.eld-pal-in svg { width: 22px; height: 22px; fill: none; stroke: var(--rune); stroke-width: 2; stroke-linecap: round; }
+.eld-pal-in input { flex: 1; border: 0; outline: 0; background: none; font-size: 17px; }
+.eld-pal-r { max-height: 52vh; overflow-y: auto; padding: 6px; }
+.eld-pal-g { padding: 10px 10px 4px; font: 700 11px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.eld-pal-it { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.eld-pal-it[aria-selected="true"], .eld-pal-it:hover { background: linear-gradient(90deg, rgba(155,79,209,.25), rgba(155,79,209,.05)); box-shadow: inset 2px 0 0 var(--rune); }
+.eld-pal-it svg { width: 26px; height: 26px; padding: 3px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: #e2c8ff; }
+.eld-pal-it i { width: 44px; height: 30px; border-radius: 4px; background: #1a111c center / cover; box-shadow: 0 0 0 1px #3d2a44; flex: 0 0 44px; }
+.eld-pal-it img { width: 26px; aspect-ratio: 488 / 680; border-radius: 2px; flex: 0 0 26px; }
+.eld-pal-it small { display: block; color: var(--muted); font-size: 12px; }
+.eld-pal-f { display: flex; gap: 18px; padding: 9px 16px; border-top: 1px solid #3d2a44; color: var(--muted); font-size: 12px; }
+.eld-pal-f kbd, .eld-pal-in kbd { min-width: 0; padding: 2px 6px; font-size: 11px; margin-right: 3px; }
+
+/* 10. rodapé do menu */
+.eld-foot { position: sticky; bottom: 0; z-index: 5; margin: auto -12px 0; padding: 10px 12px 10px; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px 6px; background: linear-gradient(180deg, rgba(14,9,16,.0), #0e0910 18%); border-top: 1px solid #2d1f31; }
+.eld-foot-av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #6d5321, 0 0 0 3px #0e0910, 0 0 12px rgba(183,124,255,.45); }
+.eld-foot-n { min-width: 0; display: grid; } .eld-foot-n small { font-size: 11px; color: var(--gold); letter-spacing: .04em; }
+#eldAccSlot { grid-column: 1 / -1; min-width: 0; }
+.navsec.eld-sec[hidden] { display: none !important; } .eld-foot-n b { font: 700 13.5px var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eld-foot #accBox { font-size: 12px; } .eld-foot #accBox .acc { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; } .eld-foot #accBox .accname { display: none; } .eld-foot #accBox .acc.on .chip { order: 2; margin-left: auto; } .eld-foot #accBox .chip { padding: 1px 8px; font-size: 11.5px; } .eld-foot #accBox .accmode { font-size: 10.5px; line-height: 1.2; }
+.eld-foot #accBox .btn.primary { padding: 5px 10px; font-size: 12px; }
+.eld-ib { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); border: 1px solid #33243a; background: rgba(255,255,255,.02); font: 700 13px var(--display); }
+.eld-ib:hover { color: #fff; border-color: var(--rune); box-shadow: 0 0 10px rgba(183,124,255,.35); }
+.eld-ib svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#eldVol { grid-column: 1 / -1; width: 100%; accent-color: var(--rune); height: 14px; }
+
+/* 12. trilha no topo da área central */
+#eldCrumb { position: sticky; top: -20px; z-index: 25; display: flex; align-items: center; gap: 10px; margin: -20px -24px 16px; padding: 10px 24px; background: linear-gradient(180deg, rgba(10,7,12,.94), rgba(10,7,12,.78)); backdrop-filter: blur(8px); border-bottom: 1px solid #2b1d30; }
+.eld-cr-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eld-cr-t b { font: 700 13.5px var(--display); letter-spacing: .06em; color: var(--stone); }
+.eld-cr-t i { font-style: normal; color: #5b4566; }
+.eld-cr-ic svg { width: 18px; height: 18px; fill: none; stroke: #e2c8ff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.eld-cr-a { display: flex; gap: 6px; }
+#eldCrumb ~ header.top { margin-top: -16px; }
+@media (max-width: 900px) { #eldCrumb { display: none; } }
+body:has(#pageView .gmain) #eldCrumb, body:has(#pageView .gmain) .eld-bbar { display: none !important; }
+body:has(#pageView .gmain) { padding-bottom: 0 !important; }
+
+/* 9. menu recolhido (só ícones) */
+@media (min-width: 901px) {
+  body.eld-mini .app { grid-template-columns: 76px minmax(0, 1fr) 380px !important; }
+  body.eld-mini nav.nav { padding-left: 8px; padding-right: 8px; overflow-x: hidden; }
+  body.eld-mini .brand { grid-template-columns: 1fr; justify-items: center; }
+  body.eld-mini .brand .brand-t, body.eld-mini .brand .brand-s { display: none; }
+  body.eld-mini .eld-mini-b { grid-column: 1; grid-row: 2; transform: rotate(180deg); margin-top: 6px; }
+  body.eld-mini .navpage span, body.eld-mini .navsec, body.eld-mini .navitem .nn, body.eld-mini .navitem .meta, body.eld-mini #navNew, body.eld-mini #liteBtn, body.eld-mini .eld-foot-n, body.eld-mini #eldVol, body.eld-mini #eldAccSlot, body.eld-mini .eld-pin, body.eld-mini .navempty { display: none !important; }
+  body.eld-mini .navpage { justify-content: center; padding: 10px 0 !important; }
+  body.eld-mini .navpage.eld-play { padding: 0 !important; }
+  body.eld-mini .navitem.eld-box { min-height: 48px; padding: 6px !important; display: grid; place-items: center; background-size: cover !important; }
+  body.eld-mini .eld-foot { grid-template-columns: 1fr; justify-items: center; margin: auto -8px 0; }
+  body.eld-mini .eld-badge { position: absolute; right: 2px; top: 2px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) { body.eld-mini .app { grid-template-columns: 76px minmax(0, 1fr) 340px !important; } }
+
+/* 17. celular: barra inferior + gaveta */
+.eld-bbar { display: none; }
+@media (max-width: 900px) {
+  .eld-bbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(20,13,22,.96), #0b070d); border-top: 1px solid #3d2a44; box-shadow: 0 -10px 30px rgba(0,0,0,.5); backdrop-filter: blur(8px); }
+  .eld-bb { all: unset; display: grid; justify-items: center; gap: 2px; padding: 4px 0; color: var(--muted); font: 600 10.5px var(--body); cursor: pointer; }
+  .eld-bb svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .eld-bb[aria-current="true"] { color: #fff; } .eld-bb[aria-current="true"] svg { color: #e2c8ff; filter: drop-shadow(0 0 6px rgba(183,124,255,.8)); }
+  .eld-bb[data-view="jogar"] svg { color: #ff7a8c; }
+  body { padding-bottom: 70px; }
+  .eld-foot { position: static; }
+}
+
+/* 14. abrir a caixa do deck */
+#deckView.eld-open > * { animation: eldLid .55s cubic-bezier(.2,.8,.2,1) both; }
+#deckView.eld-open > *:nth-child(2) { animation-delay: .05s; } #deckView.eld-open > *:nth-child(3) { animation-delay: .1s; } #deckView.eld-open > *:nth-child(n+4) { animation-delay: .15s; }
+@keyframes eldLid { from { opacity: 0; transform: perspective(900px) rotateX(-14deg) translateY(26px); transform-origin: 50% 0; } }
+/* 16. tentáculos não passam por cima dos nomes do menu */
+@media (min-width: 901px) {
+  #tendrils { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 215px, #000 290px); mask-image: linear-gradient(90deg, transparent 0, transparent 215px, #000 290px); }
+  body.eld-mini #tendrils { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 60px, #000 120px); mask-image: linear-gradient(90deg, transparent 0, transparent 60px, #000 120px); }
+}
+
+/* ==== 52_deck.css ==== */
+/* ==== 52. Visão do deck ==== */
+/* 1. cabeçalho cinematográfico */
+#deckView .dhero { min-height: 300px; border-color: #3a2840; box-shadow: 0 20px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.03); }
+#deckView .dhero .art { inset: -60px 0 -20px 0; transform: translateY(calc(var(--sy, 0) * .35px)) scale(1.04); transition: transform .05s linear; animation: eldHeroIn 1.2s ease-out both; }
+@keyframes eldHeroIn { from { opacity: 0; transform: scale(1.12); filter: blur(4px); } }
+#deckView .dhero::after { background: linear-gradient(180deg, rgba(9,6,11,0) 0%, rgba(9,6,11,.35) 45%, rgba(9,6,11,.96) 100%), linear-gradient(90deg, rgba(9,6,11,.8), rgba(9,6,11,0) 60%); }
+#deckView .dhero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(1px 1px at 20% 70%, rgba(255,200,230,.7), transparent 60%), radial-gradient(1.5px 1.5px at 62% 40%, rgba(230,200,255,.6), transparent 60%), radial-gradient(1px 1px at 78% 80%, rgba(255,220,240,.6), transparent 60%), radial-gradient(1.2px 1.2px at 40% 30%, rgba(230,200,255,.5), transparent 60%); background-size: 340px 300px; animation: eldEmbers 18s linear infinite; opacity: .8; }
+@keyframes eldEmbers { to { background-position: 0 -600px; } }
+#deckView .dtitle { font: 900 clamp(32px, 4vw, 52px)/1.02 "Cinzel Decorative", var(--display) !important; letter-spacing: .02em; }
+#deckView .dhero .hc { padding: 26px 28px; }
+.dhero .eld-exp { position: absolute; top: 14px; right: 290px; z-index: 3; }
+@media (max-width: 1150px) { .dhero .eld-exp { right: auto; left: 14px; } }
+/* 2. brasão vivo */
+#deckView .dhero .hero-crest { animation: eldCrest 5s ease-in-out infinite; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ha, #e0283f) 70%, transparent)); }
+#deckView .dhero .hero-crest svg, #deckView .dhero .hero-crest > * { animation: eldCrestSpin 60s linear infinite; transform-origin: 50% 50%; }
+@keyframes eldCrest { 50% { transform: translateY(-5px) scale(1.04); filter: drop-shadow(0 0 30px color-mix(in srgb, var(--ha, #e0283f) 90%, transparent)); } }
+@keyframes eldCrestSpin { to { transform: rotate(360deg); } }
+
+/* 3. números como cristais */
+.dstats .dstat.eld-crystal { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 16px; border: 0; background: linear-gradient(160deg, rgba(60,38,70,.55), rgba(18,12,20,.92) 55%); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); box-shadow: inset 0 0 0 1px rgba(183,124,255,.28); }
+.dstats .dstat.eld-crystal::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.07) 50%, transparent 60%); pointer-events: none; }
+.eld-sic { grid-row: 1 / 3; width: 38px; height: 38px; padding: 7px; border-radius: 50%; fill: none; stroke: #e7cfff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; background: radial-gradient(circle at 35% 30%, rgba(183,124,255,.45), rgba(40,20,60,.6)); box-shadow: 0 0 14px rgba(183,124,255,.35), inset 0 0 0 1px rgba(231,207,255,.35); }
+.dstat.eld-crystal .k { grid-column: 2; } .dstat.eld-crystal .v { grid-column: 2; font: 900 26px/1 var(--display) !important; color: #fff; text-shadow: 0 0 14px rgba(183,124,255,.5); }
+
+/* 4/5. curva e tipos */
+.eld-dviz { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin: 14px 0 6px; }
+.eld-vpan { position: relative; padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(26,17,28,.92), rgba(15,10,17,.92)); border: 1px solid #2e2033; }
+.eld-vpan h4 { margin: 0 0 10px; font: 700 12px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.eld-vpan h4 small { margin-left: 6px; font: 500 11px var(--body); letter-spacing: 0; text-transform: none; }
+.eld-pillars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 140px; }
+.eld-pil { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.eld-pil i { display: block; width: 100%; max-width: 46px; height: calc(var(--h) * 96px + 3px); border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, rgba(0,0,0,.3), transparent 40%, rgba(255,255,255,.12) 55%, transparent 70%, rgba(0,0,0,.3)), linear-gradient(180deg, color-mix(in srgb, var(--glow) 85%, #fff 15%), color-mix(in srgb, var(--glow) 70%, #000)); box-shadow: 0 0 14px color-mix(in srgb, var(--glow) 35%, transparent), inset 0 2px 0 rgba(255,255,255,.3); clip-path: polygon(0 6px, 50% 0, 100% 6px, 100% 100%, 0 100%); transform-origin: bottom; animation: eldPil .8s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--d, 0) * 1s); }
+.eld-pillars.alt .eld-pil i { background: linear-gradient(90deg, rgba(0,0,0,.3), transparent 40%, rgba(255,255,255,.12) 55%, transparent 70%, rgba(0,0,0,.3)), linear-gradient(180deg, #cba4ff, #4a2470); box-shadow: 0 0 14px rgba(183,124,255,.4); }
+.eld-pil:nth-child(2) i { animation-delay: .04s; } .eld-pil:nth-child(3) i { animation-delay: .08s; } .eld-pil:nth-child(4) i { animation-delay: .12s; } .eld-pil:nth-child(5) i { animation-delay: .16s; } .eld-pil:nth-child(6) i { animation-delay: .2s; } .eld-pil:nth-child(7) i { animation-delay: .24s; } .eld-pil:nth-child(8) i { animation-delay: .28s; }
+@keyframes eldPil { from { transform: scaleY(0); } }
+.eld-pil b { font: 700 13px var(--mono); color: #fff; min-height: 16px; }
+.eld-pil span { font: 600 12px var(--mono); color: var(--muted); }
+.eld-donut { display: flex; align-items: center; gap: 16px; }
+.eld-donut svg { width: 132px; height: 132px; flex: 0 0 132px; filter: drop-shadow(0 0 10px rgba(0,0,0,.6)); }
+.eld-donut svg circle[stroke-dasharray] { animation: eldRing 1s cubic-bezier(.3,.8,.3,1) both; }
+@keyframes eldRing { from { stroke-dasharray: 0 999; } }
+.eld-donut text { fill: #fff; font: 900 24px var(--display); } .eld-donut text.s { font: 500 10px var(--body); fill: var(--muted); }
+.eld-donut ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; flex: 1; font-size: 13px; }
+.eld-donut li { display: flex; align-items: center; gap: 8px; } .eld-donut li i { width: 10px; height: 10px; border-radius: 3px; box-shadow: 0 0 6px currentColor; } .eld-donut li b { margin-left: auto; font: 600 13px var(--mono); }
+@media (max-width: 1100px) { .eld-dviz { grid-template-columns: 1fr; } }
+
+/* 6/7/8/9. vitrine: cartas grandes, pilhas e foil */
+.eld-vsw { margin-left: auto; display: inline-flex; gap: 6px; }
+#deckView.eld-vit .dgrid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 26px 20px; }
+#deckView.eld-vit .dcard { background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible; }
+#deckView.eld-vit .dcard::before, #deckView.eld-vit .dcard.eld-leg::after { display: none; }
+#deckView.eld-vit .dcard .dbody, #deckView.eld-vit .dcard .dfoot { display: none; }
+#deckView.eld-vit .dcard .dimg { padding: 0; position: relative; }
+#deckView.eld-vit .dcard .dimg img { border-radius: 4.75% / 3.5%; box-shadow: 0 14px 26px rgba(0,0,0,.6); position: relative; z-index: 2; }
+#deckView.eld-vit .dcard .dimg::before, #deckView.eld-vit .dcard .dimg::after { content: ""; position: absolute; inset: 0; border-radius: 4.75% / 3.5%; background: #1f1622; box-shadow: 0 0 0 1px #000; z-index: 1; opacity: 0; }
+#deckView.eld-vit .dcard[data-q="2"] .dimg::before, #deckView.eld-vit .dcard[data-q="3"] .dimg::before, #deckView.eld-vit .dcard[data-q="4"] .dimg::before { opacity: 1; transform: translate(6px, 6px) rotate(1.5deg); }
+#deckView.eld-vit .dcard[data-q="3"] .dimg::after, #deckView.eld-vit .dcard[data-q="4"] .dimg::after { opacity: 1; transform: translate(12px, 11px) rotate(3deg); background: #171019; }
+#deckView.eld-vit .dcard .dq { z-index: 4; top: auto; bottom: -10px; left: 50%; translate: -50% 0; font-size: 13px; padding: 3px 10px; box-shadow: 0 0 0 2px #0b070d, 0 0 12px rgba(224,40,63,.6); }
+#deckView.eld-vit .dcard:hover .dimg img { transform: translateY(-6px) scale(1.03); }
+#deckView.eld-vit .dcard .dimg img { transition: transform .2s; }
+#deckView.eld-vit .dcard.tilt .dimg { transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); }
+#deckView.eld-vit .dcard.tilt .dimg img { filter: brightness(1.05); }
+#deckView.eld-vit .dcard.tilt .dimg img { box-shadow: 0 20px 34px rgba(0,0,0,.7), 0 0 22px color-mix(in srgb, var(--glow) 35%, transparent); }
+#deckView.eld-vit .dcard .eld-holo { position: absolute; inset: 0; z-index: 3; border-radius: 4.75% / 3.5%; pointer-events: none; opacity: 0; transition: opacity .2s; mix-blend-mode: color-dodge;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.45), transparent 42%), linear-gradient(115deg, transparent 15%, rgba(255,0,180,.35) 30%, rgba(0,220,255,.35) 45%, rgba(255,255,120,.35) 60%, rgba(120,255,160,.3) 72%, transparent 85%) calc(var(--gx, 50%) * 1) 0 / 220% 100%; }
+#deckView.eld-vit .dcard.tilt .eld-holo { opacity: .55; }
+#deckView.eld-vit .dcard:hover .dimg img { transform: none; }
+#deckView.eld-vit .dcard:hover .dimg { transform: translateY(-6px); }
+#deckView.eld-vit .dcard .dimg { transition: transform .2s; }
+#deckView.eld-vit .dsub, #deckView.eld-vit .dgh { margin-top: 18px; }
+
+/* 10. ficha com moldura de pedra e giro 3D */
+.eld-fcard { position: relative; padding: 13% 16.5% 15% 16.5%; perspective: 1000px; touch-action: none; cursor: grab; }
+.eld-fcard:active { cursor: grabbing; }
+.eld-fcard .fimg { display: block; transform: rotateY(var(--fry, 0deg)) rotateX(var(--frx, 0deg)); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.eld-fcard:active .fimg { transition: none; }
+.eld-fcard .fimg img { width: 100%; border-radius: 4.75% / 3.5%; box-shadow: 0 0 24px rgba(183,124,255,.35); backface-visibility: hidden; }
+.eld-fcard .fimg::after { content: ""; position: absolute; inset: 0; border-radius: 4.75% / 3.5%; background: url("img/ui/moldura_carta.webp") center / 0 no-repeat, linear-gradient(135deg, #2a1d30, #120c14); transform: rotateY(180deg); backface-visibility: hidden; box-shadow: inset 0 0 0 2px #6d5321; }
+.eld-fframe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 10px 20px rgba(0,0,0,.7)); }
+.eld-fhint { position: absolute; left: 0; right: 0; bottom: 1%; text-align: center; font-size: 11px; color: var(--muted); letter-spacing: .06em; pointer-events: none; }
+.fleft:has(.eld-fcard) { max-width: 340px; }
+
+/* 11. filtros por função como abas do grimório */
+.rolebar { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; border-radius: 12px; background: rgba(15,10,17,.8); border: 1px solid #2e2033; }
+.rolebar > span:first-child { padding: 0 6px; font: 700 11px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.rolebar .chip[data-rolef] { border-radius: 8px 8px 3px 3px; padding: 6px 11px 6px 9px; gap: 6px; background: linear-gradient(180deg, #221826, #160f19); border-color: #3a2840; }
+.rolebar .chip[data-rolef]::before { content: ""; width: 15px; height: 15px; flex: 0 0 15px; background: currentColor; -webkit-mask: var(--ri) center / contain no-repeat; mask: var(--ri) center / contain no-repeat; opacity: .9; }
+.rolebar .chip[data-rolef] small { min-width: 18px; padding: 0 5px; border-radius: 99px; background: rgba(0,0,0,.35); font: 600 10.5px var(--mono); text-align: center; }
+.rolebar .chip[data-rolef][aria-pressed="true"] { background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 38%, #221826), #1a1020); color: #fff; }
+.chip[data-rolef=""] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="A"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="T"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c4 3 7 4 7 10s-4 9-7 10c-3-1-7-4-7-10S8 5 12 2zm-3 9 3 3 3-3-3-3z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="F"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.5 6.5 19.5l1-6.3L3 8.9 9 8z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="R"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4l14 14-2 2L4 6zM18 4l2 2-5 5-2-2zM4 18l5-5 2 2-5 5z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="D"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5zM8 11h8v2H8z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="P"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="C"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3h10v14H7zM4 6h2v14h10v2H4z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="M"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1a7 7 0 0 0-1-2.4l1.5-1.5-1.5-1.5-1.5 1.5A7 7 0 0 0 13 5.1V3h-2v2.1a7 7 0 0 0-2.4 1L7.1 4.6 5.6 6.1l1.5 1.5a7 7 0 0 0-1 2.4H4v2h2.1a7 7 0 0 0 1 2.4l-1.5 1.5 1.5 1.5 1.5-1.5a7 7 0 0 0 2.4 1V21h2v-2.1a7 7 0 0 0 2.4-1l1.5 1.5 1.5-1.5-1.5-1.5a7 7 0 0 0 1-2.4H21z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="G"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2h8v3h3v2H5V5h3zM6 9h12l-1 13H7z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="V"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z'/%3E%3C/svg%3E"); }
+.chip[data-rolef="L"] { --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20h20L15 8l-3 5-2-3z'/%3E%3C/svg%3E"); }
+
+/* 12. estratégia em pergaminho */
+.eld-keys-strip { padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(26,17,28,.92), rgba(15,10,17,.92)); border: 1px solid #2e2033; }
+.eld-keys-strip h4 { margin: 0 0 10px; font: 700 12px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.eld-keys-strip > div { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 8px; }
+.eld-kc { all: unset; cursor: pointer; flex: 0 0 120px; display: grid; gap: 6px; text-align: center; font-size: 12px; color: var(--stone); animation: eldRise .5s both; animation-delay: calc(var(--i) * .06s); }
+.eld-kc img { width: 120px; aspect-ratio: 488 / 680; border-radius: 6px; box-shadow: 0 8px 18px rgba(0,0,0,.55); transition: transform .2s; }
+.eld-kc:hover img { transform: translateY(-5px) rotate(-1.5deg); box-shadow: 0 14px 26px rgba(0,0,0,.6), 0 0 16px rgba(201,164,90,.4); }
+#deckView .g-panel { background: linear-gradient(180deg, rgba(35,26,30,.94), rgba(22,15,19,.94)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .78 0 0 0 0 .6 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); border-color: #4a3530; box-shadow: inset 0 0 40px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.35); }
+#deckView .g-panel h3 { font-family: var(--display); letter-spacing: .06em; color: #f1d79a; }
+#deckView .g-time { counter-reset: none; }
+#deckView .g-time li { position: relative; padding: 12px 14px 12px 54px; border-radius: 10px; background: rgba(0,0,0,.22); border: 1px solid #3a2a2c; }
+#deckView .g-time li::before { content: var(--n, ""); position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font: 900 15px var(--display); color: #2a1b05; background: radial-gradient(circle at 35% 30%, #ffe9b0, #b08a3e); box-shadow: 0 0 10px rgba(201,164,90,.45); }
+
+/* 13. plano de side */
+.sp-list li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; }
+.sp-list.out li { background: linear-gradient(90deg, rgba(238,122,110,.14), transparent); box-shadow: inset 3px 0 0 #ee7a6e; }
+.sp-list.in li { background: linear-gradient(90deg, rgba(124,207,138,.14), transparent); box-shadow: inset 3px 0 0 #7ccf8a; }
+.sp-list.out li b { color: #ee7a6e; } .sp-list.in li b { color: #7ccf8a; }
+.eld-th { width: 26px; aspect-ratio: 488 / 680; border-radius: 2px; box-shadow: 0 0 0 1px #000; flex: 0 0 26px; }
+.sp-cols h4 { font-family: var(--display); letter-spacing: .12em; text-transform: uppercase; }
+
+/* 14. treino: cartas distribuídas */
+.tr-zone .tcard { animation: eldDeal .45s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i, 0) * .07s); }
+@keyframes eldDeal { from { opacity: 0; transform: translate(-120px, -60px) rotate(-18deg) scale(.6); } }
+
+/* 15. chances com barra animada */
+.oval { position: relative; overflow: hidden; }
+.oval::before { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #7a3fc0, #e7cfff); box-shadow: 0 0 8px #b77cff; animation: eldOdds 1s cubic-bezier(.3,.8,.3,1) both; }
+@keyframes eldOdds { from { width: 0; } }
+
+/* 16. compras com a arte */
+.buytable .br:not(.bh) { position: relative; background: linear-gradient(90deg, rgba(15,10,17,.97) 0%, rgba(15,10,17,.88) 40%, rgba(15,10,17,.55) 100%), var(--art, none) right 35% / 45% auto no-repeat; }
+.buytable .br.done:not(.bh) { filter: saturate(.6); }
+.buytable .br.miss:not(.bh) { box-shadow: inset 3px 0 0 var(--warn); }
+
+/* 17. comparar */
+.eld-cmp-h { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.eld-cmp-n { font: 900 20px var(--display); }
+.eld-vs { font: 900 22px "Cinzel Decorative", var(--display); color: var(--glow); text-shadow: 0 0 14px var(--glow); }
+.eld-cmp-h select { font-size: 15px; padding: 8px 10px; }
+.eld-crs { display: grid; gap: 6px; }
+.eld-cr { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 8px; align-items: center; font-size: 13px; }
+.eld-cr i { height: 18px; border-radius: 4px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 40%, #000)); width: max(22px, calc(var(--a) * 100%)); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-style: normal; animation: eldOdds .8s both; }
+.eld-cr i.r { background: linear-gradient(90deg, #b77cff, #4a2470); }
+.eld-cr i b { font: 700 11px var(--mono); color: #fff; }
+.eld-cmp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.eld-cl { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 360px; overflow-y: auto; }
+.eld-cl li { display: flex; align-items: center; gap: 8px; font-size: 13px; } .eld-cl li b { margin-left: auto; font: 600 12px var(--mono); color: var(--muted); }
+@media (max-width: 1100px) { .eld-cmp3 { grid-template-columns: 1fr; } }
+
+/* 19. prévia das versões de arte */
+#eldArtPv { position: fixed; z-index: 9300; width: 250px; aspect-ratio: 488 / 680; border-radius: 12px; pointer-events: none; opacity: 0; transform: scale(.9); transition: opacity .15s, transform .2s; box-shadow: 0 20px 50px rgba(0,0,0,.8), 0 0 0 2px #6d5321, 0 0 30px rgba(183,124,255,.4); background: #1a111c; }
+#eldArtPv.on { opacity: 1; transform: none; }
+
+/* ==== 53_arquivo.css ==== */
+/* ==== 53. Arquivo de cartas e montador ==== */
+header.top.eld-arqhero { min-height: 230px; background: linear-gradient(180deg, rgba(9,6,11,.05) 0%, rgba(9,6,11,.4) 55%, var(--void) 100%), linear-gradient(90deg, rgba(9,6,11,.85) 0%, rgba(9,6,11,.15) 50%, rgba(9,6,11,.2) 100%), url("img/ui/selo.webp") center 40% / cover no-repeat !important; }
+header.top.eld-arqhero h1 { font-size: 46px; }
+
+/* 1. filtros com ícones */
+#fType .chip svg { width: 15px; height: 15px; fill: currentColor; opacity: .85; }
+#fType .chip[data-v="Enchantment"] svg, #fType .chip[data-v="Planeswalker"] svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#fCmc .chip.eld-stone { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; font: 900 14px var(--display); color: #e9dcc9; background: radial-gradient(circle at 35% 28%, #5b4f58, #2a2129 60%, #17111a); border: 1px solid #4a3a46; box-shadow: inset 0 2px 1px rgba(255,255,255,.12), inset 0 -3px 4px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.5); }
+#fCmc .chip.eld-stone[data-v="L"] { width: auto; padding: 0 12px; border-radius: 99px; font: 600 13px var(--body); }
+#fCmc .chip.eld-stone[aria-pressed="true"] { color: #fff; background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--glow) 70%, #fff 10%), color-mix(in srgb, var(--glow) 60%, #000)); border-color: var(--glow); box-shadow: 0 0 14px color-mix(in srgb, var(--glow) 55%, transparent), inset 0 2px 1px rgba(255,255,255,.25); }
+#fCol .chip.eld-manachip { border-radius: 99px; padding: 4px; } #fCol .chip.eld-manachip .pip { width: 24px; height: 24px; }
+#fCol .chip.eld-manachip[aria-pressed="true"] .pip { box-shadow: 0 0 0 2px #fff, 0 0 14px currentColor, 0 0 18px rgba(255,255,255,.5); }
+#fCol .chip.eld-manachip:not([aria-pressed="true"]) .pip { filter: saturate(.55) brightness(.85); }
+.eld-hidesel { position: absolute !important; opacity: 0; pointer-events: none; width: 1px !important; }
+.eld-sorttabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: #0f0a11; border: 1px solid #33243a; }
+.eld-st { all: unset; cursor: pointer; padding: 5px 11px; border-radius: 6px; font-size: 13px; color: var(--muted); }
+.eld-st.on { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 45%, #2a1a2c), #1d1220); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.eld-view { display: inline-flex; gap: 4px; margin-left: 4px; }
+.eld-packb { margin-left: auto; background: linear-gradient(180deg, #3a2a10, #1d1508) !important; border-color: #8a6a2e !important; color: var(--gold-hi) !important; }
+
+/* 2. sugestões */
+#eldSug { position: absolute; left: 78px; right: 0; top: calc(100% + 4px); z-index: 60; display: none; padding: 6px; border-radius: 10px; background: linear-gradient(180deg, #1d1420, #120c14); border: 1px solid #4a3550; box-shadow: 0 18px 40px rgba(0,0,0,.6); }
+#eldSug.on { display: block; animation: eldRise .18s ease-out; }
+.eld-sg { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+.eld-sg:hover, .eld-sg[aria-selected="true"] { background: linear-gradient(90deg, rgba(155,79,209,.25), transparent); }
+.eld-sg img { width: 28px; aspect-ratio: 488 / 680; border-radius: 2px; }
+.eld-sg span { display: grid; } .eld-sg small { color: var(--muted); font-size: 11.5px; }
+.eld-sgc { margin-left: auto; display: flex !important; grid-auto-flow: column; gap: 2px; }
+.eld-sgf { padding: 6px 8px 2px; color: var(--muted); font-size: 11.5px; border-top: 1px solid #2c1f30; margin-top: 4px; }
+
+/* 3/4/6/11. grade */
+#grid .card { transition: transform .2s, box-shadow .2s, border-color .2s; }
+#grid .card.withimg .cimgbtn { position: relative; display: block; }
+#grid .card.withimg .cimgbtn img { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+#grid .card.withimg:hover .cimgbtn img { transform: scale(1.045); box-shadow: 0 16px 30px rgba(0,0,0,.65), 0 0 22px color-mix(in srgb, var(--glow) 35%, transparent); }
+#grid .card.withimg .cimgbtn:active img { transform: scale(.97); }
+.eld-zoomi { position: absolute; right: 8px; top: 8px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; color: #fff; background: rgba(10,6,12,.78); box-shadow: 0 0 0 1px #4a3550; opacity: 0; transition: opacity .15s; }
+.card:hover .eld-zoomi { opacity: 1; } .eld-zoomi:hover { box-shadow: 0 0 0 1px var(--rune), 0 0 10px var(--rune); }
+.eld-cq { position: absolute; left: 8px; top: 8px; z-index: 3; display: inline-flex; align-items: baseline; gap: 1px; padding: 4px 9px 4px 8px; font: 900 15px var(--display); color: #fff; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); background: linear-gradient(160deg, #c79bff, #6a2fb0); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: auto; }
+.eld-cq small { font: 600 10px var(--mono); opacity: .8; }
+.card.eld-ban { filter: grayscale(.7) brightness(.7); }
+.eld-chain { position: absolute; left: 50%; top: 40%; translate: -50% -50%; z-index: 4; padding: 6px 14px; border-radius: 6px; font: 900 14px var(--display); letter-spacing: .1em; text-transform: uppercase; color: #ffd7d7; background: rgba(60,8,16,.88); border: 1px solid #e0283f; box-shadow: 0 0 20px rgba(224,40,63,.5); rotate: -8deg; }
+#grid.eld-list { grid-template-columns: 1fr !important; gap: 4px; }
+#grid.eld-list .card { flex-direction: row; align-items: center; gap: 12px; padding: 6px 10px; }
+#grid.eld-list .card .cimgbtn { width: 38px; flex: 0 0 38px; padding: 0 !important; } #grid.eld-list .card .cimgbtn img { width: 38px; }
+#grid.eld-list .card .ctext, #grid.eld-list .card .cimgname, #grid.eld-list .card .eld-zoomi, #grid.eld-list .card .see { display: none; }
+#grid.eld-list .card .chead { flex: 1; padding: 0; } #grid.eld-list .card .ctype { padding: 0; min-width: 180px; } #grid.eld-list .card .cfoot { border: 0; padding: 0; } #grid.eld-list .card .cact { padding: 0; }
+#grid.eld-list .card .eld-cq { position: static; order: -1; } #grid.eld-list .card::before { width: 3px; height: auto; inset: 0 auto 0 0; }
+
+/* 5. arrastar até o montador */
+body.eld-dragcard aside.deck { outline: 2px dashed rgba(183,124,255,.4); outline-offset: -8px; }
+aside.deck.eld-dropon { outline: 2px solid var(--rune) !important; box-shadow: inset 0 0 60px rgba(183,124,255,.25); }
+aside.deck.eld-dropon::before { content: "Solte para pôr no main"; position: sticky; top: 8px; z-index: 30; display: block; margin: 0 0 8px; padding: 10px; border-radius: 10px; text-align: center; font: 700 14px var(--display); color: #fff; background: linear-gradient(180deg, #5a2a90, #2a1240); box-shadow: 0 0 20px rgba(183,124,255,.6); }
+aside.deck.eld-dropon.eld-drop-side::before { content: "Solte para pôr no sideboard"; }
+.eld-fly { position: fixed; z-index: 9200; pointer-events: none; aspect-ratio: 488 / 680; border-radius: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.7), 0 0 20px rgba(183,124,255,.6); transition: transform .5s cubic-bezier(.5,-.1,.6,1), opacity .5s ease-in; }
+.line.eld-hit { animation: eldHit .7s ease-out; }
+@keyframes eldHit { 0% { box-shadow: inset 0 0 0 2px var(--rune), 0 0 18px var(--rune); background-color: rgba(183,124,255,.3); } 100% { box-shadow: none; } }
+
+/* 7. linhas do montador com a arte */
+aside.deck.eld-aside { background-image: linear-gradient(180deg, rgba(18,12,20,.0), rgba(18,12,20,0)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .58 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.line.eld-ln { position: relative; margin: 3px 0; padding: 5px 6px 5px 6px; border-radius: 6px; border: 1px solid #2a1d2e; background: linear-gradient(90deg, rgba(16,10,18,.97) 0%, rgba(16,10,18,.9) 45%, rgba(16,10,18,.55) 100%), var(--art, none) right 30% / 58% auto no-repeat, #120c14; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); transition: border-color .15s, transform .15s; }
+.line.eld-ln:hover { border-color: #57405f; transform: translateX(-2px); }
+.line.eld-ln .q { font: 900 15px var(--display) !important; color: var(--gold-hi) !important; text-shadow: 0 0 8px rgba(201,164,90,.4); }
+.line.eld-ln .nm a { text-shadow: 0 1px 3px #000; }
+.line.withthumb.eld-ln { grid-template-columns: 30px 22px minmax(0, 1fr) auto !important; }
+.line.eld-ln:not(.withthumb) { grid-template-columns: 22px minmax(0, 1fr) auto !important; }
+.eld-lc { display: flex; gap: 1px; align-items: center; padding: 0 4px; } .eld-lc .pip { width: 16px; height: 16px; font-size: 9px; }
+.line.eld-ln .ops { position: absolute; right: 4px; top: 50%; translate: 0 -50%; z-index: 2; padding: 3px; border-radius: 7px; background: rgba(16,10,18,.94); box-shadow: 0 0 0 1px #3d2a44, -10px 0 16px rgba(16,10,18,.9); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.line.eld-ln:hover .ops, .line.eld-ln:focus-within .ops { opacity: 1; pointer-events: auto; }
+.eld-fnone { margin: 2px 0 0; font-size: 11.5px; }
+.line.eld-ban { box-shadow: inset 3px 0 0 #e0283f; } .line.eld-ban .nm a::after { content: " ⛓"; color: #ff7a8c; }
+/* 8. grupos do montador */
+#lists .eld-gh { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px !important; padding: 4px 6px; border-radius: 6px; cursor: pointer; user-select: none; font: 700 11.5px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #cdb8d6; border-bottom: 1px solid #2e2033; }
+#lists .eld-gh::before { content: ""; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--gi) center / contain no-repeat; mask: var(--gi) center / contain no-repeat; color: var(--rune); }
+#lists .eld-gh::after { content: "▾"; margin-left: auto; transition: transform .2s; } #lists .eld-gh.coll::after { transform: rotate(-90deg); }
+#lists .eld-gh:hover { background: rgba(255,255,255,.03); }
+#lists .eld-gh[data-t="Creature"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 2.5 6 3 6 8 0 4-3 7-6 9-3-2-6-5-6-9 0-5 3-5.5 6-8z'/%3E%3C/svg%3E"); }
+#lists .eld-gh[data-t="Instant"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E"); }
+#lists .eld-gh[data-t="Sorcery"], #lists .eld-gh[data-t="Planeswalker"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z'/%3E%3C/svg%3E"); }
+#lists .eld-gh[data-t="Artifact"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 4.5v9L12 20l-8-4.5v-9z'/%3E%3C/svg%3E"); }
+#lists .eld-gh[data-t="Enchantment"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E"); }
+#lists .eld-gh[data-t="Land"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20h20L15 8l-3 5-2-3z'/%3E%3C/svg%3E"); }
+#lists .line.eld-collapsed { display: none !important; }
+/* 9. curva viva */
+#curve .bar { transition: height .45s cubic-bezier(.2,.9,.3,1.2); }
+#curve .bar.eld-bump span { animation: eldBump .5s ease-out; }
+@keyframes eldBump { 40% { transform: scale(1.5); color: #fff; text-shadow: 0 0 10px var(--rune); } }
+/* 10. selos do validador */
+.eld-seals { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-bottom: 6px; }
+.eld-seal { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 99px; font: 600 12px var(--body); background: rgba(124,207,138,.08); border: 1px solid rgba(124,207,138,.35); color: #bfe9c7; }
+.eld-seal i { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 11px; color: #0d2412; background: radial-gradient(circle at 35% 30%, #c4f2cd, #5cb36c); box-shadow: 0 0 8px rgba(124,207,138,.5); }
+.eld-seal.bad { background: rgba(238,122,110,.1); border-color: rgba(238,122,110,.45); color: #ffc9c2; } .eld-seal.bad i { color: #3a0d0a; background: radial-gradient(circle at 35% 30%, #ffc2ba, #d8574c); box-shadow: 0 0 8px rgba(238,122,110,.55); }
+/* 20. funções no main */
+.eld-fns { margin: 10px 0 4px; display: grid; gap: 5px; }
+.eld-fns .sec { margin-bottom: 2px; }
+.eld-fn { display: grid; grid-template-columns: 82px 1fr 26px; align-items: center; gap: 8px; font-size: 12.5px; }
+.eld-fn i { position: relative; height: 9px; border-radius: 99px; background: #1d1420; box-shadow: inset 0 0 0 1px #2e2033; overflow: hidden; }
+.eld-fn i b { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); border-radius: 99px; background: linear-gradient(90deg, #6a2fb0, #c79bff); transition: width .45s; }
+.eld-fn i em { position: absolute; top: 0; bottom: 0; left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); border-left: 1px dashed rgba(255,255,255,.35); border-right: 1px dashed rgba(255,255,255,.35); background: rgba(255,255,255,.04); }
+.eld-fn strong { font: 700 12.5px var(--mono); text-align: right; }
+.eld-fn.low i b { background: linear-gradient(90deg, #8a5a10, #e8b85c); } .eld-fn.high i b { background: linear-gradient(90deg, #7a1a2a, #ee7a6e); }
+/* 19. sugestões */
+.eld-sugd { margin-top: 16px; }
+.eld-sugg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.eld-sgi { display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 11.5px; position: relative; }
+.eld-sgi .eld-sgimg { all: unset; cursor: zoom-in; } .eld-sgi img { width: 100%; max-width: 96px; aspect-ratio: 488 / 680; border-radius: 4px; box-shadow: 0 6px 14px rgba(0,0,0,.5); transition: transform .2s; } .eld-sgi:hover img { transform: translateY(-3px); }
+.eld-sgi .ib { position: absolute; right: 6px; top: 4px; background: var(--glow); color: #fff; border-color: transparent; }
+.eld-histrow { margin-top: 12px; }
+/* 17. copiado */
+.btn.eld-copied { background: linear-gradient(180deg, #4ea862, #1f5a2c) !important; border-color: #8fe0a0 !important; color: #fff !important; animation: eldPop .35s ease-out; }
+@keyframes eldPop { 40% { transform: scale(1.08); } }
+/* 18. histórico */
+.eld-histd { width: min(640px, 94vw); padding: 0; color: var(--stone); }
+.eld-hlist { max-height: 64vh; overflow-y: auto; padding: 8px 22px 22px; display: grid; gap: 10px; }
+.eld-hv { padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.025); border: 1px solid #2c1f30; }
+.eld-hv header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .eld-hv header span { color: var(--muted); font: 600 12px var(--mono); } .eld-hv header .btn { margin-left: auto; }
+.eld-hcur { margin-left: auto; font: 700 11px var(--display) !important; letter-spacing: .1em; text-transform: uppercase; color: var(--rune) !important; }
+.eld-hd { display: flex; flex-wrap: wrap; gap: 5px; } .eld-hd span { padding: 2px 8px; border-radius: 6px; font-size: 12.5px; } .eld-hd .in { color: #bfe9c7; background: rgba(124,207,138,.1); } .eld-hd .out { color: #ffc9c2; background: rgba(238,122,110,.1); }
+[data-hrest].arm { background: linear-gradient(180deg, #ff6276, #a8162c) !important; color: #fff; }
+/* 16. importar */
+dialog.eld-imp { width: min(720px, 94vw); }
+.eld-ipv:empty { display: none; }
+.eld-ipv { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.25); border: 1px solid #2c1f30; }
+.eld-ipvh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.eld-ipvl { display: flex; flex-wrap: wrap; gap: 5px; max-height: 220px; overflow-y: auto; }
+.eld-ipvl span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border-radius: 6px; font-size: 12.5px; background: rgba(124,207,138,.07); border: 1px solid rgba(124,207,138,.25); }
+.eld-ipvl span img { width: 20px; aspect-ratio: 488 / 680; border-radius: 2px; } .eld-ipvl span b { font-family: var(--mono); color: var(--gold-hi); }
+.eld-ipvl span small { color: var(--muted); font-size: 11px; } .eld-ipvl span.sd { background: rgba(183,124,255,.07); border-color: rgba(183,124,255,.3); }
+.eld-ipvl span.bad { padding-left: 8px; background: rgba(238,122,110,.1); border-color: rgba(238,122,110,.5); color: #ffc9c2; }
+/* 12. pacote */
+.eld-pack { width: min(1180px, 96vw); padding: 0; color: var(--stone); }
+.eld-pack-h { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #3d2a44; flex-wrap: wrap; }
+.eld-pack-h h2 { margin: 0; font: 900 22px "Cinzel Decorative", var(--display); }
+.eld-pack-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding: 20px; max-height: 78vh; overflow-y: auto; }
+.eld-pc { all: unset; cursor: pointer; perspective: 900px; animation: eldDeal .5s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i) * .05s); }
+.eld-pc-in { position: relative; display: block; aspect-ratio: 488 / 680; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,1.2,.4,1); }
+.eld-pc.open .eld-pc-in { transform: rotateY(180deg); }
+.eld-pc-b, .eld-pc-f { position: absolute; inset: 0; border-radius: 6%/4.4%; backface-visibility: hidden; overflow: hidden; }
+.eld-pc-b { background: url("img/ui/logo_p.webp") center 45% / 62% auto no-repeat, radial-gradient(circle at 50% 45%, #3b1f52, #140b1a 70%); box-shadow: inset 0 0 0 3px #2a1d10, inset 0 0 0 5px #8a6a2e, 0 10px 22px rgba(0,0,0,.6); }
+.eld-pc:hover:not(.open) .eld-pc-in { transform: translateY(-6px) rotate(-1.5deg); }
+.eld-pc-f { transform: rotateY(180deg); background: #1a111c; box-shadow: 0 10px 22px rgba(0,0,0,.6); }
+.eld-pc-f img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eld-pc.leg.open .eld-pc-f { box-shadow: 0 0 0 2px #f1d79a, 0 0 30px rgba(241,215,154,.7); }
+@media (max-width: 800px) { .eld-pack-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=2a86909805"></script>
@@ -2790,7 +3390,7 @@ function wire() {
     const wide = innerWidth > 900 ? 1 : 0;
     const spec = [
       // [x, y, ângulo base, comprimento, espessura, deslocamento em px] (os da direita nascem antes do painel do deck)
-      [-0.01, 1.02, -0.95, 0.27, 26, 0], [0.05, 1.04, -1.35, 0.17, 17, 0], [-0.02, 0.95, -0.45, 0.13, 14, 0],
+      [-0.01, 1.02, -0.95, 0.19, 22, 0], [0.05, 1.04, -1.35, 0.12, 15, 0], [-0.02, 0.95, -0.45, 0.09, 12, 0],
       [1.0, 1.03, -2.3, 0.21, 24, -410 * wide], [1.0, 1.03, -1.15, 0.12, 14, -420 * wide], [1.02, 1.0, -2.9, 0.12, 14, 0],
       [1.02, -0.02, 1.9, 0.10, 13, 0]
     ];
@@ -2800,7 +3400,7 @@ function wire() {
   function spine(t, time) {
     // onda que corre da base até a ponta + ponta que enrola e desenrola devagar + leve pulsação
     const pts = []; let x = t.x, y = t.y, a = t.a + Math.sin(time * 0.21 + t.ph) * 0.09;
-    const step = t.len / t.segs, curlNow = t.curl * (1 + 0.55 * Math.sin(time * 0.13 + t.ph * 1.7));
+    const step = t.len * (t.k == null ? 1 : t.k) / t.segs, curlNow = t.curl * (1 + 0.55 * Math.sin(time * 0.13 + t.ph * 1.7));
     for (let i = 0; i <= t.segs; i++) {
       const k = i / t.segs;
       const pulse = 1 + 0.07 * Math.sin(time * 0.9 + t.ph - k * 5);
@@ -2816,8 +3416,14 @@ function wire() {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     const TT = typeof tentTheme === "function" ? tentTheme() : {h: 330, dh: 22, s: 62, l: 16};
     if (typeof ambientDraw === "function") ambientDraw(ctx, time, innerWidth, innerHeight);
+    const M = window.__eldMouse;
     for (const t of T) {
+      // recua quando o mouse chega perto (da ponta ou do meio do tentáculo) e volta devagar
+      let near = false;
+      if (M && t.mid && t.tip) { const dm = Math.hypot(M.x - t.mid[0], M.y - t.mid[1]), dt = Math.hypot(M.x - t.tip[0], M.y - t.tip[1]); near = dm < 170 || dt < 190; }
+      const goal = near ? 0.38 : 1; t.k = t.k == null ? 1 : t.k + (goal - t.k) * (goal < t.k ? 0.12 : 0.025);
       const p = spine(t, time), L = [], R = [];
+      t.tip = p[p.length - 1]; t.mid = p[Math.floor(p.length / 2)];
       for (const [x, y, a, w] of p) { const nx = -Math.sin(a), ny = Math.cos(a); L.push([x + nx * w, y + ny * w]); R.push([x - nx * w, y - ny * w]); }
       // sombra projetada no fundo
       ctx.save();
@@ -7277,6 +7883,891 @@ function sideNormalize(txt) {
   return lines.join("\n");
 }
 { const _il = importList; importList = function (txt) { return _il(sideNormalize(txt)); }; }
+
+/* ==== 50_base.js ==== */
+/* ==== 50. Base visual: carregamento, sons de interface, configurações, atalhos, dicas, avisos, cursor ==== */
+const EUI = (() => { try { return JSON.parse(localStorage.getItem("eld-ui") || "{}"); } catch (e) { return {}; } })();
+const EUI_DEF = { sfx: true, vol: 0.55, music: false, reduce: false, cursor: true, parallax: true, tips: true, scale: 100, mini: false };
+Object.keys(EUI_DEF).forEach(k => { if (EUI[k] === undefined) EUI[k] = EUI_DEF[k]; });
+function euiSave() { try { localStorage.setItem("eld-ui", JSON.stringify(EUI)); } catch (e) {} euiApply(); }
+function euiApply() {
+  const b = document.body; if (!b) return;
+  const pr = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  b.classList.toggle("eld-reduce", !!EUI.reduce || pr);
+  b.classList.toggle("eld-cursor", !!EUI.cursor && !(window.matchMedia && matchMedia("(pointer: coarse)").matches));
+  b.classList.toggle("eld-noparallax", !EUI.parallax);
+  b.classList.toggle("eld-mini", !!EUI.mini);
+  document.documentElement.style.fontSize = (EUI.scale || 100) + "%";
+  document.documentElement.style.setProperty("--eld-scale", (EUI.scale || 100) / 100);
+}
+const EIMG = p => "img/ui/" + p;
+
+/* ---------- 1. tela de carregamento ---------- */
+(function () {
+  if (!document.body) return;
+  let force = false; try { force = localStorage.getItem("eld-forceload") === "1"; } catch (e) {}
+  if (navigator.webdriver && !force) return;            // testes automáticos: sem tela de carregamento
+  let seen = false; try { seen = sessionStorage.getItem("eld-loaded") === "1"; } catch (e) {}
+  const el = document.createElement("div"); el.id = "eldLoad"; el.setAttribute("aria-hidden", "true");
+  el.className = seen ? "quick" : "";
+  el.innerHTML = `<div class="ell-bg"></div><div class="ell-rift"></div><img class="ell-logo" src="${EIMG("logo.webp")}" alt=""><div class="ell-bar"><i></i></div><div class="ell-tip">Abrindo o arquivo proibido…</div>`;
+  document.body.appendChild(el);
+  const t0 = performance.now();
+  window.__eldLoadDone = () => {
+    const wait = Math.max(0, (seen ? 250 : 1500) - (performance.now() - t0));
+    setTimeout(() => { el.classList.add("out"); try { sessionStorage.setItem("eld-loaded", "1"); } catch (e) {} setTimeout(() => el.remove(), 900); }, wait);
+  };
+  setTimeout(() => window.__eldLoadDone && window.__eldLoadDone(), 7000);   // nunca fica presa
+})();
+
+/* ---------- 7. sons de interface (gerados no navegador) ---------- */
+const UIS = { ctx: null, out: null, last: 0, hov: null };
+function uisCtx() {
+  if (!UIS.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { UIS.ctx = new C(); UIS.out = UIS.ctx.createGain(); UIS.out.connect(UIS.ctx.destination); } catch (e) { return null; } }
+  UIS.out.gain.value = EUI.vol; if (UIS.ctx.state === "suspended") UIS.ctx.resume();
+  return UIS.ctx;
+}
+function uiSound(kind) {
+  if (!EUI.sfx || !EUI.vol) return;
+  const c = uisCtx(); if (!c || c.state !== "running") return;
+  const t = c.currentTime, out = UIS.out;
+  const tone = (f0, f1, dur, type, g0, at = 0) => { const o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t + at); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + at + dur); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(g0, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + dur + 0.02); };
+  const noise = (dur, f, q, g0, at = 0, f1) => { const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(); s.buffer = b; const fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.setValueAtTime(f, t + at); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + at + dur); fl.Q.value = q; const g = c.createGain(); g.gain.value = g0; s.connect(fl); fl.connect(g); g.connect(out); s.start(t + at); };
+  switch (kind) {
+    case "hover": tone(1900, 2300, 0.035, "sine", 0.025); break;
+    case "click": tone(180, 90, 0.09, "triangle", 0.22); noise(0.04, 2600, 2, 0.12); break;
+    case "open": noise(0.32, 300, 1.2, 0.3, 0, 1800); tone(110, 220, 0.3, "sine", 0.12); break;
+    case "close": noise(0.22, 1500, 1.2, 0.22, 0, 260); tone(200, 100, 0.2, "sine", 0.08); break;
+    case "error": tone(220, 150, 0.16, "square", 0.06); tone(160, 110, 0.2, "square", 0.06, 0.13); break;
+    case "success": tone(660, 0, 0.18, "sine", 0.1); tone(990, 0, 0.32, "sine", 0.09, 0.09); break;
+    case "toast": tone(1320, 0, 0.5, "sine", 0.05); tone(1760, 0, 0.6, "sine", 0.03, 0.05); break;
+    case "flip": noise(0.09, 1200, 0.9, 0.35, 0, 4200); break;
+    case "shuffle": for (let i = 0; i < 6; i++) noise(0.05, 2000 + Math.random() * 1500, 1.5, 0.18, i * 0.045); break;
+    case "drop": tone(120, 60, 0.14, "sine", 0.25); noise(0.06, 700, 1, 0.2); break;
+    case "add": tone(520, 780, 0.12, "triangle", 0.09); noise(0.05, 3000, 2, 0.08); break;
+    case "remove": tone(520, 330, 0.12, "triangle", 0.08); break;
+    case "page": noise(0.18, 900, 0.8, 0.22, 0, 3000); break;
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button, .btn, .chip, .navpage, .navitem, [role=tab], summary, a[href]");
+  if (!b || b.disabled) return;
+  if (b.matches("[data-add]")) uiSound("add"); else if (b.matches("[data-sub]")) uiSound("remove"); else uiSound("click");
+}, true);
+document.addEventListener("pointerover", e => {
+  if (e.pointerType === "touch") return;
+  const b = e.target.closest && e.target.closest(".navpage, .navitem, .btn, .chip, .dtab, .eld-tab, .eldbtn");
+  if (!b || b === UIS.hov) return; UIS.hov = b;
+  const now = performance.now(); if (now - UIS.last < 70) return; UIS.last = now; uiSound("hover");
+}, { passive: true });
+(function () {
+  const P = window.HTMLDialogElement && HTMLDialogElement.prototype; if (!P || P.__eld) return; P.__eld = true;
+  const sm = P.showModal, cl = P.close;
+  P.showModal = function () { uiSound("open"); this.classList.add("eld-dlg"); if (/^(impDlg|eldHist|eldPal|eldCfg)$/.test(this.id)) this.classList.add("eld-frame"); return sm.apply(this, arguments); };
+  P.close = function () { if (this.open) uiSound("close"); return cl.apply(this, arguments); };
+})();
+
+/* ---------- 11. avisos (toast) empilhados em lascas de pedra ---------- */
+{
+  const _toast = toast;
+  toast = function (msg) {
+    let box = document.getElementById("eldToasts");
+    if (!box) { box = document.createElement("div"); box.id = "eldToasts"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
+    const s = String(msg || "");
+    const bad = /erro|não |falh|inválid|impossível/i.test(s), ok = /copiad|salv|pronto|import|adicion|ok\b|feito/i.test(s);
+    const it = document.createElement("div"); it.className = "eldtoast " + (bad ? "bad" : ok ? "ok" : "");
+    it.innerHTML = `<span class="ti">${bad ? "!" : ok ? "✓" : "✦"}</span><span class="tt"></span>`; it.querySelector(".tt").textContent = s;
+    box.appendChild(it); while (box.children.length > 4) box.firstChild.remove();
+    uiSound(bad ? "error" : ok ? "success" : "toast");
+    setTimeout(() => { it.classList.add("out"); setTimeout(() => it.remove(), 400); }, 2600);
+    try { _toast(msg); } catch (e) {}
+  };
+}
+
+/* ---------- 10. dicas em pergaminho no lugar do title do navegador ---------- */
+(function () {
+  let tip = null, cur = null, timer = 0;
+  const hide = () => { clearTimeout(timer); if (tip) tip.classList.remove("on"); cur = null; };
+  document.addEventListener("pointerover", e => {
+    if (!EUI.tips || e.pointerType === "touch") return;
+    const el = e.target.closest && e.target.closest("[title], [data-tip]");
+    if (!el || el === cur) return;
+    if (el.closest("#pageView .gmain, svg")) return;       // a mesa de jogo tem as próprias dicas
+    if (el.hasAttribute("title")) { const t = el.getAttribute("title"); if (!t) return; el.dataset.tip = t; el.removeAttribute("title"); if (!el.getAttribute("aria-label") && !el.textContent.trim()) el.setAttribute("aria-label", t); }
+    cur = el; clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (cur !== el || !document.body.contains(el)) return;
+      if (!tip) { tip = document.createElement("div"); tip.id = "eldTip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
+      const txt = el.dataset.tip || ""; const [h, ...rest] = txt.split(/\n| — /);
+      tip.innerHTML = rest.length ? `<b></b><span></span>` : `<span></span>`;
+      if (rest.length) { tip.querySelector("b").textContent = h; tip.querySelector("span").textContent = rest.join(" — "); } else tip.querySelector("span").textContent = txt;
+      const r = el.getBoundingClientRect(); tip.style.left = "0px"; tip.style.top = "0px"; tip.classList.add("on");
+      const tr = tip.getBoundingClientRect();
+      let x = r.left + r.width / 2 - tr.width / 2, y = r.top - tr.height - 10, below = false;
+      if (y < 6) { y = r.bottom + 10; below = true; }
+      x = Math.max(6, Math.min(innerWidth - tr.width - 6, x));
+      tip.style.left = x + "px"; tip.style.top = y + "px"; tip.classList.toggle("below", below);
+      tip.style.setProperty("--ax", Math.max(10, Math.min(tr.width - 10, r.left + r.width / 2 - x)) + "px");
+    }, 380);
+  }, { passive: true });
+  document.addEventListener("pointerout", e => { if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) hide(); }, { passive: true });
+  document.addEventListener("pointerdown", hide, true); addEventListener("scroll", hide, true);
+})();
+
+/* ---------- 2. fundo em camadas que acompanha o mouse ---------- */
+(function () {
+  let raf = 0, x = 0, y = 0;
+  addEventListener("pointermove", e => {
+    if (!EUI.parallax || e.pointerType === "touch") return;
+    x = e.clientX / innerWidth - 0.5; y = e.clientY / innerHeight - 0.5;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; document.documentElement.style.setProperty("--px", x.toFixed(3)); document.documentElement.style.setProperty("--py", y.toFixed(3)); });
+  }, { passive: true });
+})();
+
+/* ---------- 14. ícones rúnicos do menu ---------- */
+const EICONS = {
+  deck: `<path d="M6.5 5.5h9a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 19V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 3.5h9A1.5 1.5 0 0 1 19 5v11.5"/><path d="M11 9.5l1 3.5 1-3.5M10 15.5h4"/>`,
+  dupla: `<path d="M4 5.5c2.2-.8 4.6-.8 6.6.2v6.3c0 3-1.6 5.1-3.3 6.3C5.6 17.1 4 15 4 12z"/><path d="M13.4 5.7c2-1 4.4-1 6.6-.2V12c0 3-1.6 5.1-3.3 6.3-1.7-1.2-3.3-3.3-3.3-6.3"/><path d="M6 9.5h2.6M15.4 9.5H18M6.4 13c.6.6 1.4.6 2 0M15.6 13c.6.6 1.4.6 2 0"/>`,
+  mesa: `<ellipse cx="12" cy="10" rx="8.5" ry="3.8"/><path d="M5 12.6V19M19 12.6V19M12 13.8V21"/><path d="M10.4 9.2 12 7.8l1.6 1.4L12 10.6z"/>`,
+  diario: `<path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v15H8.5A2.5 2.5 0 0 1 6 17.5V4.5"/><path d="M6 17.5A2.5 2.5 0 0 1 8.5 15H19"/><path d="M10 7.5h6M10 10.5h4"/>`,
+  partida: `<path d="M14.5 3.5 20.5 3.5 20.5 9.5 10 20 4 14z"/><path d="M8 16l-3 3M13 8l3 3"/>`,
+  jogar: `<path d="M12 2.8 15 9l6.5.8-4.8 4.5 1.3 6.5L12 17.6 6 20.8l1.3-6.5L2.5 9.8 9 9z"/><circle cx="12" cy="12.2" r="2.2"/>`,
+  automacao: `<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="1" fill="currentColor"/>`,
+  explore: `<path d="M4.5 5.5c2.5-1.2 5.2-1.2 7.5.3 2.3-1.5 5-1.5 7.5-.3v13c-2.5-1.2-5.2-1.2-7.5.3-2.3-1.5-5-1.5-7.5-.3z"/><path d="M12 5.8v13.3"/><circle cx="8.2" cy="11" r="1.6"/><circle cx="15.8" cy="11" r="1.6"/>`
+};
+if (typeof NAV_PAGES !== "undefined") NAV_PAGES.forEach(p => { if (EICONS[p[0]]) p[2] = EICONS[p[0]]; });
+
+/* ---------- 18/19. configurações e atalhos ---------- */
+const EKEYS = [["1 a 8", "Ir para as páginas do menu, na ordem"], ["Ctrl + K", "Busca rápida: decks, cartas e telas"], ["/", "Buscar no Arquivo de cartas"], ["B", "Recolher ou abrir o menu"], ["M", "Ligar ou desligar os sons"], ["?", "Abrir esta lista de atalhos"], ["Esc", "Fechar janelas"]];
+function eldCfgHtml(tab) {
+  const tb = (id, l) => `<button class="eld-tab" role="tab" data-cfgtab="${id}" aria-selected="${tab === id}">${l}</button>`;
+  const sw = (k, l, d) => `<label class="eld-sw"><input type="checkbox" data-cfg="${k}" ${EUI[k] ? "checked" : ""}><span class="eld-swk"></span><span><b>${l}</b>${d ? `<small>${d}</small>` : ""}</span></label>`;
+  const lite = document.body.classList.contains("lite");
+  const body = {
+    audio: `${sw("sfx", "Efeitos de interface", "Cliques, abrir janelas, cartas virando")}
+      <label class="eld-rng"><span><b>Volume dos efeitos</b><small>${Math.round(EUI.vol * 100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(EUI.vol * 100)}" data-cfgvol></label>
+      ${typeof soundOn === "function" ? `<label class="eld-sw"><input type="checkbox" data-cfgmusic ${typeof SOUND !== "undefined" && SOUND.on ? "checked" : ""}><span class="eld-swk"></span><span><b>Som ambiente</b><small>Trilha gerada no navegador, muda com o tema do deck</small></span></label>` : ""}`,
+    video: `<label class="eld-sw"><input type="checkbox" data-cfglite ${lite ? "checked" : ""}><span class="eld-swk"></span><span><b>Modo desempenho</b><small>Desliga tentáculos, partículas e brilhos (PC ou celular fraco)</small></span></label>
+      ${sw("parallax", "Fundo em camadas", "O cenário acompanha o mouse")}
+      ${sw("cursor", "Cursor do Arquivo", "Garra no lugar da seta do sistema")}`,
+    aces: `${sw("reduce", "Menos movimento", "Corta animações e transições")}
+      ${sw("tips", "Dicas ao passar o mouse", "Pergaminho com a explicação de cada botão")}
+      <label class="eld-rng"><span><b>Tamanho do texto</b><small>${EUI.scale}%</small></span><input type="range" min="90" max="130" step="5" value="${EUI.scale}" data-cfgscale></label>`,
+    keys: `<div class="eld-keys">${EKEYS.map(([k, d]) => `<div><kbd>${k}</kbd><span>${d}</span></div>`).join("")}</div>`
+  };
+  return `<div class="eld-cfg-h"><h2>Configurações</h2><button class="eld-x" data-cfgclose aria-label="Fechar">×</button></div>
+    <div class="eld-tabs" role="tablist">${tb("audio", "Áudio")}${tb("video", "Vídeo")}${tb("aces", "Acessibilidade")}${tb("keys", "Atalhos")}</div>
+    <div class="eld-cfg-b">${body[tab] || body.audio}</div>`;
+}
+function eldCfgOpen(tab) {
+  let d = document.getElementById("eldCfg");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "eldCfg"; d.className = "eld-frame eld-cfg"; document.body.appendChild(d);
+    d.addEventListener("click", e => {
+      if (e.target === d || e.target.closest("[data-cfgclose]")) return d.close();
+      const t = e.target.closest("[data-cfgtab]"); if (t) { d.innerHTML = eldCfgHtml(t.dataset.cfgtab); d.dataset.tab = t.dataset.cfgtab; }
+    });
+    d.addEventListener("input", e => {
+      const el = e.target;
+      if (el.dataset.cfg) { EUI[el.dataset.cfg] = el.checked; euiSave(); }
+      if (el.hasAttribute("data-cfgvol")) { EUI.vol = el.value / 100; euiSave(); el.previousElementSibling.querySelector("small").textContent = el.value + "%"; uiSound("hover"); }
+      if (el.hasAttribute("data-cfgscale")) { EUI.scale = +el.value; euiSave(); el.previousElementSibling.querySelector("small").textContent = el.value + "%"; }
+      if (el.hasAttribute("data-cfglite")) { const lb = document.getElementById("liteBtn"); if (lb && (lb.getAttribute("aria-pressed") === "true") !== el.checked) lb.click(); }
+      if (el.hasAttribute("data-cfgmusic")) { if (el.checked) soundOn(); else soundOff(); }
+      if (typeof eldMenuSync === "function") eldMenuSync();
+    });
+  }
+  d.dataset.tab = tab || d.dataset.tab || "audio"; d.innerHTML = eldCfgHtml(d.dataset.tab);
+  if (!d.open) d.showModal();
+}
+function eldTyping(e) { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (typeof eldPalette === "function") eldPalette(); return; }
+  if (eldTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector("dialog[open]") && e.key !== "Escape") return;
+  if (document.querySelector("#pageView .gmain")) return;   // na mesa de jogo os atalhos são os do jogo
+  if (e.key === "?") { e.preventDefault(); eldCfgOpen("keys"); }
+  else if (e.key === "/") { e.preventDefault(); setView("explore"); setTimeout(() => { const q = document.getElementById("q"); if (q) q.focus(); }, 30); }
+  else if (e.key === "m" || e.key === "M") { EUI.sfx = !EUI.sfx; euiSave(); toast(EUI.sfx ? "Sons ligados" : "Sons desligados"); if (typeof eldMenuSync === "function") eldMenuSync(); }
+  else if (e.key === "b" || e.key === "B") { EUI.mini = !EUI.mini; euiSave(); }
+  else if (/^[1-8]$/.test(e.key)) { const b = document.querySelectorAll(".navpages .navpage")[+e.key - 1]; if (b) b.click(); }
+});
+
+/* ---------- 12. estados vazios ilustrados ---------- */
+function eldEmpty(title, text, btn) {
+  return `<div class="eld-empty"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70h100M18 70V22h84v48" /><path d="M18 46h84" /><path d="M30 46V30h8v16M42 46V34h6v12M52 46V28h9v18" /><path d="M78 70c0-8 6-13 12-13" class="eld-e-g"/><circle cx="92" cy="34" r="5" class="eld-e-g"/></svg><b>${title}</b>${text ? `<span>${text}</span>` : ""}${btn || ""}</div>`;
+}
+
+/* ---------- 20. erro do site no tema ---------- */
+if (window.__showErr) { const se = window.__showErr; window.__showErr = function (m) { se(m); const b = document.getElementById("bootErr"); if (b) b.classList.add("eld-err"); }; }
+
+HOOKS.init.push(() => {
+  euiApply();
+  document.body.insertAdjacentHTML("afterbegin", `<div id="eldBg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>`);
+  // primeiro toque/clique destrava o áudio
+  const unlock = () => { uisCtx(); removeEventListener("pointerdown", unlock, true); }; addEventListener("pointerdown", unlock, true);
+  // vazios do menu
+  const ve = () => document.querySelectorAll(".navempty:not(.eld-done)").forEach(p => { p.classList.add("eld-done"); p.innerHTML = `<span class="eld-ne-ic" aria-hidden="true"></span>${p.innerHTML}`; });
+  ve(); HOOKS.deckChange.push(ve);
+  if (window.__eldLoadDone) window.__eldLoadDone();
+});
+euiApply();
+
+/* ---------- 16. lendárias com brilho dourado; 4. moldura nos filtros ---------- */
+{
+  const legOf = c => !!(c && /Legendary/.test(c.t || ""));
+  const _ch = cardHtml; cardHtml = function (c) { const h = _ch.apply(this, arguments); return legOf(c) ? h.replace('class="card', 'class="card eld-leg') : h; };
+  const _dc = dcardHtml; dcardHtml = function (n) { const h = _dc.apply(this, arguments); return legOf(BY.get(n)) ? h.replace('class="dcard', 'class="dcard eld-leg') : h; };
+}
+HOOKS.init.push(() => { const f = document.querySelector(".filters"); if (f) f.classList.add("eld-frame"); });
+
+/* ==== 51_menu.js ==== */
+/* ==== 51. Menu lateral: grimório do jogador ==== */
+if (!EUI.order) EUI.order = {}; if (!EUI.pins) EUI.pins = []; if (!EUI.coll) EUI.coll = {}; if (!EUI.seen) EUI.seen = null;
+const eldAllDecks = () => [...PRESETS, ...(typeof saved !== "undefined" ? saved : [])];
+const eldDeckById = id => eldAllDecks().find(p => p.id === id) || (deck && deck.id === id ? { id, name: deck.name, main: [...deck.main].map(([n, q]) => [q, n]), side: [] } : null);
+function eldKeyCards(p, k = 3) {
+  if (!p) return [];
+  const rows = (p.main || []).map(([q, n]) => [q, n]).filter(([, n]) => BY.get(n) && !isLand(n));
+  rows.sort((a, b) => b[0] - a[0] || ((BY.get(b[1]) || {}).v || 0) - ((BY.get(a[1]) || {}).v || 0));
+  return rows.slice(0, k).map(r => r[1]);
+}
+function eldDeckArt(p) {
+  const g = typeof guideOf === "function" ? guideOf(p) : null;
+  const n = (g && g.art) || eldKeyCards(p, 1)[0];
+  return n && typeof heroArt === "function" ? heroArt(n) : "";
+}
+const eldHash = p => { const s = JSON.stringify([(p.main || []).slice().sort(), (p.side || []).slice().sort()]); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+
+/* 5/13/19: caixas de deck, ordem arrastável, favoritos, "novo" */
+function eldDecorateNav() {
+  const nav = document.querySelector("nav.nav"); if (!nav) return;
+  if (EUI.seen == null) { EUI.seen = {}; eldAllDecks().forEach(p => EUI.seen[p.id] = eldHash(p)); euiSave(); }
+  nav.querySelectorAll(".navitem[data-deck]").forEach(b => {
+    const p = eldDeckById(b.dataset.deck); if (!p) return;
+    const a = eldDeckArt(p); if (a) b.style.setProperty("--art", `url("${a}")`);
+    b.classList.add("eld-box"); b.draggable = true;
+    if (!b.querySelector(".eld-pin")) b.insertAdjacentHTML("beforeend", `<span class="eld-pin" role="button" tabindex="-1" aria-label="Fixar nos favoritos" data-tip="Fixar nos favoritos">${EUI.pins.includes(p.id) ? "★" : "☆"}</span>`);
+    const isNew = EUI.seen[p.id] != null && EUI.seen[p.id] !== eldHash(p) && !(deck && deck.id === p.id);
+    b.classList.toggle("eld-new", isNew);
+  });
+  // ordem salva por lista
+  nav.querySelectorAll(".navlist").forEach(l => {
+    const ord = EUI.order[l.id]; if (!ord) return;
+    const items = [...l.querySelectorAll(":scope > .navitem[data-deck]")];
+    items.sort((x, y) => { const a = ord.indexOf(x.dataset.deck), b = ord.indexOf(y.dataset.deck); return (a < 0 ? 1e3 : a) - (b < 0 ? 1e3 : b); }).forEach(i => l.appendChild(i));
+  });
+  // favoritos
+  let pl = document.getElementById("eldPinned");
+  if (!pl) {
+    const first = nav.querySelector(".navsec"); if (!first) return;
+    first.insertAdjacentHTML("beforebegin", `<div class="navsec eld-sec" data-sec="fav" id="eldPinnedH">Favoritos</div><div class="navlist" id="eldPinned"></div>`);
+    pl = document.getElementById("eldPinned");
+  }
+  pl.innerHTML = "";
+  EUI.pins.forEach(id => { const src = nav.querySelector(`.navlist:not(#eldPinned) .navitem[data-deck="${CSS.escape(id)}"]`); if (src) { const c = src.cloneNode(true); c.querySelector(".eld-pin").textContent = "★"; pl.appendChild(c); } });
+  document.getElementById("eldPinnedH").hidden = pl.hidden = !pl.children.length;
+  eldSecs();
+}
+{
+  const _rs = renderDeckSel; renderDeckSel = function () { const r = _rs.apply(this, arguments); try { eldDecorateNav(); } catch (e) { console.warn(e); } return r; };
+}
+document.addEventListener("click", e => {
+  const pin = e.target.closest && e.target.closest(".eld-pin"); if (!pin) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = pin.closest("[data-deck]").dataset.deck; const i = EUI.pins.indexOf(id);
+  if (i >= 0) EUI.pins.splice(i, 1); else EUI.pins.push(id);
+  euiSave(); eldDecorateNav(); uiSound(i >= 0 ? "remove" : "success");
+}, true);
+(function () {
+  let drag = null;
+  document.addEventListener("dragstart", e => { const b = e.target.closest && e.target.closest(".navlist .navitem[data-deck]"); if (!b) return; drag = b; b.classList.add("eld-drag"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/eld-deck", b.dataset.deck); } catch (x) {} });
+  document.addEventListener("dragover", e => {
+    if (!drag) return; const over = e.target.closest && e.target.closest(".navitem[data-deck]"); if (!over || over === drag || over.parentNode !== drag.parentNode) return;
+    e.preventDefault(); const r = over.getBoundingClientRect(); over.parentNode.insertBefore(drag, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+  });
+  document.addEventListener("dragend", () => {
+    if (!drag) return; drag.classList.remove("eld-drag"); const l = drag.parentNode;
+    if (l && l.id) { EUI.order[l.id] = [...l.querySelectorAll(":scope > .navitem[data-deck]")].map(x => x.dataset.deck); if (l.id === "eldPinned") EUI.pins = EUI.order[l.id].slice(); euiSave(); uiSound("drop"); }
+    drag = null; if (l && l.id === "eldPinned") eldDecorateNav();
+  });
+})();
+
+/* 7. grupos com dono e recolhíveis */
+const ELD_SEC = { "Meus decks": ["mine", "me"], "Favoritos": ["fav", "star"], "Decks dela": ["dela", "D"], "Decks do amigo": ["amigo", "A"], "Salvos neste navegador": ["saved", "save"], "Listas de referência": ["ref", "ref"] };
+function eldSecs() {
+  document.querySelectorAll("nav.nav .navsec").forEach(h => {
+    const t = (h.dataset.lbl || h.textContent).trim(); const m = ELD_SEC[t]; if (!m) return;
+    if (!h.dataset.lbl) {
+      h.dataset.lbl = t; h.dataset.sec = m[0]; h.classList.add("eld-sec"); h.setAttribute("role", "button"); h.tabIndex = 0;
+      const av = m[1] === "me" ? `<img src="${EIMG("avatar1.webp")}" alt="">` : m[1] === "star" ? "★" : m[1] === "save" ? "⛁" : m[1] === "ref" ? "❖" : m[1];
+      h.innerHTML = `<span class="eld-av ${m[1] === "me" ? "img" : ""}">${av}</span><span class="eld-st">${t}</span><span class="eld-cnt"></span><span class="eld-chev" aria-hidden="true">▾</span>`;
+    }
+    const list = h.nextElementSibling && h.nextElementSibling.classList.contains("navlist") ? h.nextElementSibling : null;
+    if (list) { const n = list.querySelectorAll(".navitem").length; h.querySelector(".eld-cnt").textContent = n || ""; const c = !!EUI.coll[m[0]]; h.classList.toggle("coll", c); h.setAttribute("aria-expanded", !c); list.classList.toggle("eld-collapsed", c); }
+  });
+}
+document.addEventListener("click", e => {
+  const h = e.target.closest && e.target.closest("nav.nav .navsec.eld-sec"); if (!h) return;
+  EUI.coll[h.dataset.sec] = !EUI.coll[h.dataset.sec]; euiSave(); eldSecs();
+});
+document.addEventListener("keydown", e => { const h = e.target.closest && e.target.closest(".navsec.eld-sec"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); h.click(); } });
+
+/* 6. prévia em leque das cartas-chave */
+(function () {
+  let fan = null, t = 0, cur = null;
+  const hide = () => { clearTimeout(t); cur = null; if (fan) fan.classList.remove("on"); };
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType === "touch") return;
+    const b = e.target.closest && e.target.closest("nav.nav .navitem[data-deck]");
+    if (!b) { if (cur && !(e.target.closest && e.target.closest("#eldFan"))) hide(); return; }
+    if (b === cur) return; cur = b; clearTimeout(t);
+    t = setTimeout(() => {
+      if (cur !== b || document.body.classList.contains("eld-mini") && false) return;
+      const p = eldDeckById(b.dataset.deck); const ks = eldKeyCards(p, 3); if (!ks.length || typeof imgUrl !== "function") return;
+      if (!fan) { fan = document.createElement("div"); fan.id = "eldFan"; fan.setAttribute("aria-hidden", "true"); document.body.appendChild(fan); }
+      fan.innerHTML = ks.map((n, i) => `<img src="${imgUrl(n, "normal")}" alt="" style="--i:${i - (ks.length - 1) / 2}">`).join("") + `<span>${esc(p.name)}</span>`;
+      const r = b.getBoundingClientRect(); fan.style.left = (r.right + 14) + "px"; fan.style.top = Math.max(10, Math.min(innerHeight - 260, r.top + r.height / 2 - 120)) + "px";
+      requestAnimationFrame(() => fan.classList.add("on")); uiSound("flip");
+    }, 420);
+  }, { passive: true });
+  document.addEventListener("pointerdown", hide, true); document.addEventListener("scroll", hide, true);
+  document.addEventListener("pointerleave", hide);
+})();
+
+/* 8. busca rápida (Ctrl+K) */
+function eldPalette() {
+  let d = document.getElementById("eldPal");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "eldPal"; d.className = "eld-pal";
+    d.innerHTML = `<div class="eld-pal-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="eldPalQ" placeholder="Buscar deck, carta ou tela…" autocomplete="off" aria-label="Busca rápida"><kbd>Esc</kbd></div><div class="eld-pal-r" id="eldPalR" role="listbox"></div><div class="eld-pal-f"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span></div>`;
+    document.body.appendChild(d);
+    const q = d.querySelector("#eldPalQ");
+    let sel = 0, items = [];
+    const run = it => { d.close(); if (!it) return;
+      if (it.k === "page") { setView(it.v); }
+      else if (it.k === "deck") { const b = document.querySelector(`nav.nav .navitem[data-deck="${CSS.escape(it.v)}"]`); if (b) b.click(); if (VIEW !== "deck") setView("deck"); }
+      else if (it.k === "card") { if (typeof openFicha === "function") openFicha(it.v); } };
+    const draw = () => {
+      const s = q.value.trim().toLowerCase(), nz = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      const S = nz(s);
+      const pages = NAV_PAGES.filter(([id]) => id === "deck" || id === "explore" || PAGES[id]).filter(([, l]) => !S || nz(l).includes(S)).map(([id, l, ic]) => ({ k: "page", v: id, l, ic }));
+      const decks = eldAllDecks().filter(p => !S || nz(p.name).includes(S)).slice(0, 6).map(p => ({ k: "deck", v: p.id, l: p.name, art: eldDeckArt(p) }));
+      const cards = S.length < 2 ? [] : CARDS.filter(c => nz(c.pt).includes(S) || nz(c.n).includes(S)).slice(0, 8).map(c => ({ k: "card", v: c.n, l: c.pt || c.n, en: c.pt ? c.n : "" }));
+      items = [...pages.map(x => ({ ...x, g: "Telas" })), ...decks.map(x => ({ ...x, g: "Decks" })), ...cards.map(x => ({ ...x, g: "Cartas" }))];
+      sel = Math.min(sel, Math.max(0, items.length - 1));
+      let lastG = "";
+      d.querySelector("#eldPalR").innerHTML = items.length ? items.map((it, i) => { const hd = it.g !== lastG ? `<div class="eld-pal-g">${it.g}</div>` : ""; lastG = it.g;
+        const ic = it.k === "page" ? `<svg viewBox="0 0 24 24">${it.ic}</svg>` : it.k === "deck" ? `<i style="background-image:url('${it.art}')"></i>` : (typeof imgUrl === "function" ? `<img src="${imgUrl(it.v, "small")}" alt="">` : "");
+        return hd + `<button class="eld-pal-it" role="option" data-i="${i}" aria-selected="${i === sel}">${ic}<span>${esc(it.l)}${it.en ? `<small>${esc(it.en)}</small>` : ""}</span></button>`; }).join("") : eldEmpty("Nada encontrado", "Tente outro nome, em português ou inglês.");
+      const on = d.querySelector('[aria-selected="true"]'); if (on) on.scrollIntoView({ block: "nearest" });
+    };
+    q.addEventListener("input", () => { sel = 0; draw(); });
+    q.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); draw(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); draw(); }
+      else if (e.key === "Enter") { e.preventDefault(); run(items[sel]); }
+    });
+    d.addEventListener("click", e => { if (e.target === d) return d.close(); const b = e.target.closest(".eld-pal-it"); if (b) run(items[+b.dataset.i]); });
+    d._draw = draw;
+  }
+  d.querySelector("#eldPalQ").value = ""; d._draw(); if (!d.open) d.showModal(); setTimeout(() => d.querySelector("#eldPalQ").focus(), 20);
+}
+
+/* 10/12/20/11/4: rodapé, trilha, botão Jogar, selos */
+function eldMenuSync() {
+  const m = document.getElementById("eldMute"); if (m) { m.setAttribute("aria-pressed", !EUI.sfx); m.innerHTML = EUI.sfx ? "🔊" : "🔇"; m.dataset.tip = EUI.sfx ? "Desligar os sons (M)" : "Ligar os sons (M)"; }
+  const v = document.getElementById("eldVol"); if (v) v.value = Math.round(EUI.vol * 100);
+  const nm = document.querySelector("#accBox .accname"); const fn = document.getElementById("eldFootName"); if (fn) fn.textContent = nm ? (nm.firstChild && nm.firstChild.textContent.trim()) || nm.textContent.trim() : "Visitante";
+  const sub = document.getElementById("eldFootSub"); if (sub) sub.textContent = nm ? (document.querySelector("#accBox .admtag") ? "Administrador" : "Jogador") : "Sem conta";
+  const au = document.querySelector('.navpage[data-view="automacao"]');
+  if (au) { let n = 0; try { n = typeof PEND !== "undefined" && PEND ? pendRows().length : 0; } catch (e) {} let s = au.querySelector(".eld-badge"); if (!s) { au.insertAdjacentHTML("beforeend", `<span class="eld-badge gold"></span>`); s = au.querySelector(".eld-badge"); } s.textContent = n || ""; s.hidden = !n; }
+  const jg = document.querySelector(".eld-play"); if (jg) { const live = typeof JG !== "undefined" && JG && JG.G && !JG.G.over; let s = jg.querySelector(".eld-badge"); if (!s) { jg.insertAdjacentHTML("beforeend", `<span class="eld-badge"></span>`); s = jg.querySelector(".eld-badge"); } s.textContent = live ? "1" : ""; s.hidden = !live; s.dataset.tip = "Partida em andamento"; }
+}
+function eldCrumb() {
+  const c = document.getElementById("eldCrumb"); if (!c) return;
+  const pg = NAV_PAGES.find(x => x[0] === VIEW) || ["", VIEW === "explore" ? "Arquivo de cartas" : "Decks", EICONS.deck];
+  let trail = `<span class="eld-cr-ic"><svg viewBox="0 0 24 24">${EICONS[VIEW] || pg[2] || ""}</svg></span><b>${esc(pg[1])}</b>`;
+  if (VIEW === "deck" && deck) { trail += `<i>›</i><span>${esc(deck.name)}</span>`; const t = typeof DECK_TABS !== "undefined" && DECK_TABS.find(x => x.id === DTAB); if (t && DTAB !== "cartas") trail += `<i>›</i><span>${esc(t.label)}</span>`; }
+  if (VIEW === "explore" && deck) trail += `<i>›</i><span>montando ${esc(deck.name)}</span>`;
+  c.querySelector(".eld-cr-t").innerHTML = trail;
+}
+HOOKS.init.push(() => {
+  const nav = document.querySelector("nav.nav"); if (!nav) return;
+  nav.classList.add("eld-nav");
+  // 9. recolher o menu
+  const brand = nav.querySelector(".brand");
+  if (brand) { brand.insertAdjacentHTML("afterbegin", `<img class="eld-logo" src="${EIMG("logo_p.webp")}" alt="">`); brand.insertAdjacentHTML("beforeend", `<button class="eld-mini-b" id="eldMiniB" aria-label="Recolher o menu" data-tip="Recolher o menu (B)">‹</button>`); }
+  // 4. botão Jogar separado
+  const jog = nav.querySelector('.navpage[data-view="jogar"]');
+  if (jog) { jog.classList.add("eld-play"); const pages = nav.querySelector(".navpages"); pages.insertAdjacentElement("afterend", jog); jog.insertAdjacentHTML("afterbegin", `<span class="eld-play-bg" aria-hidden="true"></span>`); }
+  // 10. rodapé com perfil, configurações e volume
+  nav.insertAdjacentHTML("beforeend", `<div class="eld-foot"><img class="eld-foot-av" src="${EIMG("avatar1.webp")}" alt=""><div class="eld-foot-n"><b id="eldFootName">Visitante</b><small id="eldFootSub"></small></div>
+    <button class="eld-ib" id="eldPalB" data-tip="Busca rápida (Ctrl+K)" aria-label="Busca rápida"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button class="eld-ib" id="eldCfgB" data-tip="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="eld-ib" id="eldMute" aria-label="Sons"></button>
+    <div id="eldAccSlot"></div><input type="range" id="eldVol" min="0" max="100" aria-label="Volume dos efeitos" data-tip="Volume dos efeitos"></div>`);
+  const acc = document.getElementById("accBox"); if (acc) document.getElementById("eldAccSlot").appendChild(acc);
+  // 17. barra inferior no celular
+  document.body.insertAdjacentHTML("beforeend", `<nav class="eld-bbar" aria-label="Atalhos">${["deck", "dupla", "mesa", "jogar", "explore"].filter(id => id === "deck" || id === "explore" || PAGES[id]).map(id => { const p = NAV_PAGES.find(x => x[0] === id) || [id, id, ""]; return `<button data-view="${id}" class="eld-bb"><svg viewBox="0 0 24 24">${EICONS[id] || p[2]}</svg><span>${id === "explore" ? "Arquivo" : p[1]}</span></button>`; }).join("")}<button class="eld-bb" id="eldBbMore"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button></nav>`);
+  // 12. trilha no topo
+  const main = document.querySelector(".main");
+  main.insertAdjacentHTML("afterbegin", `<div id="eldCrumb"><div class="eld-cr-t"></div><div class="eld-cr-a"><button class="eld-ib" data-crumb="pal" data-tip="Busca rápida (Ctrl+K)" aria-label="Busca rápida"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="eld-ib" data-crumb="keys" data-tip="Atalhos do teclado (?)" aria-label="Atalhos">?</button></div></div>`);
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("#eldPalB, #eldCfgB, #eldMute, #eldMiniB, #eldBbMore, [data-crumb], .eld-bb[data-view]"); if (!t) return;
+    if (t.id === "eldPalB" || t.dataset.crumb === "pal") eldPalette();
+    else if (t.id === "eldCfgB") eldCfgOpen("audio");
+    else if (t.dataset.crumb === "keys") eldCfgOpen("keys");
+    else if (t.id === "eldMute") { EUI.sfx = !EUI.sfx; euiSave(); eldMenuSync(); }
+    else if (t.id === "eldMiniB") { EUI.mini = !EUI.mini; euiSave(); }
+    else if (t.id === "eldBbMore") document.body.classList.toggle("navopen");
+    else if (t.dataset.view) { setView(t.dataset.view); document.body.classList.remove("navopen"); }
+  });
+  document.getElementById("eldVol").addEventListener("input", e => { EUI.vol = e.target.value / 100; euiSave(); uiSound("hover"); });
+  eldDecorateNav(); eldMenuSync(); eldCrumb();
+  setInterval(eldMenuSync, 4000);
+});
+HOOKS.view.push(v => { eldCrumb(); document.querySelectorAll(".eld-bb[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v)); eldMenuSync(); });
+/* 14. ao trocar de deck, a caixa "abre" e o conteúdo sobe */
+let ELD_LASTDECK = null;
+HOOKS.deckView.push(() => {
+  eldCrumb();
+  if (deck && deck.id !== ELD_LASTDECK) {
+    if (ELD_LASTDECK) { const dv = document.getElementById("deckView"); dv.classList.remove("eld-open"); void dv.offsetWidth; dv.classList.add("eld-open"); setTimeout(() => dv.classList.remove("eld-open"), 900); uiSound("open"); }
+    ELD_LASTDECK = deck.id;
+    if (EUI.seen) { const p = eldDeckById(deck.id); if (p) { EUI.seen[deck.id] = eldHash(p); euiSave(); } }
+  }
+});
+/* 15. tentáculos sentem o mouse */
+addEventListener("pointermove", e => { window.__eldMouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+document.addEventListener("pointerleave", () => { window.__eldMouse = null; });
+
+/* ==== 52_deck.js ==== */
+/* ==== 52. Visão do deck ==== */
+if (EUI.vitrine === undefined) EUI.vitrine = false;
+const ELD_TYPES = [["Creature", "Criaturas", "#e0283f"], ["Planeswalker", "Planeswalkers", "#c9a45a"], ["Instant", "Instantâneas", "#5aa0e0"], ["Sorcery", "Feitiços", "#b77cff"], ["Artifact", "Artefatos", "#a9a194"], ["Enchantment", "Encantamentos", "#7ccf8a"], ["Land", "Terrenos", "#6b5a4a"]];
+function eldCurve(d) { const cv = new Array(8).fill(0); d.main.forEach((q, n) => { const c = BY.get(n); if (c && !c.mt.includes("Land")) cv[Math.min(c.v, 7)] += q; }); return cv; }
+function eldTypeCounts(d) { const out = {}; d.main.forEach((q, n) => { const g = groupOf(n); out[g] = (out[g] || 0) + q; }); return out; }
+function eldCurveHtml(cv, cls = "") {
+  const mx = Math.max(1, ...cv);
+  return `<div class="eld-pillars ${cls}">${cv.map((v, i) => `<div class="eld-pil" style="--h:${(v / mx).toFixed(3)}"><b>${v || ""}</b><i></i><span>${i === 7 ? "7+" : i}</span></div>`).join("")}</div>`;
+}
+function eldDonutHtml(tc) {
+  const tot = Object.values(tc).reduce((a, b) => a + b, 0) || 1; let acc = 0; const R = 42, C = 2 * Math.PI * R;
+  const segs = ELD_TYPES.filter(([k]) => tc[k]).map(([k, l, col]) => { const f = tc[k] / tot, s = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${(f * C - 1.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc * C).toFixed(2)}" transform="rotate(-90 60 60)" style="--d:${(acc * 0.6).toFixed(2)}s"><title>${l}: ${tc[k]}</title></circle>`; acc += f; return s; }).join("");
+  const legend = ELD_TYPES.filter(([k]) => tc[k]).map(([k, l, col]) => `<li><i style="background:${col}"></i>${l}<b>${tc[k]}</b></li>`).join("");
+  return `<div class="eld-donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle r="${R}" cx="60" cy="60" fill="none" stroke="#1d1420" stroke-width="18"/>${segs}<text x="60" y="58" text-anchor="middle">${tot}</text><text x="60" y="73" text-anchor="middle" class="s">cartas</text></svg><ul>${legend}</ul></div>`;
+}
+const ELD_STAT_IC = [
+  `<path d="M6 4h9l3 3v13H6z"/><path d="M9 9h6M9 12h6M9 15h4"/>`,
+  `<path d="M5 6h14v12H5z"/><path d="M5 10h14M9 6v4"/>`,
+  `<path d="M12 3c3 2.5 6 3 6 8 0 4-3 7-6 9-3-2-6-5-6-9 0-5 3-5.5 6-8z"/><path d="M9.5 11.5l2.5 2 2.5-2"/>`,
+  `<path d="M3 19h18M5 19l4-8 3 4 2-3 5 7"/><circle cx="17" cy="6" r="2"/>`,
+  `<path d="M12 2.5 20 12l-8 9.5L4 12z"/><path d="M12 7l4 5-4 5-4-5z"/>`
+];
+
+/* pós-render: decora a visão do deck */
+HOOKS.deckView.push(g => {
+  const box = document.getElementById("deckView"); if (!box || !deck) return;
+  box.classList.toggle("eld-vit", !!EUI.vitrine && DTAB === "cartas");
+  // 2. brasão; 3. cristais
+  box.querySelectorAll(".dstats .dstat").forEach((s, i) => { if (!s.querySelector(".eld-sic")) s.insertAdjacentHTML("afterbegin", `<svg class="eld-sic" viewBox="0 0 24 24" aria-hidden="true">${ELD_STAT_IC[i] || ELD_STAT_IC[4]}</svg>`); s.classList.add("eld-crystal"); });
+  // 4/5. curva em pilares e anel de tipos (só na aba Cartas)
+  const st = box.querySelector(".dstats");
+  if (st && DTAB === "cartas" && !box.querySelector(".eld-dviz")) st.insertAdjacentHTML("afterend", `<div class="eld-dviz"><section class="eld-vpan"><h4>Curva de mana <small>main, sem terrenos</small></h4>${eldCurveHtml(eldCurve(deck))}</section><section class="eld-vpan"><h4>Tipos no main</h4>${eldDonutHtml(eldTypeCounts(deck))}</section></div>`);
+  // 6. alternar vitrine
+  const rb = box.querySelector(".rolebar");
+  if (rb && !rb.querySelector("[data-vit]")) rb.insertAdjacentHTML("beforeend", `<span class="eld-vsw"><button class="chip" data-vit="0" aria-pressed="${!EUI.vitrine}" data-tip="Cartas com texto e notas">☰ Detalhes</button><button class="chip" data-vit="1" aria-pressed="${!!EUI.vitrine}" data-tip="Só as cartas, grandes, como numa vitrine">▦ Vitrine</button></span>`);
+  // 8. pilhas físicas
+  if (EUI.vitrine) box.querySelectorAll(".dcard .dimg").forEach(d => { if (!d.querySelector(".eld-holo")) d.insertAdjacentHTML("beforeend", `<span class="eld-holo" aria-hidden="true"></span>`); });
+  box.querySelectorAll(".dcard").forEach(c => { const q = parseInt((c.querySelector(".dq") || c.querySelector(".dqt") || {}).textContent, 10) || 1; c.style.setProperty("--q", Math.min(q, 4)); c.dataset.q = q; });
+  // 12. estratégia: tira de cartas-chave no topo
+  if (DTAB === "estrategia" || DTAB === "estratégia" || box.querySelector("#dbody .g-time")) {
+    const w = box.querySelector("#dbody .g-wrap");
+    if (w && !w.querySelector(".eld-keys-strip") && typeof imgUrl === "function") { const ks = eldKeyCards(eldDeckById(deck.id) || { main: [...deck.main].map(([n, q]) => [q, n]) }, 6); if (ks.length) w.insertAdjacentHTML("afterbegin", `<div class="eld-keys-strip"><h4>Cartas-chave</h4><div>${ks.map((n, i) => `<button class="eld-kc" data-ficha="${esc(n)}" style="--i:${i}" aria-label="${esc(ptName(n))}"><img src="${imgUrl(n, "normal")}" alt=""><span>${esc(ptName(n))}</span></button>`).join("")}</div></div>`); }
+    box.querySelectorAll(".g-time li").forEach((li, i) => li.style.setProperty("--n", `"${i + 1}"`));
+  }
+  // 13. plano de side com miniaturas
+  box.querySelectorAll(".sp-list li").forEach(li => { const b = li.querySelector("[data-ficha]"); if (b && !li.querySelector(".eld-th") && typeof imgUrl === "function") li.insertAdjacentHTML("afterbegin", `<img class="eld-th" src="${imgUrl(b.dataset.ficha, "small")}" alt="">`); });
+  // 14. treino: cartas entram sendo distribuídas
+  box.querySelectorAll(".tr-zone .tcard").forEach((c, i) => c.style.setProperty("--i", i));
+  // 16. compras: faixa com a arte de cada carta
+  box.querySelectorAll(".buytable .br:not(.bh)").forEach(r => { const b = r.querySelector("[data-ficha]"); if (b && typeof heroArt === "function") r.style.setProperty("--art", `url("${heroArt(b.dataset.ficha)}")`); });
+  // 18. exportar imagem
+  const hero = box.querySelector(".dhero"); if (hero && !hero.querySelector(".eld-exp")) hero.insertAdjacentHTML("beforeend", `<button class="btn eld-exp" data-eldexp="1" data-tip="Baixar o deck como imagem — Todas as cartas em grade com o nome do deck, para mandar no grupo">⤓ Imagem</button>`);
+  eldParallax();
+});
+document.addEventListener("click", e => {
+  const v = e.target.closest && e.target.closest("[data-vit]"); if (v) { EUI.vitrine = v.dataset.vit === "1"; euiSave(); uiSound("shuffle"); renderDeckView(); return; }
+  if (e.target.closest && e.target.closest("[data-rolef]")) uiSound("shuffle");
+  if (e.target.closest && e.target.closest("[data-dtab]")) uiSound("page");
+  const x = e.target.closest && e.target.closest("[data-eldexp]"); if (x) eldExportImage(x);
+});
+
+/* 1. cabeçalho com parallax ao rolar */
+function eldParallax() {
+  const m = document.querySelector(".main"); if (!m || m.__eldpx) return; m.__eldpx = true;
+  let raf = 0;
+  m.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const a = document.querySelector("#deckView .dhero .art"); if (a) a.style.setProperty("--sy", Math.min(400, m.scrollTop).toFixed(0)); }); }, { passive: true });
+}
+
+/* 10/20. ficha: moldura de pedra, giro 3D ao arrastar e som de carta virando */
+if (typeof openFicha === "function") {
+  const _of = openFicha;
+  openFicha = function (n) {
+    const r = _of.apply(this, arguments); uiSound("flip");
+    setTimeout(() => {
+      const f = document.querySelector("dialog[open] .fimg") || document.querySelector(".fleft .fimg");
+      if (!f || f.closest(".eld-fcard")) return;
+      const wrap = document.createElement("div"); wrap.className = "eld-fcard"; f.parentNode.insertBefore(wrap, f); wrap.appendChild(f);
+      wrap.insertAdjacentHTML("beforeend", `<img class="eld-fframe" src="${EIMG("moldura_carta.webp")}" alt=""><span class="eld-fhint">arraste para girar</span>`);
+      let drag = null, ry = 0, rx = 0;
+      wrap.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, ry, rx, moved: false }; wrap.setPointerCapture(e.pointerId); });
+      wrap.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; ry = drag.ry + dx * 0.6; rx = Math.max(-25, Math.min(25, drag.rx - dy * 0.3)); wrap.style.setProperty("--fry", ry + "deg"); wrap.style.setProperty("--frx", rx + "deg"); });
+      const end = e => { if (!drag) return; const moved = drag.moved; drag = null; if (moved) { e.preventDefault(); wrap.__moved = true; setTimeout(() => wrap.__moved = false, 50); } ry = Math.round(ry / 360) * 360; rx = 0; wrap.style.setProperty("--fry", ry + "deg"); wrap.style.setProperty("--frx", "0deg"); };
+      wrap.addEventListener("pointerup", end); wrap.addEventListener("pointercancel", end);
+      wrap.addEventListener("click", e => { if (wrap.__moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }, 30);
+    return r;
+  };
+}
+
+/* 19. prévia grande ao passar o mouse nas versões de arte */
+(function () {
+  let pv = null;
+  document.addEventListener("pointerover", e => {
+    const b = e.target.closest && e.target.closest(".artv img");
+    if (!b) { if (pv) pv.classList.remove("on"); return; }
+    if (!pv) { pv = document.createElement("img"); pv.id = "eldArtPv"; pv.alt = ""; document.body.appendChild(pv); }
+    pv.src = b.src.replace("/small/", "/normal/"); const r = b.getBoundingClientRect();
+    pv.style.left = Math.min(innerWidth - 270, r.right + 12) + "px"; pv.style.top = Math.max(10, Math.min(innerHeight - 370, r.top - 120)) + "px"; pv.classList.add("on");
+  }, { passive: true });
+})();
+
+/* 17. comparar com outro deck */
+let ELD_CMP = null;
+function eldCmpHtml() {
+  const others = eldAllDecks().filter(p => p.id !== deck.id);
+  if (!ELD_CMP || !others.some(p => p.id === ELD_CMP)) ELD_CMP = (others[0] || {}).id;
+  const o = others.find(p => p.id === ELD_CMP); if (!o) return eldEmpty("Nenhum outro deck para comparar");
+  const B = { main: new Map(o.main.map(([q, n]) => [n, q])), side: new Map(o.side.map(([q, n]) => [n, q])) };
+  const a = eldTypeCounts(deck), b = eldTypeCounts(B);
+  const names = [...new Set([...deck.main.keys(), ...B.main.keys()])];
+  const both = names.filter(n => deck.main.has(n) && B.main.has(n)), onlyA = names.filter(n => deck.main.has(n) && !B.main.has(n)), onlyB = names.filter(n => !deck.main.has(n) && B.main.has(n));
+  const li = (arr, f) => arr.sort((x, y) => ptName(x).localeCompare(ptName(y), "pt")).map(n => `<li>${typeof imgUrl === "function" ? `<img class="eld-th" src="${imgUrl(n, "small")}" alt="">` : ""}<button class="fname" data-ficha="${esc(n)}">${esc(ptName(n))}</button><b>${f(n)}</b></li>`).join("");
+  const rows = ELD_TYPES.filter(([k]) => a[k] || b[k]).map(([k, l, col]) => `<div class="eld-cr"><span>${l}</span><i style="--a:${(a[k] || 0) / 40};--c:${col}"><b>${a[k] || 0}</b></i><i class="r" style="--a:${(b[k] || 0) / 40};--c:${col}"><b>${b[k] || 0}</b></i></div>`).join("");
+  return `<div class="g-wrap eld-cmp">
+    <div class="eld-cmp-h"><span class="eld-cmp-n">${esc(deck.name)}</span><span class="eld-vs">VS</span><select data-cmpsel aria-label="Deck para comparar">${others.map(p => `<option value="${esc(p.id)}" ${p.id === ELD_CMP ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
+    <div class="eld-dviz"><section class="eld-vpan"><h4>${esc(deck.name)}</h4>${eldCurveHtml(eldCurve(deck))}</section><section class="eld-vpan"><h4>${esc(o.name)}</h4>${eldCurveHtml(eldCurve(B), "alt")}</section></div>
+    <section class="eld-vpan"><h4>Tipos no main</h4><div class="eld-crs">${rows}</div></section>
+    <div class="eld-cmp3"><section class="eld-vpan"><h4>Em comum <small>${both.length}</small></h4><ul class="eld-cl">${li(both, n => `${deck.main.get(n)} · ${B.main.get(n)}`)}</ul></section>
+      <section class="eld-vpan"><h4>Só neste <small>${onlyA.length}</small></h4><ul class="eld-cl">${li(onlyA, n => deck.main.get(n) + "×")}</ul></section>
+      <section class="eld-vpan"><h4>Só no outro <small>${onlyB.length}</small></h4><ul class="eld-cl">${li(onlyB, n => B.main.get(n) + "×")}</ul></section></div></div>`;
+}
+if (typeof DECK_TABS !== "undefined") DECK_TABS.push({ id: "comparar", order: 70, label: "Comparar", render: () => eldCmpHtml() });
+document.addEventListener("change", e => { const s = e.target.closest && e.target.closest("[data-cmpsel]"); if (s) { ELD_CMP = s.value; uiSound("shuffle"); renderDeckView(); } });
+
+/* 18. deck como imagem */
+async function eldExportImage(btn) {
+  if (typeof imgUrl !== "function") return toast("As imagens das cartas estão desligadas");
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "Gerando…";
+  const list = []; GROUPS.forEach(([g]) => [...deck.main].filter(([n]) => groupOf(n) === g).sort((a, b) => ((BY.get(a[0]) || {}).v || 0) - ((BY.get(b[0]) || {}).v || 0)).forEach(r => list.push(r)));
+  const side = [...deck.side];
+  const load = src => new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  const cw = 200, ch = 279, gap = 14, cols = 8, pad = 40, head = 130;
+  const rowsM = Math.ceil(list.length / cols), rowsS = Math.ceil(side.length / cols);
+  const W = pad * 2 + cols * cw + (cols - 1) * gap, H = head + rowsM * (ch + gap) + (side.length ? 60 + rowsS * (ch + gap) : 0) + pad;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const bg = await load(EIMG("biblioteca.webp"));
+  x.fillStyle = "#0b070d"; x.fillRect(0, 0, W, H); if (bg) { x.globalAlpha = .35; x.drawImage(bg, 0, 0, W, W * bg.height / bg.width); x.globalAlpha = 1; }
+  const lg = await load(EIMG("logo_p.webp")); if (lg) x.drawImage(lg, pad, 22, 92, 92 * lg.height / lg.width);
+  x.fillStyle = "#f3e6d8"; x.font = "900 46px 'Cinzel Decorative', Cinzel, serif"; x.fillText(deck.name, pad + 110, 72);
+  x.fillStyle = "#b8a3c4"; x.font = "500 20px 'IBM Plex Sans', sans-serif"; x.fillText(`Main ${total(deck.main)} · Sideboard ${total(deck.side)} · Arquivo Eldrazi`, pad + 112, 104);
+  const draw = async (arr, y0) => { for (let i = 0; i < arr.length; i++) { const [n, q] = arr[i]; const cx = pad + (i % cols) * (cw + gap), cy = y0 + Math.floor(i / cols) * (ch + gap); const im = await load(imgUrl(n, "normal"));
+    x.save(); x.shadowColor = "rgba(0,0,0,.7)"; x.shadowBlur = 14; x.fillStyle = "#1a111c"; x.fillRect(cx, cy, cw, ch); x.restore();
+    if (im) x.drawImage(im, cx, cy, cw, ch); else { x.fillStyle = "#ebe1d3"; x.font = "600 16px sans-serif"; x.fillText(ptName(n).slice(0, 20), cx + 10, cy + 30); }
+    x.fillStyle = "#e0283f"; x.beginPath(); x.arc(cx + cw - 24, cy + ch - 24, 19, 0, 6.3); x.fill(); x.fillStyle = "#fff"; x.font = "700 18px sans-serif"; x.textAlign = "center"; x.fillText(q + "×", cx + cw - 24, cy + ch - 18); x.textAlign = "left"; } };
+  await draw(list, head);
+  if (side.length) { const y = head + rowsM * (ch + gap) + 10; x.fillStyle = "#c9a45a"; x.font = "700 26px Cinzel, serif"; x.fillText("Sideboard", pad, y + 30); await draw(side, y + 50); }
+  try { const url = cv.toDataURL("image/png"); const a = document.createElement("a"); a.href = url; a.download = deck.name.replace(/[^\w\- ]+/g, "") + ".png"; a.click(); toast("Imagem do deck pronta"); }
+  catch (e) { toast("Não consegui gerar a imagem: o navegador bloqueou as fotos das cartas"); }
+  btn.disabled = false; btn.textContent = old;
+}
+
+/* ==== 53_arquivo.js ==== */
+/* ==== 53. Arquivo de cartas e montador ==== */
+const ELD_BANNED = new Set("Amped Raptor; Ancient Den; Arcum's Astrolabe; Birthing Pod; Blazing Shoal; Bridge from Below; Chrome Mox; Cloudpost; Dark Depths; Deathrite Shaman; Dig Through Time; Dread Return; Eye of Ugin; Field of the Dead; Fury; Gitaxian Probe; Glimpse of Nature; Golgari Grave-Troll; Great Furnace; Grief; Hogaak, Arisen Necropolis; Hypergenesis; Jegantha, the Wellspring; Krark-Clan Ironworks; Lotus Field; Lurrus of the Dream-Den; Mental Misstep; Mycosynth Lattice; Mystic Sanctuary; Nadu, Winged Wisdom; Oko, Thief of Crowns; Once Upon a Time; Ponder; Phlage, Titan of Fire's Fury; Punishing Fire; Rite of Flame; Seat of the Synod; Second Sunrise; Seething Song; Sensei's Divining Top; Simian Spirit Guide; Skullclamp; Summer Bloom; The One Ring; Tibalt's Trickery; Treasure Cruise; Tree of Tales; Underworld Breach; Up the Beanstalk; Uro, Titan of Nature's Wrath; Vault of Whispers; Yorion, Sky Nomad".split("; "));
+const eldBanned = n => ELD_BANNED.has(n) || !!((BY.get(n) || {}).ban);
+if (EUI.alist === undefined) EUI.alist = false; if (!EUI.bcoll) EUI.bcoll = {};
+const ELD_TYPE_IC = { Creature: "T", Instant: "D", Sorcery: "F", Artifact: "M", Enchantment: "C", Planeswalker: "F", Land: "L" };
+
+/* 4/11/6: decora a grade depois de cada render */
+function eldDecorateGrid() {
+  const g = document.getElementById("grid"); if (!g) return;
+  g.classList.toggle("eld-list", !!EUI.alist);
+  g.querySelectorAll(".card").forEach(c => {
+    const b = c.querySelector("[data-add][data-n]"); if (!b) return; const n = b.dataset.n; c.dataset.n = n;
+    const q = copies(n), mx = isBasic(n) ? "∞" : 4;
+    if (q && !c.querySelector(".eld-cq")) c.insertAdjacentHTML("afterbegin", `<span class="eld-cq" data-tip="Cópias no deck (main + side)">${q}<small>/${mx}</small></span>`);
+    if (eldBanned(n)) { c.classList.add("eld-ban"); if (!c.querySelector(".eld-chain")) c.insertAdjacentHTML("afterbegin", `<span class="eld-chain" data-tip="Banida no Modern">⛓ Banida</span>`); }
+    const ib = c.querySelector(".cimgbtn");
+    if (ib && !ib.querySelector(".eld-zoomi")) { ib.insertAdjacentHTML("beforeend", `<span class="eld-zoomi" data-zoom="${esc(n)}" role="button" aria-label="Ampliar">⤢</span>`); ib.dataset.tip = "Clique: +1 no main · Botão direito: −1 · ⤢ amplia"; }
+    c.draggable = true;
+  });
+}
+{ const _r = render; render = function () { const r = _r.apply(this, arguments); try { eldDecorateGrid(); eldSortTabs(); } catch (e) { console.warn(e); } return r; }; }
+
+/* 5/6. clique na imagem = +1 (com a carta voando até o montador), botão direito = −1, arrastar até o montador */
+function eldFly(fromEl, n, where) {
+  if (document.body.classList.contains("eld-reduce") || typeof imgUrl !== "function") return;
+  const r = fromEl.getBoundingClientRect();
+  const target = [...document.querySelectorAll(`#lists [data-n="${CSS.escape(n)}"]`)].map(x => x.closest(".line")).find(Boolean) || document.getElementById(where === "side" ? "lists" : "curve") || document.querySelector("aside.deck");
+  const t = target.getBoundingClientRect();
+  const f = document.createElement("img"); f.className = "eld-fly"; f.src = imgUrl(n, "small"); f.alt = "";
+  f.style.left = r.left + "px"; f.style.top = r.top + "px"; f.style.width = Math.min(r.width, 160) + "px";
+  document.body.appendChild(f);
+  requestAnimationFrame(() => { f.style.transform = `translate(${t.left + 20 - r.left}px, ${t.top + t.height / 2 - r.top - 30}px) scale(.25) rotate(14deg)`; f.style.opacity = ".2"; });
+  setTimeout(() => { f.remove(); const l = [...document.querySelectorAll(`#lists [data-n="${CSS.escape(n)}"]`)].map(x => x.closest(".line")).find(Boolean); if (l) { l.classList.remove("eld-hit"); void l.offsetWidth; l.classList.add("eld-hit"); l.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, 520);
+}
+document.addEventListener("click", e => {
+  const ib = e.target.closest && e.target.closest("#grid .cimgbtn"); if (!ib || e.target.closest(".eld-zoomi")) return;
+  const c = ib.closest(".card"); if (!c || !c.dataset.n) return;
+  e.preventDefault(); e.stopPropagation();
+  const n = c.dataset.n; if (!isBasic(n) && copies(n) >= 4) { toast("Limite de 4 cópias de " + ptName(n)); return; }
+  uiSound("add"); add(n, "main"); setTimeout(() => { const nc = document.querySelector(`#grid .card[data-n="${CSS.escape(n)}"] .cimgbtn`); eldFly(nc || ib, n, "main"); }, 0);
+}, true);
+document.addEventListener("contextmenu", e => {
+  const c = e.target.closest && e.target.closest("#grid .card[data-n]"); if (!c) return;
+  const n = c.dataset.n; const w = deck.main.get(n) ? "main" : deck.side.get(n) ? "side" : null; if (!w) return;
+  e.preventDefault(); uiSound("remove"); sub(n, w);
+});
+(function () {
+  let dragN = null;
+  document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("#grid .card[data-n]"); if (!c) return; dragN = c.dataset.n; e.dataTransfer.effectAllowed = "copy"; try { e.dataTransfer.setData("text/plain", dragN); } catch (x) {} const im = c.querySelector("img"); if (im) e.dataTransfer.setDragImage(im, 40, 50); document.body.classList.add("eld-dragcard"); });
+  document.addEventListener("dragend", () => { dragN = null; document.body.classList.remove("eld-dragcard"); document.querySelectorAll(".eld-dropon").forEach(x => x.classList.remove("eld-dropon")); });
+  document.addEventListener("dragover", e => { if (!dragN) return; const a = e.target.closest && e.target.closest("aside.deck"); if (!a) return; e.preventDefault(); a.classList.add("eld-dropon"); const side = eldDropSide(e); a.classList.toggle("eld-drop-side", side); });
+  document.addEventListener("dragleave", e => { const a = e.target.closest && e.target.closest("aside.deck"); if (a && !a.contains(e.relatedTarget)) a.classList.remove("eld-dropon"); });
+  document.addEventListener("drop", e => {
+    if (!dragN) return; const a = e.target.closest && e.target.closest("aside.deck"); if (!a) return; e.preventDefault();
+    const where = eldDropSide(e) ? "side" : "main"; const n = dragN; dragN = null; a.classList.remove("eld-dropon");
+    if (!isBasic(n) && copies(n) >= 4) { toast("Limite de 4 cópias de " + ptName(n)); return; }
+    uiSound("drop"); add(n, where); toast(`${ptName(n)} no ${where === "side" ? "sideboard" : "main"}`);
+  });
+  function eldDropSide(e) { const s = [...document.querySelectorAll("#lists .sec h3")].find(h => /side/i.test(h.textContent)); return !!s && e.clientY > s.getBoundingClientRect().top - 10; }
+})();
+
+/* 1/13/14. filtros com ícones, ordenação em abas, alternar lista/grade, abrir pacote */
+function eldSortTabs() {
+  const sel = document.getElementById("sort"); if (!sel) return;
+  let tabs = document.getElementById("eldSort");
+  if (!tabs) {
+    sel.insertAdjacentHTML("beforebegin", `<span class="eld-sorttabs" id="eldSort" role="tablist" aria-label="Ordenar"></span>`); tabs = document.getElementById("eldSort");
+    sel.classList.add("eld-hidesel");
+    const lb = document.querySelector('label[for="sort"]'); if (lb) lb.textContent = "Ordenar:";
+    tabs.addEventListener("click", e => { const b = e.target.closest("[data-sortv]"); if (!b) return; sel.value = b.dataset.sortv; sel.dispatchEvent(new Event("change", { bubbles: true })); uiSound("shuffle"); eldSortTabs(); });
+    const row = sel.closest(".frow");
+    row.insertAdjacentHTML("beforeend", `<span class="eld-view" role="group" aria-label="Exibição"><button class="chip" data-alist="0" data-tip="Grade de cartas">▦</button><button class="chip" data-alist="1" data-tip="Lista compacta">☰</button></span><button class="btn eld-packb" id="eldPackB" data-tip="Modo diversão — Abre um pacote de 15 cartas do Arquivo, viradas para baixo">✦ Abrir pacote</button>`);
+  }
+  tabs.innerHTML = [...sel.options].map(o => `<button class="eld-st${sel.value === o.value ? " on" : ""}" role="tab" aria-selected="${sel.value === o.value}" data-sortv="${o.value}">${esc(o.textContent)}</button>`).join("");
+  document.querySelectorAll("[data-alist]").forEach(b => b.setAttribute("aria-pressed", String(EUI.alist) === (b.dataset.alist === "1" ? "true" : "false")));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-alist]"); if (b) { EUI.alist = b.dataset.alist === "1"; euiSave(); eldDecorateGrid(); eldSortTabs(); uiSound("shuffle"); return; }
+  if (e.target.closest && e.target.closest("#eldPackB")) eldPack();
+});
+function eldIconChips() {
+  const ty = { Creature: "M12 3c3 2.5 6 3 6 8 0 4-3 7-6 9-3-2-6-5-6-9 0-5 3-5.5 6-8z", Instant: "M13 2 4 14h7l-1 8 9-12h-7z", Sorcery: "M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z", Artifact: "M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 7l4 2.2v4.6L12 16l-4-2.2V9.2z", Enchantment: "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M17 3l4 4-4 4", Planeswalker: "M12 2v20M7 6l5-4 5 4M5 13h14M8 18h8", Land: "M2 20h20L15 8l-3 5-2-3z" };
+  document.querySelectorAll("#fType .chip[data-v]").forEach(c => { if (!c.querySelector("svg") && ty[c.dataset.v]) c.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ty[c.dataset.v]}"/></svg>`); });
+  document.querySelectorAll("#fCmc .chip[data-v]").forEach(c => c.classList.add("eld-stone"));
+  document.querySelectorAll("#fCol .chip[data-v]").forEach(c => c.classList.add("eld-manachip"));
+}
+
+/* 2. sugestões com miniatura enquanto digita */
+function eldSuggest() {
+  const q = document.getElementById("q"); if (!q || q.__eld) return; q.__eld = true;
+  const box = document.createElement("div"); box.id = "eldSug"; box.setAttribute("role", "listbox"); q.parentNode.style.position = "relative"; q.insertAdjacentElement("afterend", box);
+  const nz = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  let sel = -1, items = [];
+  const draw = () => {
+    const s = nz(q.value.trim()); if (s.length < 2) { box.classList.remove("on"); return; }
+    items = CARDS.filter(c => nz(c.pt).startsWith(s) || nz(c.n).startsWith(s)).concat(CARDS.filter(c => !(nz(c.pt).startsWith(s) || nz(c.n).startsWith(s)) && (nz(c.pt).includes(s) || nz(c.n).includes(s)))).slice(0, 7);
+    if (!items.length) { box.classList.remove("on"); return; }
+    box.innerHTML = items.map((c, i) => `<button class="eld-sg" role="option" data-i="${i}" aria-selected="${i === sel}">${typeof imgUrl === "function" ? `<img src="${imgUrl(c.n, "small")}" alt="">` : ""}<span><b>${esc(c.pt || c.n)}</b>${c.pt ? `<small>${esc(c.n)}</small>` : ""}</span><span class="eld-sgc">${pips(c.c)}</span></button>`).join("") + `<div class="eld-sgf">Enter filtra a lista · clique abre a ficha</div>`;
+    box.classList.add("on");
+  };
+  q.addEventListener("input", () => { sel = -1; draw(); });
+  q.addEventListener("focus", draw);
+  q.addEventListener("blur", () => setTimeout(() => box.classList.remove("on"), 160));
+  q.addEventListener("keydown", e => {
+    if (!box.classList.contains("on")) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); draw(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(-1, sel - 1); draw(); }
+    else if (e.key === "Enter" && sel >= 0) { e.preventDefault(); box.classList.remove("on"); openFicha(items[sel].n); }
+    else if (e.key === "Escape") box.classList.remove("on");
+  });
+  box.addEventListener("mousedown", e => { const b = e.target.closest(".eld-sg"); if (!b) return; e.preventDefault(); box.classList.remove("on"); openFicha(items[+b.dataset.i].n); });
+}
+
+/* 15. rolagem infinita */
+function eldInfinite() {
+  const mb = document.getElementById("moreBtn"); if (!mb || mb.__eld || !window.IntersectionObserver) return; mb.__eld = true;
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting && !mb.hidden && VIEW === "explore") { mb.click(); } }), { root: document.querySelector(".main"), rootMargin: "600px 0px" });
+  io.observe(mb); mb.textContent = "Carregando mais cartas…";
+}
+
+/* 12. abrir pacote */
+function eldPack() {
+  const pool = CARDS.filter(c => !eldBanned(c.n)); if (!pool.length) return;
+  const pick = (arr, k) => { const out = []; const a = arr.slice(); for (let i = 0; i < k && a.length; i++) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; };
+  const leg = pool.filter(c => /Legendary|Planeswalker/.test(c.t)), eld = pool.filter(c => c.cat === "eldrazi" && !/Legendary/.test(c.t)), land = pool.filter(c => c.mt.includes("Land")), rest = pool.filter(c => !c.mt.includes("Land"));
+  const cards = [...pick(rest, 10), ...pick(eld, 3), ...pick(land, 1), ...pick(leg, 1)];
+  let d = document.getElementById("eldPackD");
+  if (!d) { d = document.createElement("dialog"); d.id = "eldPackD"; d.className = "eld-pack"; document.body.appendChild(d);
+    d.addEventListener("click", e => {
+      if (e.target === d || e.target.closest("[data-packclose]")) return d.close();
+      if (e.target.closest("[data-packall]")) { d.querySelectorAll(".eld-pc:not(.open)").forEach((c, i) => setTimeout(() => { c.classList.add("open"); uiSound("flip"); }, i * 90)); return; }
+      if (e.target.closest("[data-packagain]")) return eldPack();
+      const c = e.target.closest(".eld-pc"); if (!c) return;
+      if (!c.classList.contains("open")) { c.classList.add("open"); uiSound(c.dataset.leg ? "success" : "flip"); } else openFicha(c.dataset.n);
+    }); }
+  d.innerHTML = `<div class="eld-pack-h"><h2>Pacote do Arquivo</h2><span class="sub">Clique para virar · clique de novo para ver a ficha</span><span style="flex:1"></span><button class="btn" data-packall>Virar todas</button><button class="btn primary" data-packagain>Outro pacote</button><button class="eld-x" data-packclose aria-label="Fechar">×</button></div>
+    <div class="eld-pack-g">${cards.map((c, i) => `<button class="eld-pc${/Legendary|Planeswalker/.test(c.t) ? " leg" : ""}" data-n="${esc(c.n)}" ${/Legendary|Planeswalker/.test(c.t) ? 'data-leg="1"' : ""} style="--i:${i}" aria-label="Carta virada"><span class="eld-pc-in"><span class="eld-pc-b"></span><span class="eld-pc-f">${typeof imgUrl === "function" ? `<img src="${imgUrl(c.n, "normal")}" alt="${esc(c.pt || c.n)}">` : `<b>${esc(c.pt || c.n)}</b>`}</span></span></button>`).join("")}</div>`;
+  if (!d.open) d.showModal(); uiSound("shuffle");
+}
+
+/* 7/8/9/10/20: montador */
+{
+  const _lh = lineHtml;
+  lineHtml = function (n, q, where) {
+    let h = _lh.apply(this, arguments); const c = BY.get(n);
+    const art = typeof heroArt === "function" ? heroArt(n) : "";
+    h = h.replace('<div class="line', `<div style="--art:url('${art}')" data-ln="${esc(n)}" class="eld-ln${eldBanned(n) ? " eld-ban" : ""} line`);
+    if (c) h = h.replace('<span class="ops">', `<span class="eld-lc">${pips(c.c)}</span><span class="ops">`);
+    return h;
+  };
+}
+{
+  const _rd = renderDeck;
+  renderDeck = function () {
+    const old = [...document.querySelectorAll("#curve .bar")].map(b => b.style.height);
+    const r = _rd.apply(this, arguments);
+    try {
+      // 9. curva que cresce/encolhe
+      const bars = [...document.querySelectorAll("#curve .bar")];
+      if (old.length === bars.length) { const nw = bars.map(b => b.style.height); bars.forEach((b, i) => { if (old[i] !== nw[i]) { b.style.transition = "none"; b.style.height = old[i]; } }); void document.getElementById("curve").offsetWidth; bars.forEach((b, i) => { b.style.transition = ""; b.style.height = nw[i]; if (old[i] !== nw[i]) b.classList.add("eld-bump"); }); }
+      eldBuilderGroups(); eldValidator(); eldFuncCounts(); eldBuilderExtras();
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+function eldBuilderGroups() {
+  const L = document.getElementById("lists"); if (!L) return;
+  const ic = { Criaturas: "Creature", Planeswalkers: "Planeswalker", "Instantâneas": "Instant", "Feitiços": "Sorcery", Artefatos: "Artifact", Encantamentos: "Enchantment", Terrenos: "Land" };
+  L.querySelectorAll(":scope > .sub").forEach(h => {
+    const lbl = h.textContent.split("·")[0].trim(); const key = "m:" + lbl;
+    h.classList.add("eld-gh"); h.dataset.grp = key; h.dataset.t = ic[lbl] || ""; h.setAttribute("role", "button"); h.tabIndex = 0;
+    const coll = !!EUI.bcoll[key]; h.classList.toggle("coll", coll); h.setAttribute("aria-expanded", !coll);
+    let n = h.nextElementSibling; while (n && n.classList.contains("line")) { n.classList.toggle("eld-collapsed", coll); n = n.nextElementSibling; }
+  });
+}
+document.addEventListener("click", e => { const h = e.target.closest && e.target.closest("#lists .eld-gh"); if (!h) return; EUI.bcoll[h.dataset.grp] = !EUI.bcoll[h.dataset.grp]; euiSave(); eldBuilderGroups(); uiSound("click"); });
+function eldValidator() {
+  const st = document.getElementById("status"); if (!st || !deck) return;
+  const names = [...new Set([...deck.main.keys(), ...deck.side.keys()])];
+  const over = names.filter(n => !isBasic(n) && copies(n) > 4), ban = names.filter(eldBanned), unk = names.filter(n => !BY.get(n));
+  const m = total(deck.main), s = total(deck.side);
+  const seal = (ok, l, tip) => `<span class="eld-seal ${ok ? "ok" : "bad"}" data-tip="${esc(tip)}"><i>${ok ? "✓" : "✕"}</i>${l}</span>`;
+  st.innerHTML = `<div class="eld-seals">${seal(m >= 60, `Main ${m}/60`, m >= 60 ? "Main com pelo menos 60 cartas" : `Faltam ${60 - m} cartas no main`)}${seal(s <= 15, `Side ${s}/15`, s <= 15 ? "Sideboard com no máximo 15 cartas" : `Sobram ${s - 15} cartas no sideboard`)}${seal(!over.length, "Máx. 4 cópias", over.length ? "Mais de 4: " + over.map(ptName).join(", ") : "Nenhuma carta passa de 4 cópias (terrenos básicos não contam)")}${seal(!ban.length, "Sem banidas", ban.length ? "Banidas no Modern: " + ban.map(ptName).join(", ") : "Nenhuma carta banida no Modern")}${unk.length ? seal(false, `${unk.length} fora da base`, "Não encontradas: " + unk.join(", ")) : ""}</div>` + st.innerHTML.replace(/<span class="pill (ok|bad|warn)">(Main|Side|Mais de 4)[^<]*<\/span>/g, "");
+}
+const ELD_FUNCS = [["A", "Acelera", 6, 14], ["T", "Ameaça", 10, 22], ["R", "Remoção", 4, 12], ["D", "Interação", 3, 12], ["C", "Vantagem", 4, 12]];
+function eldFuncCounts() {
+  const L = document.getElementById("lists"); if (!L || !deck || typeof rolesOf !== "function") return;
+  const cnt = {}; let none = 0; deck.main.forEach((q, n) => { if (isLand(n)) return; const r = rolesOf(n); if (!r.length) none += q; r.forEach(k => cnt[k] = (cnt[k] || 0) + q); });
+  const rows = ELD_FUNCS.map(([k, l, lo, hi]) => { const v = cnt[k] || 0; const st = v < lo ? "low" : v > hi ? "high" : "ok"; return `<div class="eld-fn ${st}" data-tip="${l}: ${v} no main — Referência para 60 cartas: ${lo} a ${hi}${st === "low" ? " · abaixo do comum" : st === "high" ? " · acima do comum" : ""}"><span>${l}</span><i><b style="--v:${Math.min(1, v / (hi * 1.25))}"></b><em style="--lo:${lo / (hi * 1.25)};--hi:${hi / (hi * 1.25)}"></em></i><strong>${v}</strong></div>`; }).join("");
+  L.insertAdjacentHTML("beforebegin", `<div class="eld-fns" id="eldFns"><div class="sec"><h3>Funções no main</h3><span class="n">sem terrenos</span></div>${none ? `<p class="note eld-fnone">${none} carta(s) sem função cadastrada no site não entram na conta.</p>` : ""}${rows}</div>`);
+  document.querySelectorAll("#eldFns").forEach((x, i, a) => { if (i < a.length - 1) x.remove(); });
+}
+/* 19. sugestões: o que os outros decks que usam estas cartas também usam */
+function eldSuggestFor(d) {
+  const mine = new Set(d.main.keys()); const score = new Map();
+  eldAllDecks().forEach(p => { if (p.id === d.id) return; const names = new Set((p.main || []).map(([, n]) => n)); let shared = 0; mine.forEach(n => { if (names.has(n) && !isLand(n)) shared++; }); if (shared < 2) return; names.forEach(n => { if (mine.has(n) || isLand(n) || !BY.get(n) || eldBanned(n)) return; score.set(n, (score.get(n) || 0) + shared); }); });
+  return [...score.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
+}
+function eldBuilderExtras() {
+  const L = document.getElementById("lists"); if (!L || !deck) return;
+  const sg = eldSuggestFor(deck);
+  const html = `<div class="eld-sugd" id="eldSugd"><div class="sec"><h3>Sugestões</h3><span class="n" data-tip="Cartas que aparecem nos outros decks do site que dividem cartas com este">dos decks parecidos</span></div>${sg.length ? `<div class="eld-sugg">${sg.map(n => `<div class="eld-sgi"><button class="eld-sgimg" data-ficha="${esc(n)}" aria-label="Ficha de ${esc(ptName(n))}">${typeof imgUrl === "function" ? `<img src="${imgUrl(n, "small")}" alt="">` : ""}</button><span>${esc(ptName(n))}</span><button class="ib" data-add="main" data-n="${esc(n)}" aria-label="Pôr no main">+</button></div>`).join("")}</div>` : `<p class="note">Nenhum outro deck do site divide cartas suficientes com este.</p>`}
+    <div class="drow eld-histrow"><button class="btn" id="eldHistB" data-tip="Ver o que mudou no deck e voltar a uma versão anterior">↺ Histórico de versões</button></div></div>`;
+  const old = document.getElementById("eldSugd"); if (old) old.remove(); L.insertAdjacentHTML("afterend", html);
+}
+
+/* 17. copiar com confirmação */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#copyEn, #copyPt"); if (!b) return;
+  const t = b.dataset.lbl || b.textContent; b.dataset.lbl = t;
+  setTimeout(() => { b.classList.add("eld-copied"); b.innerHTML = "✓ Copiado"; setTimeout(() => { b.classList.remove("eld-copied"); b.textContent = t; }, 1600); }, 60);
+});
+
+/* 18. histórico de versões */
+function eldHistGet() { try { return JSON.parse(localStorage.getItem("eld-hist") || "{}"); } catch (e) { return {}; } }
+HOOKS.persist.push(rec => {
+  const H = eldHistGet(); const arr = H[rec.id] || []; const snap = { t: Date.now(), name: rec.name, main: rec.main, side: rec.side };
+  const last = arr[arr.length - 1]; if (last && JSON.stringify([last.main, last.side]) === JSON.stringify([snap.main, snap.side])) return;
+  if (last && snap.t - last.t < 20000) arr[arr.length - 1] = snap; else arr.push(snap);   // edições seguidas viram uma versão só
+  H[rec.id] = arr.slice(-30); try { localStorage.setItem("eld-hist", JSON.stringify(H)); } catch (e) {}
+});
+function eldDiff(a, b) {
+  const A = new Map(((a && a.main) || []).map(([q, n]) => [n, q])), B = new Map((b.main || []).map(([q, n]) => [n, q])); const out = [];
+  new Set([...A.keys(), ...B.keys()]).forEach(n => { const d = (B.get(n) || 0) - (A.get(n) || 0); if (d) out.push([n, d]); });
+  return out.sort((x, y) => y[1] - x[1]);
+}
+function eldHistOpen() {
+  const arr = (eldHistGet()[deck.id] || []).slice().reverse();
+  let d = document.getElementById("eldHist"); if (!d) { d = document.createElement("dialog"); d.id = "eldHist"; d.className = "eld-histd"; document.body.appendChild(d);
+    d.addEventListener("click", e => {
+      if (e.target === d || e.target.closest("[data-hclose]")) return d.close();
+      const r = e.target.closest("[data-hrest]"); if (!r) return;
+      const v = (eldHistGet()[deck.id] || [])[+r.dataset.hrest]; if (!v) return;
+      if (!r.classList.contains("arm")) { r.classList.add("arm"); r.textContent = "Clique de novo para confirmar"; return; }
+      forkIfPreset(); deck.main = new Map(v.main.map(([q, n]) => [n, q])); deck.side = new Map(v.side.map(([q, n]) => [n, q])); persist(); renderDeck(); render(); d.close(); toast("Versão restaurada");
+    }); }
+  const all = eldHistGet()[deck.id] || [];
+  d.innerHTML = `<div class="eld-cfg-h"><h2>Histórico — ${esc(deck.name)}</h2><button class="eld-x" data-hclose aria-label="Fechar">×</button></div>
+    <div class="eld-hlist">${arr.length ? arr.map((v, k) => { const i = all.length - 1 - k; const df = eldDiff(all[i - 1], v); const dt = new Date(v.t);
+      return `<article class="eld-hv"><header><b>${dt.toLocaleDateString("pt-BR")} ${dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</b><span>${v.main.reduce((a, [q]) => a + q, 0)} + ${v.side.reduce((a, [q]) => a + q, 0)}</span>${k ? `<button class="btn small" data-hrest="${i}">Restaurar esta versão</button>` : `<span class="eld-hcur">versão atual</span>`}</header>
+        ${i === 0 ? `<p class="note">Primeira versão salva.</p>` : df.length ? `<div class="eld-hd">${df.map(([n, x]) => `<span class="${x > 0 ? "in" : "out"}">${x > 0 ? "+" : "−"}${Math.abs(x)} ${esc(ptName(n))}</span>`).join("")}</div>` : `<p class="note">Só o sideboard mudou.</p>`}</article>`; }).join("") : eldEmpty("Nenhuma versão ainda", "Cada vez que você edita e salva este deck, uma versão fica guardada aqui (neste navegador). Decks prontos do site ganham histórico quando você edita uma cópia.")}</div>`;
+  if (!d.open) d.showModal();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#eldHistB")) eldHistOpen(); });
+
+/* 16. importar com prévia ao vivo */
+function eldImportPreview() {
+  const t = document.getElementById("impTxt"), dlg = document.getElementById("impDlg"); if (!t || t.__eld) return; t.__eld = true;
+  dlg.classList.add("eld-imp");
+  t.insertAdjacentHTML("afterend", `<div class="eld-ipv" id="eldIpv"></div>`);
+  let tm = 0;
+  const run = async () => {
+    const box = document.getElementById("eldIpv"); const lines = t.value.split(/\r?\n/); let side = false; const rec = [];
+    for (const raw of lines) { const l = raw.trim(); if (!l) continue; if (/^(sideboard|side|reserva)\b/i.test(l) || /^SB:/i.test(l)) { side = true; if (!/^SB:/i.test(l)) continue; }
+      const m = l.replace(/^SB:\s*/i, "").match(/^(\d+)\s*x?\s+(.+?)\s*(\(.*\))?$/i); if (!m) continue; const nm = m[2].replace(/\s*\[[^\]]*\]\s*$/, "").trim();
+      let hit = BYLOW.get(nm.toLowerCase()); if (!hit && typeof DBKEY !== "undefined" && DBKEY && typeof fold === "function") { const r = DBKEY.get(fold(nm)); if (r) hit = r[0]; }
+      rec.push({ q: +m[1], nm, hit, side }); }
+    if (!rec.length) { box.innerHTML = ""; return; }
+    const ok = rec.filter(r => r.hit), bad = rec.filter(r => !r.hit);
+    const qm = ok.filter(r => !r.side).reduce((a, r) => a + r.q, 0), qs = ok.filter(r => r.side).reduce((a, r) => a + r.q, 0);
+    box.innerHTML = `<div class="eld-ipvh"><span class="eld-seal ${bad.length ? "bad" : "ok"}"><i>${bad.length ? "!" : "✓"}</i>${ok.length} reconhecidas${bad.length ? ` · ${bad.length} não` : ""}</span><span class="sub">Main ${qm} · Side ${qs}</span></div>
+      <div class="eld-ipvl">${bad.map(r => `<span class="bad"><b>${r.q}</b>${esc(r.nm)}<small>não reconhecida</small></span>`).join("")}${ok.map(r => `<span class="${r.side ? "sd" : ""}">${typeof imgUrl === "function" ? `<img src="${imgUrl(r.hit, "small")}" alt="" loading="lazy">` : ""}<b>${r.q}</b>${esc(ptName(r.hit))}${r.side ? "<small>side</small>" : ""}</span>`).join("")}</div>`;
+  };
+  t.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(run, 250); });
+  if (typeof dbIndex === "function") t.addEventListener("focus", () => { dbIndex().then(run).catch(() => {}); }, { once: true });
+  const ob = new MutationObserver(() => { if (dlg.open) run(); }); ob.observe(dlg, { attributes: true, attributeFilter: ["open"] });
+}
+
+HOOKS.init.push(() => { eldIconChips(); eldSuggest(); eldInfinite(); eldImportPreview(); eldSortTabs(); eldDecorateGrid();
+  const aside = document.querySelector("aside.deck"); if (aside) aside.classList.add("eld-aside");
+  const ex = document.getElementById("explore"); if (ex && !document.getElementById("eldArqHero")) { const tb = document.getElementById("topBanner"); if (tb) tb.classList.add("eld-arqhero"); }
+  try { renderDeck(); } catch (e) {} });
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
