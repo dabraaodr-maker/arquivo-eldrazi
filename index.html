@@ -291,8 +291,8 @@ body.focus aside.deck { position: fixed; top: 0; right: 0; bottom: 0; width: min
 body.focus.drawer aside.deck { transform: none; }
 .drawer-close { display: none; float: right; margin: -4px 0 8px 8px; }
 body.focus .drawer-close { display: inline-flex; }
-.scrim { position: fixed; inset: 0; background: rgba(5,2,7,.55); backdrop-filter: blur(2px); z-index: 55; opacity: 0; pointer-events: none; transition: opacity .25s; }
-body.focus.drawer .scrim { opacity: 1; pointer-events: auto; }
+.scrim { position: fixed; inset: 0; background: rgba(5,2,7,.55); z-index: 55; opacity: 0; pointer-events: none; transition: opacity .25s; }
+body.focus.drawer .scrim { opacity: 1; pointer-events: auto; backdrop-filter: blur(2px); }
 .dhero .editbtn { position: absolute; top: 14px; right: 14px; z-index: 2; background: rgba(9,6,11,.65); backdrop-filter: blur(4px); }
 @media (max-width: 1150px) { body.focus .app { grid-template-columns: 210px minmax(0, 1fr); } }
 @media (max-width: 900px) { body.focus .app { grid-template-columns: 1fr; } }
@@ -568,13 +568,15 @@ body[data-theme="vampiros"] .dhero { background: radial-gradient(700px 260px at 
 
 /* ==== 16_foil.css ==== */
 /* 16. 3D e foil */
-.dcard, .card, .tcard { transform-style: preserve-3d; will-change: transform; }
+/* camada própria só quando o mouse está em cima (antes: toda carta virava uma camada e a rolagem pesava) */
+.dcard:hover, .card:hover, .tcard:hover, .dcard.tilt, .card.tilt, .tcard.tilt { transform-style: preserve-3d; will-change: transform; }
 .dcard.tilt, .card.tilt, .tcard.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px); transition: transform .08s linear, border-color .2s, box-shadow .2s; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 22px color-mix(in srgb, var(--glow) 35%, transparent); z-index: 2; }
 .dcard:not(.tilt), .card:not(.tilt), .tcard:not(.tilt) { transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .2s, box-shadow .2s; }
 .dcard::after, .card::after, .tcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 3;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.28), rgba(255,255,255,0) 42%),
     linear-gradient(115deg, rgba(255,0,128,0) 20%, rgba(255,80,160,.16) 32%, rgba(120,200,255,.16) 44%, rgba(160,255,190,.14) 56%, rgba(255,230,120,.14) 68%, rgba(255,0,128,0) 80%);
-  background-size: 100% 100%, 220% 220%; background-position: 0 0, var(--gx, 50%) var(--gy, 50%); mix-blend-mode: color-dodge; }
+  background-size: 100% 100%, 220% 220%; background-position: 0 0, var(--gx, 50%) var(--gy, 50%); display: none; }
+.dcard:hover::after, .card:hover::after, .tcard:hover::after, .dcard.tilt::after, .card.tilt::after, .tcard.tilt::after { display: block; mix-blend-mode: color-dodge; }
 .dcard.tilt::after, .card.tilt::after, .tcard.tilt::after { opacity: 1; }
 body.lite .dcard::after, body.lite .card::after, body.lite .tcard::after { display: none; }
 body.lite .dcard.tilt, body.lite .card.tilt, body.lite .tcard.tilt { transform: none; }
@@ -1632,12 +1634,12 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 #eldBg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 #eldBg i { position: absolute; inset: -4%; display: block; }
 #eldBg i { contain: strict; }
-#eldBg .b1 { background: linear-gradient(180deg, rgba(9,6,11,.55), rgba(9,6,11,.88) 70%), url("img/ui/biblioteca.webp") center / cover no-repeat; scale: 1.03; }
-#eldBg .b2 { background: radial-gradient(60% 40% at 30% 85%, rgba(155,79,209,.16), transparent 70%), radial-gradient(50% 35% at 75% 90%, rgba(224,40,63,.10), transparent 70%); }
+/* névoa colorida junto com a biblioteca: uma camada de tela inteira a menos para a placa de vídeo compor */
+#eldBg .b1 { background: radial-gradient(60% 40% at 30% 85%, rgba(155,79,209,.16), transparent 70%), radial-gradient(50% 35% at 75% 90%, rgba(224,40,63,.10), transparent 70%), linear-gradient(180deg, rgba(9,6,11,.55), rgba(9,6,11,.88) 70%), url("img/ui/biblioteca.webp") center / cover no-repeat; scale: 1.03; }
 #eldBg .b3 { background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(230,210,255,.55), transparent 60%), radial-gradient(1px 1px at 68% 34%, rgba(230,210,255,.45), transparent 60%), radial-gradient(1.8px 1.8px at 42% 76%, rgba(255,220,240,.4), transparent 60%), radial-gradient(1px 1px at 86% 62%, rgba(230,210,255,.5), transparent 60%), radial-gradient(1.4px 1.4px at 24% 58%, rgba(230,210,255,.35), transparent 60%), radial-gradient(1.2px 1.2px at 56% 12%, rgba(230,210,255,.4), transparent 60%); background-size: 520px 520px; inset: -4% -4% -60% -4% !important; opacity: .8; }
 @keyframes eldMist { to { translate: 3% -2%; scale: 1.06; } }
 @keyframes eldDust { to { translate: 0 -520px; } }
-body.lite #eldBg .b2, body.lite #eldBg .b3, body.eld-noparallax #eldBg .b3 { display: none; }
+body.lite #eldBg .b3, body.eld-noparallax #eldBg .b3 { display: none; }
 body.eld-noparallax #eldBg i { transform: none; }
 .main { background: transparent; }
 
@@ -1899,9 +1901,6 @@ body:has(#pageView .gmain) { padding-bottom: 0 !important; }
 }
 
 /* 14. abrir a caixa do deck */
-#deckView.eld-open > * { animation: eldLid .55s cubic-bezier(.2,.8,.2,1) both; }
-#deckView.eld-open > *:nth-child(2) { animation-delay: .05s; } #deckView.eld-open > *:nth-child(3) { animation-delay: .1s; } #deckView.eld-open > *:nth-child(n+4) { animation-delay: .15s; }
-@keyframes eldLid { from { opacity: 0; transform: perspective(900px) rotateX(-14deg) translateY(26px); transform-origin: 50% 0; } }
 /* 16. tentáculos não passam por cima dos nomes do menu */
 @media (min-width: 901px) {
   #tendrils { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 215px, #000 290px); mask-image: linear-gradient(90deg, transparent 0, transparent 215px, #000 290px); }
@@ -1912,8 +1911,8 @@ body:has(#pageView .gmain) { padding-bottom: 0 !important; }
 /* ==== 52. Visão do deck ==== */
 /* 1. cabeçalho cinematográfico */
 #deckView .dhero { min-height: 300px; border-color: #3a2840; box-shadow: 0 20px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.03); }
-#deckView .dhero .art { inset: -60px 0 -20px 0; transform: translateY(calc(var(--sy, 0) * .35px)) scale(1.04); transition: transform .05s linear; animation: eldHeroIn 1.2s ease-out both; }
-@keyframes eldHeroIn { from { opacity: 0; transform: scale(1.12); filter: blur(4px); } }
+#deckView .dhero .art { inset: -60px 0 -20px 0; transform: translateY(calc(var(--sy, 0) * .35px)) scale(1.04); transition: transform .05s linear; animation: eldHeroIn .7s ease-out both; }
+@keyframes eldHeroIn { from { opacity: 0; transform: scale(1.08); } }
 #deckView .dhero::after { background: linear-gradient(180deg, rgba(9,6,11,0) 0%, rgba(9,6,11,.35) 45%, rgba(9,6,11,.96) 100%), linear-gradient(90deg, rgba(9,6,11,.8), rgba(9,6,11,0) 60%); }
 #deckView .dhero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(1px 1px at 20% 70%, rgba(255,200,230,.7), transparent 60%), radial-gradient(1.5px 1.5px at 62% 40%, rgba(230,200,255,.6), transparent 60%), radial-gradient(1px 1px at 78% 80%, rgba(255,220,240,.6), transparent 60%), radial-gradient(1.2px 1.2px at 40% 30%, rgba(230,200,255,.5), transparent 60%); background-size: 340px 300px; inset: 0; opacity: .8; }
 @keyframes eldEmbers { to { translate: 0 -600px; } }
@@ -2315,8 +2314,8 @@ dialog.eld-imp { width: min(720px, 94vw); }
   </div>
 </dialog>
 <canvas id="tendrils" aria-hidden="true"></canvas>
-<dialog id="zoomDlg"><img id="zoomImg" alt=""><div class="drow" style="justify-content:space-between;margin-top:10px"><a class="btn" id="zoomLiga" target="_blank" rel="noopener">Ver na Liga Magic ↗</a><button class="btn" id="zoomClose">Fechar</button></div></dialog>
-<img id="hoverPrev" alt="">
+<dialog id="zoomDlg"><img decoding="async" id="zoomImg" alt=""><div class="drow" style="justify-content:space-between;margin-top:10px"><a class="btn" id="zoomLiga" target="_blank" rel="noopener">Ver na Liga Magic ↗</a><button class="btn" id="zoomClose">Fechar</button></div></dialog>
+<img decoding="async" id="hoverPrev" alt="">
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -2836,7 +2835,7 @@ function loadDeck(id) {
   const {main, side} = toMaps(p);
   deck = {id:p.id, base:p.base || null, name:p.name, note:p.note || "", companion:p.companion || null, main, side, preset: !!PRESETS.find(x => x.id === p.id), group: p.group || (PRESETS.find(x => x.id === p.id) ? "ref" : "saved")};
   store("eldrazi-current", deck.id);
-  renderDeckSel(); renderDeck(); render();
+  renderDeck(); render();
 }
 function persist() {
   if (deck.preset) return;
@@ -2996,7 +2995,7 @@ function cardHtml(c) {
   const q = copies(c.n);
   const text = F.pt && c.opt ? c.opt : c.o;
   const pt = c.p ? c.p : (c.l ? "⟐ "+c.l : "");
-  const img = SHOW_IMG ? `<button class="cimgbtn" data-zoom="${esc(c.n)}" aria-label="Ampliar ${esc(c.pt||c.n)}"><img class="cimg" loading="lazy" ${imgAttr(c.n)} alt="${esc(c.pt||c.n)}" onerror="imgFail(this)"></button>` : "";
+  const img = SHOW_IMG ? `<button class="cimgbtn" data-zoom="${esc(c.n)}" aria-label="Ampliar ${esc(c.pt||c.n)}"><img decoding="async" class="cimg" loading="lazy" ${imgAttr(c.n)} alt="${esc(c.pt||c.n)}" onerror="imgFail(this)"></button>` : "";
   return `<article class="card${q?" indeck":""}${SHOW_IMG?" withimg":""}" style="--stripe:${stripe(c)}">${img}
     <div class="chead"><div class="cname"><button class="fname" data-ficha="${esc(c.n)}" title="Ver a ficha da carta">${esc(c.pt||c.n)}</button></div><div class="cost">${pips(c.c)}</div>
     <div class="cen">${c.pt?esc(c.n):"&nbsp;"}</div></div>
@@ -3013,6 +3012,8 @@ function cardHtml(c) {
     </div></article>`;
 }
 function render() {
+  // a grade só existe na aba Arquivo; setView("explore") desenha quando ela abrir
+  const ex = document.getElementById("explore"); if (ex && ex.hidden) return;
   const list = sorted(CARDS.filter(matches));
   const g = document.getElementById("grid");
   g.innerHTML = list.slice(0, shown).map(cardHtml).join("") || `<p class="empty">Nenhuma carta com esses filtros. Tente limpar os filtros.</p>`;
@@ -3035,11 +3036,14 @@ function navItem(p) {
 function renderDeckSel() {
   // keep the current deck's live counts in the menu
   const live = d => d && deck && d.id === deck.id ? {...d, main: [...deck.main].map(([n,q]) => [q,n]), side: [...deck.side].map(([n,q]) => [q,n])} : d;
-  document.getElementById("navMine").innerHTML = PRESETS.filter(p => p.group === "mine").map(p => navItem(live(p))).join("");
-  document.getElementById("navPartner").innerHTML = PRESETS.filter(p => p.group === "partner").map(p => navItem(live(p))).join("");
-  const nf = document.getElementById("navFriend"); if (nf) nf.innerHTML = PRESETS.filter(p => p.group === "friend").map(p => navItem(live(p))).join("");
-  document.getElementById("navRef").innerHTML = PRESETS.filter(p => p.group === "ref" || !p.group).map(p => navItem(live(p))).join("");
-  document.getElementById("navSaved").innerHTML = saved.length ? saved.map(p => navItem(live(p))).join("") : `<p class="navempty">Nenhum ainda. Edite um deck ou crie um novo.</p>`;
+  // só refaz a lista que mudou; trocar de deck mexe apenas no destaque (antes: o menu inteiro era recriado a cada clique)
+  const put = (el, html) => { if (!el) return; html = html.replace(/aria-current="true"/g, 'aria-current="false"'); if (el.__h === html) return; el.innerHTML = html; el.__h = html; };
+  put(document.getElementById("navMine"), PRESETS.filter(p => p.group === "mine").map(p => navItem(live(p))).join(""));
+  put(document.getElementById("navPartner"), PRESETS.filter(p => p.group === "partner").map(p => navItem(live(p))).join(""));
+  put(document.getElementById("navFriend"), PRESETS.filter(p => p.group === "friend").map(p => navItem(live(p))).join(""));
+  put(document.getElementById("navRef"), PRESETS.filter(p => p.group === "ref" || !p.group).map(p => navItem(live(p))).join(""));
+  put(document.getElementById("navSaved"), saved.length ? saved.map(p => navItem(live(p))).join("") : `<p class="navempty">Nenhum ainda. Edite um deck ou crie um novo.</p>`);
+  document.querySelectorAll(".nav .navitem[data-deck]").forEach(b => { const v = String(b.dataset.deck === deck.id); if (b.getAttribute("aria-current") !== v) b.setAttribute("aria-current", v); });
   document.getElementById("deckName").value = deck.name;
   document.getElementById("deckNote").textContent = deck.note || (deck.preset ? "" : (typeof savedWhere === "function" ? savedWhere() : "Deck salvo neste navegador."));
   document.getElementById("delDeck").disabled = deck.preset;
@@ -3053,7 +3057,7 @@ function groupOf(n) {
 function lineHtml(n, q, where) {
   const c = BY.get(n);
   const other = where === "main" ? "side" : "main";
-  return `<div class="line${SHOW_IMG?" withthumb":""}">${SHOW_IMG?`<img class="lthumb" ${imgAttr(n, "small")} alt="" onerror="this.style.visibility=&quot;hidden&quot;">`:""}<span class="q">${q}</span><span class="nm"><a class="cardlink" href="${ligaUrl(n)}" target="_blank" rel="noopener" title="Ver carta na Liga Magic">${esc(ptName(n))}</a>${c&&c.pt?`<small>${esc(n)}</small>`:(!c?`<small style="color:var(--bad)">não encontrada na base</small>`:"")}</span>
+  return `<div class="line${SHOW_IMG?" withthumb":""}">${SHOW_IMG?`<img decoding="async" class="lthumb" ${imgAttr(n, "small")} alt="" onerror="this.style.visibility=&quot;hidden&quot;">`:""}<span class="q">${q}</span><span class="nm"><a class="cardlink" href="${ligaUrl(n)}" target="_blank" rel="noopener" title="Ver carta na Liga Magic">${esc(ptName(n))}</a>${c&&c.pt?`<small>${esc(n)}</small>`:(!c?`<small style="color:var(--bad)">não encontrada na base</small>`:"")}</span>
     <span class="ops"><button class="ib" title="Ficha da carta" aria-label="Ficha de ${esc(n)}" data-ficha="${esc(n)}">i</button><button class="ib" title="Tirar uma" aria-label="Tirar uma ${esc(n)}" data-sub="${where}" data-n="${esc(n)}">−</button><button class="ib" title="Pôr mais uma" aria-label="Pôr mais uma ${esc(n)}" data-add="${where}" data-n="${esc(n)}">+</button><button class="ib" title="Mover para o ${other==="side"?"sideboard":"main"}" aria-label="Mover ${esc(n)}" data-move="${where}" data-n="${esc(n)}">⇄</button></span></div>`;
 }
 function renderDeck() {
@@ -3144,7 +3148,7 @@ function dimgFail(el) {
   if (tries < 3) { el.dataset.tries = tries + 1; const src = el.getAttribute("src"); if (!src) return; el.removeAttribute("src"); setTimeout(() => el.setAttribute("src", src), 1200 * (tries + 1) + Math.random() * 800); return; }
   const c = el.closest(".dcard"); if (c) c.classList.remove("withimg"); el.parentNode.remove();
 }
-function deckImg(n) { if (!SHOW_IMG) return ""; return `<button class="dimg" data-zoom="${esc(n)}" aria-label="Ampliar ${esc(ptName(n))}"><img loading="lazy" ${imgAttr(n)} alt="${esc(ptName(n))}" onerror="dimgFail(this)"></button>`; }
+function deckImg(n) { if (!SHOW_IMG) return ""; return `<button class="dimg" data-zoom="${esc(n)}" aria-label="Ampliar ${esc(ptName(n))}"><img decoding="async" loading="lazy" ${imgAttr(n)} alt="${esc(ptName(n))}" onerror="dimgFail(this)"></button>`; }
 function heroArt(n) { if (!SHOW_IMG) return ""; return (IMG_MAP[n] && IMG_MAP[n].art) || ("https://api.scryfall.com/cards/named?format=image&version=art_crop&exact=" + encodeURIComponent(n)); }
 const GROUP_LABEL = {mine: "Meu deck", partner: "Deck dela", friend: "Deck do amigo", ref: "Lista de referência", saved: "Salvo neste navegador"};
 const HEX = {W: "rgba(243,236,211,.30)", U: "rgba(156,203,232,.38)", B: "rgba(150,120,160,.40)", R: "rgba(224,40,63,.42)", G: "rgba(143,203,147,.36)"};
@@ -3342,7 +3346,7 @@ function wire() {
     else if (b.dataset.sub) sub(b.dataset.n, b.dataset.sub);
     else if (b.dataset.move) move(b.dataset.n, b.dataset.move, b.dataset.move === "main" ? "side" : "main");
   });
-  document.querySelector(".nav").addEventListener("click", e => { const b = e.target.closest("[data-deck]"); if (b) { loadDeck(b.dataset.deck); setView("deck"); document.querySelector(".main").scrollTo({top: 0}); } });
+  document.querySelector(".nav").addEventListener("click", e => { const b = e.target.closest("[data-deck]"); if (b) { window.__eldQuiet = performance.now() + 700; document.querySelector(".main").scrollTo({top: 0}); loadDeck(b.dataset.deck); setView("deck"); } });
   document.querySelector(".viewtabs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view); });
   document.getElementById("deckView").addEventListener("click", e => { const t = e.target.closest("[data-dtab]"); if (t) { DTAB = t.dataset.dtab; store("eldrazi-dtab", DTAB); renderDeckView(); } });
   document.getElementById("navNew").addEventListener("click", () => document.getElementById("newDeck").click());
@@ -3386,7 +3390,7 @@ function wire() {
   let W = 0, H = 0, dpr = 1, T = [], raf = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function build() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = 1;   // decoração: resolução 1x pesa 4x menos em telas retina
     W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr);
     cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
     const s = Math.min(innerWidth, 1600) / 1400;
@@ -3485,7 +3489,12 @@ function wire() {
     }
   }
   let last = 0;
-  function loop(ms) { if (ms - last >= 33) { last = ms; draw(ms / 1000); } raf = requestAnimationFrame(loop); }
+  // pausa enquanto a página rola ou troca de deck, para a tela não disputar o processador
+  const quiet = () => { window.__eldQuiet = Math.max(window.__eldQuiet || 0, performance.now() + 220); };
+  window.addEventListener("scroll", quiet, { capture: true, passive: true }); window.addEventListener("wheel", quiet, { passive: true });
+  // parado há mais de 5 s: 15 quadros por segundo bastam para o balanço lento
+  let act = 0; const wake = () => { act = performance.now(); }; ["pointermove", "keydown", "pointerdown"].forEach(t => window.addEventListener(t, wake, { passive: true }));
+  function loop(ms) { if (ms - last >= (ms - act > 5000 ? 66 : 33) && ms > (window.__eldQuiet || 0)) { last = ms; draw(ms / 1000); } raf = requestAnimationFrame(loop); }
   function start() {
     cancelAnimationFrame(raf);
     if (document.body.classList.contains("lite")) return;
@@ -3641,7 +3650,7 @@ HOOKS.init.push(() => {
 /* ==== 03_ficha.js ==== */
 /* ---- 3. Ficha completa da carta ---- */
 const FICHA_EXTRAS = [];           // outras funções acrescentam seções: f(n) => html
-function fichaImg(n) { if (!SHOW_IMG) return ""; return `<button class="fimg" data-zoom="${esc(n)}" aria-label="Ampliar ${esc(ptName(n))}"><img src="${imgUrl(n, "normal")}" alt="${esc(ptName(n))}"></button>`; } // a versão local troca por uma imagem
+function fichaImg(n) { if (!SHOW_IMG) return ""; return `<button class="fimg" data-zoom="${esc(n)}" aria-label="Ampliar ${esc(ptName(n))}"><img decoding="async" src="${imgUrl(n, "normal")}" alt="${esc(ptName(n))}"></button>`; } // a versão local troca por uma imagem
 let FICHA_N = null;
 function decksUsing(n) {
   const out = [];
@@ -3846,7 +3855,7 @@ HOOKS.init.push(() => {
 
 /* ==== 05_treino.js ==== */
 /* ---- 5. Treino: mão de teste com mulligan de Londres ---- */
-function trainImg(n) { if (!SHOW_IMG) return ""; return `<img src="${imgUrl(n, "normal")}" alt="${esc(ptName(n))}" loading="lazy">`; }  // a versão local troca por imagem
+function trainImg(n) { if (!SHOW_IMG) return ""; return `<img decoding="async" src="${imgUrl(n, "normal")}" alt="${esc(ptName(n))}" loading="lazy">`; }  // a versão local troca por imagem
 const LAND_COLORS = new Map();
 function produces(n) {
   if (LAND_COLORS.has(n)) return LAND_COLORS.get(n);
@@ -5632,7 +5641,7 @@ function jgCardHtml(G, c, opt) {
   const dmg = c.zone === "bf" ? (c.dmg || 0) : 0; const tNow = o.t != null ? o.t - dmg : o.t;
   const pt = o.p != null && (MTG.isCreature(G, c) || c.zone !== "bf") ? `<span class="gpt" title="${o.p}/${o.t}${dmg ? ` com ${dmg} de dano marcado` : ""}"><i class="${ptCls(o.p, +c.def.P)}">${o.p}</i>/<i class="${dmg ? "down" : ptCls(o.t, +c.def.T)}">${tNow}</i></span>` : "";
   const frame = opt.hidden ? "" : `<div class="gframe"><div class="gfn">${esc(MTG.nm(c))}<span>${c.def.token ? "" : pipH(c.def.cost)}</span></div><div class="gft">${esc(jgTypeLine(G, c, o))}</div><div class="gfo">${esc(jgOracle(c)).slice(0, 260)}</div></div>`;
-  return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" draggable="false" onerror="jgImgFail(this, ${esc(JSON.stringify(c.tok ? "" : c.n))}, '${opt.big ? "normal" : "small"}')">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
+  return `<div class="${cls}" data-c="${c.id}" ${opt.attrs || ""}>${url ? `<img decoding="async" src="${esc(url)}" alt="${esc(MTG.nm(c))}" loading="lazy" draggable="false" onerror="jgImgFail(this, ${esc(JSON.stringify(c.tok ? "" : c.n))}, '${opt.big ? "normal" : "small"}')">` : ""}${frame}${pt}${badges.length ? `<div class="gbad">${badges.join("")}</div>` : ""}${c.att && c.zone === "bf" ? `<span class="gatt" title="Anexado">⛓</span>` : ""}${c.tok ? `<span class="gtok">ficha</span>` : ""}</div>`;
 }
 function jgKindPt(k) { return ({ priority: "jogar ou passar", mulligan: "decidir o mulligan", cards: "escolher cartas", targets: "escolher alvos", yesno: "decidir", number: "escolher um número", modes: "escolher modos", attackers: "declarar atacantes", blockers: "declarar bloqueadores", manual: "resolver um efeito à mão", text: "escrever uma escolha", color: "escolher a cor", info: "ler um aviso", order: "escolher a ordem das cartas" })[k] || k; }
 function jgSelFor(G) {
@@ -5830,7 +5839,7 @@ function jgTokSearch(q) {
 }
 function jgTokItem(k) {
   const d = MTG.tokenDef(k); if (!d) return ""; const im = IMG_MAP["tok:" + k];
-  return `<button class="gtokbtn" data-tok="${esc(k)}" title="${esc(jgTokPt(d.oracle))}">${im ? `<img src="${esc(im.small)}" alt="" loading="lazy">` : `<span class="gtokph">${esc((d.pt || d.name).slice(0, 2))}</span>`}<span>${esc(jgTokLabel(k))}${d.oracle ? `<small>${esc(jgTokPt(d.oracle).slice(0, 110))}</small>` : ""}</span></button>`;
+  return `<button class="gtokbtn" data-tok="${esc(k)}" title="${esc(jgTokPt(d.oracle))}">${im ? `<img decoding="async" src="${esc(im.small)}" alt="" loading="lazy">` : `<span class="gtokph">${esc((d.pt || d.name).slice(0, 2))}</span>`}<span>${esc(jgTokLabel(k))}${d.oracle ? `<small>${esc(jgTokPt(d.oracle).slice(0, 110))}</small>` : ""}</span></button>`;
 }
 function jgTokPickHtml(G, me) {
   const tp = JG.tokPick; const mine = jgGameTokenKeys(); const found = jgTokSearch(tp.q).filter(k => !mine.includes(k));
@@ -5892,7 +5901,7 @@ const JG_PLAYK = { cast: ["✦", "conjurou"], act: ["⚙", "ativou"], trig: ["�
 function jgHistThumb(G, c) {
   if (!c) return `<span class="ghth0">?</span>`;
   const u = jgImgUrl(c, "small");
-  return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ghth0">${esc((MTG.nm(c) || "?").slice(0, 2))}</span>`;
+  return u ? `<img decoding="async" src="${esc(u)}" alt="" loading="lazy">` : `<span class="ghth0">${esc((MTG.nm(c) || "?").slice(0, 2))}</span>`;
 }
 function jgHistTarget(G, t) {
   if (t.p) return `<span class="ghtp">${esc(MTG.P(G, t.p).name)}</span>`;
@@ -6106,7 +6115,7 @@ function jgZoomShow(id) {
   const o = MTG.ch(G, c); const url = jgImgUrl(c, "large") || jgImgUrl(c, "normal");
   const ctr = Object.entries(c.ctr || {}).filter(([k, v]) => v).map(([k, v]) => `${({ P1P1: "+1/+1", M1M1: "−1/−1", LOYALTY: "lealdade" })[k] || k}: ${v}`).join(" · ");
   const z = jgZoomEl();
-  z.innerHTML = `<div class="gbz">${url ? `<img src="${esc(url)}" alt="">` : jgCardHtml(G, c, { big: true, cls: "bz" })}<div class="gbzt"><b>${esc(MTG.nm(c))}</b>${c.def.pt && c.def.pt !== c.n ? `<small>${esc(c.n)}</small>` : ""}<div class="gbzty">${esc(jgTypeLine(G, c, o))}${o.p != null && MTG.isCreature(G, c) ? ` · <b>${o.p}/${o.t}</b>` : ""}</div><p>${esc(jgOracle(c)).replace(/\n/g, "<br>")}</p>${(c.def.fpt || []).map(f => `<p class="gbzf"><b>${esc(f[0])}</b> · ${esc(f[1])}<br>${esc(f[2])}</p>`).join("")}${ctr ? `<div class="gbzc">${esc(ctr)}</div>` : ""}${c.zone === "bf" && c.ctl !== c.own ? `<div class="gbzc">Controlada por ${esc(MTG.P(G, c.ctl).name)}</div>` : ""}</div></div>`;
+  z.innerHTML = `<div class="gbz">${url ? `<img decoding="async" src="${esc(url)}" alt="">` : jgCardHtml(G, c, { big: true, cls: "bz" })}<div class="gbzt"><b>${esc(MTG.nm(c))}</b>${c.def.pt && c.def.pt !== c.n ? `<small>${esc(c.n)}</small>` : ""}<div class="gbzty">${esc(jgTypeLine(G, c, o))}${o.p != null && MTG.isCreature(G, c) ? ` · <b>${o.p}/${o.t}</b>` : ""}</div><p>${esc(jgOracle(c)).replace(/\n/g, "<br>")}</p>${(c.def.fpt || []).map(f => `<p class="gbzf"><b>${esc(f[0])}</b> · ${esc(f[1])}<br>${esc(f[2])}</p>`).join("")}${ctr ? `<div class="gbzc">${esc(ctr)}</div>` : ""}${c.zone === "bf" && c.ctl !== c.own ? `<div class="gbzc">Controlada por ${esc(MTG.P(G, c.ctl).name)}</div>` : ""}</div></div>`;
   z.classList.add("on"); JGZ.id = id;
 }
 document.addEventListener("mousemove", e => {
@@ -6309,8 +6318,8 @@ function artFill(n) {
     if (!v.list.length) { box2.innerHTML = `<span class="g-hint">A Scryfall não tem outras versões desta carta.</span>`; return; }
     box2.innerHTML = `<p class="g-hint">${v.full ? `${v.list.length} versão(ões) full art${v.total > v.list.length ? ` (sorteadas entre as que existem)` : ""}.` : "Esta carta não tem versão full art; estas são as artes estendidas ou de outras edições."} A escolhida aparece no site e nas partidas, também para o adversário.</p>
       <button class="artv${cur ? "" : " on"}" data-artpick="">Padrão</button>
-      ${v.list.map(x => `<button class="artv${cur === x.id ? " on" : ""}" data-artpick="${esc(x.id)}" title="${esc(x.set)} #${esc(x.num)} (${esc(x.year)})"><img src="${esc(x.small)}" alt="" loading="lazy"><small>${esc(x.code.toUpperCase())} ${esc(x.year)}${x.full ? " · full art" : ""}</small></button>`).join("")}`;
-    if (v.ptList && v.ptList.length) box2.insertAdjacentHTML("beforeend", `<p class="g-hint" style="margin-top:8px">Em português:</p>${v.ptList.map(x => `<button class="artv${cur === x.id ? " on" : ""}" data-artpick="${esc(x.id)}" title="${esc(x.ptName || "")} — ${esc(x.set)} (${esc(x.year)})"><img src="${esc(x.small)}" alt="" loading="lazy"><small>PT · ${esc(x.code.toUpperCase())} ${esc(x.year)}</small></button>`).join("")}`);
+      ${v.list.map(x => `<button class="artv${cur === x.id ? " on" : ""}" data-artpick="${esc(x.id)}" title="${esc(x.set)} #${esc(x.num)} (${esc(x.year)})"><img decoding="async" src="${esc(x.small)}" alt="" loading="lazy"><small>${esc(x.code.toUpperCase())} ${esc(x.year)}${x.full ? " · full art" : ""}</small></button>`).join("")}`;
+    if (v.ptList && v.ptList.length) box2.insertAdjacentHTML("beforeend", `<p class="g-hint" style="margin-top:8px">Em português:</p>${v.ptList.map(x => `<button class="artv${cur === x.id ? " on" : ""}" data-artpick="${esc(x.id)}" title="${esc(x.ptName || "")} — ${esc(x.set)} (${esc(x.year)})"><img decoding="async" src="${esc(x.small)}" alt="" loading="lazy"><small>PT · ${esc(x.code.toUpperCase())} ${esc(x.year)}</small></button>`).join("")}`);
     else if (v.ptList) box2.insertAdjacentHTML("beforeend", `<p class="g-hint" style="margin-top:8px">Esta carta não tem impressão em português; o texto dela aparece traduzido na ficha e nas partidas.</p>`);
   }).catch(() => { box.innerHTML = `<span class="g-hint">Não consegui falar com a Scryfall agora.</span>`; });
 }
@@ -6335,7 +6344,7 @@ function artDeckHtml() {
   const pt = n => (BY.get(n) || {}).pt || n;
   return `<div class="artdeck"><header><h3>Artes do deck — ${esc(deck.name)}</h3><button class="btn small" data-artclose="1">Fechar ✕</button></header>
     <p class="g-hint">Clique numa carta para ver as versões full art dela. A escolhida aparece no site e nas partidas (o adversário também vê).</p>
-    <div class="artcards">${names.map(n => `<button class="artc${ART_SEL === n ? " on" : ""}${ART_PICK[n] ? " picked" : ""}" data-artsel="${esc(n)}" title="${esc(n)}"><img src="${esc(imgUrl(n, "small"))}" alt="" loading="lazy"><small>${esc(pt(n))}</small>${ART_PICK[n] ? `<i>✓</i>` : ""}</button>`).join("")}</div>
+    <div class="artcards">${names.map(n => `<button class="artc${ART_SEL === n ? " on" : ""}${ART_PICK[n] ? " picked" : ""}" data-artsel="${esc(n)}" title="${esc(n)}"><img decoding="async" src="${esc(imgUrl(n, "small"))}" alt="" loading="lazy"><small>${esc(pt(n))}</small>${ART_PICK[n] ? `<i>✓</i>` : ""}</button>`).join("")}</div>
     ${ART_SEL ? `<section class="fsec fart" data-artfor="${esc(ART_SEL)}"><h4>Versões de ${esc(pt(ART_SEL))}</h4><div class="artgrid"><span class="g-hint">Carregando versões…</span></div></section>` : ""}</div>`;
 }
 function artDeckOpen() {
@@ -6657,12 +6666,12 @@ function campoSet(k, fromCloud) {
 }
 campoApply();
 function campoPickHtml(modal) {
-  const it = (k, nome, d, img) => `<button class="campot${CAMPO === k ? " on" : ""}" data-campok="${k}">${img ? `<img src="img/campos/${k}-mini.jpg" alt="" loading="lazy">` : `<span class="campo0">Tapetes<br>por deck</span>`}<b>${esc(nome)}</b><small>${esc(d)}</small></button>`;
+  const it = (k, nome, d, img) => `<button class="campot${CAMPO === k ? " on" : ""}" data-campok="${k}">${img ? `<img decoding="async" src="img/campos/${k}-mini.jpg" alt="" loading="lazy">` : `<span class="campo0">Tapetes<br>por deck</span>`}<b>${esc(nome)}</b><small>${esc(d)}</small></button>`;
   return `${modal ? `<div class="campobox">` : ""}${modal ? `<header><h3>Campo de batalha</h3><button class="btn small" data-campo-close="1">Fechar ✕</button></header>` : `<h3>Campo de batalha</h3>`}
     <p class="gmhint">Só você vê o campo que escolher; o seu amigo vê a mesa com o campo dele.</p>
     <div class="campogrid">${CAMPOS.map(c => it(c.k, c.nome, c.d, true)).join("")}${it("", "Tapetes por deck", "Cada lado com o tapete do próprio deck", false)}</div>
     <h3 class="slh">Shield (verso das suas cartas)</h3><p class="gmhint">O shield aparece no seu grimório e na sua mão para o adversário. Vale a partir da próxima partida.</p>
-    <div class="sleevegrid">${SLEEVES.map(x => `<button class="sleevet${SLEEVE === x.k ? " on" : ""}" data-sleevek="${x.k}"><img src="img/sleeves/${x.k}.jpg" alt="" loading="lazy"><b>${esc(x.nome)}</b></button>`).join("")}</div>${modal ? "</div>" : ""}`;
+    <div class="sleevegrid">${SLEEVES.map(x => `<button class="sleevet${SLEEVE === x.k ? " on" : ""}" data-sleevek="${x.k}"><img decoding="async" src="img/sleeves/${x.k}.jpg" alt="" loading="lazy"><b>${esc(x.nome)}</b></button>`).join("")}</div>${modal ? "</div>" : ""}`;
 }
 function campoOpen() {
   let d = document.getElementById("campoDlg");
@@ -7245,7 +7254,7 @@ function bsbRender() {
   const G_NAMES = ["Criaturas", "Planeswalkers", "Mágicas e artefatos", "Terrenos"];
   const sortL = l => l.slice().sort((a, b) => bsbGroup(a[1]) - bsbGroup(b[1]) || (MTG.DEFS[a[1]] && MTG.DEFS[b[1]] ? (MTG.DEFS[a[1]].cmc || 0) - (MTG.DEFS[b[1]].cmc || 0) : 0) || a[1].localeCompare(b[1]));
   const pt = n => (typeof ptName === "function" ? ptName(n) : n);
-  const card = (e, z) => `<button class="bsbc" data-bsb="${z}" data-n="${esc(e[1])}" title="${esc(pt(e[1]))} — clique para ${z === "main" ? "mandar 1 cópia para o sideboard" : "pôr 1 cópia no deck"}"><img src="${esc(jgNamedImg(e[1], "normal"))}" alt="${esc(pt(e[1]))}" loading="lazy" draggable="false"><b>${e[0]}</b><span>${esc(pt(e[1]))}</span></button>`;
+  const card = (e, z) => `<button class="bsbc" data-bsb="${z}" data-n="${esc(e[1])}" title="${esc(pt(e[1]))} — clique para ${z === "main" ? "mandar 1 cópia para o sideboard" : "pôr 1 cópia no deck"}"><img decoding="async" src="${esc(jgNamedImg(e[1], "normal"))}" alt="${esc(pt(e[1]))}" loading="lazy" draggable="false"><b>${e[0]}</b><span>${esc(pt(e[1]))}</span></button>`;
   const col = (l, z) => { let last = -1; return sortL(l).map(e => { const g = bsbGroup(e[1]); const head = z === "main" && g !== last ? `<h5>${G_NAMES[g]}</h5>` : ""; last = g; return head + card(e, z); }).join(""); };
   const nm = tot(BSB.main), ns = tot(BSB.side); const changed = JSON.stringify(sortL(BSB.main)) !== JSON.stringify(sortL(BSB.orig.main));
   el.innerHTML = `<div class="gmodal gfan bsb"><div class="gfanhead"><h2>Seu deck</h2><small>${esc(BSB.mine.name)} contra ${esc(BSB.bot.name)} · clique numa carta para trocar 1 cópia entre o deck e o sideboard · as trocas valem só para esta partida</small></div>
@@ -7914,7 +7923,7 @@ const EIMG = p => "img/ui/" + p;
   let seen = false; try { seen = sessionStorage.getItem("eld-loaded") === "1"; } catch (e) {}
   const el = document.createElement("div"); el.id = "eldLoad"; el.setAttribute("aria-hidden", "true");
   el.className = seen ? "quick" : "";
-  el.innerHTML = `<div class="ell-bg"></div><div class="ell-rift"></div><img class="ell-logo" src="${EIMG("logo.webp")}" alt=""><div class="ell-bar"><i></i></div><div class="ell-tip">Abrindo o arquivo proibido…</div>`;
+  el.innerHTML = `<div class="ell-bg"></div><div class="ell-rift"></div><img decoding="async" class="ell-logo" src="${EIMG("logo.webp")}" alt=""><div class="ell-bar"><i></i></div><div class="ell-tip">Abrindo o arquivo proibido…</div>`;
   document.body.appendChild(el);
   const t0 = performance.now();
   window.__eldLoadDone = () => {
@@ -8025,7 +8034,7 @@ document.addEventListener("pointerover", e => {
     if (!EUI.parallax || e.pointerType === "touch" || document.body.classList.contains("lite") || document.body.classList.contains("eld-reduce")) return;
     x = e.clientX / innerWidth - 0.5; y = e.clientY / innerHeight - 0.5;
     if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; if (!L || !L[0].isConnected) L = [...document.querySelectorAll("#eldBg i")]; const k = [14, 26, 40];
+    raf = requestAnimationFrame(() => { raf = 0; if (!L || !L[0].isConnected) L = [...document.querySelectorAll("#eldBg i")]; const k = [14, 40];
       L.forEach((el, i) => { el.style.transform = `translate3d(${(-x * k[i]).toFixed(1)}px, ${(-y * k[i] * 0.65).toFixed(1)}px, 0)`; }); });
   }, { passive: true });
 })();
@@ -8110,7 +8119,7 @@ if (window.__showErr) { const se = window.__showErr; window.__showErr = function
 
 HOOKS.init.push(() => {
   euiApply();
-  document.body.insertAdjacentHTML("afterbegin", `<div id="eldBg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>`);
+  document.body.insertAdjacentHTML("afterbegin", `<div id="eldBg" aria-hidden="true"><i class="b1"></i><i class="b3"></i></div>`);
   // primeiro toque/clique destrava o áudio
   const unlock = () => { uisCtx(); removeEventListener("pointerdown", unlock, true); }; addEventListener("pointerdown", unlock, true);
   // vazios do menu
@@ -8152,8 +8161,8 @@ function eldDecorateNav() {
   if (EUI.seen == null) { EUI.seen = {}; eldAllDecks().forEach(p => EUI.seen[p.id] = eldHash(p)); euiSave(); }
   nav.querySelectorAll(".navitem[data-deck]").forEach(b => {
     const p = eldDeckById(b.dataset.deck); if (!p) return;
-    const a = eldDeckArt(p); if (a) b.style.setProperty("--art", `url("${a}")`);
-    b.classList.add("eld-box"); b.draggable = true;
+    const a = eldDeckArt(p); if (a && b.__art !== a) { b.style.setProperty("--art", `url("${a}")`); b.__art = a; }
+    if (!b.classList.contains("eld-box")) { b.classList.add("eld-box"); b.draggable = true; }
     if (!b.querySelector(".eld-pin")) b.insertAdjacentHTML("beforeend", `<span class="eld-pin" role="button" tabindex="-1" aria-label="Fixar nos favoritos" data-tip="Fixar nos favoritos">${EUI.pins.includes(p.id) ? "★" : "☆"}</span>`);
     const isNew = EUI.seen[p.id] != null && EUI.seen[p.id] !== eldHash(p) && !(deck && deck.id === p.id);
     b.classList.toggle("eld-new", isNew);
@@ -8162,7 +8171,8 @@ function eldDecorateNav() {
   nav.querySelectorAll(".navlist").forEach(l => {
     const ord = EUI.order[l.id]; if (!ord) return;
     const items = [...l.querySelectorAll(":scope > .navitem[data-deck]")];
-    items.sort((x, y) => { const a = ord.indexOf(x.dataset.deck), b = ord.indexOf(y.dataset.deck); return (a < 0 ? 1e3 : a) - (b < 0 ? 1e3 : b); }).forEach(i => l.appendChild(i));
+    const want = items.slice().sort((x, y) => { const a = ord.indexOf(x.dataset.deck), b = ord.indexOf(y.dataset.deck); return (a < 0 ? 1e3 : a) - (b < 0 ? 1e3 : b); });
+    if (want.some((x, i) => x !== items[i])) want.forEach(i => l.appendChild(i));   // só mexe no DOM se a ordem mudou
   });
   // favoritos
   let pl = document.getElementById("eldPinned");
@@ -8171,8 +8181,13 @@ function eldDecorateNav() {
     first.insertAdjacentHTML("beforebegin", `<div class="navsec eld-sec" data-sec="fav" id="eldPinnedH">Favoritos</div><div class="navlist" id="eldPinned"></div>`);
     pl = document.getElementById("eldPinned");
   }
-  pl.innerHTML = "";
-  EUI.pins.forEach(id => { const src = nav.querySelector(`.navlist:not(#eldPinned) .navitem[data-deck="${CSS.escape(id)}"]`); if (src) { const c = src.cloneNode(true); const pe = c.querySelector(".eld-pin"); if (pe) pe.textContent = "★"; pl.appendChild(c); } });
+  const srcs = EUI.pins.map(id => nav.querySelector(`.navlist:not(#eldPinned) .navitem[data-deck="${CSS.escape(id)}"]`)).filter(Boolean);
+  const sig = srcs.map(x => x.outerHTML.replace(/aria-current="(true|false)"/, "")).join("");
+  if (pl.__sig !== sig) {
+    pl.__sig = sig; pl.innerHTML = "";
+    srcs.forEach(src => { const c = src.cloneNode(true); const pe = c.querySelector(".eld-pin"); if (pe) pe.textContent = "★"; pl.appendChild(c); });
+  }
+  pl.querySelectorAll(".navitem[data-deck]").forEach(b => { const v = String(!!deck && b.dataset.deck === deck.id); if (b.getAttribute("aria-current") !== v) b.setAttribute("aria-current", v); });
   document.getElementById("eldPinnedH").hidden = pl.hidden = !pl.children.length;
   eldSecs();
 }
@@ -8207,11 +8222,11 @@ function eldSecs() {
     const raw = h.querySelector(".eld-st") ? h.dataset.lbl : h.textContent.trim(); const t = ELD_SEC[raw] ? raw : (h.dataset.lbl || raw); const m = ELD_SEC[t]; if (!m) return;
     if (!h.querySelector(".eld-st")) {
       h.dataset.lbl = t; h.dataset.sec = m[0]; h.classList.add("eld-sec"); h.setAttribute("role", "button"); h.tabIndex = 0;
-      const av = m[1] === "me" ? `<img src="${EIMG("avatar1.webp")}" alt="">` : m[1] === "star" ? "★" : m[1] === "save" ? "⛁" : m[1] === "ref" ? "❖" : m[1];
+      const av = m[1] === "me" ? `<img decoding="async" src="${EIMG("avatar1.webp")}" alt="">` : m[1] === "star" ? "★" : m[1] === "save" ? "⛁" : m[1] === "ref" ? "❖" : m[1];
       h.innerHTML = `<span class="eld-av ${m[1] === "me" ? "img" : ""}">${av}</span><span class="eld-st">${t}</span><span class="eld-cnt"></span><span class="eld-chev" aria-hidden="true">▾</span>`;
     }
     const list = h.nextElementSibling && h.nextElementSibling.classList.contains("navlist") ? h.nextElementSibling : null;
-    if (list) { const n = list.querySelectorAll(".navitem").length; const ce = h.querySelector(".eld-cnt"); if (ce) ce.textContent = n || ""; const c = !!EUI.coll[m[0]]; h.classList.toggle("coll", c); h.setAttribute("aria-expanded", !c); list.classList.toggle("eld-collapsed", c); }
+    if (list) { const n = list.querySelectorAll(".navitem").length; const ce = h.querySelector(".eld-cnt"); if (ce && ce.textContent !== String(n || "")) ce.textContent = n || ""; const c = !!EUI.coll[m[0]]; h.classList.toggle("coll", c); h.setAttribute("aria-expanded", !c); list.classList.toggle("eld-collapsed", c); }
   });
 }
 document.addEventListener("click", e => {
@@ -8233,7 +8248,7 @@ document.addEventListener("keydown", e => { const h = e.target.closest && e.targ
       if (cur !== b || document.body.classList.contains("eld-mini") && false) return;
       const p = eldDeckById(b.dataset.deck); const ks = eldKeyCards(p, 3); if (!ks.length || typeof imgUrl !== "function") return;
       if (!fan) { fan = document.createElement("div"); fan.id = "eldFan"; fan.setAttribute("aria-hidden", "true"); document.body.appendChild(fan); }
-      fan.innerHTML = ks.map((n, i) => `<img src="${imgUrl(n, "normal")}" alt="" style="--i:${i - (ks.length - 1) / 2}">`).join("") + `<span>${esc(p.name)}</span>`;
+      fan.innerHTML = ks.map((n, i) => `<img decoding="async" src="${imgUrl(n, "normal")}" alt="" style="--i:${i - (ks.length - 1) / 2}">`).join("") + `<span>${esc(p.name)}</span>`;
       const r = b.getBoundingClientRect(); fan.style.left = (r.right + 14) + "px"; fan.style.top = Math.max(10, Math.min(innerHeight - 260, r.top + r.height / 2 - 120)) + "px";
       requestAnimationFrame(() => fan.classList.add("on")); uiSound("flip");
     }, 420);
@@ -8265,7 +8280,7 @@ function eldPalette() {
       sel = Math.min(sel, Math.max(0, items.length - 1));
       let lastG = "";
       d.querySelector("#eldPalR").innerHTML = items.length ? items.map((it, i) => { const hd = it.g !== lastG ? `<div class="eld-pal-g">${it.g}</div>` : ""; lastG = it.g;
-        const ic = it.k === "page" ? `<svg viewBox="0 0 24 24">${it.ic}</svg>` : it.k === "deck" ? `<i style="background-image:url('${it.art}')"></i>` : (typeof imgUrl === "function" ? `<img src="${imgUrl(it.v, "small")}" alt="">` : "");
+        const ic = it.k === "page" ? `<svg viewBox="0 0 24 24">${it.ic}</svg>` : it.k === "deck" ? `<i style="background-image:url('${it.art}')"></i>` : (typeof imgUrl === "function" ? `<img decoding="async" src="${imgUrl(it.v, "small")}" alt="">` : "");
         return hd + `<button class="eld-pal-it" role="option" data-i="${i}" aria-selected="${i === sel}">${ic}<span>${esc(it.l)}${it.en ? `<small>${esc(it.en)}</small>` : ""}</span></button>`; }).join("") : eldEmpty("Nada encontrado", "Tente outro nome, em português ou inglês.");
       const on = d.querySelector('[aria-selected="true"]'); if (on) on.scrollIntoView({ block: "nearest" });
     };
@@ -8304,12 +8319,12 @@ HOOKS.init.push(() => {
   nav.classList.add("eld-nav");
   // 9. recolher o menu
   const brand = nav.querySelector(".brand");
-  if (brand) { brand.insertAdjacentHTML("afterbegin", `<img class="eld-logo" src="${EIMG("logo_p.webp")}" alt="">`); brand.insertAdjacentHTML("beforeend", `<button class="eld-mini-b" id="eldMiniB" aria-label="Recolher o menu" data-tip="Recolher o menu (B)">‹</button>`); }
+  if (brand) { brand.insertAdjacentHTML("afterbegin", `<img decoding="async" class="eld-logo" src="${EIMG("logo_p.webp")}" alt="">`); brand.insertAdjacentHTML("beforeend", `<button class="eld-mini-b" id="eldMiniB" aria-label="Recolher o menu" data-tip="Recolher o menu (B)">‹</button>`); }
   // 4. botão Jogar separado
   const jog = nav.querySelector('.navpage[data-view="jogar"]');
   if (jog) { jog.classList.add("eld-play"); const pages = nav.querySelector(".navpages"); pages.insertAdjacentElement("afterend", jog); jog.insertAdjacentHTML("afterbegin", `<span class="eld-play-bg" aria-hidden="true"></span>`); }
   // 10. rodapé com perfil, configurações e volume
-  nav.insertAdjacentHTML("beforeend", `<div class="eld-foot"><img class="eld-foot-av" src="${EIMG("avatar1.webp")}" alt=""><div class="eld-foot-n"><b id="eldFootName">Visitante</b><small id="eldFootSub"></small></div>
+  nav.insertAdjacentHTML("beforeend", `<div class="eld-foot"><img decoding="async" class="eld-foot-av" src="${EIMG("avatar1.webp")}" alt=""><div class="eld-foot-n"><b id="eldFootName">Visitante</b><small id="eldFootSub"></small></div>
     <button class="eld-ib" id="eldPalB" data-tip="Busca rápida (Ctrl+K)" aria-label="Busca rápida"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <button class="eld-ib" id="eldCfgB" data-tip="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="eld-ib" id="eldMute" aria-label="Sons"></button>
@@ -8340,7 +8355,8 @@ let ELD_LASTDECK = null;
 HOOKS.deckView.push(() => {
   eldCrumb();
   if (deck && deck.id !== ELD_LASTDECK) {
-    if (ELD_LASTDECK) { const dv = document.getElementById("deckView"); dv.classList.remove("eld-open"); void dv.offsetWidth; dv.classList.add("eld-open"); setTimeout(() => dv.classList.remove("eld-open"), 900); uiSound("open"); }
+    // sem forçar o navegador a recalcular a página inteira (antes: offsetWidth) e só nas 3 primeiras faixas, em 2D
+    if (ELD_LASTDECK) { const dv = document.getElementById("deckView"); if (!document.body.classList.contains("eld-reduce") && dv.animate) [...dv.children].slice(0, 3).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: i * 50, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" })); uiSound("open"); }
     ELD_LASTDECK = deck.id;
     if (EUI.seen) { const p = eldDeckById(deck.id); if (p) { EUI.seen[deck.id] = eldHash(p); euiSave(); } }
   }
@@ -8391,11 +8407,11 @@ HOOKS.deckView.push(g => {
   // 12. estratégia: tira de cartas-chave no topo
   if (DTAB === "estrategia" || DTAB === "estratégia" || box.querySelector("#dbody .g-time")) {
     const w = box.querySelector("#dbody .g-wrap");
-    if (w && !w.querySelector(".eld-keys-strip") && typeof imgUrl === "function") { const ks = eldKeyCards(eldDeckById(deck.id) || { main: [...deck.main].map(([n, q]) => [q, n]) }, 6); if (ks.length) w.insertAdjacentHTML("afterbegin", `<div class="eld-keys-strip"><h4>Cartas-chave</h4><div>${ks.map((n, i) => `<button class="eld-kc" data-ficha="${esc(n)}" style="--i:${i}" aria-label="${esc(ptName(n))}"><img src="${imgUrl(n, "normal")}" alt=""><span>${esc(ptName(n))}</span></button>`).join("")}</div></div>`); }
+    if (w && !w.querySelector(".eld-keys-strip") && typeof imgUrl === "function") { const ks = eldKeyCards(eldDeckById(deck.id) || { main: [...deck.main].map(([n, q]) => [q, n]) }, 6); if (ks.length) w.insertAdjacentHTML("afterbegin", `<div class="eld-keys-strip"><h4>Cartas-chave</h4><div>${ks.map((n, i) => `<button class="eld-kc" data-ficha="${esc(n)}" style="--i:${i}" aria-label="${esc(ptName(n))}"><img decoding="async" src="${imgUrl(n, "normal")}" alt=""><span>${esc(ptName(n))}</span></button>`).join("")}</div></div>`); }
     box.querySelectorAll(".g-time li").forEach((li, i) => li.style.setProperty("--n", `"${i + 1}"`));
   }
   // 13. plano de side com miniaturas
-  box.querySelectorAll(".sp-list li").forEach(li => { const b = li.querySelector("[data-ficha]"); if (b && !li.querySelector(".eld-th") && typeof imgUrl === "function") li.insertAdjacentHTML("afterbegin", `<img class="eld-th" src="${imgUrl(b.dataset.ficha, "small")}" alt="">`); });
+  box.querySelectorAll(".sp-list li").forEach(li => { const b = li.querySelector("[data-ficha]"); if (b && !li.querySelector(".eld-th") && typeof imgUrl === "function") li.insertAdjacentHTML("afterbegin", `<img decoding="async" class="eld-th" src="${imgUrl(b.dataset.ficha, "small")}" alt="">`); });
   // 14. treino: cartas entram sendo distribuídas
   box.querySelectorAll(".tr-zone .tcard").forEach((c, i) => c.style.setProperty("--i", i));
   // 16. compras: faixa com a arte de cada carta
@@ -8427,7 +8443,7 @@ if (typeof openFicha === "function") {
       const f = document.querySelector("dialog[open] .fimg") || document.querySelector(".fleft .fimg");
       if (!f || f.closest(".eld-fcard")) return;
       const wrap = document.createElement("div"); wrap.className = "eld-fcard"; f.parentNode.insertBefore(wrap, f); wrap.appendChild(f);
-      wrap.insertAdjacentHTML("beforeend", `<img class="eld-fframe" src="${EIMG("moldura_carta.webp")}" alt=""><span class="eld-fhint">arraste para girar</span>`);
+      wrap.insertAdjacentHTML("beforeend", `<img decoding="async" class="eld-fframe" src="${EIMG("moldura_carta.webp")}" alt=""><span class="eld-fhint">arraste para girar</span>`);
       let drag = null, ry = 0, rx = 0;
       wrap.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, ry, rx, moved: false }; wrap.setPointerCapture(e.pointerId); });
       wrap.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; ry = drag.ry + dx * 0.6; rx = Math.max(-25, Math.min(25, drag.rx - dy * 0.3)); wrap.style.setProperty("--fry", ry + "deg"); wrap.style.setProperty("--frx", rx + "deg"); });
@@ -8461,7 +8477,7 @@ function eldCmpHtml() {
   const a = eldTypeCounts(deck), b = eldTypeCounts(B);
   const names = [...new Set([...deck.main.keys(), ...B.main.keys()])];
   const both = names.filter(n => deck.main.has(n) && B.main.has(n)), onlyA = names.filter(n => deck.main.has(n) && !B.main.has(n)), onlyB = names.filter(n => !deck.main.has(n) && B.main.has(n));
-  const li = (arr, f) => arr.sort((x, y) => ptName(x).localeCompare(ptName(y), "pt")).map(n => `<li>${typeof imgUrl === "function" ? `<img class="eld-th" src="${imgUrl(n, "small")}" alt="">` : ""}<button class="fname" data-ficha="${esc(n)}">${esc(ptName(n))}</button><b>${f(n)}</b></li>`).join("");
+  const li = (arr, f) => arr.sort((x, y) => ptName(x).localeCompare(ptName(y), "pt")).map(n => `<li>${typeof imgUrl === "function" ? `<img decoding="async" class="eld-th" src="${imgUrl(n, "small")}" alt="">` : ""}<button class="fname" data-ficha="${esc(n)}">${esc(ptName(n))}</button><b>${f(n)}</b></li>`).join("");
   const rows = ELD_TYPES.filter(([k]) => a[k] || b[k]).map(([k, l, col]) => `<div class="eld-cr"><span>${l}</span><i style="--a:${(a[k] || 0) / 40};--c:${col}"><b>${a[k] || 0}</b></i><i class="r" style="--a:${(b[k] || 0) / 40};--c:${col}"><b>${b[k] || 0}</b></i></div>`).join("");
   return `<div class="g-wrap eld-cmp">
     <div class="eld-cmp-h"><span class="eld-cmp-n">${esc(deck.name)}</span><span class="eld-vs">VS</span><select data-cmpsel aria-label="Deck para comparar">${others.map(p => `<option value="${esc(p.id)}" ${p.id === ELD_CMP ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
@@ -8599,7 +8615,7 @@ function eldSuggest() {
     const s = nz(q.value.trim()); if (s.length < 2) { box.classList.remove("on"); return; }
     items = CARDS.filter(c => nz(c.pt).startsWith(s) || nz(c.n).startsWith(s)).concat(CARDS.filter(c => !(nz(c.pt).startsWith(s) || nz(c.n).startsWith(s)) && (nz(c.pt).includes(s) || nz(c.n).includes(s)))).slice(0, 7);
     if (!items.length) { box.classList.remove("on"); return; }
-    box.innerHTML = items.map((c, i) => `<button class="eld-sg" role="option" data-i="${i}" aria-selected="${i === sel}">${typeof imgUrl === "function" ? `<img src="${imgUrl(c.n, "small")}" alt="">` : ""}<span><b>${esc(c.pt || c.n)}</b>${c.pt ? `<small>${esc(c.n)}</small>` : ""}</span><span class="eld-sgc">${pips(c.c)}</span></button>`).join("") + `<div class="eld-sgf">Enter filtra a lista · clique abre a ficha</div>`;
+    box.innerHTML = items.map((c, i) => `<button class="eld-sg" role="option" data-i="${i}" aria-selected="${i === sel}">${typeof imgUrl === "function" ? `<img decoding="async" src="${imgUrl(c.n, "small")}" alt="">` : ""}<span><b>${esc(c.pt || c.n)}</b>${c.pt ? `<small>${esc(c.n)}</small>` : ""}</span><span class="eld-sgc">${pips(c.c)}</span></button>`).join("") + `<div class="eld-sgf">Enter filtra a lista · clique abre a ficha</div>`;
     box.classList.add("on");
   };
   q.addEventListener("input", () => { sel = -1; draw(); });
@@ -8638,7 +8654,7 @@ function eldPack() {
       if (!c.classList.contains("open")) { c.classList.add("open"); uiSound(c.dataset.leg ? "success" : "flip"); } else openFicha(c.dataset.n);
     }); }
   d.innerHTML = `<div class="eld-pack-h"><h2>Pacote do Arquivo</h2><span class="sub">Clique para virar · clique de novo para ver a ficha</span><span style="flex:1"></span><button class="btn" data-packall>Virar todas</button><button class="btn primary" data-packagain>Outro pacote</button><button class="eld-x" data-packclose aria-label="Fechar">×</button></div>
-    <div class="eld-pack-g">${cards.map((c, i) => `<button class="eld-pc${/Legendary|Planeswalker/.test(c.t) ? " leg" : ""}" data-n="${esc(c.n)}" ${/Legendary|Planeswalker/.test(c.t) ? 'data-leg="1"' : ""} style="--i:${i}" aria-label="Carta virada"><span class="eld-pc-in"><span class="eld-pc-b"></span><span class="eld-pc-f">${typeof imgUrl === "function" ? `<img src="${imgUrl(c.n, "normal")}" alt="${esc(c.pt || c.n)}">` : `<b>${esc(c.pt || c.n)}</b>`}</span></span></button>`).join("")}</div>`;
+    <div class="eld-pack-g">${cards.map((c, i) => `<button class="eld-pc${/Legendary|Planeswalker/.test(c.t) ? " leg" : ""}" data-n="${esc(c.n)}" ${/Legendary|Planeswalker/.test(c.t) ? 'data-leg="1"' : ""} style="--i:${i}" aria-label="Carta virada"><span class="eld-pc-in"><span class="eld-pc-b"></span><span class="eld-pc-f">${typeof imgUrl === "function" ? `<img decoding="async" src="${imgUrl(c.n, "normal")}" alt="${esc(c.pt || c.n)}">` : `<b>${esc(c.pt || c.n)}</b>`}</span></span></button>`).join("")}</div>`;
   if (!d.open) d.showModal(); uiSound("shuffle");
 }
 
@@ -8704,7 +8720,7 @@ function eldSuggestFor(d) {
 function eldBuilderExtras() {
   const L = document.getElementById("lists"); if (!L || !deck) return;
   const sg = eldSuggestFor(deck);
-  const html = `<div class="eld-sugd" id="eldSugd"><div class="sec"><h3>Sugestões</h3><span class="n" data-tip="Cartas que aparecem nos outros decks do site que dividem cartas com este">dos decks parecidos</span></div>${sg.length ? `<div class="eld-sugg">${sg.map(n => `<div class="eld-sgi"><button class="eld-sgimg" data-ficha="${esc(n)}" aria-label="Ficha de ${esc(ptName(n))}">${typeof imgUrl === "function" ? `<img src="${imgUrl(n, "small")}" alt="">` : ""}</button><span>${esc(ptName(n))}</span><button class="ib" data-add="main" data-n="${esc(n)}" aria-label="Pôr no main">+</button></div>`).join("")}</div>` : `<p class="note">Nenhum outro deck do site divide cartas suficientes com este.</p>`}
+  const html = `<div class="eld-sugd" id="eldSugd"><div class="sec"><h3>Sugestões</h3><span class="n" data-tip="Cartas que aparecem nos outros decks do site que dividem cartas com este">dos decks parecidos</span></div>${sg.length ? `<div class="eld-sugg">${sg.map(n => `<div class="eld-sgi"><button class="eld-sgimg" data-ficha="${esc(n)}" aria-label="Ficha de ${esc(ptName(n))}">${typeof imgUrl === "function" ? `<img decoding="async" src="${imgUrl(n, "small")}" alt="">` : ""}</button><span>${esc(ptName(n))}</span><button class="ib" data-add="main" data-n="${esc(n)}" aria-label="Pôr no main">+</button></div>`).join("")}</div>` : `<p class="note">Nenhum outro deck do site divide cartas suficientes com este.</p>`}
     <div class="drow eld-histrow"><button class="btn" id="eldHistB" data-tip="Ver o que mudou no deck e voltar a uma versão anterior">↺ Histórico de versões</button></div></div>`;
   const old = document.getElementById("eldSugd"); if (old) old.remove(); L.insertAdjacentHTML("afterend", html);
 }
@@ -8764,7 +8780,7 @@ function eldImportPreview() {
     const ok = rec.filter(r => r.hit), bad = rec.filter(r => !r.hit);
     const qm = ok.filter(r => !r.side).reduce((a, r) => a + r.q, 0), qs = ok.filter(r => r.side).reduce((a, r) => a + r.q, 0);
     box.innerHTML = `<div class="eld-ipvh"><span class="eld-seal ${bad.length ? "bad" : "ok"}"><i>${bad.length ? "!" : "✓"}</i>${ok.length} reconhecidas${bad.length ? ` · ${bad.length} não` : ""}</span><span class="sub">Main ${qm} · Side ${qs}</span></div>
-      <div class="eld-ipvl">${bad.map(r => `<span class="bad"><b>${r.q}</b>${esc(r.nm)}<small>não reconhecida</small></span>`).join("")}${ok.map(r => `<span class="${r.side ? "sd" : ""}">${typeof imgUrl === "function" ? `<img src="${imgUrl(r.hit, "small")}" alt="" loading="lazy">` : ""}<b>${r.q}</b>${esc(ptName(r.hit))}${r.side ? "<small>side</small>" : ""}</span>`).join("")}</div>`;
+      <div class="eld-ipvl">${bad.map(r => `<span class="bad"><b>${r.q}</b>${esc(r.nm)}<small>não reconhecida</small></span>`).join("")}${ok.map(r => `<span class="${r.side ? "sd" : ""}">${typeof imgUrl === "function" ? `<img decoding="async" src="${imgUrl(r.hit, "small")}" alt="" loading="lazy">` : ""}<b>${r.q}</b>${esc(ptName(r.hit))}${r.side ? "<small>side</small>" : ""}</span>`).join("")}</div>`;
   };
   t.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(run, 250); });
   if (typeof dbIndex === "function") t.addEventListener("focus", () => { dbIndex().then(run).catch(() => {}); }, { once: true });
