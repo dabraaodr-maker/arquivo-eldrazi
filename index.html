@@ -2210,6 +2210,398 @@ dialog.eld-imp { width: min(720px, 94vw); }
 .eld-pc-f img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .eld-pc.leg.open .eld-pc-f { box-shadow: 0 0 0 2px #f1d79a, 0 0 30px rgba(241,215,154,.7); }
 @media (max-width: 800px) { .eld-pack-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ==== 55_admin.css ==== */
+/* ---- 55. Painel de Automação: oficina dourada (cor própria do administrador) ---- */
+body.admpage { --adm: #e8c170; --adm-hi: #fff0c4; --adm-lo: #6b4d1c; }
+.oficina { --adm: #e8c170; --adm-hi: #fff0c4; --adm-lo: #6b4d1c; display: flex; flex-direction: column; gap: 16px; max-width: 1240px; margin: 0 auto; }
+.adm-hero { position: relative; display: flex; align-items: center; gap: 18px; padding: 22px 26px; border-radius: 18px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(90% 140% at 0% 0%, rgba(232,193,112,.22), transparent 55%), linear-gradient(180deg, rgba(42,30,18,.96), rgba(20,14,10,.96));
+  border: 1px solid rgba(232,193,112,.45); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.35); }
+.adm-hero > div:not(.adm-gears) { position: relative; z-index: 1; max-width: 70%; }
+.adm-hero h2 { margin: 0; font: 700 28px/1.1 var(--display); letter-spacing: .04em; background: linear-gradient(180deg, #fff6e0, #e8c170 55%, #a7782c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.adm-hero p { margin: 4px 0 0; color: #d9c9a8; font-size: 14px; }
+.adm-hero .admtag { margin-left: auto; }
+.admtag.gold { background: linear-gradient(180deg, #fff0c4, #e8c170 50%, #a7782c); color: #2a1a06; box-shadow: 0 0 10px rgba(232,193,112,.5); }
+.adm-seal { flex: none; width: 64px; height: 64px; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 50% 50%, #2a1a08 0 34%, transparent 35%), conic-gradient(from 0deg, #fff0c4, #c8963e, #fff0c4, #a7782c, #fff0c4, #c8963e, #fff0c4);
+  -webkit-mask: radial-gradient(circle, #000 60%, transparent 61%), repeating-conic-gradient(#000 0 10deg, transparent 10deg 20deg); -webkit-mask-composite: source-over;
+  mask: radial-gradient(circle, #000 60%, transparent 61%), repeating-conic-gradient(#000 0 10deg, transparent 10deg 20deg);
+  filter: drop-shadow(0 0 10px rgba(232,193,112,.55)); }
+.adm-seal::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff7da, #e8c170 40%, #6b4d1c 75%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 7v10l8 5 8-5V7z M12 6l4.5 2.8v6.4L12 18l-4.5-2.8V8.8z' fill='%23000' fill-rule='evenodd'/%3E%3C/svg%3E") center/80% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 7v10l8 5 8-5V7z M12 6l4.5 2.8v6.4L12 18l-4.5-2.8V8.8z' fill='%23000' fill-rule='evenodd'/%3E%3C/svg%3E") center/80% no-repeat; }
+.adm-seal.sm { width: 22px; height: 22px; display: inline-block; vertical-align: middle; }
+.adm-gears { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .22; -webkit-mask: linear-gradient(90deg, transparent 55%, #000 80%); mask: linear-gradient(90deg, transparent 55%, #000 80%); }
+.adm-gears i { position: absolute; border-radius: 50%; background: repeating-conic-gradient(var(--adm) 0 9deg, transparent 9deg 18deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 22%, #000 23% 58%, transparent 59% 64%, #000 65% 100%); mask: radial-gradient(circle, transparent 0 22%, #000 23% 58%, transparent 59% 64%, #000 65% 100%); }
+.adm-gears .g1 { width: 190px; height: 190px; right: -40px; top: -60px; }
+.adm-gears .g2 { width: 120px; height: 120px; right: 130px; top: 40px; opacity: .7; }
+.adm-gears .g3 { width: 80px; height: 80px; right: 70px; bottom: -30px; opacity: .55; }
+.adm-hero:hover .adm-gears .g1 { animation: admSpin 14s linear infinite; }
+.adm-hero:hover .adm-gears .g2 { animation: admSpin 9s linear infinite reverse; }
+.adm-hero:hover .adm-gears .g3 { animation: admSpin 7s linear infinite; }
+@keyframes admSpin { to { transform: rotate(360deg); } }
+.adm-rules { padding: 12px 16px; border-radius: 12px; background: rgba(255,110,122,.1); border: 1px solid rgba(255,110,122,.45); color: #ffd9dd; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.adm-rules code { color: #fff; }
+.adm-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: 14px; background: rgba(20,14,10,.8); border: 1px solid rgba(232,193,112,.22); position: sticky; top: 0; z-index: 5; }
+.adm-tabs button { padding: 8px 14px; border-radius: 10px; color: #cdbb98; font: 600 13.5px system-ui, sans-serif; background: none; border: 0; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.adm-tabs button:hover { color: #fff3d6; background: rgba(232,193,112,.08); }
+.adm-tabs button[aria-selected="true"] { color: #2a1a06; background: linear-gradient(180deg, #fff0c4, #e8c170 60%, #c8963e); box-shadow: 0 2px 10px rgba(232,193,112,.35); }
+.adm-cnt { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 999px; background: rgba(232,193,112,.2); color: var(--adm-hi); font: 700 11px/18px system-ui; text-align: center; }
+.adm-tabs button[aria-selected="true"] .adm-cnt { background: rgba(42,26,6,.2); color: #2a1a06; }
+.adm-bdg { display: inline-block; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: #ff4d63; color: #fff; font: 800 10.5px/17px system-ui; text-align: center; box-shadow: 0 0 8px rgba(255,77,99,.6); }
+.navpage .adm-bdg { position: absolute; right: 10px; top: 50%; translate: 0 -50%; }
+.adm-body { display: flex; flex-direction: column; gap: 14px; }
+.adm-grid { display: grid; gap: 14px; }
+.adm-grid.geral { grid-template-columns: minmax(300px, 1.1fr) 1fr; }
+.adm-grid.geral .adm-alerts { grid-row: span 2; }
+.adm-grid.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 980px) { .adm-grid.geral, .adm-grid.two { grid-template-columns: 1fr; } }
+.adm-card { padding: 16px 18px; border-radius: 16px; background: linear-gradient(180deg, rgba(36,27,20,.94), rgba(22,16,13,.94)); border: 1px solid rgba(232,193,112,.2); min-width: 0; }
+.adm-card h3 { margin: 0 0 10px; font: 700 15px var(--display); letter-spacing: .05em; color: var(--adm-hi); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adm-card h3 small { font: 500 12px system-ui; color: #a99a80; letter-spacing: 0; }
+.adm-card h3 .btn { margin-left: auto; }
+.adm-scope { align-self: flex-start; display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(0,0,0,.35); border: 1px solid rgba(232,193,112,.2); gap: 2px; }
+.adm-scope button { padding: 6px 12px; border-radius: 8px; border: 0; background: none; color: #cdbb98; font: 600 12.5px system-ui; cursor: pointer; }
+.adm-scope button[aria-selected="true"] { background: rgba(232,193,112,.2); color: var(--adm-hi); }
+.adm-gauge { position: relative; display: grid; justify-items: center; margin: 12px 0 4px; }
+.adm-gauge.load { min-height: 160px; place-items: center; color: #a99a80; }
+.adm-gauge svg { width: min(340px, 100%); overflow: visible; }
+.adm-gauge path { fill: none; stroke-width: 18; stroke-linecap: butt; }
+.adm-gauge path.track { stroke: rgba(255,255,255,.07); stroke-width: 22; }
+.adm-gval { position: absolute; top: 58%; translate: 0 -50%; text-align: center; }
+.adm-gval b { display: block; font: 800 40px/1 var(--display); color: var(--adm-hi); text-shadow: 0 0 16px rgba(232,193,112,.4); }
+.adm-gval span { font-size: 12.5px; color: #b9a88a; }
+.adm-gleg { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding: 0; margin: 8px 0 0; font-size: 13px; color: #d9c9a8; }
+.adm-gleg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; }
+.adm-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.adm-kpis div { padding: 14px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid rgba(232,193,112,.14); }
+.adm-kpis b { display: block; font: 800 30px/1 var(--display); color: var(--adm-hi); }
+.adm-kpis span { font-size: 12.5px; color: #b9a88a; }
+.adm-alert { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(232,193,112,.1); }
+.adm-alert img { width: 46px; border-radius: 4px; }
+.adm-alert b { display: block; color: #fff3d6; }
+.adm-alert small { display: block; color: #a99a80; margin-bottom: 4px; }
+.adm-tag { display: inline-flex; gap: 5px; align-items: center; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; color: #f1e7d4; background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); }
+.adm-tag b { color: var(--c); font-weight: 700; }
+.adm-bars { width: 100%; height: auto; }
+.adm-bars rect { fill: url(#admBarG); fill: #e8c170; opacity: .85; }
+.adm-bars rect:hover { opacity: 1; }
+.adm-bars .grid { stroke: rgba(255,255,255,.07); }
+.adm-bars text { font: 600 10px system-ui; text-anchor: middle; fill: #b9a88a; }
+.adm-bars text.v { fill: #fff3d6; }
+.adm-hbars { display: flex; flex-direction: column; gap: 7px; }
+.adm-hb { display: grid; grid-template-columns: minmax(90px, 34%) 1fr 34px; gap: 10px; align-items: center; font-size: 13px; }
+.adm-hb .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e6d7bb; }
+.adm-hb .bar { position: relative; height: 14px; border-radius: 7px; background: rgba(255,255,255,.05); }
+.adm-hb .bar i, .adm-hb .bar em { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; }
+.adm-hb .bar i { background: rgba(232,193,112,.45); }
+.adm-hb .bar em { background: #5fd39a; top: 4px; bottom: 4px; }
+.adm-hb b { text-align: right; color: var(--adm-hi); }
+.adm-lg { display: inline-block; width: 14px; height: 8px; border-radius: 3px; vertical-align: middle; margin: 0 4px 0 8px; }
+.adm-lg.a { background: rgba(232,193,112,.45); } .adm-lg.b { background: #5fd39a; }
+.adm-pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.adm-pc { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(36,27,20,.94), rgba(22,16,13,.94)); border: 1px solid rgba(232,193,112,.2); }
+.adm-pc img { width: 120px; border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+.adm-pc h4 { margin: 0; color: #fff3d6; font-size: 15px; }
+.adm-pc small { color: #a99a80; }
+.adm-tags { margin: 8px 0; }
+.adm-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.adm-cat { padding: 12px; border-radius: 14px; background: rgba(30,22,16,.92); border: 1px solid rgba(232,193,112,.16); display: flex; flex-direction: column; gap: 8px; }
+.adm-cat header { display: flex; justify-content: space-between; align-items: center; }
+.adm-cat header > b { font: 800 20px var(--display); color: var(--adm-hi); }
+.adm-thumbs { display: flex; flex-wrap: wrap; gap: 4px; }
+.adm-thumbs img { width: 44px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.5); transition: transform .15s; }
+.adm-thumbs img:hover { transform: scale(2.4); position: relative; z-index: 3; }
+.adm-thumbs.big figure { margin: 0; width: 120px; }
+.adm-thumbs.big img { width: 120px; border-radius: 6px; }
+.adm-thumbs.big img:hover { transform: none; }
+.adm-thumbs.big figcaption { font-size: 12px; color: #d9c9a8; display: flex; justify-content: space-between; align-items: center; }
+.adm-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 900px) { .adm-board { grid-template-columns: 1fr; } }
+.adm-col { padding: 12px; border-radius: 14px; min-height: 220px; background: rgba(20,14,10,.75); border: 1px dashed rgba(232,193,112,.25); }
+.adm-col[data-st="teste"] { border-color: rgba(110,195,255,.35); } .adm-col[data-st="pronto"] { border-color: rgba(95,211,154,.4); }
+.adm-col h3 { margin: 0 0 10px; font: 700 14px var(--display); color: var(--adm-hi); display: flex; gap: 8px; align-items: center; }
+.adm-req { display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 8px; margin-bottom: 8px; border-radius: 10px; background: rgba(40,30,22,.9); border: 1px solid rgba(232,193,112,.16); }
+.adm-req img { width: 40px; border-radius: 3px; }
+.adm-req b { display: block; color: #fff3d6; font-size: 13.5px; }
+.adm-req small { display: block; color: #a99a80; font-size: 11.5px; }
+.adm-reqb { grid-column: 1 / -1; display: flex; gap: 4px; justify-content: flex-end; }
+.adm-tl { position: relative; padding-left: 26px; display: flex; flex-direction: column; gap: 14px; }
+.adm-tl::before { content: ""; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 2px; background: linear-gradient(var(--adm), rgba(232,193,112,.1)); }
+.adm-tle { position: relative; display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(30,22,16,.92); border: 1px solid rgba(232,193,112,.16); }
+.adm-tle::before { content: ""; position: absolute; left: -24px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--adm); box-shadow: 0 0 10px rgba(232,193,112,.7); }
+.adm-tle time { color: var(--adm-hi); font: 700 13px var(--display); }
+.adm-tle b { color: #f1e7d4; display: block; margin-bottom: 6px; }
+.adm-tle small { color: #9fd9b9; }
+.adm-filt { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adm-filt .chip.on { background: rgba(232,193,112,.25); color: #fff3d6; border-color: var(--adm); }
+.adm-filt input[type=search] { flex: 1; min-width: 220px; }
+.adm-audt td small, .adm-users td small { display: block; opacity: .65; font-size: 11px; }
+.st-auto { color: #5fd39a !important; } .st-parcial { color: #ffd36e !important; } .st-manual { color: #ff6e7a !important; }
+.adm-testf { display: flex; gap: 8px; }
+.adm-testf input { flex: 1; }
+.adm-test { display: flex; flex-direction: column; gap: 10px; }
+.adm-testh { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; }
+.adm-testh img { width: 180px; border-radius: 9px; box-shadow: 0 10px 24px rgba(0,0,0,.55); }
+.adm-testh h3 { margin: 0 0 6px; color: #fff3d6; }
+.adm-step { padding: 10px 14px; border-radius: 12px; background: rgba(30,22,16,.92); border: 1px solid rgba(232,193,112,.16); }
+.adm-step h4 { margin: 0 0 6px; color: var(--adm-hi); }
+.adm-ch { margin: 0; padding-left: 18px; color: #e6d7bb; }
+.adm-step details { margin-top: 6px; color: #b9a88a; font-size: 13px; }
+.adm-gm { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid rgba(232,193,112,.1); font-size: 13.5px; }
+.adm-gm small { color: #a99a80; }
+.adm-gm > small:last-of-type { margin-left: auto; }
+.adm-live { width: 9px; height: 9px; border-radius: 50%; background: #6b6157; }
+.adm-live.on { background: #5fd39a; box-shadow: 0 0 8px #5fd39a; }
+.adm-pct { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.07); vertical-align: middle; overflow: hidden; }
+.adm-pct i { display: block; height: 100%; background: #5fd39a; }
+.oficina textarea, .oficina input:not([type=color]):not([type=file]), .oficina select { background: rgba(0,0,0,.35); border: 1px solid rgba(232,193,112,.25); color: #f4ead6; border-radius: 9px; padding: 8px 10px; font: 14px system-ui; }
+.oficina textarea { width: 100%; min-height: 90px; resize: vertical; box-sizing: border-box; }
+.adm-decktxt { min-height: 260px !important; font: 12.5px/1.45 var(--mono, monospace) !important; }
+.adm-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.adm-confirm { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(232,193,112,.4); background: rgba(232,193,112,.06); }
+.adm-confirm.danger { border-color: rgba(255,110,122,.55); background: rgba(255,110,122,.07); }
+.adm-confirm h4 { margin: 0 0 8px; color: var(--adm-hi); }
+.adm-diff { list-style: none; padding: 0; margin: 0 0 8px; max-height: 240px; overflow: auto; columns: 2; }
+.adm-diff li { padding: 2px 0; font-size: 13px; } .adm-diff .add { color: #8ee6b5; } .adm-diff .rem { color: #ff9aa4; }
+.adm-up { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid rgba(232,193,112,.14); }
+.adm-up h4 { margin: 0; color: var(--adm-hi); }
+.adm-vercard { display: flex; flex-direction: column; gap: 14px; }
+.adm-ver { display: flex; align-items: center; gap: 16px; }
+.adm-ver b { display: block; font: 800 24px var(--display); color: var(--adm-hi); }
+.adm-ver span, .adm-ver small { display: block; color: #b9a88a; }
+.adm-changes { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.adm-changes li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(30,22,16,.9); color: #e6d7bb; font-size: 13.5px; }
+.adm-changes time { color: var(--adm-hi); font-weight: 700; }
+/* espectador */
+.adm-specbar { position: fixed; top: 10px; left: 50%; translate: -50% 0; z-index: 90; display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(42,30,18,.96), rgba(20,14,10,.96)); border: 1px solid rgba(232,193,112,.6); color: #f1e7d4; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.adm-specbar b { color: #fff0c4; }
+.gtable.gspec .ghand, .gtable.gspec .gact { pointer-events: none; }
+/* avatar */
+.eld-ava { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex: none; font: 800 15px var(--display); color: #fff;
+  background: radial-gradient(circle at 35% 30%, hsl(var(--h) 70% 62%), hsl(var(--h) 55% 32%) 70%); border: 2px solid hsl(var(--h) 60% 70% / .8); box-shadow: 0 0 0 2px rgba(0,0,0,.5), 0 0 12px hsl(var(--h) 70% 50% / .45); vertical-align: middle; }
+.eld-ava.xs { width: 22px; height: 22px; font-size: 11px; border-width: 1px; }
+.eld-ava.lg { width: 64px; height: 64px; font-size: 28px; border-width: 3px; }
+.eld-ava.bot { background: radial-gradient(circle at 35% 30%, #ff9a8a, #8a1d2c 70%); border-color: #ffb3a8; }
+body.gspecing #gAbandon, body.gspecing .gsurr { display: none !important; }
+
+/* ==== 56_lobby.css ==== */
+/* ---- 56. Jogar: lobby de portais, carrossel de deck boxes, sala de espera, versus, vestiário, tour ---- */
+.lob { display: flex; flex-direction: column; gap: 16px; max-width: 1280px; margin: 0 auto; }
+.lob-sr { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none; overflow: hidden; clip-path: inset(50%); }
+/* cena de entrada */
+.lob-hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; min-height: 170px; padding: 26px 28px; border-radius: 20px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, rgba(10,6,14,.15), rgba(10,6,14,.92) 88%), url("img/ui/titan.webp") center 30% / cover; border: 1px solid rgba(183,124,255,.3); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.lob-mist { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 50% at 20% 100%, rgba(155,79,209,.35), transparent 70%), radial-gradient(40% 40% at 85% 90%, rgba(224,40,63,.2), transparent 70%); }
+.lob-ht h2 { margin: 0; font: 700 40px/1 var(--display); letter-spacing: .04em; background: linear-gradient(180deg, #fff6e6, #e9d6b8 45%, #b89660 60%, #f4e3c0); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.lob-ht p { margin: 8px 0 0; color: #e4d8ee; max-width: 560px; text-shadow: 0 1px 4px #000; }
+.lob-now { display: grid; gap: 2px; padding: 12px 20px; border-radius: 14px; border: 1px solid rgba(255,211,110,.7); cursor: pointer; text-align: left; color: #2a1a06;
+  background: linear-gradient(180deg, #fff0c4, #e8c170 55%, #c8963e); box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 8px 26px rgba(232,193,112,.35); transition: transform .15s, box-shadow .15s; }
+.lob-now span { font: 800 17px var(--display); letter-spacing: .04em; }
+.lob-now small { font-size: 12px; opacity: .8; }
+.lob-now:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 12px 32px rgba(232,193,112,.5); }
+/* mensagem do dia e faixa de modo local */
+.lob-motd { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(183,124,255,.18), rgba(30,20,36,.9)); border: 1px solid rgba(183,124,255,.45); }
+.lob-motd p { margin: 0; color: #f3eafc; font-size: 15px; }
+.lob-motd small { color: #b9a8c9; }
+.lob-motdic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(183,124,255,.25); color: #e8d4ff; font: 800 18px var(--display); }
+.lob-motd.k-festa { background: linear-gradient(90deg, rgba(232,193,112,.2), rgba(30,22,16,.9)); border-color: rgba(232,193,112,.55); }
+.lob-motd.k-festa .lob-motdic { background: rgba(232,193,112,.3); color: #fff0c4; }
+.lob-motd.k-alerta { background: linear-gradient(90deg, rgba(255,90,106,.2), rgba(36,16,20,.9)); border-color: rgba(255,90,106,.55); }
+.lob-motd.k-alerta .lob-motdic { background: rgba(255,90,106,.3); color: #ffd9dd; }
+.lob-strip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(255,211,110,.08); border: 1px solid rgba(255,211,110,.3); color: #e9d6a8; font-size: 12.5px; }
+.lob-strip i { width: 8px; height: 8px; border-radius: 50%; background: #ffd36e; box-shadow: 0 0 6px #ffd36e; }
+/* três portais com o painel embaixo */
+.lob-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .lob-cols { grid-template-columns: 1fr; } }
+.lob-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; transition: opacity .25s, filter .25s; }
+.lob[class*="focus-"] .lob-col { opacity: .55; filter: saturate(.7); }
+.lob.focus-bot .c-bot, .lob.focus-criar .c-criar, .lob.focus-entrar .c-entrar { opacity: 1; filter: none; }
+.lob-portal { position: relative; height: 230px; border: 0; padding: 0; cursor: pointer; border-radius: 120px 120px 18px 18px; overflow: hidden; isolation: isolate; color: #fff; text-align: center;
+  background: #0b0710; box-shadow: 0 0 0 2px rgba(201,164,90,.55), 0 0 0 6px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.5); transition: transform .2s, box-shadow .25s; }
+.lob-pimg { position: absolute; inset: 0; z-index: -2; background: url("img/ui/portal.webp") center 38% / cover; transition: transform .5s, filter .4s; }
+.p-bot .lob-pimg { filter: hue-rotate(118deg) saturate(1.25) brightness(.92); }
+.p-entrar .lob-pimg { filter: hue-rotate(-62deg) saturate(1.1); }
+.lob-pglow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(45% 40% at 50% 46%, rgba(255,255,255,.0), transparent 70%), linear-gradient(180deg, transparent 45%, rgba(8,4,12,.92)); transition: background .35s; }
+.lob-portal:hover, .lob-portal.on { transform: translateY(-3px); box-shadow: 0 0 0 2px #f1d79a, 0 0 0 6px rgba(0,0,0,.5), 0 0 34px rgba(183,124,255,.55), 0 18px 40px rgba(0,0,0,.5); }
+.lob-portal:hover .lob-pimg, .lob-portal.on .lob-pimg { transform: scale(1.06); }
+.lob-portal:hover .lob-pglow, .lob-portal.on .lob-pglow { background: radial-gradient(42% 38% at 50% 44%, rgba(220,190,255,.35), transparent 70%), linear-gradient(180deg, transparent 45%, rgba(8,4,12,.92)); }
+.p-bot:hover .lob-pglow { background: radial-gradient(42% 38% at 50% 44%, rgba(255,150,130,.35), transparent 70%), linear-gradient(180deg, transparent 45%, rgba(8,4,12,.92)); }
+.lob-ptxt { position: absolute; left: 0; right: 0; bottom: 14px; display: grid; gap: 2px; }
+.lob-ptxt b { font: 700 22px var(--display); letter-spacing: .05em; text-shadow: 0 2px 8px #000; color: #f6ead2; }
+.lob-ptxt small { font-size: 12.5px; color: #d9cde6; text-shadow: 0 1px 4px #000; }
+/* prévia que aparece dentro do portal ao passar o mouse */
+.lob-pprev { position: absolute; left: 50%; top: 44%; translate: -50% -50%; opacity: 0; scale: .7; transition: opacity .3s, scale .35s cubic-bezier(.2,.8,.2,1.3); pointer-events: none; }
+.lob-portal:hover .lob-pprev, .lob-portal.on .lob-pprev { opacity: 1; scale: 1; }
+.lob-prevbot { display: grid; justify-items: center; gap: 4px; } .lob-prevbot em { font: 700 12px var(--display); color: #ffd9d1; letter-spacing: .08em; text-transform: uppercase; }
+.lob-prevfmt svg { width: 120px; filter: drop-shadow(0 0 10px rgba(183,124,255,.7)); }
+.lob-prevn { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; font: 800 34px var(--display); color: #fff; background: radial-gradient(circle, rgba(130,200,255,.45), rgba(30,60,120,.4)); box-shadow: 0 0 24px rgba(130,200,255,.6); }
+.lob-pane { margin: 0 !important; display: flex; flex-direction: column; gap: 10px; }
+.lob-pane h4 { margin: 4px 0 0; font: 700 13px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #cdb88f; }
+.lob-go { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.lob-big { flex: 1; padding: 12px 18px !important; font-size: 15px !important; }
+/* carrossel de deck boxes */
+.lob-car { position: relative; height: 178px; perspective: 900px; outline: none; border-radius: 14px; overflow: hidden; background: radial-gradient(60% 70% at 50% 55%, rgba(183,124,255,.08), transparent 70%); }
+.lob-car:focus-visible { box-shadow: 0 0 0 2px #f1d79a; }
+.lob-car.chal { height: 190px; }
+.lob-car.empty { height: auto; padding: 14px; border: 1px dashed rgba(255,255,255,.15); }
+.lob-track { position: absolute; inset: 0 34px; transform-style: preserve-3d; pointer-events: none; }
+.lob-box:not(.far) { pointer-events: auto; }
+.lob-box { --o: 0; position: absolute; left: 50%; top: 8px; width: 132px; height: 160px; margin-left: -66px; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d;
+  transform: translateX(calc(var(--o) * 56%)) translateZ(calc(-90px * min(1.6, max(var(--o), -1 * var(--o))))) rotateY(calc(var(--o) * -32deg)); z-index: calc(10 - max(var(--o), -1 * var(--o)));
+  transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .3s, filter .3s; filter: brightness(.55) saturate(.8); }
+.lob-box.on { filter: none; }
+.lob-box.far { opacity: 0; pointer-events: none; }
+.lob-face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; border-radius: 8px; overflow: hidden; text-align: left; color: #fff;
+  background: linear-gradient(180deg, transparent 30%, rgba(8,4,12,.95)), var(--art, linear-gradient(135deg, #3a2a48, #120c18)) center / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 22px rgba(0,0,0,.6); }
+.lob-face b { font: 700 13px/1.15 var(--display); text-shadow: 0 1px 4px #000; }
+.lob-face small { font-size: 10.5px; color: #cfc2dc; }
+.lob-side { position: absolute; top: 4px; bottom: 4px; right: -12px; width: 12px; border-radius: 0 4px 4px 0; transform-origin: left; transform: rotateY(70deg); background: linear-gradient(90deg, #3a2a40, #160f1c); }
+.lob-box.on .lob-face { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 0 0 2px #f1d79a, 0 14px 30px rgba(0,0,0,.6), 0 0 26px rgba(241,215,154,.3); }
+.lob-pips { position: absolute; top: 7px; right: 7px; display: flex; gap: 2px; }
+.lob-pip { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.lob-pip.W { background: #f8f1d7; } .lob-pip.U { background: #6db7ea; } .lob-pip.B { background: #4a3d4f; box-shadow: 0 0 0 1px #a99ab0; } .lob-pip.R { background: #ec6a4b; } .lob-pip.G { background: #4fae72; } .lob-pip.C { background: #b9b2be; }
+.lob-arr { position: absolute; top: 50%; translate: 0 -50%; z-index: 20; width: 30px; height: 56px; border-radius: 10px; border: 1px solid rgba(241,215,154,.35); background: rgba(14,9,18,.8); color: #f1d79a; font-size: 24px; cursor: pointer; }
+.lob-arr.l { left: 0; } .lob-arr.r { right: 0; }
+.lob-arr:hover { background: rgba(241,215,154,.15); }
+/* desafiante: retrato em vez de caixa */
+.lob-car.chal .lob-box { width: 150px; height: 172px; margin-left: -75px; }
+.lob-car.chal .lob-face { border-radius: 80px 80px 10px 10px; background: linear-gradient(180deg, transparent 35%, rgba(30,4,8,.95)), var(--art, linear-gradient(135deg, #5a1a24, #160609)) center / cover; }
+.lob-chalring { position: absolute; inset: 4px 4px auto; height: 120px; border-radius: 80px 80px 0 0; border: 2px solid rgba(255,140,120,.55); border-bottom: 0; pointer-events: none; }
+.lob-car.chal .lob-box.on .lob-face { box-shadow: 0 0 0 2px #ff9a86, 0 14px 30px rgba(0,0,0,.6), 0 0 28px rgba(255,90,90,.35); }
+/* dificuldade */
+.lob-lvls { display: grid; gap: 6px; }
+.lob-lv { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 12px; cursor: pointer; color: inherit; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); font: inherit; }
+.lob-lv .ic { grid-row: span 2; font-size: 22px; line-height: 1; text-align: center; }
+.lob-lv b { font: 700 13.5px var(--display); letter-spacing: .04em; }
+.lob-lv small { font-size: 11.5px; line-height: 1.3; color: #b8acc4; }
+.lob-lv:hover { border-color: rgba(255,255,255,.3); }
+.lob-lv.on { border-color: #ff9a86; background: rgba(255,90,90,.1); box-shadow: 0 0 16px rgba(255,90,90,.2); }
+.lob-lv.lv-aprendiz.on { border-color: #8ee6b5; background: rgba(95,211,154,.1); box-shadow: 0 0 16px rgba(95,211,154,.2); }
+.lob-lv.lv-eldrazi.on { border-color: #c99bff; background: rgba(183,124,255,.14); box-shadow: 0 0 18px rgba(183,124,255,.35); }
+/* formatos */
+.lob-fmts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lob-fmt { display: grid; justify-items: center; gap: 2px; padding: 10px; border-radius: 12px; cursor: pointer; color: inherit; font: inherit; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); }
+.lob-fmt b { font: 700 18px var(--display); letter-spacing: .06em; }
+.lob-fmt small { font-size: 11px; color: #b8acc4; }
+.lob-fmt.on { border-color: #f1d79a; background: rgba(241,215,154,.08); box-shadow: 0 0 16px rgba(241,215,154,.2); }
+.lob-tsvg { width: 100%; max-width: 130px; height: auto; }
+.lob-tsvg .tb { fill: #3b2716; stroke: #c9a45a; stroke-width: 1.5; }
+.lob-tsvg .tf { fill: #1d4031; stroke: rgba(255,255,255,.1); }
+.lob-tsvg .tl { stroke: rgba(255,255,255,.18); stroke-dasharray: 3 3; }
+.lob-tsvg .seat { fill: #241a2c; stroke: rgba(255,255,255,.3); stroke-width: 1.2; }
+.lob-tsvg .seat.on { fill: #b77cff; stroke: #e8d4ff; }
+/* mesas abertas */
+.lob-rooms { display: flex; flex-direction: column; gap: 8px; }
+.lob-room { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); }
+.lob-room.mine { border-color: rgba(241,215,154,.5); }
+.lob-room .lob-tsvg { max-width: 84px; }
+.lob-rinfo b { display: block; color: #f3e8d6; }
+.lob-rinfo small { color: #b8acc4; }
+.lob-ravas { display: flex; gap: 3px; margin-top: 5px; }
+.eld-ava.empty { background: none; border: 1px dashed rgba(255,255,255,.3); box-shadow: none; }
+.lob-ract { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.lob-norooms { display: grid; justify-items: center; text-align: center; padding: 14px; color: #b8acc4; }
+.lob-norooms .lob-tsvg { max-width: 110px; opacity: .6; }
+.lob-norooms p { margin: 6px 0 2px; color: #e4d8ee; }
+.lob-with { margin: 4px 0 0; font-size: 13px; color: #b8acc4; }
+.lob-with b { color: #f1d79a; }
+/* vestiário */
+.lob-vest h3 { margin: 0 0 10px; }
+.lob-vgrid { display: grid; grid-template-columns: minmax(320px, 1.15fr) 1fr; gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .lob-vgrid { grid-template-columns: 1fr; } }
+.lob-vlists h4 { margin: 0 0 8px; font: 700 14px var(--display); color: #f1d79a; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.lob-vlists h4 small { font: 500 12px system-ui; color: #a99ab5; }
+.lob-vlists .campogrid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); margin-bottom: 14px; }
+.lob-vlists .sleevegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.lob-vprev { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--img, linear-gradient(135deg, #2a1a34, #0d0a10)) center / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 12px 30px rgba(0,0,0,.5); }
+.lob-vprev.permat { background: repeating-linear-gradient(135deg, #1a1220 0 14px, #140e18 14px 28px); }
+.lob-vprev::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 100%, transparent 50%, rgba(0,0,0,.5)); pointer-events: none; }
+.lob-vlabel { position: absolute; left: 12px; top: 10px; z-index: 2; font: 700 11px system-ui; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.55); color: #eadff5; }
+.lob-vplate { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; gap: 10px; align-items: center; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(10,6,14,.78); border: 1px solid rgba(241,215,154,.4); }
+.lob-vplate b { display: block; color: #fff; font-size: 14px; } .lob-vplate small { color: #cfc2dc; font-size: 11.5px; }
+.lob-vshield { position: absolute; right: 18px; bottom: 14px; z-index: 2; display: grid; justify-items: center; gap: 6px; perspective: 600px; }
+.lob-vshield small { padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.6); color: #eadff5; font-size: 11px; }
+.lob-vcard { position: relative; width: 92px; height: 128px; transform-style: preserve-3d; transform: rotateY(-18deg) rotateX(6deg); transition: transform .6s; }
+.lob-vprev:hover .lob-vcard { animation: lobSpin 4s linear infinite; }
+.lob-vcard.spin { animation: lobSpinOnce 1.1s cubic-bezier(.3,.7,.3,1); }
+.lob-vcard .f, .lob-vcard .b { position: absolute; inset: 0; border-radius: 6px; backface-visibility: hidden; box-shadow: 0 10px 24px rgba(0,0,0,.6); }
+.lob-vcard .f { background: #0c0810 var(--img) center / cover; border: 2px solid #120b16; }
+.lob-vcard .b { transform: rotateY(180deg); background: #0c0810 var(--img, none) center / cover; background-image: url("img/sleeves/vazio.jpg"); filter: brightness(.7); }
+@keyframes lobSpin { from { transform: rotateY(0) rotateX(6deg); } to { transform: rotateY(360deg) rotateX(6deg); } }
+@keyframes lobSpinOnce { from { transform: rotateY(-198deg) rotateX(6deg); } to { transform: rotateY(-18deg) rotateX(6deg); } }
+.campot, .sleevet { position: relative; }
+.campot.locked img, .sleevet.locked img { filter: grayscale(.85) brightness(.45); }
+.lob-lock { position: absolute; inset: 6px 6px auto; display: grid; justify-items: center; gap: 2px; padding-top: 8px; text-align: center; font-size: 18px; pointer-events: none; }
+.sleevet .lob-lock { inset: 6px; place-content: center; }
+.lob-lock small { font-size: 10px; line-height: 1.25; color: #f3e8d6; text-shadow: 0 1px 3px #000; max-width: 110px; }
+.lob-vbox { width: min(1080px, 100%); }
+.lob-foot { text-align: center; }
+/* sala de espera */
+.lob-roombox header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lob-roombox header h2 { margin: 0; flex: 1; }
+.lob-round { padding: 3px 10px; border-radius: 999px; background: rgba(241,215,154,.12); color: #f1d79a; font-size: 12.5px; }
+.lob-seats { display: flex; align-items: stretch; justify-content: center; gap: 18px; margin: 18px 0 6px; flex-wrap: wrap; }
+.lob-team { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.lob-team h5 { margin: 0; font: 700 12px var(--display); letter-spacing: .14em; color: #cdb88f; }
+.lob-seats.m-2hg .lob-team { display: grid; grid-template-columns: repeat(2, auto); gap: 10px; }
+.lob-seats.m-2hg .lob-team h5 { grid-column: 1 / -1; text-align: center; }
+.lob-seat { position: relative; display: grid; justify-items: center; gap: 4px; width: 190px; padding: 16px 12px 14px; border-radius: 16px; text-align: center; background: linear-gradient(180deg, rgba(40,28,48,.9), rgba(20,14,24,.9)); border: 1px solid rgba(255,255,255,.12); animation: lobSeatIn .5s cubic-bezier(.2,.8,.2,1.2) both; }
+@keyframes lobSeatIn { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+.lob-seat b { color: #f3e8d6; } .lob-seat > small { color: #b8acc4; }
+.lob-seat.me { border-color: rgba(241,215,154,.5); }
+.lob-seat.ready { border-color: rgba(95,211,154,.6); box-shadow: 0 0 18px rgba(95,211,154,.2); }
+.lob-seat.empty { border-style: dashed; animation: lobPulse 1.6s ease-in-out infinite; background: rgba(255,255,255,.02); }
+.lob-seat.empty b { color: #a99ab5; }
+@keyframes lobPulse { 50% { border-color: rgba(183,124,255,.6); box-shadow: 0 0 18px rgba(183,124,255,.25); } }
+.lob-host { font: 600 10.5px system-ui; color: #f1d79a; }
+.lob-ready { font-size: 12px; color: #b8acc4; } .lob-seat.ready .lob-ready { color: #8ee6b5; font-weight: 700; }
+.lob-ping { position: absolute; top: 8px; right: 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: #b8acc4; }
+.lob-ping::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #5fd39a; box-shadow: 0 0 6px #5fd39a; }
+.lob-ping.lag::before { background: #ffd36e; box-shadow: 0 0 6px #ffd36e; } .lob-ping.off::before { background: #ff6e7a; box-shadow: 0 0 6px #ff6e7a; }
+.lob-vsmark { align-self: center; font: 800 24px var(--display); color: #ff9a86; text-shadow: 0 0 14px rgba(255,90,90,.6); }
+/* chat da sala (fica por cima da tela do deck também) */
+.lob-chat { position: fixed; left: 16px; bottom: 16px; z-index: 9600; width: 300px; border-radius: 14px; overflow: hidden; background: rgba(16,10,20,.96); border: 1px solid rgba(183,124,255,.45); box-shadow: 0 14px 36px rgba(0,0,0,.6); }
+.lob-chath { width: 100%; display: flex; gap: 8px; align-items: center; padding: 9px 12px; border: 0; background: linear-gradient(180deg, rgba(183,124,255,.22), rgba(183,124,255,.08)); color: #efe4fb; font: 700 13px system-ui; cursor: pointer; }
+.lob-chatl, .lob-chatf { display: none; }
+.lob-chat.open .lob-chatl { display: flex; flex-direction: column; gap: 6px; max-height: 220px; min-height: 80px; overflow: auto; padding: 10px; }
+.lob-chat.open .lob-chatf { display: flex; gap: 6px; padding: 8px; border-top: 1px solid rgba(255,255,255,.08); }
+.lob-chatf input { flex: 1; min-width: 0; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; color: #fff; padding: 6px 8px; }
+.lob-msg { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; font-size: 13px; color: #e8def3; }
+.lob-msg b { color: #c99bff; } .lob-msg.me b { color: #f1d79a; }
+.lob-msg time { font-size: 10px; color: #8d809b; }
+/* contagem regressiva */
+.lob-cd { position: fixed; inset: 0; z-index: 9800; display: grid; place-content: center; justify-items: center; background: radial-gradient(circle, rgba(20,10,28,.55), rgba(0,0,0,.82)); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.lob-cd.on { opacity: 1; pointer-events: auto; }
+.lob-cdn { font: 800 160px/1 var(--display); color: #fff3d6; text-shadow: 0 0 40px rgba(241,215,154,.8), 0 0 90px rgba(183,124,255,.6); animation: lobCdPop .9s cubic-bezier(.2,.8,.2,1) both; }
+.lob-cd p { margin: 0; color: #e4d8ee; letter-spacing: .14em; text-transform: uppercase; font: 700 14px var(--display); }
+@keyframes lobCdPop { from { transform: scale(2.2); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); opacity: .95; } }
+/* versus */
+.lob-vs { position: fixed; inset: 0; z-index: 9900; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: #07040a; cursor: pointer; overflow: hidden; }
+.lob-vsl, .lob-vsr { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 40px; transition: transform .55s cubic-bezier(.2,.9,.2,1.15); }
+.lob-vsl { align-items: flex-end; transform: translateX(-110%); background: linear-gradient(90deg, rgba(60,20,90,.2), rgba(110,50,180,.45)); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+.lob-vsr { align-items: flex-start; transform: translateX(110%); background: linear-gradient(270deg, rgba(90,20,30,.2), rgba(180,40,60,.45)); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+.lob-vs.on .lob-vsl, .lob-vs.on .lob-vsr { transform: none; }
+.lob-vs.out { opacity: 0; transition: opacity .35s; }
+.lob-vsp { position: relative; display: grid; justify-items: center; gap: 6px; width: 260px; padding: 18px; border-radius: 18px; text-align: center; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); }
+.lob-vsp::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,.85)), var(--art, none) center / cover; }
+.lob-vsp b { font: 700 22px var(--display); color: #fff; text-shadow: 0 2px 8px #000; }
+.lob-vsp small { color: #e4d8ee; } .lob-vsp em { font: 700 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: #ffb3a8; }
+.lob-vsc { display: grid; justify-items: center; z-index: 2; scale: 0; transition: scale .4s .42s cubic-bezier(.2,.8,.2,1.6); }
+.lob-vs.on .lob-vsc { scale: 1; }
+.lob-vsc span { font: 800 92px/1 var(--display); color: #fff3d6; text-shadow: 0 0 30px rgba(241,215,154,.9), 0 0 70px rgba(255,90,90,.7); }
+.lob-vsc small { font: 700 13px var(--display); letter-spacing: .2em; text-transform: uppercase; color: #e4d8ee; }
+/* tour da mesa */
+.lob-tut { position: fixed; inset: 0; z-index: 9700; pointer-events: none; }
+.lob-tut.ask { display: grid; place-items: end center; padding-bottom: 120px; }
+.lob-tuthole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(4,2,8,.72), 0 0 0 2px #f1d79a, 0 0 30px rgba(241,215,154,.5); transition: all .35s cubic-bezier(.2,.8,.2,1); }
+.lob-tutbox { position: fixed; width: 340px; padding: 14px 16px; border-radius: 14px; pointer-events: auto; background: linear-gradient(180deg, #2a1d34, #150e1a); border: 1px solid rgba(241,215,154,.55); box-shadow: 0 16px 40px rgba(0,0,0,.6); color: #eadff5; }
+.lob-tut.ask .lob-tutbox { position: relative; }
+.lob-tutbox small { color: #a99ab5; } .lob-tutbox b { display: block; font: 700 17px var(--display); color: #f1d79a; margin: 2px 0 4px; }
+.lob-tutbox p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=473fc44d18"></script>
@@ -8791,6 +9183,984 @@ HOOKS.init.push(() => { eldIconChips(); eldSuggest(); eldInfinite(); eldImportPr
   const aside = document.querySelector("aside.deck"); if (aside) aside.classList.add("eld-aside");
   const ex = document.getElementById("explore"); if (ex && !document.getElementById("eldArqHero")) { const tb = document.getElementById("topBanner"); if (tb) tb.classList.add("eld-arqhero"); }
   try { renderDeck(); } catch (e) {} });
+
+/* ==== 54_dados.js ==== */
+/* ---- 54. Dados compartilhados: último acesso e estatísticas de cada jogador (users/{uid}), conquistas que liberam campos e shields,
+   configurações do site que o administrador muda (site/*: mensagem do dia, decks oficiais, campos e shields novos) ---- */
+
+/* ---------- estatísticas do jogador ---------- */
+const ELD_ST0 = () => ({ games: 0, wins: 0, bot: { g: 0, w: 0, lv: {} }, hg: { g: 0, w: 0 }, decks: {}, days: {}, recent: [] });
+const eldSK = () => "eld-stats:" + ((BK.user && BK.user.uid) || "anon");
+function eldStats() { const s = store(eldSK()); return s && typeof s === "object" ? { ...ELD_ST0(), ...s, bot: { g: 0, w: 0, lv: {}, ...(s.bot || {}) }, hg: { g: 0, w: 0, ...(s.hg || {}) } } : ELD_ST0(); }
+const eldDay = t => { const d = new Date(t || Date.now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const eldUserPath = () => BK.user ? `users/${BK.user.uid}` : null;
+/* registra a entrada (último acesso) e junta as estatísticas da nuvem com as deste navegador */
+async function eldTouch() {
+  const p = eldUserPath(); if (!p) return;
+  try {
+    await bkTx(p, cur => {
+      const c = cur || {}; const st = c.stats && (c.stats.games || 0) >= (eldStats().games || 0) ? c.stats : eldStats();
+      try { store(eldSK(), st); } catch (e) {}
+      return { data: { ...c, name: BK.user.name, last: Date.now(), first: c.first || Date.now(), visits: (c.visits || 0) + 1, stats: st }, meta: { owner: BK.user.uid } };
+    });
+  } catch (e) { console.warn("eldTouch", e); }
+}
+BK.subs.add(u => { if (u) setTimeout(eldTouch, 400); });
+HOOKS.init.push(() => setTimeout(eldTouch, 1200));
+
+/* fim de partida: uma vez por partida, para quem estava sentado nela */
+function eldRecordGame(r) {
+  const rk = "eld-recorded:" + ((BK.user && BK.user.uid) || "anon"); const done = store(rk) || []; if (done.includes(r.gid)) return false;
+  store(rk, [...done, r.gid].slice(-60));
+  const s = eldStats(); const day = eldDay();
+  s.games++; if (r.win) s.wins++;
+  if (r.mode === "bot") { s.bot.g++; if (r.win) { s.bot.w++; if (r.lv) s.bot.lv[r.lv] = (s.bot.lv[r.lv] || 0) + 1; } }
+  if (r.mode === "2hg") { s.hg.g++; if (r.win) s.hg.w++; }
+  const d = s.decks[r.deck] || (s.decks[r.deck] = { g: 0, w: 0, bg: 0, bw: 0 }); d.g++; if (r.win) d.w++; if (r.mode === "bot") { d.bg++; if (r.win) d.bw++; }
+  s.days[day] = (s.days[day] || 0) + 1;
+  const keep = Object.keys(s.days).sort().slice(-60); s.days = Object.fromEntries(keep.map(k => [k, s.days[k]]));
+  s.recent = [{ t: Date.now(), mode: r.mode, deck: r.deck, opp: r.opp, win: !!r.win, lv: r.lv || null, turn: r.turn || 0 }, ...(s.recent || [])].slice(0, 12);
+  store(eldSK(), s);
+  const p = eldUserPath();
+  if (p) bkTx(p, cur => ({ data: { ...(cur || {}), name: BK.user.name, last: Date.now(), stats: s }, meta: { owner: BK.user.uid } })).catch(e => console.warn("stats", e));
+  eldUnlockCheck(true);
+  return true;
+}
+function eldMaybeRecord() {
+  const G = JG.G, g = JG.game; if (!G || !G.over || !g || !JG.gid || JG.spec) return;
+  const me = jgUid(); const seat = g.seats.find(s => s.uid === me); if (!seat) return;
+  const t = MTG.teamOf(G, me); const win = !!(G.winner && t && G.winner === t.id);
+  const opp = g.seats.filter(s => s.team !== seat.team).map(s => s.deck && s.deck.name).filter(Boolean).join(" + ");
+  eldRecordGame({ gid: JG.gid, mode: g.solo ? "bot" : g.mode, deck: seat.deck.name, opp, win, lv: g.solo ? (g.botLevel || "mestre") : null, turn: G.turn.n });
+}
+{ const _sy = jgSync; jgSync = function () { const r = _sy.apply(this, arguments); try { eldMaybeRecord(); } catch (e) { console.warn(e); } return r; }; }
+
+/* ---------- conquistas: liberam campos de batalha e shields ---------- */
+const ELD_UNLOCK = {
+  campo: {
+    engrenagens: ["Jogue 3 partidas", s => s.games >= 3],
+    vulcao: ["Vença 1 partida contra o bot", s => s.bot.w >= 1],
+    floresta: ["Vença 3 partidas", s => s.wins >= 3],
+    ceu: ["Vença o bot no nível Eldrazi", s => (s.bot.lv.eldrazi || 0) >= 1]
+  },
+  sleeve: {
+    vulcao: ["Vença 1 partida contra o bot", s => s.bot.w >= 1],
+    engrenagens: ["Jogue 5 partidas", s => s.games >= 5],
+    floresta: ["Vença uma partida 2HG", s => s.hg.w >= 1],
+    ceu: ["Vença 5 partidas", s => s.wins >= 5]
+  }
+};
+/* quem já usava um campo ou shield antes das conquistas continua com ele */
+(() => { if (store("eld-grand")) return; let c = null, s = null; try { c = localStorage.getItem("eldrazi-campo") != null ? store("eldrazi-campo") : null; s = localStorage.getItem("eldrazi-sleeve") != null ? store("eldrazi-sleeve") : null; } catch (e) {} store("eld-grand", { campo: c ? [c] : [], sleeve: s ? [s] : [] }); })();
+function eldUnlockReq(kind, k) { const r = ELD_UNLOCK[kind] && ELD_UNLOCK[kind][k]; return r ? r[0] : ""; }
+function eldUnlocked(kind, k) {
+  if (!k || k === "vazio") return true;
+  if (typeof isAdm === "function" && isAdm()) return true;
+  const g = store("eld-grand") || {}; if ((g[kind] || []).includes(k)) return true;
+  const r = ELD_UNLOCK[kind] && ELD_UNLOCK[kind][k]; return !r || !!r[1](eldStats());
+}
+/* aviso quando uma conquista libera algo novo */
+function eldUnlockCheck(notify) {
+  const had = store("eld-unl") || []; const now = [];
+  ["campo", "sleeve"].forEach(kind => Object.keys(ELD_UNLOCK[kind]).forEach(k => { if (ELD_UNLOCK[kind][k][1](eldStats())) now.push(kind + ":" + k); }));
+  const fresh = now.filter(x => !had.includes(x)); store("eld-unl", now);
+  if (notify && fresh.length) {
+    const nm = x => { const [kind, k] = x.split(":"); const l = kind === "campo" ? CAMPOS : SLEEVES; const o = l.find(c => c.k === k); return (kind === "campo" ? "campo " : "shield ") + (o ? o.nome : k); };
+    setTimeout(() => { toast("Conquista! Liberou " + fresh.map(nm).join(" e ")); try { uiSound("success"); } catch (e) {} }, 1200);
+  }
+}
+setTimeout(() => eldUnlockCheck(false), 0);
+{ const _cs = campoSet; campoSet = function (k, fromCloud) { if (!fromCloud && !eldUnlocked("campo", k)) { toast("Bloqueado: " + eldUnlockReq("campo", k)); try { uiSound("error"); } catch (e) {} return; } return _cs.apply(this, arguments); }; }
+{ const _ss = sleeveSet; sleeveSet = function (k, fromCloud) { if (!fromCloud && !eldUnlocked("sleeve", k)) { toast("Bloqueado: " + eldUnlockReq("sleeve", k)); try { uiSound("error"); } catch (e) {} return; } return _ss.apply(this, arguments); }; }
+
+/* ---------- avatar simples (sigilo com a inicial, cor tirada do nome) ---------- */
+function eldAva(name, cls) {
+  const n = String(name || "?").trim(); let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const bot = /bot/i.test(n) && /🤖/.test(n);
+  return `<span class="eld-ava ${cls || ""}${bot ? " bot" : ""}" style="--h:${Math.abs(h) % 360}" title="${esc(n)}">${bot ? "⚙" : esc(n.replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?")}</span>`;
+}
+
+/* ---------- configurações do site (só o administrador grava; todos leem) ---------- */
+const SITE = { motd: null, decks: null, visual: null, imgs: {}, err: null, watching: false };
+const PRESETS_ORIG = PRESETS.map(p => ({ id: p.id, main: p.main.map(e => e.slice()), side: (p.side || []).map(e => e.slice()) }));
+function siteErr(e) { if (e && /permission/i.test(String(e.code || e.message || e))) SITE.err = "regras"; }
+function siteWatch() {
+  if (SITE.watching || !BK.user) return; SITE.watching = true;
+  const w = (path, fn) => { try { bkWatchDoc(path, d => { try { fn(d); } catch (e) { console.warn(e); } }); } catch (e) { siteErr(e); } };
+  w("site/motd", d => { SITE.motd = d; if (VIEW === "jogar" && !(JG.G && JG.gid)) renderPage(); });
+  w("site/decks", d => { SITE.decks = d; siteApplyDecks(); });
+  w("site/visual", d => { SITE.visual = d; siteApplyVisual(); });
+}
+BK.subs.add(u => { if (u) siteWatch(); });
+HOOKS.init.push(() => setTimeout(siteWatch, 800));
+/* decks oficiais alterados pelo administrador valem para todo mundo */
+function siteApplyDecks() {
+  const ov = (SITE.decks && SITE.decks.ov) || {};
+  PRESETS.forEach(p => {
+    const o = ov[p.id], base = PRESETS_ORIG.find(x => x.id === p.id); if (!base) return;
+    const src = o && o.main && o.main.length ? o : base;
+    p.main = src.main.map(e => e.slice()); p.side = (src.side || []).map(e => e.slice()); p.ovAt = o ? o.at : null;
+  });
+  try { renderDeckSel(); if (deck && deck.preset && VIEW === "deck" && ov[deck.id]) loadDeck(deck.id); } catch (e) {}
+}
+/* campos e shields novos, enviados pelo painel */
+function siteApplyVisual() {
+  const v = SITE.visual || {}; const css = [];
+  (v.campos || []).forEach(c => {
+    if (!CAMPOS.some(x => x.k === c.k)) CAMPOS.push({ k: c.k, nome: c.nome, d: c.d || "", custom: true });
+    else Object.assign(CAMPOS.find(x => x.k === c.k), { nome: c.nome, d: c.d || "", custom: true });
+    siteImg(c.k);
+  });
+  (v.sleeves || []).forEach(s => {
+    if (!SLEEVES.some(x => x.k === s.k)) SLEEVES.push({ k: s.k, nome: s.nome, custom: true }); else Object.assign(SLEEVES.find(x => x.k === s.k), { nome: s.nome, custom: true });
+    if (typeof JG_SLEEVES !== "undefined" && !JG_SLEEVES.includes(s.k)) JG_SLEEVES.push(s.k);
+    siteImg(s.k);
+  });
+  // tirados pelo administrador
+  for (let i = CAMPOS.length - 1; i >= 0; i--) if (CAMPOS[i].custom && !(v.campos || []).some(x => x.k === CAMPOS[i].k)) CAMPOS.splice(i, 1);
+  for (let i = SLEEVES.length - 1; i >= 0; i--) if (SLEEVES[i].custom && !(v.sleeves || []).some(x => x.k === SLEEVES[i].k)) SLEEVES.splice(i, 1);
+  siteCss();
+}
+async function siteImg(k) {
+  if (SITE.imgs[k] !== undefined) return; SITE.imgs[k] = null;
+  try { const d = await bkGet("site/img_" + k); if (d) { SITE.imgs[k] = d; siteCss(); if (VIEW === "jogar" && !(JG.G && JG.gid)) renderPage(); } } catch (e) { siteErr(e); }
+}
+function siteCss() {
+  let st = document.getElementById("siteCss"); if (!st) { st = document.createElement("style"); st.id = "siteCss"; document.head.appendChild(st); }
+  const v = SITE.visual || {}; const out = [];
+  (v.campos || []).forEach(c => { const im = SITE.imgs[c.k]; if (im && im.img) out.push(`body[data-campo="${c.k}"]{--campo-img:url("${im.img}");--campo-acc:${c.acc || "#b48cff"}}`); });
+  (v.sleeves || []).forEach(s => { const im = SITE.imgs[s.k]; if (im && im.img) out.push(`.gc.back.sl-${s.k}{background:#0c0810 url("${im.img}") center / cover no-repeat !important}`); });
+  const txt = out.join("\n"); if (st.textContent !== txt) st.textContent = txt;
+}
+const siteThumb = (kind, k) => { const c = kind === "campo" ? CAMPOS.find(x => x.k === k) : SLEEVES.find(x => x.k === k); if (c && c.custom) { const im = SITE.imgs[k]; return im ? (im.mini || im.img) : ""; } return kind === "campo" ? `img/campos/${k}-mini.jpg` : `img/sleeves/${k}.jpg`; };
+const siteFull = (kind, k) => { const c = kind === "campo" ? CAMPOS.find(x => x.k === k) : SLEEVES.find(x => x.k === k); if (c && c.custom) { const im = SITE.imgs[k]; return im ? im.img : ""; } return kind === "campo" ? `img/campos/${k}.jpg` : `img/sleeves/${k}.jpg`; };
+
+/* ---------- imagem enviada pelo administrador: reduz e comprime no navegador (o documento do Firestore aceita até 1 MB) ---------- */
+function eldShrink(file, w, h, q) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader(); fr.onerror = rej;
+    fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      const r = Math.max(w / im.width, h / im.height); const cw = Math.round(im.width * r), ch = Math.round(im.height * r);
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d");
+      x.drawImage(im, (w - cw) / 2, (h - ch) / 2, cw, ch); res(cv.toDataURL("image/jpeg", q || 0.72));
+    }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ==== 55_admin.js ==== */
+/* ---- 55. Painel de Automação (só administradores): oficina com medidor de cobertura, cartas pendentes, fila de pedidos, histórico,
+   auditoria, testar carta, partidas (gráficos, ranking, espectador, registro), jogadores, site (mensagem do dia, decks oficiais,
+   campos e shields) e versão. ---- */
+const ADM = { tab: "geral", scope: "decks", cob: null, aud: null, hist: null, ver: null, users: [], games: [], reqs: [], alerts: [], watch: false,
+  audCat: "", audQ: "", audSt: "", test: null, testQ: "", deckId: null, deckStep: 0, deckTxt: "", rulesOk: null, dirty: false };
+const ADM_TABS = [["geral", "Oficina"], ["pend", "Pendentes"], ["pedidos", "Pedidos"], ["hist", "Histórico"], ["aud", "Auditoria"], ["teste", "Testar carta"], ["partidas", "Partidas"], ["jog", "Jogadores"], ["site", "Site"], ["ver", "Versão"]];
+
+/* ---------- dados ---------- */
+const admJson = (u, k) => fetch(u + "?t=" + Date.now()).then(r => r.ok ? r.json() : null).then(d => { ADM[k] = d || {}; admRerender(); }).catch(() => { ADM[k] = {}; admRerender(); });
+function admLoad() {
+  if (!ADM.cob) { ADM.cob = { loading: true }; admJson("db/cobertura.json", "cob"); }
+  if (!ADM.aud) { ADM.aud = { loading: true }; admJson("db/auditoria.json", "aud"); }
+  if (!ADM.hist) { ADM.hist = { loading: true }; fetch("db/historico.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).then(d => { ADM.hist = { list: d || [] }; admRerender(); }).catch(() => { ADM.hist = { list: [] }; }); }
+  if (!ADM.ver) { ADM.ver = { loading: true }; admJson("versao.json", "ver"); }
+  admWatch();
+}
+function admWatch() {
+  if (ADM.watch || !BK.user || !isAdm()) return; ADM.watch = true;
+  bkWatchColl("users", rows => { ADM.users = rows.map(r => ({ id: r.id, ...r.data })).filter(u => u && u.name); admRerender(); });
+  bkWatchColl("games", rows => { ADM.games = rows.map(r => ({ id: r.id, ...r.data })).filter(g => g && g.seats); admRerender(); });
+  bkWatchColl("automation", rows => {
+    ADM.reqs = rows.filter(r => r.data && r.data.kind === "req").map(r => ({ id: r.id, ...r.data }));
+    const seen = store("eld-auto-seen") || 0; const fresh = rows.map(r => r.data).filter(x => x && !x.kind && x.name && (x.last || 0) > seen);
+    const newOnes = fresh.filter(x => !ADM.alerts.some(a => a.name === x.name && a.last === x.last));
+    ADM.alerts = fresh.sort((a, b) => (b.last || 0) - (a.last || 0));
+    if (newOnes.length && ADM._alertBoot) newOnes.slice(0, 2).forEach(x => toast(`${(x.users || [x.by]).slice(-1)[0] || "Alguém"} importou "${(x.decks || []).slice(-1)[0] || "um deck"}" com ${ptName(x.name)}, que ainda não é automática`));
+    ADM._alertBoot = true; admBadge(); admAutoReady(); admRerender();
+  });
+  admRulesCheck();
+}
+/* o selo de "novo" no menu */
+function admBadge() {
+  const a = document.querySelector('.navpage[data-view="automacao"]'); if (!a) return;
+  let b = a.querySelector(".adm-bdg"); const n = ADM.alerts.length;
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("span"); b.className = "adm-bdg"; a.appendChild(b); }
+  b.textContent = n > 9 ? "9+" : n; b.title = `${n} alerta(s) novo(s) de carta não automática`;
+}
+BK.subs.add(u => { if (u && isAdm()) setTimeout(admWatch, 600); });
+HOOKS.init.push(() => setTimeout(() => { if (BK.user && isAdm()) admWatch(); }, 1500));
+/* as regras do Firestore têm a coleção site? (mensagem do dia, decks oficiais, campos e shields precisam dela) */
+async function admRulesCheck() {
+  if (BK.mode !== "firebase") { ADM.rulesOk = true; return; }
+  try { await bkSet("site/_check", { at: Date.now(), by: BK.user.name }); ADM.rulesOk = true; } catch (e) { ADM.rulesOk = false; }
+  admRerender();
+}
+function admRerender() {
+  if (VIEW !== "automacao") return;
+  const pv = document.getElementById("pageView"); const ae = document.activeElement;
+  if (pv && ae && pv.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) { ADM.dirty = true; return; }
+  clearTimeout(ADM._rt); ADM._rt = setTimeout(() => { const s = pv && pv.querySelector(".adm-body"); const y = document.querySelector(".main") ? document.querySelector(".main").scrollTop : 0; renderPage(); const m = document.querySelector(".main"); if (m) m.scrollTop = y; }, 60);
+}
+document.addEventListener("focusout", () => { if (ADM.dirty) { setTimeout(() => { const ae = document.activeElement; const pv = document.getElementById("pageView"); if (!(pv && ae && pv.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) { ADM.dirty = false; admRerender(); } }, 120); } });
+
+/* ---------- classes do que falta (mesmo critério do build: scripts/painel_dados.js) ---------- */
+function admClasse(m) {
+  let r; m = String(m || "");
+  if ((r = m.match(/Palavra-chave: ([A-Za-z' -]+)/))) return ["Palavra-chave", r[1].trim()];
+  if ((r = m.match(/efeito (\w+)/))) return ["Efeito", r[1]];
+  if (/custo "a menos que"/.test(m)) return ["Custo", "a menos que"];
+  if ((r = m.match(/custo (\w+)/))) return ["Custo", r[1]];
+  if ((r = m.match(/[Ee]stática:? (\w+)/))) return ["Estática", r[1]];
+  if ((r = m.match(/[Gg]atilho:? (\w+)/))) return ["Gatilho", r[1]];
+  if (/Substituição/.test(m)) return ["Substituição", "substituição"];
+  if (/várias faces|Verso|Outra metade|Aventura/.test(m)) return ["Várias faces", "outra face"];
+  if (/conta|filtro/.test(m)) return ["Conta ou filtro", "conta"];
+  if (/fora da base/.test(m)) return ["Fora da base", "carta nova"];
+  return ["Outro", m.split(":")[0].slice(0, 30)];
+}
+const ADM_CCOL = { "Palavra-chave": "#b48cff", "Efeito": "#ffd36e", "Custo": "#ff9f5a", "Estática": "#6ec3ff", "Gatilho": "#ff6e9a", "Substituição": "#7ee0b0", "Várias faces": "#c9c2d6", "Conta ou filtro": "#f2a7ff", "Fora da base": "#ff5a5a", "Outro": "#aaa" };
+const admBadgeH = m => { const [c, it] = admClasse(m); return `<span class="adm-tag" style="--c:${ADM_CCOL[c] || "#aaa"}" title="${esc(m)}"><b>${esc(c)}</b>${esc(it)}</span>`; };
+const admImg = (n, sz) => typeof jgNamedImg === "function" ? jgNamedImg(n, sz || "small") : "";
+const admWhen = t => t ? new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const admAgo = t => { if (!t) return "nunca"; const s = (Date.now() - t) / 1000; if (s < 90) return "agora"; if (s < 3600) return Math.round(s / 60) + " min atrás"; if (s < 86400) return Math.round(s / 3600) + " h atrás"; const d = Math.round(s / 86400); return d === 1 ? "ontem" : d + " dias atrás"; };
+
+/* ---------- medidor em arco ---------- */
+function admGauge(a, p, m, label) {
+  const tot = Math.max(1, a + p + m); const R = 92, C = Math.PI * R; let off = 0;
+  const seg = (v, col) => { const len = C * v / tot; const s = `<path d="M18 110 A${R} ${R} 0 0 1 202 110" pathLength="${C.toFixed(1)}" stroke="${col}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; return s; };
+  const pct = Math.round(100 * a / tot);
+  return `<div class="adm-gauge"><svg viewBox="0 0 220 124" aria-hidden="true"><path class="track" d="M18 110 A${R} ${R} 0 0 1 202 110"/>${seg(a, "#5fd39a")}${seg(p, "#ffd36e")}${seg(m, "#ff6e7a")}</svg>
+    <div class="adm-gval"><b>${pct}%</b><span>${esc(label)}</span></div>
+    <ul class="adm-gleg"><li><i style="--c:#5fd39a"></i>Automáticas <b>${a.toLocaleString("pt-BR")}</b></li><li><i style="--c:#ffd36e"></i>Parciais <b>${p.toLocaleString("pt-BR")}</b></li><li><i style="--c:#ff6e7a"></i>Manuais <b>${m.toLocaleString("pt-BR")}</b></li></ul></div>`;
+}
+function admDeckCounts() {
+  if (typeof PEND === "undefined" || !PEND) { try { pendScan(); } catch (e) {} return null; }
+  const names = [...new Set([...PRESETS, ...saved].flatMap(deckNames))];
+  let a = 0, p = 0, m = 0; names.forEach(n => { const d = MTG.DEFS[n]; const st = d ? MTG.coverage(d).status : "manual"; if (st === "auto") a++; else if (st === "parcial") p++; else m++; });
+  return { a, p, m, total: names.length };
+}
+
+/* ---------- gráficos simples (SVG) ---------- */
+function admBars(rows, opt) {   // rows: [{k, v, sub}]
+  opt = opt || {}; const max = Math.max(1, ...rows.map(r => r.v)); const W = opt.w || 640, H = opt.h || 150, bw = W / Math.max(1, rows.length);
+  return `<svg class="adm-bars" viewBox="0 0 ${W} ${H + 28}" role="img" aria-label="${esc(opt.label || "")}">
+    ${[0.5, 1].map(f => `<line x1="0" x2="${W}" y1="${(H - H * f).toFixed(1)}" y2="${(H - H * f).toFixed(1)}" class="grid"/>`).join("")}
+    ${rows.map((r, i) => { const h = Math.round(H * r.v / max); const x = i * bw + bw * 0.18; return `<g><rect x="${x.toFixed(1)}" y="${H - h}" width="${(bw * 0.64).toFixed(1)}" height="${Math.max(h, r.v ? 2 : 0)}" rx="3"><title>${esc(r.k)}: ${r.v}</title></rect>${r.v ? `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H - h - 4}" class="v">${r.v}</text>` : ""}${rows.length <= 16 || i % Math.ceil(rows.length / 10) === 0 || i === rows.length - 1 ? `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H + 16}" class="k">${esc(r.sub || r.k)}</text>` : ""}</g>`; }).join("")}</svg>`;
+}
+function admHbars(rows) {   // rows: [{k, v, w (vitórias), tip}]
+  const max = Math.max(1, ...rows.map(r => r.v));
+  return `<div class="adm-hbars">${rows.map(r => `<div class="adm-hb"><span class="k" title="${esc(r.k)}">${esc(r.k)}</span><span class="bar"><i style="width:${(100 * r.v / max).toFixed(1)}%"></i>${r.w != null ? `<em style="width:${(100 * r.w / max).toFixed(1)}%"></em>` : ""}</span><b>${r.v}</b></div>`).join("") || `<p class="gmhint">Sem partidas registradas ainda.</p>`}</div>`;
+}
+/* juntando as estatísticas de todos os jogadores */
+function admAgg() {
+  const days = {}, decks = {}; let games = 0, botG = 0, botW = 0;
+  ADM.users.forEach(u => { const s = u.stats; if (!s) return; games += s.games || 0; botG += (s.bot && s.bot.g) || 0; botW += (s.bot && s.bot.w) || 0;
+    Object.entries(s.days || {}).forEach(([d, n]) => days[d] = (days[d] || 0) + n);
+    Object.entries(s.decks || {}).forEach(([k, v]) => { const o = decks[k] || (decks[k] = { g: 0, w: 0, bg: 0, bw: 0, users: new Set() }); o.g += v.g || 0; o.w += v.w || 0; o.bg += v.bg || 0; o.bw += v.bw || 0; o.users.add(u.name); }); });
+  // salas online encerradas também contam (mesmo de quem ainda não abriu esta versão)
+  return { days, decks, games, botG, botW };
+}
+function admDaysRows(days, n) {
+  const out = []; for (let i = n - 1; i >= 0; i--) { const t = Date.now() - i * 86400000; const k = eldDay(t); const d = new Date(t); out.push({ k, v: days[k] || 0, sub: `${d.getDate()}/${d.getMonth() + 1}` }); } return out;
+}
+
+/* ---------- pedidos de automação ---------- */
+const admReqText = (n, missing, decks) => `Automatizar no simulador do Arquivo Eldrazi as cartas que ainda não jogam sozinhas:\n- ${n}: ${(missing || []).join("; ")}${decks && decks.length ? ` (decks: ${decks.join(", ")})` : ""}`;
+async function admReqAdd(n, missing, decks) {
+  const id = "req-" + (slugUser(n).replace(/\./g, "-") || "carta");
+  const txt = admReqText(n, missing, decks);
+  try { await navigator.clipboard.writeText(txt); } catch (e) {}
+  try { await bkSet(`automation/${id}`, { kind: "req", name: n, missing: (missing || []).slice(0, 12), decks: (decks || []).slice(0, 12), st: "pedido", at: Date.now(), by: BK.user.name }); toast("Pedido criado e copiado: cole na conversa com o Claude"); }
+  catch (e) { toast("Não consegui salvar o pedido: " + bkErr(e)); }
+}
+async function admReqMove(id, st) { try { await bkTx(`automation/${id}`, cur => cur ? { data: { ...cur, st, moved: Date.now() }, meta: {} } : null); } catch (e) { toast(bkErr(e)); } }
+async function admReqDel(id) { try { await bkDel(`automation/${id}`); } catch (e) { toast(bkErr(e)); } }
+/* carta pedida que virou automática vai sozinha para "pronto" */
+async function admAutoReady() {
+  const open = ADM.reqs.filter(r => r.st !== "pronto"); if (!open.length) return;
+  try { await jgDefs(open.map(r => r.name)); } catch (e) {}
+  open.forEach(r => { const d = MTG.DEFS[r.name]; if (d && MTG.coverage(d).status === "auto") admReqMove(r.id, "pronto"); });
+}
+
+/* ---------- testar carta: monta uma mesa de teste, usa a carta e mostra o que aconteceu ---------- */
+async function admTestCard(q) {
+  await dbIndex(); const row = DBKEY.get(fold(q)); if (!row) { ADM.test = { err: `Não achei "${q}" na base.` }; return admRerender(); }
+  const name = row[0]; ADM.test = { name, running: true }; admRerender();
+  const BASE = ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Memnite", "Opt", "Lightning Bolt", "Grizzly Bears", "Darksteel Citadel", "Ornithopter"];
+  const miss = await jgDefs([name, ...BASE]); if (miss.includes(name)) { ADM.test = { name, err: "Carta fora da base do simulador." }; return admRerender(); }
+  const res = { name, steps: [], err: null };
+  try {
+    const G = MTG.newGame({ seed: 4242, mode: "x1", first: "p1", players: [{ id: "p1", name: "Você", team: "A", deck: { main: [[20, "Wastes"], [20, "Opt"], [20, "Memnite"]] } }, { id: "p2", name: "Oponente", team: "B", deck: { main: [[40, "Wastes"], [20, "Grizzly Bears"]] } }] });
+    MTG.start(G); let g = 0; while (G.pending && G.pending.kind === "mulligan" && g++ < 9) MTG.act(G, G.pending.who, { t: "keep", seq: G.pending.seq });
+    g = 0; while (!(G.turn.step === "main1" && G.pending.kind === "priority" && G.pending.who === "p1") && g++ < 60) MTG.act(G, G.pending.who, G.pending.kind === "priority" ? { t: "pass", seq: G.pending.seq } : { ...MTG.aiDecide(G, G.pending.who) });
+    const put = (n, pid, zone) => { const c = MTG.mkCard(G, n, pid); c.zone = zone; if (zone === "bf") { G.bf.push(c.id); c.sick = false; if (c.def.loyalty != null) c.ctr.LOYALTY = +c.def.loyalty; } else MTG.P(G, pid)[zone === "gy" ? "gy" : zone].push(c.id); return c; };
+    ["Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Wastes", "Wastes", "Darksteel Citadel"].forEach(n => put(n, "p1", "bf"));
+    ["Grizzly Bears", "Ornithopter"].forEach(n => put(n, "p1", "bf")); ["Grizzly Bears", "Memnite", "Ornithopter"].forEach(n => put(n, "p2", "bf"));
+    ["Grizzly Bears", "Opt"].forEach(n => put(n, "p1", "gy")); ["Opt", "Lightning Bolt", "Memnite"].forEach(n => put(n, "p1", "hand"));
+    const card = put(name, "p1", "hand");
+    const snap = () => ({ life: G.teams.map(t => t.life), bf: Object.fromEntries(G.bf.map(id => MTG.card(G, id)).map(c => [c.id, { n: (c.ctl === "p2" ? "oponente: " : "") + MTG.nm(c), tap: !!c.tap }])), hand: [MTG.P(G, "p1").hand.length, MTG.P(G, "p2").hand.length], gy: [MTG.P(G, "p1").gy.length, MTG.P(G, "p2").gy.length] });
+    const run = (label, a) => {
+      const L0 = G.log.length, s0 = snap(); let guard = 0;
+      MTG.act(G, "p1", { ...a, seq: G.pending.seq });
+      while (G.pending && !G.over && guard++ < 250) {
+        const q = G.pending;
+        if (q.kind === "priority" && !G.stack.length && !(G.trigQ && G.trigQ.length)) break;
+        const d = q.kind === "priority" ? { t: "pass", seq: q.seq } : MTG.aiDecide(G, q.who); MTG.act(G, q.who, d || { t: "ok", seq: q.seq });
+      }
+      const s1 = snap(); const ch = [];
+      if (s0.life.join() !== s1.life.join()) ch.push(`vida ${s0.life.join("/")} → ${s1.life.join("/")}`);
+      if (s0.hand.join() !== s1.hand.join()) ch.push(`mão ${s0.hand.join("/")} → ${s1.hand.join("/")}`);
+      if (s0.gy.join() !== s1.gy.join()) ch.push(`cemitério ${s0.gy.join("/")} → ${s1.gy.join("/")}`);
+      { const add = Object.keys(s1.bf).filter(id => !s0.bf[id]).map(id => s1.bf[id].n), rem = Object.keys(s0.bf).filter(id => !s1.bf[id]).map(id => s0.bf[id].n), tap = Object.keys(s1.bf).filter(id => s0.bf[id] && s0.bf[id].tap !== s1.bf[id].tap).map(id => s1.bf[id].n + (s1.bf[id].tap ? " (virou)" : " (desvirou)"));
+        if (add.length) ch.push("entrou no campo: " + add.join(", ")); if (rem.length) ch.push("saiu do campo: " + rem.join(", ")); if (tap.length) ch.push("virou/desvirou: " + tap.join(", ")); }
+      res.steps.push({ label, log: G.log.slice(L0).map(l => l.t), ch, stuck: guard >= 250 });
+    };
+    const L = MTG.legal(G, "p1");
+    if (L.lands.includes(card.id)) run("Jogar como terreno", { t: "land", id: card.id });
+    else { const opts = MTG.castOptions(G, "p1", card); if (opts.length) run("Conjurar" + (opts[0].how && opts[0].how !== "normal" ? ` (${opts[0].how})` : ""), { t: "cast", id: card.id, how: opts[0].how }); else res.steps.push({ label: "Conjurar", log: [], ch: [], note: "Não deu para conjurar nesta mesa de teste (custo, alvo ou momento)." }); }
+    if (card.zone === "bf") {
+      const acts = MTG.legal(G, "p1").acts.filter(x => x.id === card.id).slice(0, 4);
+      acts.forEach(x => { if (G.pending && G.pending.kind === "priority" && G.pending.who === "p1") run("Ativar habilidade " + (+x.i + 1), { t: "act", id: card.id, i: x.i }); });
+      // dois turnos com a carta em jogo (gatilhos de manutenção, ataque etc.)
+      const L0 = G.log.length; let guard = 0; const t0 = G.turn.n;
+      const s0 = snap();
+      while (!G.over && G.turn.n < t0 + 2 && guard++ < 600) { const q = G.pending; if (!q) break;
+        let d = q.kind === "priority" ? { t: "pass", seq: q.seq } : (q.kind === "attackers" && q.who === "p1" && (q.cands || []).includes(card.id) && card.zone === "bf") ? { decl: { [card.id]: q.targets[0] }, seq: q.seq } : MTG.aiDecide(G, q.who);
+        MTG.act(G, q.who, d || { t: "ok", seq: q.seq }); }
+      const s1 = snap(); const ch = []; if (s0.life.join() !== s1.life.join()) ch.push(`vida ${s0.life.join("/")} → ${s1.life.join("/")}`);
+      { const add = Object.keys(s1.bf).filter(id => !s0.bf[id]).map(id => s1.bf[id].n), rem = Object.keys(s0.bf).filter(id => !s1.bf[id]).map(id => s0.bf[id].n); if (add.length) ch.push("entrou no campo: " + add.join(", ")); if (rem.length) ch.push("saiu do campo: " + rem.join(", ")); }
+      const lg = G.log.slice(L0).map(l => l.t).filter(t => t.includes(MTG.nm(card)) || /gatilho|Gatilho|ataca|cria/.test(t)).slice(0, 16);
+      res.steps.push({ label: "Dois turnos com a carta em jogo (ataca quando pode)", log: lg, ch, note: !ch.length && !lg.length ? "Nenhum gatilho nem efeito da carta nesses dois turnos." : "" });
+    }
+    res.zone = { bf: "no campo", hand: "na mão", gy: "no cemitério", exile: "no exílio", lib: "no grimório", stack: "na pilha" }[card.zone] || card.zone;
+    res.unsup = Object.entries(G.unsupported || {}).filter(([k, v]) => v && v.size).map(([k, v]) => `${k}: ${[...v].join("; ")}`);
+    res.cov = MTG.coverage(MTG.DEFS[name]);
+  } catch (e) { res.err = "Erro do motor: " + (e && e.message); console.error(e); }
+  ADM.test = res; admRerender();
+}
+
+/* ---------- registro completo de uma partida (para mandar quando algo der errado) ---------- */
+async function admDownloadGame(gid) {
+  let game = JG.gid === gid ? JG.game : (ADM.games.find(g => g.id === gid) || null), acts = JG.gid === gid ? JG.acts : null;
+  if (!acts) { try { acts = (await bkList(`games/${gid}/acts`)).map(r => ({ id: r.id, by: r.meta.by, ...r.data })); } catch (e) { acts = []; } }
+  if (!game) try { game = await bkGet(`games/${gid}`); } catch (e) {}
+  const log = JG.gid === gid && JG.G ? JG.G.log.map(l => `T${l.n} ${l.s}: ${l.t}`) : [];
+  const blob = new Blob([JSON.stringify({ site: "Arquivo Eldrazi", versao: (document.querySelector('meta[name="eldrazi-ver"]') || {}).content, baixado: new Date().toISOString(), por: BK.user && BK.user.name, gid, game, acts, log }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `partida-${gid}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast("Registro baixado: mande o arquivo para o Claude");
+}
+
+/* ---------- espectador (só admin): assiste a uma partida em andamento sem poder jogar ---------- */
+function admSpectate(gid) {
+  if (!isAdm()) return;
+  jgClose(); JG.spec = true; jgOpen(gid); store("eldrazi-jg", null); setView("jogar");
+}
+{ const _me = jgMe; jgMe = function () { if (JG.spec && JG.game && JG.game.seats && JG.game.seats.length) return JG.specAs || JG.game.seats[0].uid; return _me.apply(this, arguments); }; }
+{ const _se = jgSend; jgSend = async function (a) { if (JG.spec) { toast("Você está só assistindo"); return; } return _se.apply(this, arguments); }; }
+{ const _sy2 = jgSync; jgSync = function () { if (!JG.spec || !JG.game) return _sy2.apply(this, arguments); const h = JG.game.host; JG.game.host = "__espectador"; try { return _sy2.apply(this, arguments); } finally { if (JG.game) JG.game.host = h; } }; }
+{ const _lv = jgLeave; jgLeave = async function () { if (JG.spec) { JG.spec = false; JG.specAs = null; jgClose(); setView("automacao"); ADM.tab = "partidas"; renderPage(); return; } return _lv.apply(this, arguments); }; }
+{ const _rm = jgRematch; jgRematch = async function () { if (JG.spec) return; return _rm.apply(this, arguments); }; }
+{ const _cl = jgClose; jgClose = function (keep) { const r = _cl.apply(this, arguments); if (!keep) { JG.spec = false; JG.specAs = null; document.body.classList.remove("gspecing"); } return r; }; }
+{ const _th = jgTableHtml; jgTableHtml = function () {
+  let h = _th.apply(this, arguments); const g = JG.game;
+  document.body.classList.toggle("gspecing", !!JG.spec);
+  if (JG.spec && g) h = h.replace(/^<div ([^>]*)class="gtable/, `<div $1class="gtable gspec`) + `<div class="adm-specbar"><span class="adm-seal sm"></span><b>Assistindo</b> ${esc(g.seats.map(s => s.name).join(" × "))} <label>Ver pelo lado de <select data-specas="1">${g.seats.map(s => `<option value="${esc(s.uid)}"${(JG.specAs || g.seats[0].uid) === s.uid ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label><button class="btn small" data-adm-dl="${esc(JG.gid)}">⬇ Registro</button><button class="btn small" data-jg="leave">Parar de assistir</button></div>`;
+  else if (g && JG.gid && !JG.solo) h = h.replace('<button class="chip gsurr"', `<button class="chip" data-adm-dl="${esc(JG.gid)}" title="Baixar o registro completo desta partida (para mandar quando algo der errado)">⬇ Baixar partida</button><button class="chip gsurr"`);
+  else if (g && JG.solo) h = h.replace('<button class="chip gsurr"', `<button class="chip" data-adm-dlsolo="1" title="Baixar o registro completo desta partida (para mandar quando algo der errado)">⬇ Baixar partida</button><button class="chip gsurr"`);
+  return h;
+}; }
+document.addEventListener("change", e => { const s = e.target.closest && e.target.closest("[data-specas]"); if (!s) return; JG.specAs = s.value; jgSync(true); });
+
+/* ---------- decks oficiais ---------- */
+const admListTxt = p => [...p.main.map(([q, n]) => `${q} ${n}`), "", ...(p.side || []).map(([q, n]) => `${q} ${n}`)].join("\n").trim();
+async function admDeckParse(txt) {
+  const r = await importListFull(txt);
+  return { main: [...r.main.entries()].map(([n, q]) => [q, n]), side: [...r.side.entries()].map(([n, q]) => [q, n]), unknown: r.unknown || [] };
+}
+function admDeckDiff(a, b) {
+  const m = l => { const o = {}; l.forEach(([q, n]) => o[n] = (o[n] || 0) + q); return o; };
+  const out = []; ["main", "side"].forEach(z => { const x = m(a[z] || []), y = m(b[z] || []); new Set([...Object.keys(x), ...Object.keys(y)]).forEach(n => { const d = (y[n] || 0) - (x[n] || 0); if (d) out.push({ z, n, d }); }); });
+  return out;
+}
+
+/* ---------- telas ---------- */
+function admHead() {
+  const rules = ADM.rulesOk === false ? `<div class="adm-rules"><b>Falta publicar as regras novas do Firestore.</b> Mensagem do dia, decks oficiais e campos/shields novos ficam salvos na coleção <code>site</code>, que só o administrador grava. Abra Firebase → Firestore → Regras, cole o conteúdo abaixo e clique em Publicar.<button class="btn small" data-adm-rules="1">Copiar as regras</button></div>` : "";
+  return `<header class="adm-hero"><div class="adm-gears" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+    <span class="adm-seal"></span><div><h2>Oficina do Vazio</h2><p>Painel do administrador: o que o simulador já faz sozinho, o que falta, partidas, jogadores e o site.</p></div>
+    <span class="admtag gold">ADM</span></header>${rules}
+    <nav class="adm-tabs" role="tablist">${ADM_TABS.map(([k, l]) => `<button role="tab" aria-selected="${ADM.tab === k}" data-admtab="${k}">${l}${k === "pend" && ADM.alerts.length ? ` <span class="adm-bdg in">${ADM.alerts.length}</span>` : ""}${k === "pedidos" && ADM.reqs.filter(r => r.st !== "pronto").length ? ` <span class="adm-cnt">${ADM.reqs.filter(r => r.st !== "pronto").length}</span>` : ""}</button>`).join("")}</nav>`;
+}
+function admScope() { return `<div class="adm-scope" role="tablist"><button data-admscope="decks" aria-selected="${ADM.scope === "decks"}">Cartas dos decks do site</button><button data-admscope="banco" aria-selected="${ADM.scope === "banco"}">Banco inteiro</button></div>`; }
+function admGeral() {
+  const dc = admDeckCounts(); const cob = ADM.cob || {};
+  const gauge = ADM.scope === "decks" ? (dc ? admGauge(dc.a, dc.p, dc.m, `das ${dc.total} cartas dos decks`) : `<div class="adm-gauge load">Analisando…</div>`) : (cob.total ? admGauge(cob.auto, cob.parcial, cob.manual, `de ${cob.total.toLocaleString("pt-BR")} cartas do banco`) : `<div class="adm-gauge load">Carregando…</div>`);
+  const ag = admAgg(); const today = ag.days[eldDay()] || 0;
+  const live = ADM.games.filter(g => g.status === "jogo" && !g.closed && Date.now() - (g.started || g.created || 0) < 6 * 3600000).length;
+  const openReq = ADM.reqs.filter(r => r.st !== "pronto").length;
+  const alerts = ADM.alerts.slice(0, 6);
+  return `<section class="adm-grid geral">
+    <div class="adm-card adm-gcard">${admScope()}${gauge}<p class="gmhint">${ADM.scope === "banco" && cob.data ? `Calculado na publicação de ${new Date(cob.data + "T12:00").toLocaleDateString("pt-BR")}.` : "Decks do site e os decks salvos nesta conta. Um deck com carta não automática não começa partida."}</p></div>
+    <div class="adm-card adm-kpis">
+      <div><b>${today}</b><span>partidas hoje</span></div><div><b>${live}</b><span>mesas em jogo agora</span></div>
+      <div><b>${ADM.users.length}</b><span>jogadores cadastrados</span></div><div><b>${openReq}</b><span>pedidos abertos</span></div>
+    </div>
+    <div class="adm-card adm-alerts"><h3>Alertas de importação ${alerts.length ? `<button class="btn small" data-adm-seen="1">Marcar como vistos</button>` : ""}</h3>
+      ${alerts.length ? alerts.map(x => `<div class="adm-alert"><img decoding="async" loading="lazy" src="${admImg(x.name)}" alt=""><div><b>${esc(ptName(x.name))}</b><small>${esc((x.users || [x.by]).filter(Boolean).slice(-1)[0] || "alguém")} · ${esc((x.decks || []).slice(-1)[0] || "deck")} · ${admAgo(x.last)}</small>${(x.missing || []).slice(0, 2).map(admBadgeH).join("")}</div><button class="btn small" data-adm-req="${esc(x.name)}">Pedir automação</button></div>`).join("") : `<p class="pendok">Nenhuma carta nova desde a sua última visita.</p>`}
+    </div>
+    <div class="adm-card"><h3>Partidas por dia <small>últimos 14 dias</small></h3>${admBars(admDaysRows(ag.days, 14), { label: "Partidas por dia" })}</div>
+    <div class="adm-card"><h3>Decks mais jogados</h3>${admHbars(Object.entries(ag.decks).sort((a, b) => b[1].g - a[1].g).slice(0, 6).map(([k, v]) => ({ k, v: v.g, w: v.w })))}<p class="gmhint"><i class="adm-lg a"></i> partidas <i class="adm-lg b"></i> vitórias</p></div>
+  </section>`;
+}
+function admPend() {
+  if (ADM.scope === "banco") {
+    const cob = ADM.cob || {}; const f = cob.falta || [];
+    return `${admScope()}<p class="gmhint">${cob.total ? `${(cob.parcial + cob.manual).toLocaleString("pt-BR")} cartas do banco ainda têm alguma parte que o simulador não faz. Abaixo, o que mais falta (cada item com até 8 exemplos).` : "Carregando…"}</p>
+      <div class="adm-cats">${f.map(c => `<div class="adm-cat"><header><span class="adm-tag" style="--c:${ADM_CCOL[c.cat] || "#aaa"}"><b>${esc(c.cat)}</b>${esc(c.item)}</span><b>${c.n.toLocaleString("pt-BR")}</b></header>
+        <div class="adm-thumbs">${c.ex.map(n => `<img decoding="async" loading="lazy" src="${admImg(n)}" alt="${esc(n)}" title="${esc(ptName(n))}">`).join("")}</div>
+        <button class="btn small" data-adm-req="${esc(c.ex[0])}" data-miss="${esc(c.cat + " " + c.item)}">Pedir com 1 exemplo</button></div>`).join("")}</div>`;
+  }
+  if (typeof PEND === "undefined" || !PEND) { try { pendScan(); } catch (e) {} return `${admScope()}<p>Analisando as cartas…</p>`; }
+  const rows = pendRows();
+  const all = rows.length ? `Automatizar no simulador do Arquivo Eldrazi as cartas que ainda não jogam sozinhas:\n` + rows.map(r => `- ${r.n}: ${[...r.missing].join("; ")}${r.decks.size ? ` (decks: ${[...r.decks].join(", ")})` : ""}`).join("\n") : "";
+  return `${admScope()}${rows.length ? `<div class="pendbar"><b>${rows.length} carta(s) pendente(s)</b><button class="btn primary" data-copyauto="1">Copiar pedido de todas</button></div>
+    <div class="adm-pcards">${rows.map(r => `<article class="adm-pc"><img decoding="async" loading="lazy" src="${admImg(r.n, "normal")}" alt=""><div class="adm-pcb"><h4>${esc(ptName(r.n))}</h4>${ptName(r.n) !== r.n ? `<small>${esc(r.n)}</small>` : ""}
+      <div class="adm-tags">${[...r.missing].map(admBadgeH).join("")}</div>
+      <p class="gmhint">${[...r.decks].map(esc).join(", ")}${r.users.size ? ` · ${[...r.users].map(esc).join(", ")}` : ""}${r.last ? ` · ${admAgo(r.last)}` : ""}</p>
+      <button class="btn small primary" data-adm-req="${esc(r.n)}">Pedir automação</button></div></article>`).join("")}</div>
+    <textarea id="autoReq" class="gautoreq" readonly>${esc(all)}</textarea>`
+  : `<p class="pendok">✓ Nenhuma carta pendente: todas as cartas dos decks jogam sozinhas (${PEND.total} cartas diferentes).</p>`}`;
+}
+function admPedidos() {
+  const col = (st, t) => { const l = ADM.reqs.filter(r => (r.st || "pedido") === st).sort((a, b) => (b.moved || b.at || 0) - (a.moved || a.at || 0));
+    return `<div class="adm-col" data-st="${st}"><h3>${t} <span class="adm-cnt">${l.length}</span></h3>${l.map(r => `<div class="adm-req"><img decoding="async" loading="lazy" src="${admImg(r.name)}" alt=""><div><b>${esc(ptName(r.name))}</b><small>${esc((r.decks || []).join(", ") || "—")} · ${admAgo(r.moved || r.at)}</small>${(r.missing || []).slice(0, 2).map(admBadgeH).join("")}</div>
+      <div class="adm-reqb">${st !== "pedido" ? `<button class="chip" data-adm-mv="${esc(r.id)}" data-to="${st === "pronto" ? "teste" : "pedido"}" title="Voltar">←</button>` : ""}${st !== "pronto" ? `<button class="chip" data-adm-mv="${esc(r.id)}" data-to="${st === "pedido" ? "teste" : "pronto"}" title="Avançar">→</button>` : ""}<button class="chip" data-adm-copy="${esc(r.id)}" title="Copiar o pedido">⧉</button><button class="chip" data-adm-rm="${esc(r.id)}" title="Remover">✕</button></div></div>`).join("") || `<p class="gmhint">Vazio.</p>`}</div>`; };
+  return `<p class="gmhint">Crie pedidos em Pendentes ou nos alertas. Um pedido vai sozinho para Pronto quando a carta passa a jogar sozinha.</p>
+    <div class="adm-board">${col("pedido", "Pedido")}${col("teste", "Em teste")}${col("pronto", "Pronto")}</div>
+    ${ADM.reqs.some(r => r.st === "pedido") ? `<button class="btn primary" data-adm-copyall="1">Copiar todos os pedidos abertos</button>` : ""}`;
+}
+function admHist() {
+  const l = (ADM.hist && ADM.hist.list) || [];
+  return `<div class="adm-tl">${l.map(e => `<div class="adm-tle"><time>${new Date(e.data + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</time><div><b>${esc(e.titulo)}</b>
+    ${e.cartas && e.cartas.length ? `<div class="adm-thumbs">${e.cartas.map(n => `<img decoding="async" loading="lazy" src="${admImg(n)}" alt="${esc(n)}" title="${esc(ptName(n))}">`).join("")}</div>` : ""}
+    ${e.banco ? `<small>+${e.banco.toLocaleString("pt-BR")} cartas do banco passaram a jogar sozinhas</small>` : ""}</div></div>`).join("") || `<p class="gmhint">Sem histórico ainda.</p>`}</div>`;
+}
+function admAud() {
+  const a = ADM.aud || {}; const L = a.avisos || [];
+  const cats = {}; L.forEach(x => cats[x.cat] = (cats[x.cat] || 0) + 1);
+  const q = fold(ADM.audQ); const f = L.filter(x => (!ADM.audCat || x.cat === ADM.audCat) && (!ADM.audSt || x.st === ADM.audSt) && (!q || fold(x.n + " " + ptName(x.n) + " " + x.msg).includes(q)));
+  return `<p class="gmhint">${a.data ? `Última auditoria completa: ${new Date(a.data + "T12:00").toLocaleDateString("pt-BR")} · ${(a.testadas || 0).toLocaleString("pt-BR")} cartas testadas sozinhas numa mesa padrão (conjurar por todos os jeitos, jogar como terreno, ativar cada habilidade e passar 3 turnos).` : "Sem auditoria salva."}</p>
+    <div class="adm-filt"><button class="chip${!ADM.audCat ? " on" : ""}" data-admaud="">Todos <b>${L.length}</b></button>${Object.entries(cats).sort((x, y) => y[1] - x[1]).map(([c, n]) => `<button class="chip${ADM.audCat === c ? " on" : ""}" data-admaud="${esc(c)}">${esc(c)} <b>${n}</b></button>`).join("")}</div>
+    <div class="adm-filt"><input type="search" id="admAudQ" placeholder="Buscar carta ou texto" value="${esc(ADM.audQ)}"><select id="admAudSt"><option value="">Qualquer cobertura</option><option value="auto"${ADM.audSt === "auto" ? " selected" : ""}>Automáticas</option><option value="parcial"${ADM.audSt === "parcial" ? " selected" : ""}>Parciais</option><option value="manual"${ADM.audSt === "manual" ? " selected" : ""}>Manuais</option></select><span class="gmhint">${f.length} aviso(s)</span></div>
+    <table class="gauto adm-audt"><thead><tr><th>Carta</th><th>Tipo</th><th>Detalhe</th></tr></thead><tbody>${f.slice(0, 300).map(x => `<tr><td><b>${esc(ptName(x.n))}</b>${ptName(x.n) !== x.n ? `<small>${esc(x.n)}</small>` : ""}<small class="st-${x.st}">${x.st}</small></td><td>${esc(x.cat)}</td><td>${esc(x.msg)}</td></tr>`).join("")}</tbody></table>${f.length > 300 ? `<p class="gmhint">Mostrando 300 de ${f.length}. Use a busca para achar uma carta.</p>` : ""}`;
+}
+function admTeste() {
+  const t = ADM.test;
+  const res = !t ? "" : t.running ? `<p>Testando ${esc(ptName(t.name))}…</p>` : t.err && !t.steps ? `<p class="jgwarn">${esc(t.err)}</p>` : `<div class="adm-test">
+    <div class="adm-testh"><img decoding="async" src="${admImg(t.name, "normal")}" alt=""><div><h3>${esc(ptName(t.name))}</h3>${t.cov ? `<p>Cobertura: <b class="st-${t.cov.status}">${t.cov.status}</b></p>${(t.cov.missing || []).map(admBadgeH).join("")}` : ""}
+      ${t.err ? `<p class="jgwarn">${esc(t.err)}</p>` : ""}<p class="gmhint">Terminou ${esc(t.zone || "")}.${t.unsup && t.unsup.length ? ` Pediu passo manual: ${esc(t.unsup.join(" · "))}` : ""}</p></div></div>
+    ${(t.steps || []).map(s => `<div class="adm-step"><h4>${esc(s.label)}${s.stuck ? ` <span class="adm-tag" style="--c:#ff6e7a"><b>Travou</b></span>` : ""}</h4>${s.note ? `<p class="gmhint">${esc(s.note)}</p>` : ""}${s.ch && s.ch.length ? `<ul class="adm-ch">${s.ch.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : s.note || (s.log && s.log.length) ? "" : `<p class="gmhint">Nada mudou na mesa.</p>`}${s.log && s.log.length ? `<details><summary>Registro (${s.log.length})</summary><ol>${s.log.map(l => `<li>${esc(l)}</li>`).join("")}</ol></details>` : ""}</div>`).join("")}</div>`;
+  return `<p class="gmhint">Escolhe uma carta: ela vai para uma mesa de teste (terrenos das 5 cores, criaturas dos dois lados, cartas no cemitério e na mão), é usada como o jogador faria e o painel mostra o que mudou. O bot responde às escolhas.</p>
+    <form class="adm-testf" data-admtest="1"><input id="admTestQ" list="admNames" placeholder="Nome em inglês ou português" value="${esc(ADM.testQ)}" autocomplete="off"><datalist id="admNames"></datalist><button class="btn primary">Testar</button></form>${res}`;
+}
+function admPartidas() {
+  const ag = admAgg();
+  const decks = Object.entries(ag.decks).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.g - a.g);
+  const live = ADM.games.filter(g => g.status === "jogo" && !g.closed).sort((a, b) => (b.started || 0) - (a.started || 0));
+  const recent = ADM.games.filter(g => g.status === "fim" && !g.closed).sort((a, b) => (b.ended || b.created || 0) - (a.ended || a.created || 0)).slice(0, 8);
+  const row = (g, on) => `<div class="adm-gm"><span class="adm-live${on ? " on" : ""}"></span><b>${g.mode === "2hg" ? "2HG" : "X1"}</b><span>${g.seats.map(s => `${eldAva(s.name, "xs")} ${esc(s.name)} <small>${esc(s.deck && s.deck.name || "")}</small>`).join(" × ")}</span><small>${admAgo(g.started || g.created)}</small>
+    ${on ? `<button class="btn small primary" data-adm-spec="${esc(g.id)}">Assistir</button>` : ""}<button class="btn small" data-adm-dl="${esc(g.id)}">⬇ Registro</button></div>`;
+  return `<section class="adm-grid two">
+    <div class="adm-card"><h3>Partidas por dia <small>últimos 30 dias, todos os jogadores</small></h3>${admBars(admDaysRows(ag.days, 30), { label: "Partidas por dia", h: 160 })}</div>
+    <div class="adm-card"><h3>Partidas por deck</h3>${admHbars(decks.slice(0, 10).map(d => ({ k: d.k, v: d.g, w: d.w })))}<p class="gmhint"><i class="adm-lg a"></i> partidas <i class="adm-lg b"></i> vitórias</p></div>
+  </section>
+  <div class="adm-card"><h3>Ranking dos decks</h3><table class="gauto adm-rank"><thead><tr><th>#</th><th>Deck</th><th>Partidas</th><th>Vitórias</th><th>Contra o bot</th><th>Vitória contra o bot</th><th>Jogadores</th></tr></thead><tbody>
+    ${decks.map((d, i) => `<tr><td>${i + 1}</td><td><b>${esc(d.k)}</b></td><td>${d.g}</td><td>${d.w}</td><td>${d.bg}</td><td>${d.bg ? `<span class="adm-pct"><i style="width:${Math.round(100 * d.bw / d.bg)}%"></i></span> ${Math.round(100 * d.bw / d.bg)}%` : "—"}</td><td>${[...d.users].map(esc).join(", ")}</td></tr>`).join("") || `<tr><td colspan="7">Sem partidas registradas ainda (contam a partir desta versão).</td></tr>`}</tbody></table></div>
+  <div class="adm-card"><h3>Mesas em andamento <span class="adm-cnt">${live.length}</span></h3>${live.map(g => row(g, true)).join("") || `<p class="gmhint">Ninguém jogando online agora. Partidas contra o bot ficam só no navegador de cada jogador.</p>`}
+    ${recent.length ? `<h3>Encerradas há pouco</h3>${recent.map(g => row(g, false)).join("")}` : ""}</div>`;
+}
+function admJog() {
+  const l = ADM.users.slice().sort((a, b) => (b.last || 0) - (a.last || 0));
+  const fav = s => { const e = Object.entries((s && s.decks) || {}).sort((a, b) => b[1].g - a[1].g)[0]; return e ? e[0] : "—"; };
+  return `<table class="gauto adm-users"><thead><tr><th>Jogador</th><th>Último acesso</th><th>Desde</th><th>Partidas</th><th>Vitórias</th><th>Deck favorito</th><th></th></tr></thead><tbody>
+    ${l.map(u => `<tr><td>${eldAva(u.name, "xs")} <b>${esc(u.name)}</b>${ADMINS.includes(fold(u.name)) ? ` <span class="admtag gold">ADM</span>` : ""}</td><td>${admAgo(u.last)}<small>${admWhen(u.last)}</small></td><td>${u.first ? new Date(u.first).toLocaleDateString("pt-BR") : "—"}</td><td>${(u.stats && u.stats.games) || 0}</td><td>${(u.stats && u.stats.wins) || 0}</td><td>${esc(fav(u.stats))}</td>
+      <td><button class="btn small" data-adm-pw="${esc(u.id)}" data-nm="${esc(u.name)}">Redefinir senha</button></td></tr>`).join("") || `<tr><td colspan="7">Nenhum jogador registrado ainda: cada um aparece aqui na próxima vez que entrar no site.</td></tr>`}</tbody></table>`;
+}
+function admSite() {
+  const m = SITE.motd || {};
+  const pid = ADM.deckId || (PRESETS[0] && PRESETS[0].id); const p = PRESETS.find(x => x.id === pid);
+  const ov = (SITE.decks && SITE.decks.ov) || {};
+  let deckBody = "";
+  if (ADM.deckStep === 1 && ADM.deckNew) {
+    const d = ADM.deckNew.diff;
+    deckBody = `<div class="adm-confirm"><h4>1 de 2 · Confira as mudanças em ${esc(p.name)}</h4>${d.length ? `<ul class="adm-diff">${d.map(x => `<li class="${x.d > 0 ? "add" : "rem"}">${x.d > 0 ? "+" : ""}${x.d} ${esc(ptName(x.n))} <small>${x.z === "side" ? "sideboard" : "deck"}</small></li>`).join("")}</ul>` : `<p>Nenhuma mudança.</p>`}
+      ${ADM.deckNew.unknown.length ? `<p class="jgwarn">Não reconheci: ${ADM.deckNew.unknown.map(esc).join(", ")}</p>` : ""}<p class="gmhint">Deck ${ADM.deckNew.main.reduce((a, e) => a + e[0], 0)} · Sideboard ${ADM.deckNew.side.reduce((a, e) => a + e[0], 0)}</p>
+      <div class="gmbtns"><button class="btn" data-adm-deck="back">Voltar e editar</button>${d.length ? `<button class="btn primary" data-adm-deck="step2">Continuar</button>` : ""}</div></div>`;
+  } else if (ADM.deckStep === 2 && ADM.deckNew) {
+    deckBody = `<div class="adm-confirm danger"><h4>2 de 2 · Publicar para todos os jogadores</h4><p>A lista nova de <b>${esc(p.name)}</b> vale para todo mundo que abrir o site. Para confirmar, digite o nome do deck:</p>
+      <input id="admDeckConf" placeholder="${esc(p.name)}" autocomplete="off"><div class="gmbtns"><button class="btn" data-adm-deck="back">Cancelar</button><button class="btn act-att" data-adm-deck="save">Publicar lista nova</button></div></div>`;
+  } else {
+    deckBody = `<textarea id="admDeckTxt" class="adm-decktxt" spellcheck="false">${esc(ADM.deckTxt || (p ? admListTxt(p) : ""))}</textarea>
+      <div class="gmbtns"><button class="btn primary" data-adm-deck="step1">Revisar mudanças</button>${ov[pid] ? `<button class="btn" data-adm-deck="reset">Voltar à lista original</button>` : ""}</div>`;
+  }
+  const custom = kind => ((SITE.visual && SITE.visual[kind === "campo" ? "campos" : "sleeves"]) || []);
+  return `<section class="adm-grid two">
+    <div class="adm-card"><h3>Mensagem do dia <small>aparece no lobby do Jogar</small></h3>
+      <textarea id="admMotd" maxlength="280" placeholder="Ex.: Torneio de 2HG sábado às 20h!">${esc(m.text || "")}</textarea>
+      <div class="adm-row"><label>Tom <select id="admMotdK"><option value="info"${m.k !== "alerta" && m.k !== "festa" ? " selected" : ""}>Aviso</option><option value="festa"${m.k === "festa" ? " selected" : ""}>Evento</option><option value="alerta"${m.k === "alerta" ? " selected" : ""}>Importante</option></select></label>
+      <button class="btn primary" data-adm-motd="save">Publicar</button>${m.text ? `<button class="btn" data-adm-motd="clear">Tirar</button>` : ""}</div>${m.at ? `<p class="gmhint">Publicada ${admAgo(m.at)} por ${esc(m.by || "")}.</p>` : ""}</div>
+    <div class="adm-card"><h3>Decks oficiais <small>listas que aparecem para todos</small></h3>
+      <label class="adm-row">Deck <select id="admDeckSel">${PRESETS.map(x => `<option value="${esc(x.id)}"${x.id === pid ? " selected" : ""}>${esc(x.name)}${ov[x.id] ? " (editado)" : ""}</option>`).join("")}</select></label>${deckBody}</div>
+  </section>
+  <div class="adm-card"><h3>Campos de batalha e shields novos</h3><p class="gmhint">A imagem é reduzida no navegador (campo 1600×900, shield 360×504) antes de subir. Os campos e shields novos ficam liberados para todos.</p>
+    <div class="adm-grid two">${["campo", "sleeve"].map(kind => `<form class="adm-up" data-adm-up="${kind}"><h4>${kind === "campo" ? "Novo campo de batalha" : "Novo shield"}</h4>
+      <input name="nome" required maxlength="30" placeholder="Nome">${kind === "campo" ? `<input name="d" maxlength="60" placeholder="Descrição curta"><label>Cor de destaque <input type="color" name="acc" value="#b48cff"></label>` : ""}
+      <input type="file" name="f" accept="image/*" required><button class="btn primary">Enviar</button>
+      <div class="adm-thumbs big">${custom(kind).map(c => `<figure><img decoding="async" src="${siteThumb(kind, c.k) || ""}" alt=""><figcaption>${esc(c.nome)} <button type="button" class="chip" data-adm-vdel="${kind}:${esc(c.k)}">✕</button></figcaption></figure>`).join("")}</div></form>`).join("")}</div></div>`;
+}
+function admVer() {
+  const v = ADM.ver || {};
+  return `<div class="adm-card adm-vercard"><div class="adm-ver"><span class="adm-seal"></span><div><b>Versão ${esc(v.versao || "?")}</b><span>publicada em ${v.data ? new Date(v.data + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : "—"}</span><small>motor ${esc((document.querySelector('meta[name="eldrazi-ver"]') || {}).content || "")}</small></div></div>
+    <ol class="adm-changes">${(v.mudancas || []).map(c => `<li><time>${c.data ? new Date(c.data + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : ""}</time>${esc(c.msg)}</li>`).join("")}</ol></div>`;
+}
+function admHtml() {
+  if (!isAdm()) return `<div class="g-panel"><p>Esta página é só para administradores.</p></div>`;
+  admLoad();
+  const body = { geral: admGeral, pend: admPend, pedidos: admPedidos, hist: admHist, aud: admAud, teste: admTeste, partidas: admPartidas, jog: admJog, site: admSite, ver: admVer }[ADM.tab] || admGeral;
+  let inner = ""; try { inner = body(); } catch (e) { console.error(e); inner = `<p class="jgwarn">Erro ao montar esta aba: ${esc(e.message)}</p>`; }
+  return `<div class="oficina">${admHead()}<div class="adm-body" data-tab="${ADM.tab}">${inner}</div></div>`;
+}
+PAGES.automacao = { label: "Automação", render: admHtml };
+HOOKS.view.push(v => { document.body.classList.toggle("admpage", v === "automacao"); });
+HOOKS.page.push(v => {
+  if (v !== "automacao") return;
+  if (ADM.tab === "teste") { const dl = document.getElementById("admNames"); if (dl && !dl.children.length) dbIndex().then(rows => { const q = fold(ADM.testQ); if (q.length < 2) return; dl.innerHTML = rows.filter(r => fold(r[0]).includes(q) || (r[1] && fold(r[1]).includes(q))).slice(0, 30).map(r => `<option value="${esc(r[0])}">${esc(r[1] || "")}</option>`).join(""); }).catch(() => {}); }
+});
+
+/* ---------- cliques e formulários ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target; if (!t.closest || VIEW !== "automacao" && !t.closest("[data-adm-dl],[data-adm-dlsolo]")) return;
+  let b;
+  if ((b = t.closest("[data-admtab]"))) { ADM.tab = b.dataset.admtab; ADM.test = ADM.tab === "teste" ? ADM.test : ADM.test; renderPage(); try { uiSound("page"); } catch (x) {} return; }
+  if ((b = t.closest("[data-admscope]"))) { ADM.scope = b.dataset.admscope; renderPage(); return; }
+  if ((b = t.closest("[data-adm-req]"))) { e.stopPropagation(); const n = b.dataset.admReq; const r = (typeof PEND !== "undefined" && PEND) ? pendRows().find(x => x.n === n) : null; const al = ADM.alerts.find(x => x.name === n);
+    const missing = r ? [...r.missing] : al ? al.missing : b.dataset.miss ? [b.dataset.miss] : []; const decks = r ? [...r.decks] : al ? al.decks : []; admReqAdd(n, missing, decks); return; }
+  if ((b = t.closest("[data-adm-mv]"))) { admReqMove(b.dataset.admMv, b.dataset.to); return; }
+  if ((b = t.closest("[data-adm-rm]"))) { if (confirm("Remover este pedido?")) admReqDel(b.dataset.admRm); return; }
+  if ((b = t.closest("[data-adm-copy]"))) { const r = ADM.reqs.find(x => x.id === b.dataset.admCopy); if (r) { try { await navigator.clipboard.writeText(admReqText(r.name, r.missing, r.decks)); toast("Pedido copiado"); } catch (x) {} } return; }
+  if (t.closest("[data-adm-copyall]")) { const l = ADM.reqs.filter(r => r.st === "pedido"); const txt = `Automatizar no simulador do Arquivo Eldrazi as cartas que ainda não jogam sozinhas:\n` + l.map(r => `- ${r.name}: ${(r.missing || []).join("; ")}${r.decks && r.decks.length ? ` (decks: ${r.decks.join(", ")})` : ""}`).join("\n"); try { await navigator.clipboard.writeText(txt); toast(`${l.length} pedido(s) copiados`); } catch (x) {} return; }
+  if (t.closest("[data-adm-seen]")) { store("eld-auto-seen", Date.now()); ADM.alerts = []; admBadge(); renderPage(); return; }
+  if ((b = t.closest("[data-admaud]"))) { ADM.audCat = b.dataset.admaud; renderPage(); return; }
+  if ((b = t.closest("[data-adm-spec]"))) { admSpectate(b.dataset.admSpec); return; }
+  if ((b = t.closest("[data-adm-dl]"))) { e.stopPropagation(); admDownloadGame(b.dataset.admDl); return; }
+  if (t.closest("[data-adm-dlsolo]")) { e.stopPropagation(); admDownloadGame(JG.gid); return; }
+  if ((b = t.closest("[data-adm-pw]"))) { admResetPw(b.dataset.admPw, b.dataset.nm); return; }
+  if (t.closest("[data-adm-rules]")) { try { const r = await fetch("firestore.rules?t=" + Date.now()); await navigator.clipboard.writeText(await r.text()); toast("Regras copiadas: cole no Firebase e publique"); } catch (x) { toast("Abra firestore.rules no repositório"); } return; }
+  if ((b = t.closest("[data-adm-motd]"))) {
+    const txt = (document.getElementById("admMotd") || {}).value || ""; const k = (document.getElementById("admMotdK") || {}).value || "info";
+    try { if (b.dataset.admMotd === "clear") await bkSet("site/motd", { text: "", at: Date.now(), by: BK.user.name }); else await bkSet("site/motd", { text: txt.trim().slice(0, 280), k, at: Date.now(), by: BK.user.name }); toast("Mensagem do dia atualizada"); } catch (x) { siteErr(x); ADM.rulesOk = false; toast("Não consegui salvar: " + bkErr(x)); renderPage(); }
+    return;
+  }
+  if ((b = t.closest("[data-adm-deck]"))) {
+    const act = b.dataset.admDeck; const pid = ADM.deckId || PRESETS[0].id; const p = PRESETS.find(x => x.id === pid);
+    if (act === "step1") { ADM.deckTxt = document.getElementById("admDeckTxt").value; const n = await admDeckParse(ADM.deckTxt); n.diff = admDeckDiff(p, n); ADM.deckNew = n; ADM.deckStep = 1; renderPage(); return; }
+    if (act === "step2") { ADM.deckStep = 2; renderPage(); setTimeout(() => { const i = document.getElementById("admDeckConf"); if (i) i.focus(); }, 50); return; }
+    if (act === "back") { ADM.deckStep = 0; renderPage(); return; }
+    if (act === "save") {
+      const conf = (document.getElementById("admDeckConf") || {}).value || "";
+      if (fold(conf) !== fold(p.name)) { toast("Digite o nome do deck exatamente para confirmar"); try { uiSound("error"); } catch (x) {} return; }
+      const ov = { ...((SITE.decks && SITE.decks.ov) || {}) }; ov[pid] = { main: ADM.deckNew.main, side: ADM.deckNew.side, at: Date.now(), by: BK.user.name };
+      try { await bkSet("site/decks", { ov }); SITE.decks = { ov }; siteApplyDecks(); ADM.deckStep = 0; ADM.deckTxt = ""; ADM.deckNew = null; toast("Lista nova publicada"); try { uiSound("success"); } catch (x) {} renderPage(); }
+      catch (x) { siteErr(x); ADM.rulesOk = false; toast("Não consegui salvar: " + bkErr(x)); renderPage(); }
+      return;
+    }
+    if (act === "reset") {
+      if (!confirm(`Voltar ${p.name} para a lista original do site?`)) return;
+      const ov = { ...((SITE.decks && SITE.decks.ov) || {}) }; delete ov[pid];
+      try { await bkSet("site/decks", { ov }); SITE.decks = { ov }; siteApplyDecks(); ADM.deckTxt = ""; toast("Lista original restaurada"); renderPage(); } catch (x) { toast("Não consegui salvar: " + bkErr(x)); }
+      return;
+    }
+  }
+  if ((b = t.closest("[data-adm-vdel]"))) {
+    const [kind, k] = b.dataset.admVdel.split(":"); if (!confirm("Tirar este item para todos?")) return;
+    const v = { campos: [...((SITE.visual && SITE.visual.campos) || [])], sleeves: [...((SITE.visual && SITE.visual.sleeves) || [])] };
+    v[kind === "campo" ? "campos" : "sleeves"] = v[kind === "campo" ? "campos" : "sleeves"].filter(x => x.k !== k);
+    try { await bkSet("site/visual", v); await bkDel("site/img_" + k).catch(() => {}); SITE.visual = v; siteApplyVisual(); renderPage(); } catch (x) { toast(bkErr(x)); }
+  }
+});
+document.addEventListener("change", e => {
+  if (VIEW !== "automacao") return;
+  if (e.target.id === "admDeckSel") { ADM.deckId = e.target.value; ADM.deckTxt = ""; ADM.deckStep = 0; renderPage(); }
+  if (e.target.id === "admAudSt") { ADM.audSt = e.target.value; renderPage(); }
+});
+document.addEventListener("input", e => {
+  if (VIEW !== "automacao") return;
+  if (e.target.id === "admAudQ") { ADM.audQ = e.target.value; clearTimeout(ADM._qt); ADM._qt = setTimeout(() => { const pos = e.target.selectionStart; renderPage(); const i = document.getElementById("admAudQ"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250); }
+  if (e.target.id === "admTestQ") { ADM.testQ = e.target.value; const dl = document.getElementById("admNames"); const q = fold(ADM.testQ); if (dl && q.length >= 2) dbIndex().then(rows => { dl.innerHTML = rows.filter(r => fold(r[0]).includes(q) || (r[1] && fold(r[1]).includes(q))).slice(0, 30).map(r => `<option value="${esc(r[0])}">${esc(r[1] || "")}</option>`).join(""); }).catch(() => {}); }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target; if (!f.closest || VIEW !== "automacao") return;
+  if (f.dataset.admtest) { e.preventDefault(); const q = document.getElementById("admTestQ").value.trim(); if (!q) return; ADM.testQ = q; document.activeElement && document.activeElement.blur(); admTestCard(q); return; }
+  if (f.dataset.admUp) {
+    e.preventDefault(); const kind = f.dataset.admUp; const fd = new FormData(f); const file = fd.get("f"); const nome = String(fd.get("nome") || "").trim(); if (!file || !file.size || !nome) return;
+    const k = "x" + slugUser(nome).replace(/[^a-z0-9]/g, "").slice(0, 16) + Date.now().toString(36).slice(-3);
+    try {
+      toast("Preparando a imagem…");
+      const img = kind === "campo" ? await eldShrink(file, 1600, 900, 0.72) : await eldShrink(file, 360, 504, 0.8);
+      const mini = kind === "campo" ? await eldShrink(file, 320, 180, 0.7) : img;
+      await bkSet("site/img_" + k, { img, mini });
+      const v = { campos: [...((SITE.visual && SITE.visual.campos) || [])], sleeves: [...((SITE.visual && SITE.visual.sleeves) || [])] };
+      if (kind === "campo") v.campos.push({ k, nome, d: String(fd.get("d") || "").trim(), acc: fd.get("acc") || "#b48cff" }); else v.sleeves.push({ k, nome });
+      await bkSet("site/visual", v); SITE.imgs[k] = { img, mini }; SITE.visual = v; siteApplyVisual(); f.reset(); toast(kind === "campo" ? "Campo novo publicado" : "Shield novo publicado"); try { uiSound("success"); } catch (x) {} renderPage();
+    } catch (x) { siteErr(x); ADM.rulesOk = BK.mode === "firebase" ? false : ADM.rulesOk; toast("Não consegui enviar: " + bkErr(x)); renderPage(); }
+  }
+});
+/* redefinir senha: no modo local troca na hora; com o Firebase o navegador não pode trocar a senha de outra pessoa */
+async function admResetPw(uid, nm) {
+  if (BK.mode !== "firebase") {
+    const users = store("gh-users") || {}; const id = Object.keys(users).find(k => users[k].uid === uid);
+    if (!id) return toast("Conta não encontrada neste navegador");
+    const nova = Math.random().toString(36).slice(2, 8); users[id].salt = Math.random().toString(36).slice(2); users[id].hash = await sha(users[id].salt + nova); store("gh-users", users);
+    alert(`Senha nova de ${nm}: ${nova}\n\nPasse para o jogador; ele pode trocar depois.`); return;
+  }
+  alert(`Redefinir a senha de ${nm}\n\nO Firebase não deixa um navegador trocar a senha de outra conta (só um servidor com a chave de administrador pode). As contas usam e-mail interno (${slugUser(nm)}@${EMAIL_DOMAIN}), então o e-mail de redefinição não chega.\n\nO que dá para fazer hoje: no console do Firebase → Authentication → Usuários, apague a conta "${slugUser(nm)}@${EMAIL_DOMAIN}" e peça para ${nm} criar de novo com o mesmo nome. Os decks salvos na nuvem ficam com a conta antiga, então ele precisa importar as listas de novo.`);
+}
+/* copiar pedido de todas (botão herdado da página antiga) */
+document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-copyauto]"); if (!b) return; const ta = document.getElementById("autoReq"); if (!ta) return; try { await navigator.clipboard.writeText(ta.value); toast("Pedido copiado: cole na conversa com o Claude"); } catch (x) { ta.select(); document.execCommand("copy"); toast("Pedido copiado"); } }, true);
+/* a lista de pendentes ignora os pedidos (que ficam na mesma coleção) */
+{ const _pr = pendRows; pendRows = function () { if (PEND && PEND.cloud) PEND.cloud = PEND.cloud.filter(x => !x.kind); return _pr.apply(this, arguments); }; }
+
+/* ==== 56_lobby.js ==== */
+/* ---- 56. Jogar: lobby com três portais (bot, criar sala, entrar em sala), carrossel de deck boxes, desafiante e dificuldade do bot,
+   formatos ilustrados, mesas abertas, sala de espera (lugares, pronto, ping, chat, contagem regressiva), tela de versus,
+   vestiário (campo, shield, prévia combinada, conquistas), tutorial da mesa, "Jogar agora", revanche e "mesma dupla de novo". ---- */
+const LOB = { focus: null, seatsSeen: {}, cdGid: null, chatOpen: true };
+const lobPick = (k, v) => { if (v === undefined) { try { return store(k); } catch (e) { return null; } } try { store(k, v); } catch (e) {} };
+const BOT_LV = [
+  { k: "aprendiz", nome: "Aprendiz", ic: "🕯", d: "Às vezes esquece de atacar ou guarda a mana. Bom para aprender as cartas." },
+  { k: "mestre", nome: "Mestre", ic: "♛", d: "A inteligência completa: combos do deck, ameaças, bloqueios prováveis e defesa." },
+  { k: "eldrazi", nome: "Eldrazi", ic: "👁", d: "O Mestre com 10 de vida a mais para o bot. Para quem quer sofrer." }
+];
+/* em testes automáticos (navigator.webdriver) as telas de passagem só aparecem se forçadas: localStorage eld-force-<nome> = 1 */
+const lobFx = k => { try { return !navigator.webdriver || localStorage.getItem("eld-force-" + k) === "1"; } catch (e) { return true; } };
+const lobLevel = () => { const v = lobPick("eld-botlvl"); return BOT_LV.some(x => x.k === v) ? v : "mestre"; };
+
+/* ---------- carrossel de deck boxes (o select de verdade continua na página, escondido, para teclado e testes) ---------- */
+function lobDeckList(html) { const out = []; const re = /<optgroup label="([^"]*)">|<option (?:selected )?value="([^"]*)"/g; let m, grp = ""; while ((m = re.exec(html))) { if (m[1] != null) grp = m[1]; else if (m[2]) out.push({ id: m[2].replace(/&quot;/g, '"').replace(/&amp;/g, "&"), grp }); } return out; }
+function lobDeckInfo(id) {
+  const p = PRESETS.find(x => x.id === id) || saved.find(x => x.id === id); if (!p) return null;
+  let cols = []; try { cols = deckColorSet(new Map(p.main.map(([q, n]) => [n, q]))); } catch (e) {}
+  let art = ""; try { art = eldDeckArt(p) || ""; } catch (e) {}
+  return { id, name: p.name, n: p.main.reduce((a, e) => a + e[0], 0), cols, art };
+}
+function lobCarousel(sel, opts) {
+  opts = opts || {}; const list = lobDeckList(opts.html).map(x => ({ ...x, ...(lobDeckInfo(x.id) || { name: x.id, n: 0, cols: [], art: "" }) }));
+  if (!list.length) return `<div class="lob-car empty"><p>Nenhum deck ainda. Crie um em <b>Decks</b> ou importe a lista.</p></div>`;
+  let cur = Math.max(0, list.findIndex(x => x.id === opts.value)); if (opts.value == null) cur = 0;
+  const pipsH = cols => cols.length ? cols.map(c => `<i class="lob-pip ${c}"></i>`).join("") : `<i class="lob-pip C"></i>`;
+  return `<div class="lob-car${opts.chal ? " chal" : ""}" data-for="${sel}" data-cur="${cur}" tabindex="0" aria-label="${esc(opts.label || "Escolher deck")}">
+    <button class="lob-arr l" data-lobcar="${sel}" data-d="-1" aria-label="Deck anterior">‹</button>
+    <div class="lob-track">${list.map((d, i) => { const o = i - cur; const far = Math.abs(o) > 2;
+      return `<button class="lob-box${o === 0 ? " on" : ""}${far ? " far" : ""}" style="--o:${Math.max(-3, Math.min(3, o))}" data-lobset="${sel}" data-v="${esc(d.id)}" tabindex="-1" title="${esc(d.name)}">
+        <span class="lob-face" style="${d.art ? `--art:url('${esc(d.art)}')` : ""}"><span class="lob-pips">${pipsH(d.cols)}</span>${opts.chal ? `<span class="lob-chalring"></span>` : ""}<b>${esc(d.name)}</b><small>${d.n} cartas${d.grp ? " · " + esc(d.grp) : ""}</small></span><span class="lob-side"></span></button>`; }).join("")}</div>
+    <button class="lob-arr r" data-lobcar="${sel}" data-d="1" aria-label="Próximo deck">›</button></div>`;
+}
+function lobSelVal(id) { const s = document.getElementById(id); return s ? s.value : null; }
+function lobSetDeck(sel, v) {
+  const s = document.getElementById(sel); if (s) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); }
+  if (sel === "jgDeck") lobPick("eld-jgdeck", v);
+  document.querySelectorAll(`.lob-car[data-for="${sel}"]`).forEach(car => {
+    const boxes = [...car.querySelectorAll(".lob-box")]; const cur = boxes.findIndex(b => b.dataset.v === v); if (cur < 0) return; car.dataset.cur = cur;
+    boxes.forEach((b, i) => { const o = i - cur; b.style.setProperty("--o", Math.max(-3, Math.min(3, o))); b.classList.toggle("on", o === 0); b.classList.toggle("far", Math.abs(o) > 2); });
+  });
+  document.querySelectorAll(`[data-lobname="${sel}"]`).forEach(x => { const d = lobDeckInfo(v); x.textContent = d ? d.name : "—"; });
+  try { uiSound("flip"); } catch (e) {}
+}
+
+/* ---------- desenhos dos formatos e das mesas ---------- */
+function lobTableSvg(n, filled, names) {   // mesa redonda com n lugares; filled = quantos ocupados
+  const pos = n === 2 ? [[60, 8], [60, 92]] : [[34, 10], [86, 10], [34, 90], [86, 90]];
+  return `<svg class="lob-tsvg" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="50" rx="${n === 2 ? 30 : 44}" ry="26" class="tb"/><ellipse cx="60" cy="50" rx="${n === 2 ? 22 : 34}" ry="18" class="tf"/>${n === 4 ? `<line x1="60" y1="26" x2="60" y2="74" class="tl"/>` : `<line x1="34" y1="50" x2="86" y2="50" class="tl"/>`}
+    ${pos.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" class="seat${i < filled ? " on" : ""}"><title>${esc((names && names[i]) || "lugar vago")}</title></circle>`).join("")}</svg>`;
+}
+function lobFormats(mode) {
+  const f = (k, t, d) => `<button class="lob-fmt${mode === k ? " on" : ""}" data-lobfmt="${k}" aria-pressed="${mode === k}">${lobTableSvg(k === "2hg" ? 4 : 2, k === "2hg" ? 4 : 2)}<b>${t}</b><small>${d}</small></button>`;
+  return `<div class="lob-fmts">${f("x1", "X1", "1 contra 1 · 20 de vida")}${f("2hg", "2HG", "duplas · 30 de vida por time")}</div>`;
+}
+
+/* ---------- lobby ---------- */
+function lobPortal(k, t, sub, extra) {
+  return `<button class="lob-portal p-${k}${LOB.focus === k ? " on" : ""}" data-lobfocus="${k}"><span class="lob-pimg"></span><span class="lob-pglow"></span><span class="lob-pprev">${extra || ""}</span><span class="lob-ptxt"><b>${t}</b><small>${sub}</small></span></button>`;
+}
+function lobMotd() {
+  const m = SITE.motd; if (!m || !m.text) return "";
+  return `<div class="lob-motd k-${esc(m.k || "info")}"><span class="lob-motdic">${m.k === "festa" ? "✦" : m.k === "alerta" ? "!" : "✉"}</span><p>${esc(m.text)}</p><small>${esc(m.by || "")}${m.at ? " · " + new Date(m.at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : ""}</small></div>`;
+}
+function lobLastTxt(l) {
+  if (!l) return ""; const d = lobDeckInfo(l.deck); const b = l.botDeck ? lobDeckInfo(l.botDeck) : null;
+  return l.kind === "bot" ? `${d ? d.name : "?"} contra ${b ? b.name : "o bot"} · ${(BOT_LV.find(x => x.k === l.lv) || BOT_LV[1]).nome}` : `${d ? d.name : "?"} · sala ${l.mode === "2hg" ? "2HG" : "X1"}`;
+}
+function lobRooms() {
+  const me = jgMe();
+  const rooms = JG.rooms.filter(r => r.data.status === "sala" || (r.data.status === "jogo" && r.data.seats.some(s => s.uid === me)));
+  if (!rooms.length) return `<div class="lob-norooms">${lobTableSvg(2, 0)}<p>Nenhuma mesa aberta agora.</p><small>Crie uma sala no portal do meio e mande o link do site para o seu amigo.</small></div>`;
+  return `<div class="lob-rooms">${rooms.map(r => { const g = r.data; const mine = g.seats.some(s => s.uid === me); const host = g.seats.find(s => s.uid === g.host) || g.seats[0];
+    const slots = Array.from({ length: g.size }, (_, i) => g.seats[i]);
+    return `<div class="lob-room${mine ? " mine" : ""}">${lobTableSvg(g.size, g.seats.length, g.seats.map(s => s.name))}<div class="lob-rinfo"><b>Mesa de ${esc(host ? host.name : "?")}</b><small>${g.mode === "2hg" ? "2HG · duplas" : "X1"} · ${g.seats.length}/${g.size} · ${g.status === "jogo" ? "em jogo" : "esperando"}</small>
+      <div class="lob-ravas">${slots.map(s => s ? eldAva(s.name, "xs") : `<span class="eld-ava xs empty"></span>`).join("")}</div></div>
+      <div class="lob-ract">${mine ? `<button class="btn" data-jg="open" data-g="${esc(r.id)}">Abrir</button>` : g.seats.length < g.size ? `${g.mode === "2hg" ? `<select data-team="${esc(r.id)}"><option value="">Time automático</option><option value="A">Time A</option><option value="B">Time B</option></select>` : ""}<button class="btn primary" data-jg="join" data-g="${esc(r.id)}">Entrar</button>` : ""}</div></div>`; }).join("")}</div>`;
+}
+function lobHtml() {
+  const me = jgMe(); const mode = lobPick("eld-jgmode") === "2hg" ? "2hg" : "x1";
+  const mineOpts = jgDeckOptions(), botOpts = jgDeckOptions(true);
+  const s = lobPick("eldrazi-solo"); const going = s && s.game && s.game.status === "jogo";
+  const vMine = lobPick("eldrazi-botmine"), vBot = lobPick("eldrazi-botdeck") || "nosso-2hg", vJg = lobPick("eld-jgdeck");
+  const lv = lobLevel(); const last = lobPick("eld-lastplay");
+  const open = JG.rooms.filter(r => r.data.status === "sala" && !r.data.seats.some(x => x.uid === me)).length;
+  const local = BK.mode !== "firebase" ? `<div class="lob-strip" title="Sem o Firebase as salas só funcionam entre janelas deste mesmo navegador. Partidas contra o bot funcionam normalmente."><i></i>Modo local · salas só entre janelas deste navegador</div>` : "";
+  const selOpts = (html, v) => v ? html.replace(new RegExp(`<option value="${String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `<option selected value="${v}"`) : html;
+  return `<div class="lob${LOB.focus ? " focus-" + LOB.focus : ""}">
+    <header class="lob-hero"><div class="lob-mist" aria-hidden="true"></div><div class="lob-ht"><h2>Jogar</h2><p>Escolha um portal: treine contra o bot, abra uma mesa ou sente numa que já está esperando.</p></div>
+      ${last ? `<button class="lob-now" data-lobnow="1"><span>⚡ Jogar agora</span><small>${esc(lobLastTxt(last))}</small></button>` : ""}</header>
+    ${lobMotd()}${local}
+    <div class="lob-cols">
+      <section class="lob-col c-bot">${lobPortal("bot", "Contra o bot", "Partida só neste navegador", `<span class="lob-prevbot">${eldAva("Bot 🤖", "lg")}<em>${(BOT_LV.find(x => x.k === lv) || {}).nome || ""}</em></span>`)}
+        <div class="lob-pane g-panel jgbot">
+          <h4>Seu deck</h4><select id="botMine" class="lob-sr">${selOpts(mineOpts, vMine)}</select>${lobCarousel("botMine", { html: mineOpts, value: vMine, label: "Seu deck contra o bot" })}
+          <h4>Desafiante</h4><select id="botDeck" class="lob-sr">${selOpts(botOpts, vBot)}</select>${lobCarousel("botDeck", { html: botOpts, value: vBot, chal: true, label: "Deck do bot" })}
+          <h4>Dificuldade</h4><div class="lob-lvls">${BOT_LV.map(x => `<button class="lob-lv${lv === x.k ? " on" : ""} lv-${x.k}" data-loblv="${x.k}" aria-pressed="${lv === x.k}"><span class="ic">${x.ic}</span><b>${x.nome}</b><small>${x.d}</small></button>`).join("")}</div>
+          <div class="lob-go"><button class="btn act-att lob-big" data-botgo="1">Desafiar o bot</button>${going ? `<button class="btn" data-botresume="1">Continuar a partida</button>` : ""}</div>
+        </div></section>
+      <section class="lob-col c-criar">${lobPortal("criar", "Criar sala", "Chame um amigo para jogar", `<span class="lob-prevfmt">${lobTableSvg(mode === "2hg" ? 4 : 2, 1)}</span>`)}
+        <div class="lob-pane g-panel">
+          <h4>Formato</h4><select id="jgMode" class="lob-sr"><option value="x1"${mode === "x1" ? " selected" : ""}>X1 (1 contra 1)</option><option value="2hg"${mode === "2hg" ? " selected" : ""}>2HG (2 contra 2)</option></select>${lobFormats(mode)}
+          <h4>Seu deck</h4><select id="jgDeck" class="lob-sr">${selOpts(mineOpts, vJg)}</select>${lobCarousel("jgDeck", { html: mineOpts, value: vJg, label: "Seu deck para a sala" })}
+          <div class="lob-go"><button class="btn primary lob-big" data-jg="create">Criar sala</button></div>
+        </div></section>
+      <section class="lob-col c-entrar">${lobPortal("entrar", "Entrar em sala", open ? `${open} mesa${open > 1 ? "s" : ""} esperando` : "Nenhuma mesa esperando", `<span class="lob-prevn">${open}</span>`)}
+        <div class="lob-pane g-panel"><h4>Mesas abertas</h4>${lobRooms()}
+          <p class="lob-with">Você entra com <b data-lobname="jgDeck">${esc((lobDeckInfo(vJg || (lobDeckList(mineOpts)[0] || {}).id) || {}).name || "—")}</b> <button class="chip" data-lobfocus="criar">trocar</button></p></div></section>
+    </div>
+    <section class="g-panel campopanel lob-vest">${campoPickHtml(false)}</section>
+    <p class="gmhint lob-foot">Na mesa: clique numa carta da mão (ou arraste para o campo) para jogá-la. Botão direito mostra todas as opções da carta. <button class="chip" data-lobtut="1">Ver o tour da mesa na próxima partida</button></p>
+  </div>`;
+}
+/* sala de espera */
+function lobRoomHtml(g) {
+  const me = jgMe(); const host = g.host === me;
+  const nReady = g.seats.filter(x => x.ready).length; const full = prepFull(g); const left = prepLeft(g);
+  const status = !full ? `Aguardando jogadores (${g.seats.length} de ${g.size}). Quando a sala encher, todos têm 2 minutos para ajustar o deck.` : `Preparação: ${nReady} de ${g.size} prontos · começa em <b class="prepclock">${prepFmt(left || 0)}</b> ou quando todos confirmarem.`;
+  const seat = s => { if (!s) return `<div class="lob-seat empty"><span class="eld-ava lg empty"></span><b>Lugar vago</b><small>esperando alguém entrar…</small></div>`;
+    const age = s.hb ? Date.now() - s.hb : null; const st = age == null ? "" : age < 30000 ? "ok" : age < 70000 ? "lag" : "off";
+    return `<div class="lob-seat${s.ready ? " ready" : ""}${s.uid === me ? " me" : ""}">${eldAva(s.name, "lg")}<b>${esc(s.name)}${s.uid === g.host ? ` <small class="lob-host">anfitrião</small>` : ""}</b><small>${esc(s.deck.name)}</small>
+      <span class="lob-ready">${s.ready ? "✓ pronto" : full ? "ajustando o deck…" : "na sala"}</span>${st ? `<span class="lob-ping ${st}" title="Conexão: último sinal ${Math.round(age / 1000)} s atrás">${s.lat ? s.lat + " ms" : st === "ok" ? "online" : st === "lag" ? "instável" : "sem sinal"}</span>` : ""}</div>`; };
+  const slots = Array.from({ length: g.size }, (_, i) => g.seats[i]);
+  const teams = g.mode === "2hg" ? ["A", "B"].map(t => { const l = g.seats.filter(s => s.team === t); while (l.length < 2) l.push(null); return `<div class="lob-team"><h5>Time ${t}</h5>${l.map(seat).join("")}</div>`; }).join(`<div class="lob-vsmark">VS</div>`) : `${seat(slots[0])}<div class="lob-vsmark">VS</div>${seat(slots[1])}`;
+  return `<div class="lob lob-wait"><div class="g-panel jgroom lob-roombox"><header><h2>Sala ${g.mode === "2hg" ? "2HG (2 contra 2)" : "X1"}</h2>${g.round > 1 ? `<span class="lob-round">Revanche · partida ${g.round}</span>` : ""}<button class="btn" data-jg="leave">Sair da sala</button></header>
+    <div class="lob-seats m-${g.mode}">${teams}</div>
+    <p class="prepline">${status}</p>${host ? "" : ""}${jgVerWarn(g)}${jgSbHtml()}
+    <p class="gmhint">Mande o link do site para o seu amigo: ele entra na conta dele, abre <b>Jogar</b> e clica em <b>Entrar</b> nesta mesa.</p></div></div>`;
+}
+{ const _lh = jgLobbyHtml; jgLobbyHtml = function () {
+  const inner = _lh.apply(this, arguments);   // os módulos anteriores fazem os seus efeitos (sala encerrada, relógio, tela do deck)
+  if (!BK.user) return inner;
+  const g = JG.game;
+  if (JG.gid && g && g.status === "sala") { lobSeatSound(g); return lobRoomHtml(g); }
+  if (JG.gid && g && g.status !== "sala") return inner;
+  return lobHtml();
+}; }
+function lobSeatSound(g) { const n = g.seats.length; const was = LOB.seatsSeen[JG.gid]; LOB.seatsSeen[JG.gid] = n; if (was != null && n > was) { try { uiSound("success"); } catch (e) {} toast(`${g.seats[n - 1].name} entrou na sala`); } }
+
+/* ---------- vestiário: campo de batalha, shield e a prévia juntos ---------- */
+campoPickHtml = function (modal) {
+  const c = CAMPOS.find(x => x.k === CAMPO); const sl = SLEEVES.find(x => x.k === SLEEVE) || SLEEVES[0];
+  const lockH = (kind, k) => eldUnlocked(kind, k) ? "" : `<span class="lob-lock" title="${esc(eldUnlockReq(kind, k))}">🔒<small>${esc(eldUnlockReq(kind, k))}</small></span>`;
+  const it = (k, nome, d) => { const img = k ? siteThumb("campo", k) : ""; const lk = k && !eldUnlocked("campo", k);
+    return `<button class="campot${CAMPO === k ? " on" : ""}${lk ? " locked" : ""}" data-campok="${k}" title="${esc(nome)}">${k ? `<img decoding="async" src="${img}" alt="" loading="lazy">` : `<span class="campo0">Tapetes<br>por deck</span>`}<b>${esc(nome)}</b><small>${esc(d)}</small>${k ? lockH("campo", k) : ""}</button>`; };
+  const sv = x => { const lk = !eldUnlocked("sleeve", x.k); return `<button class="sleevet${SLEEVE === x.k ? " on" : ""}${lk ? " locked" : ""}" data-sleevek="${x.k}"><img decoding="async" src="${siteThumb("sleeve", x.k)}" alt="" loading="lazy"><b>${esc(x.nome)}</b>${lockH("sleeve", x.k)}</button>`; };
+  const full = CAMPO ? siteFull("campo", CAMPO) : "";
+  const prev = `<div class="lob-vprev${CAMPO ? "" : " permat"}" style="${full ? `--img:url('${full}')` : ""}">
+      <span class="lob-vlabel">Prévia: como fica a sua mesa</span>
+      <div class="lob-vplate">${eldAva(BK.user ? BK.user.name : "Você", "lg")}<span><b>${esc(BK.user ? BK.user.name : "Você")}</b><small>${esc(c ? c.nome : "Tapete de cada deck")}</small></span></div>
+      <div class="lob-vshield" title="O shield que o adversário vê na sua mão e no seu grimório"><div class="lob-vcard"><span class="f" style="--img:url('${siteFull("sleeve", sl.k)}')"></span><span class="b"></span></div><small>${esc(sl.nome)}</small></div>
+    </div>`;
+  return `${modal ? `<div class="campobox lob-vbox"><header><h3>Campo de batalha e shield</h3><button class="btn small" data-campo-close="1">Fechar ✕</button></header>` : `<h3>Vestiário</h3>`}
+    <div class="lob-vgrid">${prev}<div class="lob-vlists">
+      <h4>Campo de batalha <small>só você vê o campo que escolher</small></h4><div class="campogrid">${CAMPOS.map(x => it(x.k, x.nome, x.d)).join("")}${it("", "Tapetes por deck", "Cada lado com o tapete do próprio deck")}</div>
+      <h4 class="slh">Shield <small>o adversário vê o seu</small></h4><div class="sleevegrid">${SLEEVES.map(sv).join("")}</div>
+      ${isAdm() ? "" : `<p class="gmhint">🔒 Vença partidas para liberar campos e shields novos.</p>`}</div></div>${modal ? "</div>" : ""}`;
+};
+{ const _cs = campoSet; campoSet = function () { const r = _cs.apply(this, arguments); document.querySelectorAll(".campopanel").forEach(x => { x.innerHTML = campoPickHtml(false); }); const v = document.querySelector(".lob-vcard"); return r; }; }
+{ const _ss = sleeveSet; sleeveSet = function () { const r = _ss.apply(this, arguments); const v = document.querySelector(".campopanel .lob-vcard"); if (v) { v.classList.remove("spin"); void 0; requestAnimationFrame(() => v.classList.add("spin")); } return r; }; }
+
+/* ---------- dificuldade do bot ---------- */
+{ const _bs = botStart; botStart = async function (a, b, keepSeats) {
+  const lv = LOB.rematchLv || lobLevel(); const re = !!LOB.rematchLv; LOB.rematchLv = null;
+  const r = await _bs.apply(this, arguments);
+  if (JG.solo && JG.game && JG.gid && String(JG.gid).startsWith("solo_")) {
+    JG.game.botLevel = lv; botSave(); if (JG.defsReady) jgSync(true);
+    if (!re) lobPick("eld-lastplay", { kind: "bot", deck: a || (keepSeats && keepSeats[0].deck && keepSeats[0].deck.id), botDeck: b || (keepSeats && keepSeats[1].deck && keepSeats[1].deck.id), lv });
+  }
+  return r;
+}; }
+{ const _rm = jgRematch; jgRematch = async function () { if (JG.solo && JG.game) LOB.rematchLv = JG.game.botLevel || "mestre"; return _rm.apply(this, arguments); }; }
+{ const _ng = jgNewG; jgNewG = function () { const G = _ng.apply(this, arguments); try { if (JG.solo && JG.game && JG.game.botLevel === "eldrazi") { const t = MTG.teamOf(G, BOT_ID); if (t) t.life += 10; } } catch (e) {} return G; }; }
+/* aprendiz: às vezes guarda a mágica ou não ataca (decisão fixa pela semente da partida e pelo número da escolha) */
+function lobDumb(G, who, a) {
+  if (!a || !G || !G.pending || !G.cfg) return a;
+  const q = G.pending; let h = (G.cfg.seed ^ Math.imul(q.seq, 2654435761)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const r = (h % 1000) / 1000;
+  if (q.kind === "priority" && (a.t === "cast" || a.t === "act") && r < 0.35) return { t: "pass", seq: a.seq };
+  if (q.kind === "attackers" && a.decl && Object.keys(a.decl).length && r < 0.4) return { decl: {}, seq: a.seq };
+  return a;
+}
+{ const _ai = MTG.aiDecide; MTG.aiDecide = function (G, who) {
+  const a = _ai.apply(this, arguments);
+  try { if (a && JG.solo && JG.game && JG.game.botLevel === "aprendiz" && who === BOT_ID && G === JG.G) return lobDumb(G, who, a); } catch (e) {}
+  return a;
+}; }
+/* última escolha para o "Jogar agora" */
+{ const _cr = jgCreate; jgCreate = async function (mode, deckId) { lobPick("eld-lastplay", { kind: "room", mode, deck: deckId }); lobPick("eld-jgmode", mode); if (deckId) lobPick("eld-jgdeck", deckId); return _cr.apply(this, arguments); }; }
+function lobPlayNow() {
+  const l = lobPick("eld-lastplay"); if (!l) return;
+  if (l.kind === "bot") { if (l.lv) lobPick("eld-botlvl", l.lv); botStart(l.deck, l.botDeck); }
+  else jgCreate(l.mode || "x1", l.deck);
+}
+
+/* ---------- sala: sinal de vida (ping) e chat ---------- */
+async function lobBeat() {
+  const g = JG.game; if (!JG.gid || !g || g.status !== "sala" || JG.solo || JG.spec || !g.seats.some(s => s.uid === jgMe())) return;
+  const t0 = performance.now();
+  try { await bkTx(`games/${JG.gid}`, cur => { if (!cur || cur.status !== "sala") return null; const seats = cur.seats.map(x => x.uid === jgMe() ? { ...x, hb: Date.now(), lat: LOB.lat || null } : x); return { data: { ...cur, seats }, meta: { host: cur.host, players: seats.map(x => x.uid) } }; }); LOB.lat = Math.round(performance.now() - t0); } catch (e) {}
+}
+setInterval(() => { try { lobBeat(); } catch (e) {} }, 12000);
+{ const _op = jgOpen; jgOpen = function (gid) { const r = _op.apply(this, arguments); setTimeout(lobBeat, 800); return r; }; }
+async function lobChatSend(txt) {
+  txt = String(txt || "").trim().slice(0, 200); if (!txt || !JG.gid) return;
+  try { await bkTx(`games/${JG.gid}`, cur => { if (!cur) return null; const chat = [...(cur.chat || []), { u: jgUid(), n: BK.user.name, t: Date.now(), m: txt }].slice(-40); return { data: { ...cur, chat }, meta: { host: cur.host, players: cur.seats.map(x => x.uid) } }; }); }
+  catch (e) { toast("Mensagem não enviada: " + bkErr(e)); }
+}
+function lobChatSync() {
+  const g = JG.game; const on = VIEW === "jogar" && JG.gid && g && g.status === "sala" && !JG.solo && g.seats.some(s => s.uid === jgUid());
+  let d = document.getElementById("lobChat");
+  if (!on) { if (d) d.remove(); LOB.chatN = null; return; }
+  if (!d) { d = document.createElement("div"); d.id = "lobChat"; d.className = "lob-chat" + (LOB.chatOpen ? " open" : ""); d.innerHTML = `<button class="lob-chath" data-lobchat-t="1">💬 Chat da sala <span class="adm-bdg" hidden></span></button><div class="lob-chatl"></div><form class="lob-chatf" data-lobchat="1"><input maxlength="200" placeholder="Escreva e aperte Enter" autocomplete="off"><button class="btn small primary">Enviar</button></form>`; document.body.appendChild(d); }
+  const l = g.chat || []; const box = d.querySelector(".lob-chatl");
+  const html = l.length ? l.map(m => `<div class="lob-msg${m.u === jgUid() ? " me" : ""}">${eldAva(m.n, "xs")}<span><b>${esc(m.n)}</b> ${esc(m.m)}</span><time>${new Date(m.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</time></div>`).join("") : `<p class="gmhint">Ninguém falou nada ainda.</p>`;
+  if (box.innerHTML !== html) { box.innerHTML = html; box.scrollTop = box.scrollHeight; }
+  if (LOB.chatN != null && l.length > LOB.chatN && l[l.length - 1].u !== jgUid()) { try { uiSound("toast"); } catch (e) {} if (!d.classList.contains("open")) { const b = d.querySelector(".adm-bdg"); b.hidden = false; b.textContent = l.length - LOB.chatN; } }
+  LOB.chatN = l.length;
+}
+{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); try { lobChatSync(); } catch (e) { console.warn(e); } return r; }; }
+HOOKS.view.push(() => setTimeout(lobChatSync, 0));
+
+/* ---------- contagem regressiva de 3 segundos antes de começar ---------- */
+{ const _ps = prepStart; prepStart = async function () {
+  if (!lobFx("cd")) return _ps.apply(this, arguments);
+  if (LOB.cdGid === JG.gid) return; const gid = JG.gid; LOB.cdGid = gid;
+  lobCountdown(() => { if (JG.gid === gid) _ps.apply(this, arguments); setTimeout(() => { if (LOB.cdGid === gid) LOB.cdGid = null; }, 4000); });
+}; }
+function lobCountdown(done) {
+  let d = document.getElementById("lobCd"); if (!d) { d = document.createElement("div"); d.id = "lobCd"; d.className = "lob-cd"; document.body.appendChild(d); }
+  let n = 3; const tick = () => { if (n === 0) { d.classList.remove("on"); setTimeout(() => d.remove(), 300); done(); return; } d.innerHTML = `<div class="lob-cdn" data-n="${n}">${n}</div><p>A partida vai começar</p>`; d.classList.add("on"); try { uiSound(n === 1 ? "open" : "click"); } catch (e) {} n--; setTimeout(tick, 1000); };
+  tick();
+}
+
+/* ---------- versus: antes do D20 de quem começa ---------- */
+function lobVsShown(gid) { try { return sessionStorage.getItem("vs:" + gid) === "1"; } catch (e) { return false; } }
+function lobVs(G, done) {
+  const g = JG.game; if (!g || document.getElementById("lobVs")) return done && done();
+  try { sessionStorage.setItem("vs:" + JG.gid, "1"); } catch (e) {}
+  const side = t => g.seats.filter(s => s.team === t).map(s => { const d = lobDeckInfo((s.deck && (s.deck.base || s.deck.id)) || "") || {}; const BASIC = /^(Plains|Island|Swamp|Mountain|Forest|Wastes|Snow-Covered .*)$/; const top = s.deck && s.deck.main ? s.deck.main.filter(e => !BASIC.test(e[1])).sort((a, b) => b[0] - a[0])[0] : null; let art = d.art; if (!art && top && typeof heroArt === "function") try { art = heroArt(top[1]) || ""; } catch (e) {}
+    return `<div class="lob-vsp" style="${art ? `--art:url('${esc(art)}')` : ""}">${eldAva(s.name, "lg")}<b>${esc(s.name)}</b><small>${esc(s.deck ? s.deck.name : "")}</small>${g.solo && s.uid === BOT_ID ? `<em>${esc((BOT_LV.find(x => x.k === (g.botLevel || "mestre")) || {}).nome || "")}</em>` : ""}</div>`; }).join("");
+  const d = document.createElement("div"); d.id = "lobVs"; d.className = "lob-vs";
+  d.innerHTML = `<div class="lob-vsl">${side("A")}</div><div class="lob-vsc"><span>VS</span><small>${g.mode === "2hg" ? "2HG" : g.solo ? "Contra o bot" : "X1"}</small></div><div class="lob-vsr">${side("B")}</div>`;
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on")); try { uiSound("open"); setTimeout(() => uiSound("drop"), 520); } catch (e) {}
+  let fin = false; const end = () => { if (fin) return; fin = true; d.classList.add("out"); setTimeout(() => { d.remove(); done && done(); }, 380); };
+  d.addEventListener("click", end); setTimeout(end, 2700);
+}
+if (typeof d20Show === "function") { const _d20 = d20Show; d20Show = function (G) {
+  if (JG.gid && !JG.spec && lobFx("vs") && !lobVsShown(JG.gid) && JG.acts.length < 8 && G && G.turn.n <= 1) { if (!document.getElementById("lobVs")) lobVs(G, () => { try { _d20(G); } catch (e) {} lobTutMaybe(); }); return; }
+  if (G && G.turn.n <= 1) lobTutMaybe();
+  return _d20.apply(this, arguments);
+}; }
+
+/* ---------- tour da mesa na primeira partida ---------- */
+const LOB_TUT = [
+  [".ghand", "Sua mão", "Clique numa carta (ou arraste para o campo) para jogá-la. As que dá para jogar agora ficam acesas."],
+  [".gside.bottom", "Seu campo", "Terrenos ficam atrás e criaturas na frente. Clique numa permanente para ver o que ela faz; botão direito mostra todas as opções."],
+  [".gseat.me .gplayer", "Você", "Vida, mana na reserva e marcadores. Para mirar em você ou no oponente, clique no quadro do jogador."],
+  [".gphase", "Fase do turno", "Mostra de quem é o turno e em que fase o jogo está (compra, principal, combate, final)."],
+  [".gact", "Passar", "Quando não quiser fazer mais nada nesta fase, clique aqui. O jogo passa sozinho quando você não tem jogada."],
+  [".gtools", "Ferramentas", "Registro em texto, campo de batalha, render-se e baixar o registro da partida se algo der errado."],
+  [".ghist", "Histórico", "As últimas jogadas da partida. Passe o mouse para ver a carta e os alvos."]
+];
+function lobTutMaybe() {
+  if (JG.spec || lobPick("eld-tut") === "feito" || !lobFx("tut") || LOB.tutGid === JG.gid) return; LOB.tutGid = JG.gid; let n = 0;
+  const go = () => { if (++n > 90 || VIEW !== "jogar" || !JG.G) return; const q = JG.G.pending; if (document.querySelector(".gd20, #lobVs") || (q && q.kind === "mulligan")) return setTimeout(go, 700); if (!document.getElementById("lobTut")) lobTutAsk(); };
+  setTimeout(go, 900);
+}
+function lobTutAsk() {
+  const d = document.createElement("div"); d.id = "lobTut"; d.className = "lob-tut ask";
+  d.innerHTML = `<div class="lob-tutbox"><b>Primeira partida por aqui?</b><p>Um tour rápido mostra onde fica cada coisa na mesa (7 passos).</p><div class="gmbtns"><button class="btn primary" data-lobtut-go="1">Fazer o tour</button><button class="btn" data-lobtut-end="1">Agora não</button></div></div>`;
+  document.body.appendChild(d);
+}
+function lobTutStep(i) {
+  let d = document.getElementById("lobTut"); if (!d) { d = document.createElement("div"); d.id = "lobTut"; document.body.appendChild(d); }
+  const steps = LOB_TUT.filter(s => document.querySelector(s[0]));
+  if (i >= steps.length) { lobPick("eld-tut", "feito"); d.remove(); toast("Tour terminado. Boa partida!"); return; }
+  const [sel, t, txt] = steps[i]; const el = document.querySelector(sel); const r = el.getBoundingClientRect();
+  const pad = 8; const x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), w = Math.min(innerWidth - x - 4, r.width + pad * 2), h = Math.min(innerHeight - y - 4, r.height + pad * 2);
+  const below = y + h + 180 < innerHeight; const bx = Math.max(12, Math.min(innerWidth - 352, x + w / 2 - 170));
+  d.className = "lob-tut"; d.innerHTML = `<div class="lob-tuthole" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div><div class="lob-tutbox" style="left:${bx}px;${below ? `top:${y + h + 14}px` : `top:${Math.max(12, y - 170)}px`}"><small>${i + 1} de ${steps.length}</small><b>${t}</b><p>${txt}</p><div class="gmbtns"><button class="btn" data-lobtut-end="1">Pular</button><button class="btn primary" data-lobtut-next="${i + 1}">${i + 1 < steps.length ? "Próximo" : "Terminar"}</button></div></div>`;
+}
+
+/* ---------- fim de partida: mesma dupla de novo, novo adversário ---------- */
+{ const _ov = jgOverHtml; jgOverHtml = function (G, me) {
+  let h = _ov.apply(this, arguments); const g = JG.game; if (!h || !g || JG.spec) return h;
+  const extra = [];
+  if (!JG.solo && g.mode === "2hg") extra.push(g.dupla ? `<button class="btn" data-lobopen="${esc(g.dupla)}">Entrar na sala da dupla</button>` : `<button class="btn" data-lobdupla="1">Mesma dupla de novo</button>`);
+  if (!JG.solo && g.mode !== "2hg") extra.push(`<button class="btn" data-lobnew="1">Novo adversário</button>`);
+  if (JG.solo) extra.push(`<button class="btn" data-lobnew="bot">Trocar os decks</button>`);
+  return h.replace('<button class="btn" data-jg="leave">Sair da mesa</button>', extra.join("") + '<button class="btn" data-jg="leave">Sair da mesa</button>');
+}; }
+async function lobDupla() {
+  const g = JG.game, old = JG.gid; const me = jgUid(); const mine = g && g.seats.find(s => s.uid === me); if (!mine) return;
+  const mates = g.seats.filter(s => s.team === mine.team);
+  const gid = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const data = { host: me, mode: "2hg", status: "sala", seed: Math.floor(Math.random() * 2 ** 31), created: Date.now(), size: 4, dupOf: old,
+    seats: mates.map(s => ({ uid: s.uid, name: s.name, team: "A", deck: s.deck, ver: s.uid === me ? jgVer() : s.ver })) };
+  try {
+    await bkSet(`games/${gid}`, data, { host: me, players: mates.map(s => s.uid) });
+    await bkTx(`games/${old}`, cur => cur && !cur.dupla ? { data: { ...cur, dupla: gid }, meta: { host: cur.host, players: cur.seats.map(x => x.uid) } } : null).catch(() => {});
+    JG.hideOver = false; jgOpen(gid); toast("Sala nova criada com a sua dupla: falta a dupla adversária");
+  } catch (e) { toast("Não consegui criar a sala: " + bkErr(e)); }
+}
+
+/* ---------- cliques ---------- */
+document.addEventListener("click", e => {
+  const t = e.target; if (!t.closest) return; let b;
+  if ((b = t.closest("[data-lobtut-go]"))) { lobTutStep(0); return; }
+  if ((b = t.closest("[data-lobtut-next]"))) { lobTutStep(+b.dataset.lobtutNext); return; }
+  if ((b = t.closest("[data-lobtut-end]"))) { lobPick("eld-tut", "feito"); const d = document.getElementById("lobTut"); if (d) d.remove(); return; }
+  if ((b = t.closest("[data-lobchat-t]"))) { const d = document.getElementById("lobChat"); LOB.chatOpen = !d.classList.contains("open"); d.classList.toggle("open", LOB.chatOpen); const bd = d.querySelector(".adm-bdg"); if (bd) bd.hidden = true; return; }
+  if (VIEW !== "jogar") return;
+  if ((b = t.closest("[data-lobset]"))) { lobSetDeck(b.dataset.lobset, b.dataset.v); return; }
+  if ((b = t.closest("[data-lobcar]"))) { const car = b.closest(".lob-car"); const boxes = [...car.querySelectorAll(".lob-box")]; const cur = +car.dataset.cur || 0; const nx = boxes[(cur + (+b.dataset.d) + boxes.length) % boxes.length]; if (nx) lobSetDeck(b.dataset.lobcar, nx.dataset.v); return; }
+  if ((b = t.closest("[data-loblv]"))) { lobPick("eld-botlvl", b.dataset.loblv); document.querySelectorAll(".lob-lv").forEach(x => { const on = x.dataset.loblv === b.dataset.loblv; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); const em = document.querySelector(".lob-prevbot em"); if (em) em.textContent = (BOT_LV.find(x => x.k === b.dataset.loblv) || {}).nome; try { uiSound("click"); } catch (x) {} return; }
+  if ((b = t.closest("[data-lobfmt]"))) { const s = document.getElementById("jgMode"); if (s) s.value = b.dataset.lobfmt; lobPick("eld-jgmode", b.dataset.lobfmt); document.querySelectorAll(".lob-fmt").forEach(x => { const on = x.dataset.lobfmt === b.dataset.lobfmt; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); const pv = document.querySelector(".lob-prevfmt"); if (pv) pv.innerHTML = lobTableSvg(b.dataset.lobfmt === "2hg" ? 4 : 2, 1); try { uiSound("click"); } catch (x) {} return; }
+  if ((b = t.closest("[data-lobfocus]"))) { const k = b.dataset.lobfocus; LOB.focus = LOB.focus === k && b.classList.contains("lob-portal") ? null : k; const L = document.querySelector(".lob"); if (L) { L.className = L.className.replace(/\s*focus-\w+/g, "") + (LOB.focus ? " focus-" + LOB.focus : ""); L.querySelectorAll(".lob-portal").forEach(p => p.classList.toggle("on", p.dataset.lobfocus === LOB.focus)); } const col = document.querySelector(".lob-col.c-" + k); if (col) col.scrollIntoView({ behavior: "smooth", block: "nearest" }); try { uiSound("open"); } catch (x) {} return; }
+  if (t.closest("[data-lobnow]")) { lobPlayNow(); return; }
+  if (t.closest("[data-lobtut]")) { lobPick("eld-tut", null); toast("O tour aparece na próxima partida"); return; }
+  if (t.closest("[data-lobdupla]")) { lobDupla(); return; }
+  if ((b = t.closest("[data-lobopen]"))) { JG.hideOver = false; jgOpen(b.dataset.lobopen); return; }
+  if ((b = t.closest("[data-lobnew]"))) { const bot = b.dataset.lobnew === "bot"; if (JG.solo) { try { store("eldrazi-solo", null); } catch (x) {} } jgClose(); JG.hideOver = false; LOB.focus = bot ? "bot" : "criar"; renderPage(); return; }
+});
+document.addEventListener("submit", e => { const f = e.target; if (!f.dataset || !f.dataset.lobchat) return; e.preventDefault(); const i = f.querySelector("input"); lobChatSend(i.value); i.value = ""; });
+document.addEventListener("keydown", e => {
+  const car = e.target.closest && e.target.closest(".lob-car"); if (!car || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  e.preventDefault(); const boxes = [...car.querySelectorAll(".lob-box")]; const cur = +car.dataset.cur || 0; const nx = boxes[(cur + (e.key === "ArrowRight" ? 1 : -1) + boxes.length) % boxes.length]; if (nx) lobSetDeck(car.dataset.for, nx.dataset.v);
+});
+window.addEventListener("resize", () => { const d = document.getElementById("lobTut"); if (d && !d.classList.contains("ask")) { const n = d.querySelector("[data-lobtut-next]"); if (n) lobTutStep(+n.dataset.lobtutNext - 1); } });
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;

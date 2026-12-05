@@ -2,6 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
+    // administrador do site (o mesmo da lista ADMINS em gh_src/36_adm.js)
+    function adm() { return signed() && request.auth.token.email in ['egod@arquivo-eldrazi.app']; }
 
     // nome de cada jogador
     match /users/{uid} {
@@ -15,6 +17,12 @@ service cloud.firestore {
       allow create: if signed() && request.resource.data.owner == request.auth.uid;
       allow update: if signed() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
       allow delete: if signed() && resource.data.owner == request.auth.uid;
+    }
+
+    // configurações do site que só o administrador muda: mensagem do dia, decks oficiais, campos e shields, fila de pedidos
+    match /site/{id} {
+      allow read: if signed();
+      allow write: if adm();
     }
 
     // cartas que ainda não são automáticas (alerta para pedir automação)
