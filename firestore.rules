@@ -25,6 +25,20 @@ service cloud.firestore {
       allow write: if adm();
     }
 
+    // decks de todos os jogadores para o bot sortear: todos leem, só o dono grava
+    match /pool/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if signed() && resource.data.owner == request.auth.uid;
+    }
+
+    // fichas de adversário compartilhadas com a dupla
+    match /share/{id} {
+      allow read: if signed() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signed() && request.resource.data.from == request.auth.uid;
+      allow delete: if signed() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
+
     // cartas que ainda não são automáticas (alerta para pedir automação)
     match /automation/{id} {
       allow read, write: if signed();

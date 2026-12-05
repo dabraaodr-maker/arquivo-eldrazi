@@ -2827,6 +2827,318 @@ body.eld-mini .eld-conn { left: 30px; }
 .eld-outic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #ffb3bb; background: rgba(255,110,122,.12); border: 1px solid rgba(255,110,122,.4); }
 .eld-outic svg { width: 24px; height: 24px; }
 .eld-foot-n small, .eld-foot-n b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==== 59_perfil.css ==== */
+/* ---- 59. Entrada e perfil ---- */
+/* tela de título */
+#eldLoad .ell-glow { position: absolute; inset: -3%; background: url("img/ui/titan.webp") center 30% / cover no-repeat; mix-blend-mode: screen; filter: brightness(1.7) contrast(1.6) saturate(1.5); opacity: 0; animation: eldBreath 7s ease-in-out infinite alternate, eldGlow 3.2s ease-in-out infinite; }
+@keyframes eldGlow { 0%, 100% { opacity: 0; } 50% { opacity: .38; } }
+#eldLoad.title { cursor: pointer; }
+#eldLoad .ell-enter { position: relative; font: 700 clamp(16px, 2vw, 22px) var(--display); letter-spacing: .3em; text-transform: uppercase; color: #f3e2ff; text-shadow: 0 0 16px #b77cff, 0 0 30px #6d2c9c; animation: eldEnter 1.6s ease-in-out infinite; }
+@keyframes eldEnter { 0%, 100% { opacity: .45; transform: scale(.98); } 50% { opacity: 1; transform: scale(1.02); } }
+#eldLoad.title .ell-logo { animation: eldLogoIn 1.1s cubic-bezier(.2,.8,.2,1) both, eldLogoFloat 4s 1.2s ease-in-out infinite; }
+@keyframes eldLogoFloat { 50% { transform: translateY(-8px); filter: drop-shadow(0 0 40px rgba(183,124,255,.85)); } }
+/* login como tomo */
+dialog.accdlg.tome { max-width: none; width: min(860px, 96vw); padding: 0; border: 0; border-radius: 8px; background: none; overflow: visible; display: none; }
+dialog.accdlg.tome[open] { display: grid; grid-template-columns: 1fr 1fr; perspective: 1600px; }
+dialog.accdlg.tome::backdrop { background: rgba(4,2,8,.78); }
+.tome-left, dialog.accdlg.tome form { position: relative; min-height: 470px; padding: 32px 30px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+.tome-left { border-radius: 10px 2px 2px 10px; background: linear-gradient(90deg, #1a1018 0%, #2a1c26 92%, #120a10 100%); border: 3px solid #4a2e18; border-right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; overflow: hidden; transform-origin: right center; }
+.tome-art { position: absolute; inset: 14px 14px 14px 14px; border: 2px solid rgba(201,164,90,.4); border-radius: 4px; background: linear-gradient(180deg, rgba(18,10,16,.2), rgba(18,10,16,.85)), url("img/ui/biblioteca.webp") center / cover; }
+.tome-logo { position: relative; width: 78%; filter: drop-shadow(0 0 24px rgba(155,79,209,.6)); }
+.tome-quote { position: relative; margin: 0; max-width: 300px; text-align: center; font: italic 15px Georgia, serif; color: #e0cfb0; }
+dialog.accdlg.tome form { border-radius: 2px 10px 10px 2px; background: linear-gradient(90deg, #d8c39a 0%, #efe2c3 7%, #f2e7cc 60%, #e4d2ab 100%); border: 3px solid #4a2e18; border-left: 0; color: #2a1b0e; display: flex; flex-direction: column; gap: 12px; transform-origin: left center; }
+dialog.accdlg.tome form::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: linear-gradient(90deg, rgba(60,36,14,.45), transparent); pointer-events: none; }
+dialog.accdlg.tome.opening .tome-left { animation: tomeL .7s cubic-bezier(.2,.8,.2,1) both; }
+dialog.accdlg.tome.opening form { animation: tomeR .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tomeL { from { transform: rotateY(85deg); opacity: .4; } }
+@keyframes tomeR { from { transform: rotateY(-85deg); opacity: .4; } }
+dialog.accdlg.tome .acctabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid rgba(74,46,24,.35); padding-bottom: 8px; }
+dialog.accdlg.tome .acctabs .chip { background: none; border: 0; color: #6b4b2b; font: 700 14px Georgia, serif; padding: 4px 10px; border-radius: 6px; }
+dialog.accdlg.tome .acctabs .chip[aria-pressed="true"] { color: #2a1b0e; background: rgba(74,46,24,.14); box-shadow: inset 0 -2px 0 #7a1c1c; }
+dialog.accdlg.tome label { color: #4a2e18; font: 700 13px Georgia, serif; letter-spacing: .03em; }
+dialog.accdlg.tome input:not([type=checkbox]) { padding: 11px 12px; border-radius: 6px; color: #f3eada; font: 15px system-ui; border: 1px solid #2a2424;
+  background: linear-gradient(180deg, #4a4646, #3a3636 40%, #2e2a2a); box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.5); transition: box-shadow .2s, border-color .2s; }
+dialog.accdlg.tome input:not([type=checkbox]):focus { outline: none; border-color: #b77cff; box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 0 0 2px rgba(183,124,255,.55), 0 0 18px rgba(183,124,255,.6); }
+dialog.accdlg.tome form.shake label:not([hidden]) input { animation: tomeShake .45s; border-color: #c0392b; }
+@keyframes tomeShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+dialog.accdlg.tome .accmsg { min-height: 18px; margin: 0; color: #7a1c1c; font-weight: 700; font-size: 13px; }
+dialog.accdlg.tome .acchint { margin: 0; color: #6b4b2b; font-size: 12px; font-style: italic; }
+dialog.accdlg.tome .accbtns { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; }
+dialog.accdlg.tome .accbtns .btn { border-color: #4a2e18; }
+dialog.accdlg.tome .accbtns .btn:not(.primary) { background: rgba(74,46,24,.1); color: #4a2e18; }
+.tome-rem { display: flex !important; align-items: center; gap: 8px; font-weight: 600 !important; }
+.tome-rem input { width: 16px; height: 16px; accent-color: #7a1c1c; }
+.tome-ava span { display: block; font: 700 13px Georgia, serif; color: #4a2e18; margin-bottom: 6px; }
+.tome-ava > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tome-ava button { padding: 0; border: 2px solid rgba(74,46,24,.35); border-radius: 50%; overflow: hidden; aspect-ratio: 1; cursor: pointer; background: #2a1b0e; }
+.tome-ava button img { width: 100%; height: 100%; object-fit: cover; }
+.tome-ava button.on { border-color: #7a1c1c; box-shadow: 0 0 0 2px #f2e7cc, 0 0 0 4px #7a1c1c; }
+.tome-forgot p { margin: 0 0 8px; font: 14px/1.5 Georgia, serif; color: #3a2614; }
+@media (max-width: 720px) { dialog.accdlg.tome[open] { grid-template-columns: 1fr; } .tome-left { display: none; } dialog.accdlg.tome form { border-radius: 10px; border: 3px solid #4a2e18; } }
+/* avatar com moldura */
+.pf-ava { position: relative; display: inline-block; width: 34px; height: 34px; border-radius: 50%; flex: none; vertical-align: middle; padding: 2px; background: var(--fr); box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 10px color-mix(in srgb, var(--frc) 45%, transparent); }
+.pf-ava img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.pf-ava.fr-bronze { --frc: #c48a4a; --fr: linear-gradient(135deg, #f0c48e, #8a5524 50%, #d99b5c); }
+.pf-ava.fr-prata { --frc: #d9dde3; --fr: linear-gradient(135deg, #ffffff, #8d939b 50%, #e6eaef); }
+.pf-ava.fr-ouro { --frc: #f1d79a; --fr: linear-gradient(135deg, #fff3c4, #b0812e 50%, #f1d79a); }
+.pf-ava.fr-vazio { --frc: #c99bff; --fr: conic-gradient(from 0deg, #c99bff, #4b1478, #f3e2ff, #6d2c9c, #c99bff); }
+.pf-ava.xs { width: 22px; height: 22px; padding: 1.5px; } .pf-ava.lg { width: 64px; height: 64px; padding: 3px; } .pf-ava.xl { width: 132px; height: 132px; padding: 5px; }
+.pf-ava.gp { width: 26px; height: 26px; padding: 2px; float: left; margin: 0 8px 0 0; }
+.eld-foot-av.fr-bronze { box-shadow: 0 0 0 2px #c48a4a, 0 0 0 3px #0e0910, 0 0 10px rgba(196,138,74,.5) !important; }
+.eld-foot-av.fr-prata { box-shadow: 0 0 0 2px #d9dde3, 0 0 0 3px #0e0910, 0 0 10px rgba(217,221,227,.5) !important; }
+.eld-foot-av.fr-ouro { box-shadow: 0 0 0 2px #f1d79a, 0 0 0 3px #0e0910, 0 0 12px rgba(241,215,154,.6) !important; }
+.eld-foot-av.fr-vazio { box-shadow: 0 0 0 2px #c99bff, 0 0 0 3px #0e0910, 0 0 14px rgba(183,124,255,.8) !important; }
+.gptitle { font: italic 11.5px Georgia, serif; color: #f1d79a; margin-top: -2px; }
+/* selo de admin: sigilo dourado */
+.admtag { position: relative; display: inline-flex !important; align-items: center; gap: 4px; padding: 2px 9px 2px 22px !important; border-radius: 999px !important; overflow: hidden;
+  background: linear-gradient(180deg, #fff3c4, #e8c170 45%, #a7782c) !important; color: #2a1a06 !important; font: 800 10px/1.4 var(--display, Georgia) !important; letter-spacing: .14em !important;
+  box-shadow: 0 0 0 1px #6b4d1c, 0 0 10px rgba(232,193,112,.45) !important; }
+.admtag::before { content: ""; position: absolute; left: 4px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; background: #2a1a06;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l3 6 6 1-4.5 4.5L18 19l-6-3-6 3 1.5-6.5L3 8l6-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l3 6 6 1-4.5 4.5L18 19l-6-3-6 3 1.5-6.5L3 8l6-1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.admtag::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); transform: skewX(-20deg); animation: admShine 1.4s .6s ease-out 1; }
+.admtag:hover::after { animation: admShine 1s ease-out infinite; }
+.admtag:hover::before { animation: admSpin 3s linear infinite; }
+@keyframes admShine { to { left: 120%; } }
+/* saudação */
+.pf-greet { position: fixed; left: 50%; top: 10px; z-index: 9400; display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(42,28,48,.97), rgba(20,12,24,.97)); border: 1px solid rgba(241,215,154,.5); box-shadow: 0 10px 30px rgba(0,0,0,.5); transform: translate(-50%, -140%); transition: transform .55s cubic-bezier(.2,.8,.2,1.2), opacity .5s; opacity: 0; }
+.pf-greet.on { transform: translate(-50%, 0); opacity: 1; }
+.pf-greet b { display: block; font: 700 17px var(--display, Georgia); color: #f6ead2; } .pf-greet small { color: #f1d79a; font: italic 12px Georgia, serif; }
+.pf-greet .pf-ava { width: 42px; height: 42px; }
+/* convite para mesa */
+.pf-invite { position: fixed; left: 50%; bottom: 18px; z-index: 9450; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: linear-gradient(180deg, #2a1d34, #150e1a); border: 1px solid rgba(241,215,154,.55); box-shadow: 0 14px 40px rgba(0,0,0,.6); color: #eadff5; animation: pfUp .4s cubic-bezier(.2,.8,.2,1.2); }
+@keyframes pfUp { from { transform: translateY(30px); opacity: 0; } }
+/* amigos */
+.pf-friends h4 { margin: 0 0 8px; font: 700 14px var(--display, Georgia); color: #f1d79a; display: flex; gap: 8px; align-items: baseline; }
+.pf-friends h4 small { font: 500 12px system-ui; color: #8ee6b5; }
+.pf-friends h4 + .pf-fr, .pf-fr + .pf-fr { margin-top: 4px; }
+.pf-friends .pf-fr + h4 { margin-top: 14px; }
+.pf-fr { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.03); }
+.pf-fr > span { flex: 1; min-width: 0; } .pf-fr b { display: block; color: #f3e8d6; font-size: 14px; } .pf-fr small { display: flex; align-items: center; gap: 5px; color: #a99ab5; font-size: 11.5px; }
+.pf-fr small i { width: 8px; height: 8px; border-radius: 50%; background: #6b6157; }
+.pf-fr.st-on small i { background: #5fd39a; box-shadow: 0 0 6px #5fd39a; } .pf-fr.st-jogo small i { background: #ff9a6a; box-shadow: 0 0 6px #ff9a6a; } .pf-fr.st-sala small i { background: #8cc4ff; box-shadow: 0 0 6px #8cc4ff; } .pf-fr.st-away small i { background: #ffd36e; }
+.pf-star { color: #8d809b !important; } .pf-star.on { color: #ffd36e !important; border-color: rgba(255,211,110,.5) !important; }
+.pf-friends.compact .pf-fr { padding: 4px 6px; }
+.pf-roomfr { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+/* perfil */
+.pf { display: flex; flex-direction: column; gap: 16px; max-width: 1180px; margin: 0 auto; }
+.pf-hero { position: relative; display: flex; align-items: center; gap: 26px; flex-wrap: wrap; padding: 26px 28px; border-radius: 20px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(90deg, rgba(10,6,14,.96) 30%, rgba(10,6,14,.6)), url("img/ui/titan.webp") right 30% / cover; border: 1px solid rgba(241,215,154,.35); }
+.pf-avabig { position: relative; cursor: pointer; }
+.pf-avabig:hover .pf-ava { filter: brightness(1.15); }
+.pf-avabig::after { content: "trocar"; position: absolute; left: 50%; bottom: -8px; translate: -50% 0; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.75); color: #f3e8d6; font-size: 11px; opacity: 0; transition: opacity .2s; }
+.pf-avabig:hover::after { opacity: 1; }
+.pf-lv { position: absolute; right: 2px; bottom: 6px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font: 800 17px var(--display, Georgia); color: #1a1208; background: linear-gradient(180deg, #fff3c4, #e8c170 55%, #b0812e); box-shadow: 0 0 0 3px #0b0710, 0 0 12px rgba(241,215,154,.7); }
+.pf-ava.fr-vazio.xl { animation: pfVoid 6s linear infinite; }
+@keyframes pfVoid { to { filter: hue-rotate(40deg); } }
+.pf-id { flex: 1; min-width: 260px; display: grid; gap: 8px; }
+.pf-id h2 { margin: 0; font: 700 38px var(--display, Georgia); color: #f6ead2; display: flex; align-items: center; gap: 10px; }
+.pf-title { display: flex; align-items: center; gap: 8px; font: italic 15px Georgia, serif; color: #f1d79a; }
+.pf-title select { background: rgba(0,0,0,.4); color: #f1d79a; border: 1px solid rgba(241,215,154,.35); border-radius: 8px; padding: 4px 8px; font: italic 15px Georgia, serif; }
+.pf-xp { display: grid; gap: 4px; max-width: 460px; } .pf-xp span { color: #e4d8ee; font-size: 13px; } .pf-xp small { color: #a99ab5; font-size: 11.5px; }
+.pf-xp i { height: 10px; border-radius: 6px; background: linear-gradient(90deg, #f1d79a var(--p), rgba(255,255,255,.08) var(--p)); box-shadow: inset 0 0 0 1px rgba(241,215,154,.35); }
+.pf-acts { display: flex; flex-direction: column; gap: 8px; }
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .pf-grid { grid-template-columns: 1fr; } }
+.pf-grid .g-panel, .pf > section.g-panel { margin: 0 !important; }
+.pf-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.pf-kpi div { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); text-align: center; }
+.pf-kpi b { display: block; font: 800 26px var(--display, Georgia); color: #fff; } .pf-kpi span { font-size: 11.5px; color: #b8acc4; }
+.pf-crystal { position: relative; height: 30px; border-radius: 6px; overflow: hidden; background: linear-gradient(180deg, #3a0f18, #1e070c); box-shadow: inset 0 0 0 1px rgba(255,110,122,.35);
+  clip-path: polygon(0 50%, 14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%); }
+.pf-crystal i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); background: linear-gradient(180deg, #b8ffd8, #3fbf7a 50%, #1f7a48); box-shadow: 0 0 18px rgba(95,211,154,.7); animation: pfFill 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.pf-crystal i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255,255,255,.22) 18px 20px); }
+@keyframes pfFill { from { width: 0; } }
+.pf-crystal span { position: absolute; inset: 0; display: grid; place-items: center; font: 800 13px system-ui; color: #fff; text-shadow: 0 1px 3px #000; }
+.pf-bars { display: flex; flex-direction: column; gap: 8px; }
+.pf-bar { display: grid; grid-template-columns: minmax(90px, 36%) 1fr 48px; gap: 10px; align-items: center; font-size: 13px; }
+.pf-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e4d8ee; }
+.pf-bar i { position: relative; height: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(241,215,154,.35) var(--g), rgba(255,255,255,.05) var(--g)); }
+.pf-bar i::after { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: var(--w); border-radius: 7px; background: #5fd39a; }
+.pf-bar b { text-align: right; color: #f1d79a; }
+.pf-recent { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; }
+.pf-recent > div { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.03); }
+.pf-recent b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-weight: 800; }
+.pf-recent .w b { background: rgba(95,211,154,.18); color: #8ee6b5; } .pf-recent .l b { background: rgba(255,110,122,.15); color: #ff9aa4; }
+.pf-recent span { color: #f3e8d6; font-size: 13.5px; } .pf-recent small { display: block; color: #a99ab5; font-size: 11.5px; } .pf-recent time { color: #8d809b; font-size: 11.5px; }
+.pf-medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.pf-medalbox { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); }
+.pf-medalbox b { color: #8d809b; font-size: 13.5px; } .pf-medalbox small { color: #6f6580; font-size: 11px; }
+.pf-medalbox.on b { color: #f6ead2; } .pf-medalbox.on small { color: #b8acc4; }
+.pf-medal { position: relative; width: 74px; } .pf-medal img { width: 100%; display: block; filter: grayscale(1) brightness(.45); }
+.pf-medal span { position: absolute; left: 50%; top: 58%; translate: -50% -50%; font-size: 24px; filter: grayscale(1) brightness(.6); }
+.pf-medal.on img { filter: drop-shadow(0 0 10px rgba(241,215,154,.55)); } .pf-medal.on span { filter: none; text-shadow: 0 0 8px rgba(255,255,255,.6); }
+.pf-medalpop { position: fixed; left: 50%; top: 50%; z-index: 9900; display: grid; justify-items: center; gap: 6px; padding: 26px 34px; border-radius: 20px; text-align: center; cursor: pointer;
+  background: radial-gradient(circle at 50% 30%, rgba(80,56,20,.97), rgba(20,12,8,.97)); border: 1px solid rgba(241,215,154,.65); box-shadow: 0 0 80px rgba(241,215,154,.35), 0 30px 80px rgba(0,0,0,.7);
+  transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1.4), opacity .3s; }
+.pf-medalpop.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.pf-medalpop .pf-medal.big { width: 140px; animation: pfMedalSpin 1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pfMedalSpin { from { transform: rotateY(-540deg) scale(.4); } }
+.pf-medalpop .pf-medal.big span { font-size: 44px; }
+.pf-medalpop small { color: #f1d79a; letter-spacing: .14em; text-transform: uppercase; font: 700 12px var(--display, Georgia); }
+.pf-medalpop b { font: 800 26px var(--display, Georgia); color: #fff6e0; } .pf-medalpop p { margin: 0; color: #e0cfb0; }
+.pf-avadlg { width: min(640px, 94vw) !important; }
+.pf-avagrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 12px; }
+.pf-avagrid button { display: grid; gap: 4px; justify-items: center; padding: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: #cfc2dc; cursor: pointer; font-size: 11.5px; }
+.pf-avagrid img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(241,215,154,.4); }
+.pf-avagrid button.on { border-color: #f1d79a; background: rgba(241,215,154,.1); }
+/* novidades e boas-vindas */
+.pf-newsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
+.pf-newsgrid article { position: relative; padding: 14px 14px 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(183,124,255,.12), rgba(255,255,255,.03)); border: 1px solid rgba(183,124,255,.3); }
+.pf-newsgrid article > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; background: rgba(183,124,255,.2); margin-bottom: 8px; }
+.pf-newsgrid b { display: block; color: #f6ead2; font-size: 14.5px; } .pf-newsgrid p { margin: 6px 0 0; color: #cfc2dc; font-size: 12.5px; line-height: 1.4; } .pf-newsgrid small { position: absolute; right: 12px; top: 12px; color: #8d809b; font-size: 11px; }
+.pf-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+@media (max-width: 760px) { .pf-steps { grid-template-columns: 1fr; } }
+.pf-steps article { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 18px 14px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(241,215,154,.25); }
+.pf-steps b { font: 700 16px var(--display, Georgia); color: #f1d79a; } .pf-steps p { margin: 0; color: #d9cde6; font-size: 13.5px; }
+.pf-stepic { width: 120px; height: 120px; border-radius: 16px; background: center / cover; box-shadow: 0 0 0 2px rgba(241,215,154,.35), 0 10px 24px rgba(0,0,0,.5); }
+.pf-stepic.s1 { background-image: url("img/ui/biblioteca.webp"); } .pf-stepic.s2 { background-image: url("img/ui/titan.webp"); background-position: 80% 20%; } .pf-stepic.s3 { background-image: url("img/ui/portal.webp"); }
+
+.pf-newsgrid ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.pf-newsgrid li { position: relative; padding-left: 14px; color: #cfc2dc; font-size: 12.5px; line-height: 1.35; }
+.pf-newsgrid li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 5px; height: 5px; transform: rotate(45deg); background: #b77cff; }
+.pf-newsgrid li.more { color: #8d809b; font-style: italic; } .pf-newsgrid li.more::before { background: #5d5070; }
+.pf-newsgrid b { padding-right: 52px; }
+.pf-newsgrid li.more { text-align: left; margin: 2px 0 0; padding: 0 0 0 14px; width: auto; display: block; border: 0; background: none; } .pf-newsgrid li.more::before { display: none; }
+
+/* ==== 60_mesa.css ==== */
+/* ---- 60. Mesa: mural de cartazes de procurado ---- */
+.mz { display: flex; flex-direction: column; gap: 16px; max-width: 1280px; margin: 0 auto; }
+.mz-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.mz-head h2 { margin: 0; }
+.mz-head p { margin: 6px 0 0; color: #cfc2dc; max-width: 640px; }
+.mz-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mz-filt { display: flex; flex-wrap: wrap; gap: 6px; }
+.mz-filt .chip.on { border-color: var(--tc, #f1d79a); background: color-mix(in srgb, var(--tc, #f1d79a) 18%, transparent); color: #fff; }
+.mz-tools select { background: rgba(0,0,0,.35); color: #f3e8d6; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 5px 8px; }
+/* mural */
+.mz-wallg { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; padding: 22px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(60,38,22,.55), rgba(30,18,10,.7)), repeating-linear-gradient(90deg, #3a2616 0 46px, #33210f 46px 48px); box-shadow: inset 0 0 40px rgba(0,0,0,.6); }
+.mz-poster { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 12px; cursor: pointer; color: #2a1b0e; text-align: center; border-radius: 3px;
+  background: linear-gradient(180deg, #f2e3c2, #e3cd9e 60%, #d6bc86); box-shadow: 0 10px 24px rgba(0,0,0,.55), inset 0 0 30px rgba(120,80,30,.35); transform: rotate(var(--rot, -1.2deg)); transition: transform .2s, box-shadow .2s; }
+.mz-poster:nth-child(3n+2) { --rot: 1.4deg; } .mz-poster:nth-child(3n) { --rot: -.4deg; }
+.mz-poster:hover, .mz-poster:focus-visible { transform: rotate(0) translateY(-4px) scale(1.02); box-shadow: 0 16px 34px rgba(0,0,0,.6), 0 0 0 2px var(--tc), inset 0 0 30px rgba(120,80,30,.35); outline: none; }
+.mz-poster::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 50% 0%, transparent 60%, rgba(90,50,15,.25)); }
+.mz-nail { position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; z-index: 3; background: radial-gradient(circle at 35% 30%, #fff, #9a9a9a 45%, #3a3a3a); box-shadow: 0 2px 3px rgba(0,0,0,.6); }
+.mz-poster header { font: 900 22px/1 Georgia, "Times New Roman", serif; letter-spacing: .18em; color: #4a1e10; border-bottom: 2px solid rgba(74,30,16,.5); padding-bottom: 6px; }
+.mz-portrait { position: relative; height: 130px; border: 3px solid #4a2e18; border-radius: 2px; background: #2a1b0e var(--art) center 25% / cover; filter: sepia(.35) contrast(1.05); display: grid; place-items: center; }
+.mz-noart { font-size: 54px; color: #f2e3c2; opacity: .6; }
+.mz-type { position: absolute; right: -10px; bottom: -10px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tc) 60%, #fff), var(--tc) 55%, color-mix(in srgb, var(--tc) 50%, #000)); border: 2px solid #f2e3c2; box-shadow: 0 2px 6px rgba(0,0,0,.5); filter: none; }
+.mz-poster h3 { margin: 6px 0 0; font: 800 20px Georgia, serif; color: #2a1b0e; }
+.mz-deck { margin: 0; font-size: 13px; color: #5a3e22; font-style: italic; }
+.mz-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.mz-manas { display: flex; gap: 3px; }
+.mz-mana { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 11px system-ui; color: transparent; box-shadow: 0 1px 3px rgba(0,0,0,.5), inset 0 -2px 0 rgba(0,0,0,.2); }
+.mz-mana.m-W { background: radial-gradient(circle at 35% 30%, #fff, #f3e6b0 60%, #cbb879); } .mz-mana.m-U { background: radial-gradient(circle at 35% 30%, #cfe9ff, #3f8fd8 60%, #1f5c9a); }
+.mz-mana.m-B { background: radial-gradient(circle at 35% 30%, #b9a8c4, #4a3d4f 60%, #1d1620); } .mz-mana.m-R { background: radial-gradient(circle at 35% 30%, #ffc6b0, #e0553a 60%, #9a2a14); }
+.mz-mana.m-G { background: radial-gradient(circle at 35% 30%, #c9f0c9, #3f9a5c 60%, #1f5c30); } .mz-mana.m-C { background: radial-gradient(circle at 35% 30%, #fff, #b9b2be 60%, #7a7480); }
+.mz-mana.m-q { background: rgba(74,46,24,.25); color: #5a3e22; }
+.mz-mana::before { content: ""; width: 12px; height: 12px; background: rgba(0,0,0,.35); -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }
+.mz-mana.m-W { --sym: radial-gradient(circle, #000 35%, transparent 36%); } .mz-mana.m-U { --sym: radial-gradient(ellipse 40% 55% at 50% 60%, #000 90%, transparent 92%); }
+.mz-mana.m-B { --sym: radial-gradient(circle at 50% 40%, #000 38%, transparent 40%); } .mz-mana.m-R { --sym: conic-gradient(from 150deg at 50% 70%, #000 0 60deg, transparent 60deg); }
+.mz-mana.m-G { --sym: radial-gradient(ellipse 30% 50% at 50% 45%, #000 90%, transparent 92%); } .mz-mana.m-C { --sym: conic-gradient(from 45deg, #000 0 90deg, transparent 90deg 180deg, #000 180deg 270deg, transparent 270deg); }
+.mz-mana.m-q::before { display: none; } .mz-mana.m-q { color: #5a3e22; }
+.mz-skulls { display: inline-flex; gap: 1px; }
+.mz-skulls i, .mz-skulls button { font-style: normal; font-size: 15px; color: rgba(74,46,24,.28); background: none; border: 0; padding: 0; cursor: inherit; }
+.mz-skulls .on { color: #6b0f12; text-shadow: 0 0 4px rgba(170,20,20,.4); }
+.mz-skulls.edit button { cursor: pointer; font-size: 22px; color: rgba(255,255,255,.2); }
+.mz-skulls.edit button.on { color: #ff5a5a; text-shadow: 0 0 8px rgba(255,60,60,.6); }
+.mz-threat { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px; border-radius: 3px; background: rgba(74,46,24,.12); }
+.mz-threat img { width: 34px; height: 48px; object-fit: cover; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.mz-threat small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #6b4b2b; }
+.mz-threat b { font-size: 13.5px; color: #4a1e10; }
+.mz-poster footer { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #5a3e22; border-top: 1px dashed rgba(74,46,24,.4); padding-top: 6px; }
+.mz-rec b.w { color: #1f6b3a; } .mz-rec b.l { color: #8a1c1c; } .mz-rec.none { font-style: italic; }
+.mz-poster.pin { animation: mzPin .8s cubic-bezier(.2,.8,.2,1.2) both; }
+@keyframes mzPin { 0% { transform: translateY(-60px) rotate(-14deg) scale(1.1); opacity: 0; } 60% { transform: translateY(4px) rotate(var(--rot, -1.2deg)); opacity: 1; } 75% { transform: translateY(-2px) rotate(calc(var(--rot, -1.2deg) + 1deg)); } 100% { transform: rotate(var(--rot, -1.2deg)); } }
+.mz-poster.pin .mz-nail { animation: mzNail .35s .45s ease-in both; }
+@keyframes mzNail { from { transform: translateY(-30px) scale(1.6); opacity: 0; } }
+.mz-tear { position: fixed; z-index: 95; pointer-events: none; }
+.mz-tear .half { position: absolute; inset: 0; }
+.mz-tear .half > .mz-poster { height: 100%; box-sizing: border-box; }
+.mz-tear .half.l { clip-path: polygon(0 0, 52% 0, 46% 18%, 54% 34%, 45% 52%, 53% 70%, 47% 86%, 51% 100%, 0 100%); animation: mzTearL .85s ease-in forwards; }
+.mz-tear .half.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 51% 100%, 47% 86%, 53% 70%, 45% 52%, 54% 34%, 46% 18%); animation: mzTearR .85s ease-in forwards; }
+@keyframes mzTearL { 20% { transform: translateX(-4px) rotate(-2deg); } 100% { transform: translate(-70px, 160px) rotate(-24deg); opacity: 0; } }
+@keyframes mzTearR { 20% { transform: translateX(4px) rotate(2deg); } 100% { transform: translate(70px, 180px) rotate(26deg); opacity: 0; } }
+/* mural vazio */
+.mz-empty { display: grid; justify-items: center; gap: 10px; padding: 40px 20px; text-align: center; border-radius: 18px; background: linear-gradient(180deg, rgba(60,38,22,.5), rgba(30,18,10,.7)), repeating-linear-gradient(90deg, #3a2616 0 46px, #33210f 46px 48px); }
+.mz-wall { position: relative; width: 170px; height: 210px; }
+.mz-ghost { position: absolute; inset: 14px 10px 0; border: 3px dashed rgba(242,227,194,.35); border-radius: 3px; transform: rotate(-2deg); }
+.mz-ghost::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 80px Georgia, serif; color: rgba(242,227,194,.25); }
+.mz-wall .mz-nail { top: 4px; }
+.mz-empty h3 { margin: 0; font: 800 24px Georgia, serif; color: #f2e3c2; }
+.mz-empty p { margin: 0; max-width: 460px; color: #e0cfb0; }
+/* compartilhado */
+.mz-share { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: rgba(241,215,154,.1); border: 1px solid rgba(241,215,154,.45); color: #f3e8d6; }
+.mz-share span { flex: 1; }
+/* mapa 2HG */
+.mz-map h3 { margin: 0 0 10px; }
+.mz-table { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+.mz-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mz-seat { display: grid; justify-items: center; gap: 3px; padding: 10px; border-radius: 14px; text-align: center; background: rgba(255,255,255,.04); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--tc) 18%, transparent); }
+.mz-seat.me { border-color: rgba(140,196,255,.55); box-shadow: 0 0 14px rgba(74,163,255,.2); }
+.mz-seatic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; color: #fff; background: color-mix(in srgb, var(--tc) 40%, #120c16); border: 1px solid var(--tc); }
+.mz-seat.me .mz-seatic { --tc: #4aa3ff; }
+.mz-seat b { color: #f3e8d6; } .mz-seat small { color: #b8acc4; }
+.mz-seat select { margin-top: 4px; max-width: 100%; background: rgba(0,0,0,.35); color: #f3e8d6; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 3px 6px; }
+.mz-felt { display: flex; align-items: center; justify-content: space-around; height: 56px; border-radius: 50% / 100%; background: radial-gradient(ellipse at center, #1d4031, #0f241a); border: 3px solid #6b4d1c; color: #cfe8d9; font-weight: 700; }
+.mz-felt i { font: 800 22px var(--display, Georgia); font-style: normal; color: #ffb3a8; }
+/* ficha */
+.mz-modal { position: fixed; inset: 0; z-index: 8000; display: grid; place-items: center; padding: 20px; background: rgba(6,3,10,.72); animation: mzFade .2s ease-out; }
+@keyframes mzFade { from { opacity: 0; } }
+.mz-sheet { position: relative; width: min(1040px, 96vw); max-height: 92vh; overflow: auto; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #1f1620, #120c14); border: 1px solid color-mix(in srgb, var(--tc, #b77cff) 50%, transparent); box-shadow: 0 30px 80px rgba(0,0,0,.7); color: #eadff5; animation: mzUp .25s ease-out; }
+.mz-sheet.small { width: min(420px, 94vw); }
+@keyframes mzUp { from { transform: translateY(14px); opacity: 0; } }
+.mz-x { position: absolute; right: 12px; top: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.4); color: #fff; cursor: pointer; }
+.mz-quill { position: absolute; right: 54px; top: 10px; z-index: 2; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(241,215,154,.5); background: rgba(241,215,154,.1); color: #f1d79a; cursor: pointer; font-size: 16px; }
+.mz-quill::after { content: " Editar"; font-size: 13px; }
+.mz-sheetgrid { display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: start; }
+@media (max-width: 800px) { .mz-sheetgrid { grid-template-columns: 1fr; } }
+.mz-poster.big { cursor: default; position: sticky; top: 0; transform: rotate(-1deg); }
+.mz-poster.big .mz-portrait { height: 170px; }
+.mz-sheetbody { display: flex; flex-direction: column; gap: 14px; }
+.mz-sheetbody section { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); }
+.mz-sheetbody h4 { margin: 0 0 8px; font: 700 14px var(--display, Georgia); letter-spacing: .05em; color: #f1d79a; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mz-tips { margin: 0; padding-left: 18px; color: #e4d8ee; } .mz-tips li { margin: 3px 0; }
+.mz-threats { display: flex; flex-wrap: wrap; gap: 10px; }
+.mz-threats figure { margin: 0; width: 112px; cursor: pointer; text-align: center; font-size: 12px; color: #d9cde6; }
+.mz-threats img { width: 112px; aspect-ratio: 63 / 88; object-fit: cover; background: #1b1424; border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.6); transition: transform .15s; }
+.mz-threats figure:hover img { transform: translateY(-3px) scale(1.04); }
+.mz-siderow + .mz-siderow { margin-top: 10px; }
+.mz-siderow h5 { margin: 0 0 6px; color: #cfc2dc; font-size: 13px; }
+.mz-sidegrid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.mz-sidecol > small { display: block; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; margin-bottom: 4px; }
+.mz-sidecol.in > small { color: #8ee6b5; } .mz-sidecol.out > small { color: #ff9aa4; }
+.mz-sidecol > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.mz-sidecol figure { position: relative; margin: 0; width: 64px; text-align: center; font-size: 10px; color: #b8acc4; }
+.mz-sidecol img { width: 64px; border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,.6); }
+.mz-sidecol.in img { outline: 2px solid rgba(95,211,154,.6); } .mz-sidecol.out img { outline: 2px solid rgba(255,110,122,.5); filter: grayscale(.4); }
+.mz-sidecol figure b { position: absolute; top: 2px; right: 2px; padding: 0 4px; border-radius: 6px; background: rgba(0,0,0,.75); color: #fff; font-size: 10px; }
+.mz-sidecol figcaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mz-arrow { font-size: 26px; color: #f1d79a; }
+.mz-hist { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.mz-hist span { display: grid; place-items: center; width: 42px; padding: 4px 0; border-radius: 8px; font-weight: 800; }
+.mz-hist span small { font-size: 10px; font-weight: 500; opacity: .8; }
+.mz-hist .w { background: rgba(95,211,154,.15); color: #8ee6b5; border: 1px solid rgba(95,211,154,.4); } .mz-hist .l { background: rgba(255,110,122,.12); color: #ff9aa4; border: 1px solid rgba(255,110,122,.4); }
+.mz-sheetbody .mz-rec b.w { color: #8ee6b5; } .mz-sheetbody .mz-rec b.l { color: #ff9aa4; }
+.mz-notes p { margin: 4px 0; } .mz-notes ul { margin: 4px 0; padding-left: 20px; }
+.mz-cardlink { all: unset; cursor: pointer; color: #c99bff; border-bottom: 1px dotted #c99bff; }
+.mz-cardlink:hover { color: #fff; }
+.mz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.danger { border-color: rgba(255,110,122,.5); color: #ffb3bb; }
+.mz-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mz-form label { display: grid; gap: 4px; font-size: 13px; color: #cfc2dc; }
+.mz-form label small { color: #8d809b; font-size: 11.5px; }
+.mz-form .wide { grid-column: 1 / -1; }
+.mz-form input, .mz-form select, .mz-form textarea { background: rgba(0,0,0,.35); color: #f3e8d6; border: 1px solid rgba(255,255,255,.15); border-radius: 9px; padding: 8px 10px; font: 14px system-ui; }
+.mz-form textarea { resize: vertical; }
+.mz-colsel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mz-colsel > span { font-size: 13px; color: #cfc2dc; margin-right: 4px; }
+.mz-colsel button[data-mzcol] { padding: 3px; border-radius: 50%; border: 2px solid transparent; background: none; cursor: pointer; opacity: .45; }
+.mz-colsel button[data-mzcol][aria-pressed="true"] { opacity: 1; border-color: #f1d79a; }
+.mz-users { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=473fc44d18"></script>
@@ -8925,7 +9237,7 @@ function eldMenuSync() {
 }
 function eldCrumb() {
   const c = document.getElementById("eldCrumb"); if (!c) return;
-  const pg = NAV_PAGES.find(x => x[0] === VIEW) || ["", VIEW === "explore" ? "Arquivo de cartas" : "Decks", EICONS.deck];
+  const pg = NAV_PAGES.find(x => x[0] === VIEW) || ["", VIEW === "explore" ? "Arquivo de cartas" : VIEW === "perfil" ? "Perfil" : "Decks", VIEW === "perfil" ? `<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>` : EICONS.deck];
   let trail = `<span class="eld-cr-ic"><svg viewBox="0 0 24 24">${EICONS[VIEW] || pg[2] || ""}</svg></span><b>${esc(pg[1])}</b>`;
   if (VIEW === "deck" && deck) { trail += `<i>›</i><span>${esc(deck.name)}</span>`; const t = typeof DECK_TABS !== "undefined" && DECK_TABS.find(x => x.id === DTAB); if (t && DTAB !== "cartas") trail += `<i>›</i><span>${esc(t.label)}</span>`; }
   if (VIEW === "explore" && deck) trail += `<i>›</i><span>montando ${esc(deck.name)}</span>`;
@@ -10087,7 +10399,7 @@ function lobCarousel(sel, opts) {
     <button class="lob-arr l" data-lobcar="${sel}" data-d="-1" aria-label="Deck anterior">‹</button>
     <div class="lob-track">${list.map((d, i) => { const o = i - cur; const far = Math.abs(o) > 2;
       return `<button class="lob-box${o === 0 ? " on" : ""}${far ? " far" : ""}" style="--o:${Math.max(-3, Math.min(3, o))}" data-lobset="${sel}" data-v="${esc(d.id)}" tabindex="-1" title="${esc(d.name)}">
-        <span class="lob-face" style="${d.art ? `--art:url('${esc(d.art)}')` : ""}"><span class="lob-pips">${pipsH(d.cols)}</span>${opts.chal ? `<span class="lob-chalring"></span>` : ""}<b>${esc(d.name)}</b><small>${d.n} cartas${d.grp ? " · " + esc(d.grp) : ""}</small></span><span class="lob-side"></span></button>`; }).join("")}</div>
+        <span class="lob-face" style="${d.art ? `--art:url('${esc(d.art)}')` : ""}"><span class="lob-pips">${pipsH(d.cols)}</span>${opts.chal ? `<span class="lob-chalring"></span>` : ""}<b>${esc(d.name)}</b><small>${d.n} ${d.random ? "decks" : "cartas"}${d.grp ? " · " + esc(d.grp) : ""}</small></span><span class="lob-side"></span></button>`; }).join("")}</div>
     <button class="lob-arr r" data-lobcar="${sel}" data-d="1" aria-label="Próximo deck">›</button></div>`;
 }
 function lobSelVal(id) { const s = document.getElementById(id); return s ? s.value : null; }
@@ -10224,7 +10536,7 @@ campoPickHtml = function (modal) {
   const r = await _bs.apply(this, arguments);
   if (JG.solo && JG.game && JG.gid && String(JG.gid).startsWith("solo_")) {
     JG.game.botLevel = lv; botSave(); if (JG.defsReady) jgSync(true);
-    if (!re) lobPick("eld-lastplay", { kind: "bot", deck: a || (keepSeats && keepSeats[0].deck && keepSeats[0].deck.id), botDeck: b || (keepSeats && keepSeats[1].deck && keepSeats[1].deck.id), lv });
+    if (!re) lobPick("eld-lastplay", { kind: "bot", deck: a || (keepSeats && keepSeats[0].deck && keepSeats[0].deck.id), botDeck: b || (keepSeats && keepSeats[1].deck && (keepSeats[1].deck.random ? "__random" : keepSeats[1].deck.id)), lv });
   }
   return r;
 }; }
@@ -10748,6 +11060,690 @@ document.addEventListener("click", e => {
   if (t.closest("#eldOutNo") || t.id === "eldOutDlg") outClose();
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("eldOutDlg")) outClose(); });
+
+/* ==== 59_perfil.js ==== */
+/* ---- 59. Entrada e perfil: tela de título (titã que respira), login como tomo (campos de pedra, lembrar de mim, esqueci/trocar senha),
+   avatar e título do jogador, moldura por nível, página de perfil (estatísticas, barra de cristal, vitórias por deck, conquistas com medalha,
+   cartão para compartilhar), selo de admin dourado, saudação que some sozinha, novidades da versão, amigos com status e convite,
+   boas-vindas em 3 passos. ---- */
+const PF = { users: [], unsub: null, gamesUnsub: null, invites: [], dismissed: new Set(), medalQ: [], medalOn: false };
+const pfFx = k => { try { return !navigator.webdriver || localStorage.getItem("eld-force-" + k) === "1"; } catch (e) { return true; } };
+
+/* ---------- avatares, títulos, nível ---------- */
+const AVATARS = [["eld", "Eldrazi do Arquivo", EIMG("avatar1.webp")], ...["Emrakul, the Aeons Torn", "Ulamog, the Ceaseless Hunger", "Kozilek, the Great Distortion", "Thought-Knot Seer", "Reality Smasher", "Elder Deep-Fiend", "Karn, the Great Creator", "Ugin, the Spirit Dragon", "Sheoldred, the Apocalypse", "Bitterblossom", "Blood Artist"].map(n => [n, n, null])];
+const avaUrl = k => { const a = AVATARS.find(x => x[0] === k) || AVATARS[0]; if (a[2]) return a[2]; try { return heroArt(a[0]) || EIMG("avatar1.webp"); } catch (e) { return EIMG("avatar1.webp"); } };
+const TITLES = [
+  ["recruta", "Recruta do Vazio", "Todo mundo começa aqui", s => true],
+  ["arauto", "Arauto do Vazio", "Vença 5 partidas", s => s.wins >= 5],
+  ["tron", "Mestre do Tron", "Vença com o Tron montado", s => (s.ext.tronWins || 0) >= 1],
+  ["devorador", "Devorador de Mundos", "Vença com um titã Eldrazi", s => (s.ext.titanWins || 0) >= 1],
+  ["dupla", "Dupla Implacável", "Vença 5 partidas 2HG", s => s.hg.w >= 5],
+  ["domador", "Domador de Bots", "Vença o bot no nível Eldrazi", s => (s.bot.lv.eldrazi || 0) >= 1],
+  ["veterano", "Veterano da Mesa", "Jogue 50 partidas", s => s.games >= 50],
+  ["lenda", "Lenda do Arquivo", "Vença 25 partidas", s => s.wins >= 25],
+  ["guardiao", "Guardião do Arquivo", "Só o administrador", s => typeof isAdm === "function" && isAdm()]
+];
+const ACH = [
+  ["first", "Primeira vitória", "Vença a primeira partida", "🏆", s => s.wins >= 1],
+  ["titan", "Fim Prometido", "Vença com Emrakul, Ulamog ou Kozilek em jogo", "👁", s => (s.ext.titanWins || 0) >= 1],
+  ["duo10", "Dupla de Ferro", "Vença 10 partidas em dupla (2HG)", "⚔", s => s.hg.w >= 10],
+  ["boteldrazi", "Domador do Vazio", "Vença o bot no nível Eldrazi", "🤖", s => (s.bot.lv.eldrazi || 0) >= 1],
+  ["tron", "Tron Montado", "Vença com as três terras de Urza em jogo", "⛭", s => (s.ext.tronWins || 0) >= 1],
+  ["g10", "Dez Partidas", "Jogue 10 partidas", "🂠", s => s.games >= 10],
+  ["g50", "Veterano", "Jogue 50 partidas", "✦", s => s.games >= 50],
+  ["streak3", "Sequência", "Vença 3 partidas seguidas", "🔥", s => (s.ext.best || 0) >= 3],
+  ["fast", "Relâmpago", "Vença até o 5º turno seu", "⚡", s => (s.ext.fastWins || 0) >= 1],
+  ["clutch", "Por um Fio", "Vença com 3 ou menos de vida", "❤", s => (s.ext.clutch || 0) >= 1],
+  ["decks3", "Versátil", "Vença com 3 decks diferentes", "◈", s => Object.values(s.decks || {}).filter(d => d.w > 0).length >= 3],
+  ["online", "Primeira mesa online", "Vença uma partida contra outro jogador", "🌐", s => (s.ext.onlineWins || 0) >= 1]
+];
+function pfStats() { const s = eldStats(); s.ext = s.ext || {}; return s; }
+function pfLevel(s) { const xp = s.games * 5 + s.wins * 10; const lv = 1 + Math.floor(Math.sqrt(xp / 12)); const cur = 12 * (lv - 1) ** 2, nxt = 12 * lv ** 2; return { lv, xp, pct: Math.min(100, Math.round(100 * (xp - cur) / Math.max(1, nxt - cur))), next: nxt - xp }; }
+const pfFrame = lv => lv >= 7 ? "vazio" : lv >= 5 ? "ouro" : lv >= 3 ? "prata" : "bronze";
+const FRAME_PT = { bronze: "Bronze", prata: "Prata", ouro: "Ouro", vazio: "Vazio" };
+function pfProf() { const p = (BK.user && store("eld-prof:" + BK.user.uid)) || {}; return { avatar: p.avatar || "eld", title: p.title || (typeof isAdm === "function" && isAdm() ? "guardiao" : "recruta") }; }
+function pfSetProf(patch) {
+  if (!BK.user) return; const p = { ...pfProf(), ...patch }; store("eld-prof:" + BK.user.uid, p);
+  bkTx(`users/${BK.user.uid}`, cur => ({ data: { ...(cur || {}), name: BK.user.name, avatar: p.avatar, title: p.title }, meta: { owner: BK.user.uid } })).catch(() => {});
+  pfFoot(); if (VIEW === "perfil") renderPage();
+}
+const titleName = k => (TITLES.find(t => t[0] === k) || TITLES[0])[1];
+/* avatar com moldura: o meu ou de quem estiver no assento (seat.avatar/frame) */
+function pfAvaHtml(avatar, frame, cls) { return `<span class="pf-ava fr-${frame || "bronze"} ${cls || ""}"><img decoding="async" src="${esc(avaUrl(avatar))}" alt=""></span>`; }
+function pfFoot() {
+  const img = document.querySelector(".eld-foot-av"); if (!img || !BK.user) return;
+  const p = pfProf(); const u = avaUrl(p.avatar); if (img.getAttribute("src") !== u) img.setAttribute("src", u);
+  const lv = pfLevel(pfStats()).lv; img.className = "eld-foot-av fr-" + pfFrame(lv); img.title = "Abrir o seu perfil"; img.style.cursor = "pointer";
+  const n = document.querySelector(".eld-foot-n"); if (n) { n.style.cursor = "pointer"; n.title = "Abrir o seu perfil"; }
+}
+BK.subs.add(() => setTimeout(pfFoot, 300)); HOOKS.init.push(() => setTimeout(pfFoot, 900));
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".eld-foot-av, .eld-foot-n") && BK.user) { setView("perfil"); } });
+
+/* ---------- estatísticas extras de cada partida (titã, Tron, vida final, sequência) e conquistas novas ---------- */
+{ const _rg = eldRecordGame; eldRecordGame = function (r) {
+  const before = new Set(ACH.filter(a => a[4](pfStats())).map(a => a[0]));
+  const ok = _rg.apply(this, arguments); if (!ok) return ok;
+  try {
+    const G = JG.G, me = jgUid(); const s = pfStats(); const e = s.ext;
+    if (r.win && G) {
+      const mine = id => { const c = MTG.card(G, id); return c && (c.ctl === me || c.own === me); };
+      const titan = (G.plays || []).some(p => p.who === me && p.k === "cast" && /^(Emrakul|Ulamog|Kozilek)\b/.test((MTG.card(G, p.src) || {}).n || "")) || G.bf.some(id => mine(id) && /^(Emrakul|Ulamog|Kozilek)\b/.test(MTG.card(G, id).n));
+      const tron = ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"].every(n => G.bf.some(id => mine(id) && MTG.card(G, id).n === n));
+      const myTurns = (G.turnsOf && MTG.teamOf(G, me) && G.turnsOf[MTG.teamOf(G, me).id]) || Math.ceil(G.turn.n / 2);
+      const life = MTG.teamOf(G, me) ? MTG.teamOf(G, me).life : 99;
+      if (titan) e.titanWins = (e.titanWins || 0) + 1; if (tron) e.tronWins = (e.tronWins || 0) + 1; if (myTurns <= 5) e.fastWins = (e.fastWins || 0) + 1; if (life <= 3) e.clutch = (e.clutch || 0) + 1; if (r.mode !== "bot") e.onlineWins = (e.onlineWins || 0) + 1;
+      e.streak = (e.streak || 0) + 1; e.best = Math.max(e.best || 0, e.streak);
+    } else if (r.win) { e.streak = (e.streak || 0) + 1; e.best = Math.max(e.best || 0, e.streak); if (r.mode !== "bot") e.onlineWins = (e.onlineWins || 0) + 1; } else e.streak = 0;
+    s.ext = e; store(eldSK(), s);
+    if (BK.user) bkTx(`users/${BK.user.uid}`, cur => ({ data: { ...(cur || {}), name: BK.user.name, stats: s }, meta: { owner: BK.user.uid } })).catch(() => {});
+    const fresh = ACH.filter(a => a[4](s) && !before.has(a[0]));
+    if (fresh.length) setTimeout(() => fresh.forEach(pfMedalShow), 2200);
+  } catch (x) { console.warn(x); }
+  return ok;
+}; }
+function pfMedalShow(a) { PF.medalQ.push(a); if (!PF.medalOn) pfMedalNext(); }
+function pfMedalNext() {
+  const a = PF.medalQ.shift(); if (!a) { PF.medalOn = false; return; } PF.medalOn = true;
+  const d = document.createElement("div"); d.className = "pf-medalpop"; d.innerHTML = `<div class="pf-medal big on"><img decoding="async" src="${EIMG("medalha.webp")}" alt=""><span>${a[3]}</span></div><small>Conquista desbloqueada</small><b>${esc(a[1])}</b><p>${esc(a[2])}</p>`;
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on")); try { uiSound("success"); } catch (e) {}
+  const end = () => { d.classList.remove("on"); setTimeout(() => { d.remove(); pfMedalNext(); }, 400); };
+  d.addEventListener("click", end); setTimeout(end, 3600);
+}
+
+/* ---------- título e avatar no assento (aparecem na mesa e na sala) ---------- */
+function pfSeatInfo() { const p = pfProf(); return { avatar: p.avatar, title: p.title, frame: pfFrame(pfLevel(pfStats()).lv) }; }
+{ const _lb = lobBeat; lobBeat = async function () {
+  const g = JG.game; const me = jgMe(); const s = g && g.seats && g.seats.find(x => x.uid === me); const info = pfSeatInfo();
+  if (g && g.status === "sala" && s && (s.title !== info.title || s.avatar !== info.avatar || s.frame !== info.frame) && !JG.solo && !JG.spec)
+    try { await bkTx(`games/${JG.gid}`, cur => { if (!cur || cur.status !== "sala") return null; const seats = cur.seats.map(x => x.uid === me ? { ...x, ...info } : x); return { data: { ...cur, seats }, meta: { host: cur.host, players: seats.map(x => x.uid) } }; }); } catch (e) {}
+  return _lb.apply(this, arguments);
+}; }
+{ const _bs = botStart; botStart = async function () { const r = await _bs.apply(this, arguments); if (JG.solo && JG.game && JG.game.seats) { Object.assign(JG.game.seats[0], pfSeatInfo()); JG.game.seats[1].title = (BOT_LV.find(x => x.k === (JG.game.botLevel || "mestre")) || {}).nome ? "Bot " + (BOT_LV.find(x => x.k === (JG.game.botLevel || "mestre")) || {}).nome : ""; botSave(); } return r; }; }
+{ const _pb = jgPlayerBox; jgPlayerBox = function (G, p, me, extra) {
+  let h = _pb.apply(this, arguments); const st = JG.game && JG.game.seats && JG.game.seats.find(x => x.uid === p.id); if (!st) return h;
+  const t = st.title ? (TITLES.find(x => x[0] === st.title) ? titleName(st.title) : st.title) : "";
+  return h.replace(/(<div class="gpn">)/, `${st.avatar ? pfAvaHtml(st.avatar, st.frame, "gp") : ""}$1`).replace(/(<div class="gpn">[\s\S]*?<\/div>)/, `$1${t ? `<div class="gptitle">${esc(t)}</div>` : ""}`);
+}; }
+{ const _ea = eldAva; eldAva = function (name, cls) { if (BK.user && name === BK.user.name) { const p = pfProf(); return pfAvaHtml(p.avatar, pfFrame(pfLevel(pfStats()).lv), "as-ava " + (cls || "")); } const u = PF.users.find(x => x.name === name); if (u && u.avatar) return pfAvaHtml(u.avatar, u.stats ? pfFrame(pfLevel({ games: u.stats.games || 0, wins: u.stats.wins || 0 }).lv) : "bronze", "as-ava " + (cls || "")); return _ea.apply(this, arguments); }; }
+
+/* ---------- presença (amigos online, em partida) e convites ---------- */
+function pfWhere() { if (JG.G && JG.game && JG.game.status === "jogo") return "jogo"; if (JG.gid && JG.game && JG.game.status === "sala") return "sala"; return document.hidden ? "ausente" : "site"; }
+async function pfBeat() {
+  if (!BK.user) return; const where = pfWhere();
+  try { await bkTx(`users/${BK.user.uid}`, cur => ({ data: { ...(cur || {}), name: BK.user.name, seen: Date.now(), where, room: where === "sala" ? JG.gid : null }, meta: { owner: BK.user.uid } })); } catch (e) {}
+}
+setInterval(pfBeat, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) pfBeat(); });
+function pfWatch() {
+  if (!BK.user || PF.unsub) return;
+  try { PF.unsub = bkWatchColl("users", rows => { PF.users = rows.map(r => ({ id: r.id, ...r.data })).filter(u => u && u.name); if (VIEW === "perfil" || (VIEW === "jogar" && JG.gid && JG.game && JG.game.status === "sala")) renderPage(); }); } catch (e) {}
+  try { PF.gamesUnsub = bkWatchColl("games", rows => {
+    const me = BK.user && BK.user.uid; PF.invites = rows.filter(r => r.data && r.data.status === "sala" && (r.data.invites || []).some(i => i.to === me && Date.now() - i.at < 15 * 60000) && !r.data.seats.some(s => s.uid === me) && !PF.dismissed.has(r.id)).map(r => ({ id: r.id, g: r.data, inv: r.data.invites.find(i => i.to === me) }));
+    pfInviteBar();
+  }); } catch (e) {}
+  setTimeout(pfBeat, 1500);
+}
+BK.subs.add(u => { if (u) setTimeout(pfWatch, 1000); else { [PF.unsub, PF.gamesUnsub].forEach(f => { try { f && f(); } catch (e) {} }); PF.unsub = PF.gamesUnsub = null; PF.users = []; } });
+HOOKS.init.push(() => setTimeout(pfWatch, 2000));
+function pfStatus(u) {
+  const age = u.seen ? Date.now() - u.seen : Infinity;
+  if (age < 150000) return u.where === "jogo" ? ["jogo", "em partida"] : u.where === "sala" ? ["sala", "numa sala"] : u.where === "ausente" ? ["away", "ausente"] : ["on", "online"];
+  if (age < 30 * 60000) return ["away", "ausente"]; return ["off", u.seen ? "visto " + admAgoSafe(u.seen) : "offline"];
+}
+const admAgoSafe = t => typeof admAgo === "function" ? admAgo(t) : new Date(t).toLocaleDateString("pt-BR");
+const pfFriends = () => (BK.user && store("eld-friends:" + BK.user.uid)) || [];
+function pfFriendsHtml(compact) {
+  if (!BK.user) return "";
+  const fr = new Set(pfFriends()); const me = BK.user.uid; const inRoom = JG.gid && JG.game && JG.game.status === "sala" && !JG.solo;
+  const list = PF.users.filter(u => u.id !== me).sort((a, b) => (fr.has(b.id) - fr.has(a.id)) || ((b.seen || 0) - (a.seen || 0)));
+  const invited = new Set(((JG.game && JG.game.invites) || []).map(i => i.to));
+  const row = u => { const [k, t] = pfStatus(u); return `<div class="pf-fr st-${k}">${eldAva(u.name, "xs")}<span><b>${esc(u.name)}</b><small><i></i>${esc(t)}</small></span>
+    ${inRoom ? `<button class="chip" data-pfinv="${esc(u.id)}" ${invited.has(u.id) ? "disabled" : ""}>${invited.has(u.id) ? "Convidado" : "Convidar"}</button>` : ""}<button class="chip pf-star${fr.has(u.id) ? " on" : ""}" data-pffr="${esc(u.id)}" title="${fr.has(u.id) ? "Tirar dos amigos" : "Marcar como amigo"}">★</button></div>`; };
+  const friends = list.filter(u => fr.has(u.id)), others = list.filter(u => !fr.has(u.id));
+  return `<div class="pf-friends${compact ? " compact" : ""}"><h4>Amigos ${friends.length ? `<small>${friends.filter(u => pfStatus(u)[0] !== "off").length} online</small>` : ""}</h4>${friends.map(row).join("") || `<p class="gmhint">Marque jogadores com ★ para aparecerem aqui.</p>`}
+    ${others.length ? `<h4>Outros jogadores</h4>${others.slice(0, compact ? 6 : 40).map(row).join("")}` : ""}</div>`;
+}
+async function pfInvite(uid) {
+  if (!JG.gid) return;
+  try { await bkTx(`games/${JG.gid}`, cur => { if (!cur || cur.status !== "sala") return null; const invites = [...(cur.invites || []).filter(i => i.to !== uid), { to: uid, from: BK.user.name, at: Date.now() }].slice(-12); return { data: { ...cur, invites }, meta: { host: cur.host, players: cur.seats.map(x => x.uid) } }; }); toast("Convite enviado"); }
+  catch (e) { toast("Não consegui convidar: " + bkErr(e)); }
+}
+function pfInviteBar() {
+  let d = document.getElementById("pfInvite"); const inv = PF.invites[0];
+  if (!inv) { if (d) d.remove(); return; }
+  if (!d) { d = document.createElement("div"); d.id = "pfInvite"; d.className = "pf-invite"; document.body.appendChild(d); try { uiSound("toast"); } catch (e) {} }
+  d.innerHTML = `${eldAva(inv.inv.from, "")}<span><b>${esc(inv.inv.from)}</b> te convidou para uma mesa ${inv.g.mode === "2hg" ? "2HG" : "X1"} (${inv.g.seats.length}/${inv.g.size})</span><button class="btn small primary" data-pfjoin="${esc(inv.id)}">Entrar</button><button class="btn small" data-pfno="${esc(inv.id)}">Agora não</button>`;
+}
+/* a sala de espera mostra os amigos para convidar */
+{ const _rh = lobRoomHtml; lobRoomHtml = function (g) { const h = _rh.apply(this, arguments); if (!BK.user || JG.solo) return h; return h.replace(/<\/div><\/div>$/, `<div class="pf-roomfr">${pfFriendsHtml(true)}</div></div></div>`); }; }
+
+/* ---------- selo de admin dourado ---------- */
+/* (só CSS: .admtag vira um sigilo; veja 59_perfil.css) */
+
+/* ---------- saudação que some sozinha ---------- */
+function pfGreet() {
+  if (!BK.user || document.getElementById("pfGreet")) return;
+  const p = pfProf(); const lv = pfLevel(pfStats()).lv;
+  const d = document.createElement("div"); d.id = "pfGreet"; d.className = "pf-greet";
+  d.innerHTML = `${pfAvaHtml(p.avatar, pfFrame(lv), "")}<span><b>Olá, ${esc(BK.user.name)}</b><small>${esc(titleName(p.title))} · nível ${lv}</small></span>`;
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
+  setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 600); }, 2800);
+}
+{ const _t = toast; toast = function (msg) { if (/^Olá, /.test(String(msg)) && BK.user) { pfGreet(); return; } return _t.apply(this, arguments); }; }
+HOOKS.init.push(() => { BK.ready && BK.ready.then(() => { if (BK.user && !sessionStorage.getItem("eld-greeted")) { try { sessionStorage.setItem("eld-greeted", "1"); } catch (e) {} setTimeout(pfGreet, 1200); } }); });
+
+/* ---------- tela de título: o titã respira e espera o clique ---------- */
+(() => {
+  const el = document.getElementById("eldLoad"); if (!el || el.classList.contains("quick") || !window.__eldLoadDone) return;
+  el.insertAdjacentHTML("afterbegin", `<div class="ell-glow"></div>`);
+  const _done = window.__eldLoadDone; let ready = false;
+  window.__eldLoadDone = () => {
+    if (ready) return; ready = true;
+    setTimeout(() => {
+      el.classList.add("title"); el.style.pointerEvents = "auto";
+      const bar = el.querySelector(".ell-bar"), tip = el.querySelector(".ell-tip"); if (bar) bar.remove();
+      if (tip) { tip.className = "ell-enter"; tip.textContent = "Clique para entrar"; }
+      const go = () => { el.removeEventListener("click", go); document.removeEventListener("keydown", go); try { uiSound("open"); } catch (e) {} _done(); };
+      el.addEventListener("click", go); document.addEventListener("keydown", go);
+    }, 1300);
+  };
+})();
+
+/* ---------- login como tomo ---------- */
+const REMEMBER_K = "eld-remember";
+(() => { try { if (!sessionStorage.getItem("gh-session")) { const r = localStorage.getItem("gh-session-keep"); if (r) sessionStorage.setItem("gh-session", r); } } catch (e) {} })();
+function pfRemember() { try { return localStorage.getItem(REMEMBER_K) !== "0"; } catch (e) { return true; } }
+async function pfPersist() {
+  if (BK.mode !== "firebase") return;
+  try { const { A, auth } = BK.fb; await A.setPersistence(auth, pfRemember() ? A.browserLocalPersistence : A.browserSessionPersistence); } catch (e) {}
+}
+{ const _li = bkLogin; bkLogin = async function () { await pfPersist(); const r = await _li.apply(this, arguments); pfKeepLocal(); return r; }; }
+{ const _su = bkSignup; bkSignup = async function () { await pfPersist(); const r = await _su.apply(this, arguments); pfKeepLocal(); const av = store("eld-ava-pick"); if (av && BK.user) { pfSetProf({ avatar: av }); store("eld-ava-pick", null); } try { store("eld-welcome:" + BK.user.uid, "show"); } catch (e) {} return r; }; }
+{ const _lo = bkLogout; bkLogout = async function () { try { localStorage.removeItem("gh-session-keep"); } catch (e) {} return _lo.apply(this, arguments); }; }
+function pfKeepLocal() { if (BK.mode === "firebase") return; try { const s = sessionStorage.getItem("gh-session"); if (s && pfRemember()) localStorage.setItem("gh-session-keep", s); else localStorage.removeItem("gh-session-keep"); } catch (e) {} }
+function pfTome(d) {
+  if (d.dataset.tome) return; d.dataset.tome = "1"; d.classList.add("tome");
+  const f = document.getElementById("accForm");
+  const left = document.createElement("div"); left.className = "tome-left";
+  left.innerHTML = `<div class="tome-art"></div><img decoding="async" class="tome-logo" src="${EIMG("logo.webp")}" alt=""><p class="tome-quote">“O que está escrito neste arquivo não pode ser desfeito.”</p>`;
+  d.insertBefore(left, f);
+  // abas extras: esqueci a senha e trocar senha
+  const tabs = f.querySelector(".acctabs"); tabs.insertAdjacentHTML("beforeend", `<button type="button" class="chip" data-acctab="forgot" role="tab">Esqueci a senha</button>`);
+  f.querySelector(".acctabs").insertAdjacentHTML("afterend", `<div class="tome-ava" hidden><span>Escolha seu avatar</span><div>${AVATARS.map(([k, n]) => `<button type="button" data-pfava="${esc(k)}" title="${esc(n)}"><img decoding="async" loading="lazy" src="${esc(avaUrl(k))}" alt=""></button>`).join("")}</div></div>`);
+  const pass = document.getElementById("accPass").closest("label");
+  pass.insertAdjacentHTML("afterend", `<label class="tome-new" hidden>Senha nova<input id="accPass2" type="password" minlength="6" autocomplete="new-password"></label><label class="tome-rem"><input type="checkbox" id="accRemember" ${pfRemember() ? "checked" : ""}> Lembrar de mim neste aparelho</label>`);
+  f.insertAdjacentHTML("beforeend", `<div class="tome-forgot" hidden><p>Como o site não usa e-mail, a senha não pode ser recuperada sozinha.</p><p>Fale com o administrador (<b>EgoD</b>): ele apaga a conta antiga no Firebase e você cria de novo com o mesmo nome. ${BK.mode === "firebase" ? "Os decks salvos precisam ser importados de novo." : "No modo local, o administrador redefine a senha pelo painel de Automação."}</p><p>Lembra da senha e quer trocar? Entre e use <b>Trocar senha</b> no seu perfil.</p></div>`);
+  document.getElementById("accRemember").addEventListener("change", e => { try { localStorage.setItem(REMEMBER_K, e.target.checked ? "1" : "0"); } catch (x) {} });
+  d.addEventListener("click", e => { const b = e.target.closest("[data-pfava]"); if (!b) return; d.querySelectorAll("[data-pfava]").forEach(x => x.classList.toggle("on", x === b)); store("eld-ava-pick", b.dataset.pfava); });
+  // erro: os campos tremem
+  const msg = document.getElementById("accMsg");
+  new MutationObserver(() => { const t = msg.textContent; if (t && !/Conectando|Senha trocada/.test(t)) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); try { uiSound("error"); } catch (x) {} } }).observe(msg, { childList: true, characterData: true, subtree: true });
+  // troca de aba: mostra/esconde as partes
+  const sync = () => { const t = d.dataset.tab; d.querySelector(".tome-ava").hidden = t !== "new"; d.querySelector(".tome-forgot").hidden = t !== "forgot"; d.querySelector(".tome-new").hidden = t !== "change";
+    f.querySelectorAll("label").forEach(l => { if (l.classList.contains("tome-new") || l.classList.contains("tome-rem")) return; l.hidden = t === "forgot"; });
+    const user = document.getElementById("accUser"); user.closest("label").hidden = t === "forgot" || t === "change";
+    d.querySelector(".tome-rem").hidden = t === "forgot" || t === "change"; document.getElementById("accGo").hidden = t === "forgot";
+    if (t === "change") { document.getElementById("accGo").textContent = "Trocar senha"; document.getElementById("accPass").closest("label").firstChild.textContent = "Senha atual"; } else document.getElementById("accPass").closest("label").firstChild.textContent = "Senha";
+    document.getElementById("accUser").required = !(t === "forgot" || t === "change"); document.getElementById("accPass").required = t !== "forgot"; document.getElementById("accPass2").required = t === "change";
+    f.querySelector(".acchint").hidden = t === "forgot" || t === "change"; };
+  new MutationObserver(sync).observe(d, { attributes: true, attributeFilter: ["data-tab"] }); sync();
+  // trocar senha usa o mesmo formulário
+  f.addEventListener("submit", async e => {
+    if (d.dataset.tab === "forgot") { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (d.dataset.tab !== "change") return; e.stopImmediatePropagation(); e.preventDefault();
+    const cur = document.getElementById("accPass").value, nova = document.getElementById("accPass2").value; const m = document.getElementById("accMsg");
+    if (nova.length < 6) { m.textContent = "A senha nova precisa ter pelo menos 6 caracteres."; return; }
+    m.textContent = "Conectando…";
+    try { await pfChangePass(cur, nova); m.textContent = "Senha trocada ✓"; setTimeout(() => d.close(), 900); toast("Senha trocada"); } catch (x) { m.textContent = bkErr(x); }
+  }, true);
+}
+{ const _ad = accDialog; accDialog = function (tab) { const r = _ad.apply(this, arguments); const d = document.getElementById("accDlg"); if (d) { pfTome(d); d.dataset.tab = tab || d.dataset.tab || "in"; d.classList.remove("opening"); void d.offsetWidth; d.classList.add("opening"); try { uiSound("page"); } catch (e) {} if (tab === "change") setTimeout(() => document.getElementById("accPass").focus(), 50); } return r; }; }
+async function pfChangePass(cur, nova) {
+  if (!BK.user) throw { message: "Entre primeiro." };
+  if (BK.mode === "firebase") {
+    const { A, auth } = BK.fb; const u = auth.currentUser;
+    const cred = A.EmailAuthProvider.credential(u.email, cur); await A.reauthenticateWithCredential(u, cred); await A.updatePassword(u, nova); return;
+  }
+  const users = store("gh-users") || {}; const id = Object.keys(users).find(k => users[k].uid === BK.user.uid); const u = users[id];
+  if (!u || u.hash !== await sha(u.salt + cur)) throw { code: "auth/invalid-credential" };
+  u.salt = Math.random().toString(36).slice(2); u.hash = await sha(u.salt + nova); store("gh-users", users);
+}
+
+/* ---------- página de perfil ---------- */
+function pfCrystal(w, l) { const t = w + l; const p = t ? Math.round(100 * w / t) : 0; return `<div class="pf-crystal" title="${w} vitórias e ${l} derrotas"><i style="--p:${p}%"></i><span>${t ? p + "% de vitórias" : "nenhuma partida ainda"}</span></div>`; }
+function pfPage() {
+  if (!BK.user) return `<div class="g-panel"><h2>Perfil</h2><p>Entre na sua conta para ver o seu perfil.</p><button class="btn primary" id="accIn">Entrar ou criar conta</button></div>`;
+  const s = pfStats(); const p = pfProf(); const L = pfLevel(s); const fr = pfFrame(L.lv);
+  const decks = Object.entries(s.decks || {}).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.g - a.g);
+  const fav = decks[0]; const maxG = Math.max(1, ...decks.map(d => d.g));
+  const titles = TITLES.filter(t => t[0] !== "guardiao" || isAdm());
+  return `<div class="pf">
+    <header class="pf-hero"><div class="pf-avabig" data-pfavaopen="1" title="Trocar o avatar">${pfAvaHtml(p.avatar, fr, "xl")}<span class="pf-lv">${L.lv}</span></div>
+      <div class="pf-id"><h2>${esc(BK.user.name)}${isAdm() ? ` <span class="admtag">ADM</span>` : ""}</h2>
+        <label class="pf-title">Título <select id="pfTitle">${titles.map(t => { const ok = t[3](s); return `<option value="${t[0]}"${p.title === t[0] ? " selected" : ""}${ok ? "" : " disabled"}>${esc(t[1])}${ok ? "" : " — " + esc(t[2])}</option>`; }).join("")}</select></label>
+        <div class="pf-xp"><span>Nível ${L.lv} · moldura ${FRAME_PT[fr]}</span><i style="--p:${L.pct}%"></i><small>faltam ${L.next} pontos para o nível ${L.lv + 1} (partida = 5, vitória = +10)</small></div></div>
+      <div class="pf-acts"><button class="btn" data-pfcard="1">Cartão para compartilhar</button><button class="btn" data-pfpass="1">Trocar senha</button></div></header>
+    <section class="pf-grid">
+      <div class="g-panel pf-stats"><h3>Partidas</h3><div class="pf-kpi"><div><b>${s.games}</b><span>partidas</span></div><div><b>${s.wins}</b><span>vitórias</span></div><div><b>${s.games - s.wins}</b><span>derrotas</span></div><div><b>${(s.ext.best || 0)}</b><span>maior sequência</span></div></div>
+        ${pfCrystal(s.wins, s.games - s.wins)}
+        <p class="gmhint">Contra o bot: ${s.bot.w}/${s.bot.g} · 2HG: ${s.hg.w}/${s.hg.g}${fav ? ` · deck favorito: <b>${esc(fav.k)}</b>` : ""}</p></div>
+      <div class="g-panel"><h3>Vitórias por deck</h3>${decks.length ? `<div class="pf-bars">${decks.slice(0, 8).map(d => `<div class="pf-bar"><span title="${esc(d.k)}">${esc(d.k)}</span><i style="--g:${(100 * d.g / maxG).toFixed(1)}%;--w:${(100 * d.w / maxG).toFixed(1)}%"></i><b>${d.w}/${d.g}</b></div>`).join("")}</div>` : `<p class="gmhint">Jogue uma partida para ver aqui.</p>`}</div>
+      <div class="g-panel"><h3>Últimas partidas</h3>${(s.recent || []).length ? `<div class="pf-recent">${s.recent.map(r => `<div class="${r.win ? "w" : "l"}"><b>${r.win ? "V" : "D"}</b><span>${esc(r.deck || "")}<small>contra ${esc(r.opp || (r.mode === "bot" ? "o bot" : "?"))}${r.lv ? " · " + esc(r.lv) : ""}</small></span><time>${new Date(r.t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</time></div>`).join("")}</div>` : `<p class="gmhint">Nenhuma partida ainda.</p>`}</div>
+      <div class="g-panel">${pfFriendsHtml(false)}</div>
+    </section>
+    <section class="g-panel"><h3>Conquistas <small>${ACH.filter(a => a[4](s)).length} de ${ACH.length}</small></h3><div class="pf-medals">${ACH.map(a => { const ok = a[4](s); return `<div class="pf-medalbox${ok ? " on" : ""}" title="${esc(a[2])}"><div class="pf-medal${ok ? " on" : ""}"><img decoding="async" loading="lazy" src="${EIMG("medalha.webp")}" alt=""><span>${a[3]}</span></div><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div>`; }).join("")}</div></section>
+  </div>`;
+}
+PAGES.perfil = { label: "Perfil", render: pfPage };
+function pfAvaPicker() {
+  const p = pfProf(); const d = document.createElement("div"); d.className = "mz-modal"; d.id = "pfAvaDlg";
+  d.innerHTML = `<div class="mz-sheet small pf-avadlg"><button class="mz-x" data-pfavax="1">✕</button><h3>Escolha seu avatar</h3><div class="pf-avagrid">${AVATARS.map(([k, n]) => `<button data-pfavaset="${esc(k)}" class="${p.avatar === k ? "on" : ""}" title="${esc(n)}"><img decoding="async" loading="lazy" src="${esc(avaUrl(k))}" alt=""><small>${esc(n)}</small></button>`).join("")}</div></div>`;
+  document.body.appendChild(d);
+}
+/* cartão do jogador (imagem para mandar no grupo) */
+async function pfCard() {
+  const s = pfStats(); const p = pfProf(); const L = pfLevel(s); const W = 1000, H = 560;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const load = src => new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  const bg = await load(EIMG("titan.webp")), ava = await load(avaUrl(p.avatar)), logo = await load(EIMG("logo_p.webp"));
+  x.fillStyle = "#0b0710"; x.fillRect(0, 0, W, H);
+  if (bg) { const r = Math.max(W / bg.width, H / bg.height); x.globalAlpha = .55; x.drawImage(bg, (W - bg.width * r) / 2, (H - bg.height * r) / 2, bg.width * r, bg.height * r); x.globalAlpha = 1; }
+  const gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, "rgba(11,7,16,.95)"); gr.addColorStop(.7, "rgba(11,7,16,.55)"); gr.addColorStop(1, "rgba(11,7,16,.2)"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "#c9a45a"; x.lineWidth = 6; x.strokeRect(14, 14, W - 28, H - 28); x.strokeStyle = "rgba(201,164,90,.4)"; x.lineWidth = 2; x.strokeRect(26, 26, W - 52, H - 52);
+  const fc = { bronze: "#c48a4a", prata: "#d9dde3", ouro: "#f1d79a", vazio: "#c99bff" }[pfFrame(L.lv)];
+  x.save(); x.beginPath(); x.arc(170, 200, 110, 0, Math.PI * 2); x.closePath(); x.clip(); if (ava) { const r = Math.max(220 / ava.width, 220 / ava.height); x.drawImage(ava, 170 - ava.width * r / 2, 200 - ava.height * r / 2, ava.width * r, ava.height * r); } else { x.fillStyle = "#3a2a48"; x.fill(); } x.restore();
+  x.lineWidth = 8; x.strokeStyle = fc; x.beginPath(); x.arc(170, 200, 112, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = fc; x.beginPath(); x.arc(250, 285, 30, 0, Math.PI * 2); x.fill(); x.fillStyle = "#1a1208"; x.font = "bold 30px Georgia"; x.textAlign = "center"; x.fillText(L.lv, 250, 296);
+  x.textAlign = "left"; x.fillStyle = "#f6ead2"; x.font = "bold 58px Georgia"; x.fillText(BK.user.name, 320, 170);
+  x.fillStyle = "#f1d79a"; x.font = "italic 30px Georgia"; x.fillText(titleName(p.title), 322, 215);
+  x.fillStyle = "#cfc2dc"; x.font = "22px system-ui, sans-serif"; x.fillText(`Nível ${L.lv} · moldura ${FRAME_PT[pfFrame(L.lv)]}`, 322, 255);
+  const kp = [[s.games, "partidas"], [s.wins, "vitórias"], [s.games ? Math.round(100 * s.wins / s.games) + "%" : "—", "aproveitamento"], [ACH.filter(a => a[4](s)).length + "/" + ACH.length, "conquistas"]];
+  kp.forEach(([v, t], i) => { const bx = 60 + i * 225, by = 360; x.fillStyle = "rgba(255,255,255,.06)"; x.fillRect(bx, by, 205, 110); x.strokeStyle = "rgba(201,164,90,.45)"; x.lineWidth = 2; x.strokeRect(bx, by, 205, 110); x.fillStyle = "#fff"; x.font = "bold 44px Georgia"; x.textAlign = "center"; x.fillText(v, bx + 102, by + 58); x.fillStyle = "#b8acc4"; x.font = "18px system-ui"; x.fillText(t, bx + 102, by + 90); });
+  x.textAlign = "right"; x.fillStyle = "#cdb8e0"; x.font = "18px system-ui"; x.fillText("Arquivo Eldrazi · Modern 2HG", W - 50, H - 48); if (logo) x.drawImage(logo, W - 170, 40, 120, 110);
+  try { const blob = await new Promise(r => cv.toBlob(r, "image/png")); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `cartao-${slugUser(BK.user.name)}.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); toast("Cartão baixado e copiado: é só colar no grupo"); } catch (e) { toast("Cartão baixado: mande a imagem no grupo"); } }
+  catch (e) { toast("Não consegui gerar a imagem neste navegador"); }
+}
+
+/* ---------- novidades da versão e boas-vindas ---------- */
+const NEWS_IC = [[/Partida|mesa|combate|pilha/i, "⚔"], [/Painel|Automação|admin/i, "⚙"], [/visual|bonit|tela|lobby|Jogar/i, "✦"], [/Automatiza|cartas?/i, "🂠"], [/Desempenho|Fluidez|lento/i, "⚡"], [/conta|login|perfil|Sair/i, "👤"]];
+function pfDay(d) { const M = ["jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]; const [y, m, dd] = String(d).split("-"); return dd ? `${+dd} de ${M[+m - 1]}` : d; }
+function pfNewsSplit(msg) {
+  let t = msg, body = "";
+  const c = msg.indexOf(": "), p = msg.indexOf(" (");
+  if (c > 0 && (p < 0 || c < p)) { t = msg.slice(0, c); body = msg.slice(c + 2); }
+  else if (p > 0) { t = msg.slice(0, p); const e = msg.lastIndexOf(")"); body = msg.slice(p + 2, e > p ? e : undefined) + (e > p ? msg.slice(e + 1) : ""); }
+  const items = []; let depth = 0, cur = "";
+  for (const ch of body) { if (ch === "(") depth++; if (ch === ")") depth--; if ((ch === "," || ch === ";") && depth <= 0) { items.push(cur); cur = ""; } else cur += ch; }
+  items.push(cur);
+  const out = items.flatMap(x => x.split(/ e (?=[A-Za-zÀ-ú]+ do |lobby )/)).map(x => x.replace(/^\s*(e\s+)?/, "").trim()).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1));
+  if (t.length > 46) { out.unshift(t.slice(46).replace(/^\S*\s*/, "")); t = t.slice(0, 46).replace(/\s\S*$/, "") + "…"; }
+  return [t, out];
+}
+async function pfNews() {
+  if (!BK.user || !pfFx("news")) return;
+  let v; try { v = await (await fetch("versao.json?t=" + Date.now())).json(); } catch (e) { return; }
+  const seen = store("eld-ver-seen"); store("eld-ver-seen", { versao: v.versao, msg: (v.mudancas[0] || {}).msg });
+  if (!seen || seen.versao === v.versao) return;
+  const idx = v.mudancas.findIndex(m => m.msg === seen.msg); const list = (idx > 0 ? v.mudancas.slice(0, idx) : v.mudancas.slice(0, 3)).slice(0, 6);
+  if (!list.length) return;
+  const d = document.createElement("div"); d.className = "mz-modal pf-news"; d.id = "pfNews";
+  d.innerHTML = `<div class="mz-sheet"><button class="mz-x" data-pfnewsx="1">✕</button><h3>Novidades da versão ${esc(v.versao)}</h3><p class="gmhint">O que mudou desde a sua última visita.</p>
+    <div class="pf-newsgrid">${list.map(m => { const ic = (NEWS_IC.find(([re]) => re.test(m.msg)) || [0, "✦"])[1]; const [t, items] = pfNewsSplit(m.msg); return `<article><span>${ic}</span>${m.data ? `<small>${esc(pfDay(m.data))}</small>` : ""}<b>${esc(t)}</b>${items.length ? `<ul>${items.slice(0, 5).map(x => `<li>${esc(x)}</li>`).join("")}${items.length > 5 ? `<li class="more">e mais ${items.length - 5}</li>` : ""}</ul>` : ""}</article>`; }).join("")}</div>
+    <div class="gmbtns center"><button class="btn primary" data-pfnewsx="1">Vamos lá</button></div></div>`;
+  document.body.appendChild(d);
+}
+function pfWelcome() {
+  if (!BK.user || !pfFx("welcome")) return;
+  const k = "eld-welcome:" + BK.user.uid; if (store(k) !== "show") return; store(k, "visto");
+  const d = document.createElement("div"); d.className = "mz-modal pf-welcome"; d.id = "pfWelcome";
+  d.innerHTML = `<div class="mz-sheet"><h3>Bem-vindo ao Arquivo Eldrazi, ${esc(BK.user.name)}</h3><p class="gmhint">Três passos para a primeira partida.</p>
+    <div class="pf-steps"><article><span class="pf-stepic s1"></span><b>1. Escolha seu deck</b><p>Em <b>Decks</b>, crie um ou importe a lista da Liga Magic (formato MTGA).</p></article>
+      <article><span class="pf-stepic s2"></span><b>2. Ache a sua dupla</b><p>Em <b>Dupla</b>, junte o seu deck ao da sua dupla e veja o plano do time para o 2HG.</p></article>
+      <article><span class="pf-stepic s3"></span><b>3. Jogue</b><p>Em <b>Jogar</b>, treine contra o bot ou abra uma mesa e chame os amigos.</p></article></div>
+    <div class="gmbtns center"><button class="btn primary" data-pfwelc="deck">Começar pelos decks</button><button class="btn" data-pfwelc="jogar">Ir direto jogar</button></div></div>`;
+  document.body.appendChild(d);
+}
+HOOKS.init.push(() => { BK.ready && BK.ready.then(() => setTimeout(() => { pfWelcome(); if (!document.getElementById("pfWelcome")) pfNews(); }, 2500)); });
+BK.subs.add(u => { if (u) setTimeout(pfWelcome, 1500); });
+
+/* ---------- cliques ---------- */
+document.addEventListener("click", e => {
+  const t = e.target; if (!t.closest) return; let b;
+  if ((b = t.closest("[data-pfinv]"))) { pfInvite(b.dataset.pfinv); b.disabled = true; b.textContent = "Convidado"; return; }
+  if ((b = t.closest("[data-pffr]"))) { const l = new Set(pfFriends()); l.has(b.dataset.pffr) ? l.delete(b.dataset.pffr) : l.add(b.dataset.pffr); store("eld-friends:" + BK.user.uid, [...l]); renderPage(); return; }
+  if ((b = t.closest("[data-pfjoin]"))) { const inv = PF.invites.find(x => x.id === b.dataset.pfjoin); PF.dismissed.add(b.dataset.pfjoin); PF.invites = PF.invites.filter(x => x !== inv); pfInviteBar(); setView("jogar"); const dk = store("eld-jgdeck") || (lobDeckList(jgDeckOptions())[0] || {}).id; if (inv) jgJoin(inv.id, dk); return; }
+  if ((b = t.closest("[data-pfno]"))) { PF.dismissed.add(b.dataset.pfno); PF.invites = PF.invites.filter(x => x.id !== b.dataset.pfno); pfInviteBar(); return; }
+  if (t.closest("[data-pfavaopen]")) { pfAvaPicker(); return; }
+  if ((b = t.closest("[data-pfavaset]"))) { pfSetProf({ avatar: b.dataset.pfavaset }); const d = document.getElementById("pfAvaDlg"); if (d) d.remove(); try { uiSound("success"); } catch (x) {} return; }
+  if (t.closest("[data-pfavax]") || t.id === "pfAvaDlg") { const d = document.getElementById("pfAvaDlg"); if (d) d.remove(); return; }
+  if (t.closest("[data-pfcard]")) { pfCard(); return; }
+  if (t.closest("[data-pfpass]")) { accDialog("change"); return; }
+  if (t.closest("[data-pfnewsx]") || t.id === "pfNews") { const d = document.getElementById("pfNews"); if (d) d.remove(); return; }
+  if ((b = t.closest("[data-pfwelc]"))) { const d = document.getElementById("pfWelcome"); if (d) d.remove(); setView(b.dataset.pfwelc); return; }
+});
+document.addEventListener("change", e => { if (e.target.id === "pfTitle") pfSetProf({ title: e.target.value }); });
+
+/* o sorteio de quem começa não fica na tela depois de sair da partida */
+if (typeof jgLeave === "function") { const _jl = jgLeave; jgLeave = function (...a) { document.querySelectorAll(".gd20").forEach(x => x.remove()); return _jl.apply(this, a); }; }
+if (typeof jgClose === "function") { const _jc = jgClose; jgClose = function (...a) { document.querySelectorAll(".gd20").forEach(x => x.remove()); return _jc.apply(this, a); }; }
+
+/* ==== 60_mesa.js ==== */
+/* ---- 60. Mesa: cada adversário como cartaz de procurado. Galeria, ficha com leitura/edição, ameaças como cartas, tipo e cores grandes,
+   sideboard em colunas, perigo em caveiras, histórico, treinar contra o bot com a lista dele, importar lista, arte da carta principal,
+   ordenar/filtrar, notas com **negrito**, listas e [[carta]], animações de pregar e rasgar, mapa da mesa 2HG, dicas por tipo,
+   compartilhar com a dupla e mural vazio ilustrado. (Os dados continuam em localStorage "eldrazi-mesa".) ---- */
+const MZ = { open: null, edit: false, sort: lobPickSafe("eld-mz-sort") || "recente", filter: "", fresh: null, shares: [], dbReady: false };
+function lobPickSafe(k) { try { return store(k); } catch (e) { return null; } }
+const MZ_TYPE = {
+  aggro: ["🔥", "#ff6a3d", "Aggro"], controle: ["🌀", "#5aa8ff", "Controle"], fichas: ["✦", "#f3d27a", "Fichas"], affinity: ["⚙", "#9fc3d9", "Artefatos"],
+  cemiterio: ["☠", "#b07cff", "Cemitério"], grandes: ["⛰", "#7fd36f", "Grandes / ramp"], combo: ["∞", "#ffd36e", "Combo"], exilio: ["⌀", "#c9c2d6", "Ódio ao cemitério"], outro: ["?", "#bfb3cc", "Outro"]
+};
+const MZ_TIPS = {
+  aggro: ["Guarde remoção barata para as primeiras ameaças: o dano deles vem cedo.", "Bloqueie nos primeiros turnos; trocar criaturas é bom para você.", "Cuidado com terrenos e custos que tiram vida."],
+  controle: ["Jogue duas ameaças por turno para sobrecarregar a contramágica.", "Lampejo e habilidades no fim do turno deles fogem da anulação.", "Cartas que não podem ser anuladas (Caverna das Almas) valem ouro."],
+  fichas: ["Efeitos que atingem todas as criaturas valem mais que remoção pontual.", "Um bloqueador grande segura muitas fichas.", "Guarde a remoção para a carta que gera as fichas."],
+  affinity: ["Remoção de artefatos em massa ganha o jogo.", "Mate primeiro a carta que dá poder aos outros (Placa Craniana, Mestre de Etherium).", "Fique de olho nas criaturas voadoras."],
+  cemiterio: ["Segure o ódio ao cemitério para depois que eles se comprometerem.", "Exile a carta-chave do cemitério em resposta à recursão.", "Não mate sem necessidade criaturas que voltam do cemitério."],
+  grandes: ["Remoção que exila vale mais que destruir.", "Pressione cedo, antes de o ramp chegar lá.", "Guarde a contramágica ou a remoção para a ameaça grande."],
+  combo: ["Descarte e contramágica atrasam a peça principal.", "Corra: decks de combo interagem pouco.", "Descubra qual é a peça do combo e guarde resposta para ela."],
+  exilio: ["Não dependa só do cemitério: tenha um plano B.", "Destrua o encantamento (Descanse em Paz) antes de usar a recursão.", "Jogue primeiro as ameaças que não usam o cemitério."],
+  outro: ["Anote a primeira jogada deles: ela mostra o plano.", "Guarde uma remoção para a ameaça que você ainda não viu."]
+};
+const mzT = o => MZ_TYPE[o.type] || MZ_TYPE.outro;
+const mzFind = id => mesa().find(o => o.id === id);
+const mzSave = (o, fn) => { const m = mesa(); const i = m.findIndex(x => x.id === o.id); if (i >= 0) { fn && fn(m[i]); m[i] = { ...m[i], ...o }; } else m.push(o); saveMesa(m); };
+const mzLast = o => (o.hist || []).slice().sort((a, b) => b.t - a.t)[0];
+
+/* ameaças digitadas → cartas reconhecidas (nome em inglês ou português; aceita [[nome]]) */
+function mzCards(txt) {
+  if (!DBKEY) { if (!MZ.dbReady) { MZ.dbReady = true; dbIndex().then(() => { if (VIEW === "mesa") renderPage(); }).catch(() => {}); } return []; }
+  const out = []; const seen = new Set();
+  const parts = String(txt || "").replace(/\[\[|\]\]/g, ";").split(/[;\n]+|\s+e\s+/).flatMap(s => s.split(",")).map(s => s.trim()).filter(Boolean);
+  for (let i = 0; i < parts.length; i++) {
+    const two = i + 1 < parts.length ? DBKEY.get(fold(parts[i] + ", " + parts[i + 1])) : null;   // nomes com vírgula (Ragavan, Nimble Pilferer)
+    const r = two || DBKEY.get(fold(parts[i])); if (two) i++;
+    if (r && !seen.has(r[0])) { seen.add(r[0]); out.push(r[0]); }
+  }
+  return out;
+}
+function mzArtCard(o) { if (o.art) return o.art; const t = mzCards(o.threats)[0]; if (t) return t; const l = o.list && o.list.main; if (l && l.length) { const BASIC = /^(Plains|Island|Swamp|Mountain|Forest|Wastes)$/; const top = l.filter(e => !BASIC.test(e[1])).sort((a, b) => b[0] - a[0])[0]; if (top) return top[1]; } return null; }
+function mzArt(o) { const n = mzArtCard(o); try { return n && typeof heroArt === "function" ? heroArt(n) : ""; } catch (e) { return ""; } }
+const mzImg = n => typeof jgNamedImg === "function" ? jgNamedImg(n, "small") : "";
+const mzName = n => (typeof ptName === "function" ? ptName(n) : n);
+const mzPips = cols => (cols || []).length ? cols.map(c => `<span class="mz-mana m-${c}" title="${({ W: "Branco", U: "Azul", B: "Preto", R: "Vermelho", G: "Verde", C: "Incolor" })[c]}">${c}</span>`).join("") : `<span class="mz-mana m-q" title="Cores não anotadas">?</span>`;
+const mzSkulls = (o, edit) => `<span class="mz-skulls${edit ? " edit" : ""}" title="Perigo ${o.danger || 0} de 5">${[1, 2, 3, 4, 5].map(i => `<${edit ? `button data-mzskull="${i}"` : "i"} class="${i <= (o.danger || 0) ? "on" : ""}" aria-label="Perigo ${i}">☠</${edit ? "button" : "i"}>`).join("")}</span>`;
+
+/* notas: **negrito**, listas com "- " e [[nome da carta]] */
+function mzNotes(txt) {
+  const lines = esc(txt || "").split("\n"); let out = "", ul = false;
+  const inl = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[(.+?)\]\]/g, (m, n) => { const r = DBKEY && DBKEY.get(fold(n.replace(/&amp;/g, "&").replace(/&#39;|&quot;/g, "'"))); return `<button class="mz-cardlink" data-mzcard="${esc(r ? r[0] : n)}">${n}</button>`; });
+  lines.forEach(l => { const m = l.match(/^\s*[-•]\s+(.*)$/); if (m) { if (!ul) { out += "<ul>"; ul = true; } out += `<li>${inl(m[1])}</li>`; } else { if (ul) { out += "</ul>"; ul = false; } out += l.trim() ? `<p>${inl(l)}</p>` : ""; } });
+  return out + (ul ? "</ul>" : "");
+}
+/* tipo sugerido a partir da lista importada */
+function mzGuessType(list) {
+  if (!list || !list.main || !DBKEY) return null;
+  let n = 0, cre = 0, art = 0, spells = 0, cmc = 0, nonland = 0, lands = 0;
+  list.main.forEach(([q, nm]) => { const r = DBKEY.get(fold(nm)); if (!r) return; n += q; const t = r[4] || ""; if (/Land/.test(t)) { lands += q; return; } nonland += q; cmc += (+r[3] || 0) * q; if (/Creature/.test(t)) cre += q; if (/Artifact/.test(t)) art += q; if (/Instant|Sorcery/.test(t)) spells += q; });
+  const avg = nonland ? cmc / nonland : 0;
+  if (art >= 18) return "affinity"; if (spells >= 22) return "controle"; if (cre >= 22 && avg <= 2.4) return "aggro"; if (avg >= 3.5 || lands >= 26) return "grandes"; if (cre >= 26) return "fichas"; return null;
+}
+/* lado da dupla: o que entra e o que sai (cartas com imagem) */
+function mzSide(o) {
+  let a = null, b = null; try { ({ a, b } = duoDecks()); } catch (e) {}
+  const map = OPP_PLAN[o.type] || {};
+  const rows = [a, b].filter(Boolean).map(p => {
+    const bid = baseId(p), vs = map[bid]; const plan = vs && (SIDE_PLANS[bid] || []).find(x => x.vs === vs);
+    if (!plan) return `<div class="mz-siderow"><h5>${esc(p.name)}</h5><p class="gmhint">Sem plano de sideboard para este tipo de deck.</p></div>`;
+    const col = (l, k) => `<div class="mz-sidecol ${k}"><small>${k === "in" ? "Entra" : "Sai"}</small><div>${l.map(([q, n]) => `<figure title="${esc(mzName(n))}"><img decoding="async" loading="lazy" src="${esc(mzImg(n))}" alt=""><b>${q}×</b><figcaption>${esc(mzName(n))}</figcaption></figure>`).join("")}</div></div>`;
+    return `<div class="mz-siderow"><h5>${esc(p.name)}</h5><div class="mz-sidegrid">${col(plan.in, "in")}<span class="mz-arrow" aria-hidden="true">⇄</span>${col(plan.out, "out")}</div></div>`;
+  });
+  return rows.join("");
+}
+
+/* ---------- cartaz ---------- */
+function mzPoster(o, big) {
+  const t = mzT(o); const art = mzArt(o); const last = mzLast(o); const threat = mzCards(o.threats)[0];
+  const w = (o.hist || []).filter(h => h.win).length, l = (o.hist || []).filter(h => !h.win).length;
+  return `<article class="mz-poster${big ? " big" : ""}${MZ.fresh === o.id ? " pin" : ""}" data-mzopen="${esc(o.id)}" style="--tc:${t[1]}" tabindex="0">
+    <span class="mz-nail" aria-hidden="true"></span><header>PROCURADO</header>
+    <div class="mz-portrait" style="${art ? `--art:url('${esc(art)}')` : ""}">${art ? "" : `<span class="mz-noart">${esc(t[0])}</span>`}<span class="mz-type" title="${esc(t[2])}">${t[0]}</span></div>
+    <h3>${esc(o.player || "Sem nome")}</h3><p class="mz-deck">${esc(o.deck || "Deck não anotado")}</p>
+    <div class="mz-row"><span class="mz-manas">${mzPips(o.colors)}</span>${mzSkulls(o)}</div>
+    ${threat ? `<div class="mz-threat"><img decoding="async" loading="lazy" src="${esc(mzImg(threat))}" alt=""><span><small>Ameaça principal</small><b>${esc(mzName(threat))}</b></span></div>` : o.threats ? `<div class="mz-threat"><span><small>Ameaça principal</small><b>${esc(String(o.threats).split(/[,;\n]/)[0])}</b></span></div>` : ""}
+    <footer>${w + l ? `<span class="mz-rec"><b class="w">${w}V</b> <b class="l">${l}D</b></span>` : `<span class="mz-rec none">sem partidas</span>`}${last ? `<small>última: ${last.win ? "vitória" : "derrota"} ${new Date(last.t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</footer>
+  </article>`;
+}
+/* ---------- mapa da mesa 2HG ---------- */
+function mzMap(list) {
+  let a = null, b = null; try { ({ a, b } = duoDecks()); } catch (e) {}
+  const sel = lobPickSafe("eld-mz-map") || {}; const oa = list.find(o => o.id === sel.a) || list[0], ob = list.find(o => o.id === sel.b) || list[1] || null;
+  const opt = (k, cur) => `<select data-mzmap="${k}">${list.map(o => `<option value="${esc(o.id)}"${cur && cur.id === o.id ? " selected" : ""}>${esc([o.player, o.deck].filter(Boolean).join(" · ") || "Sem nome")}</option>`).join("")}<option value=""${!cur ? " selected" : ""}>— vazio —</option></select>`;
+  const seat = (cls, title, sub, t, extra) => `<div class="mz-seat ${cls}" style="--tc:${t ? t[1] : "#b77cff"}"><span class="mz-seatic">${t ? t[0] : "◆"}</span><b>${esc(title)}</b><small>${esc(sub || "")}</small>${extra || ""}</div>`;
+  return `<section class="g-panel mz-map"><h3>Mapa da mesa 2HG</h3><div class="mz-table">
+    <div class="mz-side top">${seat("o", oa ? oa.player || "Adversário" : "Vazio", oa ? oa.deck : "", oa ? mzT(oa) : null, opt("a", oa))}${seat("o", ob ? ob.player || "Adversário" : "Vazio", ob ? ob.deck : "", ob ? mzT(ob) : null, opt("b", ob))}</div>
+    <div class="mz-felt"><span>30 ❤</span><i>VS</i><span>30 ❤</span></div>
+    <div class="mz-side bottom">${seat("me", a ? a.name : "Seu deck", "você", null)}${seat("me", b ? b.name : "Deck dela", "sua dupla", null)}</div></div>
+    <p class="gmhint">Troque a dupla na página Dupla. Os adversários de cima vêm dos cartazes.</p></section>`;
+}
+/* ---------- ficha ---------- */
+function mzSheet(o) {
+  const t = mzT(o); const cards = mzCards(o.threats); const g = mzGuessType(o.list);
+  if (MZ.edit) return `<div class="mz-sheet edit" role="dialog" aria-label="Editar adversário"><button class="mz-x" data-mzclose="1" aria-label="Fechar">✕</button>
+    <h3>${o.player || o.deck ? "Editar cartaz" : "Novo cartaz"}</h3>
+    <div class="mz-form">
+      <label>Jogador<input data-mf="player" value="${esc(o.player || "")}" placeholder="Nome do amigo"></label>
+      <label>Deck<input data-mf="deck" value="${esc(o.deck || "")}" placeholder="Nome ou arquétipo do deck"></label>
+      <label>Tipo<select data-mf="type">${OPP_TYPES.map(([k, l]) => `<option value="${k}"${o.type === k ? " selected" : ""}>${MZ_TYPE[k] ? MZ_TYPE[k][0] + " " : ""}${l}</option>`).join("")}</select></label>
+      <div class="mz-colsel"><span>Cores</span>${["W", "U", "B", "R", "G", "C"].map(c => `<button data-mzcol="${c}" aria-pressed="${(o.colors || []).includes(c)}">${mzPips([c])}</button>`).join("")}</div>
+      <div class="mz-colsel"><span>Perigo</span>${mzSkulls(o, true)}</div>
+      <label class="wide">Ameaças principais <small>separe por vírgula; nomes em inglês ou português</small><textarea rows="2" data-mf="threats" placeholder="Ex.: Ragavan, Murktide Regent">${esc(o.threats || "")}</textarea></label>
+      <label class="wide">Notas <small>**negrito**, linhas com "- " viram lista, [[nome da carta]] vira link</small><textarea rows="4" data-mf="notes">${esc(o.notes || "")}</textarea></label>
+      <label class="wide">Lista do deck dele <small>cole no formato "4 Nome da carta" (MTGA, Liga Magic…); serve para treinar contra o bot e sugerir o tipo</small><textarea rows="5" id="mzList" placeholder="4 Ragavan, Nimble Pilferer&#10;4 Dragon's Rage Channeler&#10;…&#10;&#10;Sideboard&#10;2 Blood Moon">${o.list ? esc(admListTxtSafe(o.list)) : ""}</textarea></label>
+    </div>
+    <div class="gmbtns"><button class="btn primary" data-mzdone="1">Salvar cartaz</button></div></div>`;
+  const w = (o.hist || []).filter(h => h.win).length, l = (o.hist || []).filter(h => !h.win).length;
+  return `<div class="mz-sheet" role="dialog" aria-label="Ficha do adversário" style="--tc:${t[1]}"><button class="mz-x" data-mzclose="1" aria-label="Fechar">✕</button><button class="mz-quill" data-mzedit="1" title="Editar (pena)">✒</button>
+    <div class="mz-sheetgrid">${mzPoster(o, true)}<div class="mz-sheetbody">
+      <section><h4>${t[0]} ${esc(t[2])}${g && g !== o.type ? ` <button class="chip" data-mzguess="${g}">A lista parece ${esc(MZ_TYPE[g][2])}: usar</button>` : ""}</h4>
+        <ul class="mz-tips">${(MZ_TIPS[o.type] || MZ_TIPS.outro).map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
+      ${cards.length ? `<section><h4>Ameaças</h4><div class="mz-threats">${cards.map(n => `<figure data-mzcard="${esc(n)}"><img decoding="async" loading="lazy" src="${esc(jgNamedImg(n, "normal"))}" alt=""><figcaption>${esc(mzName(n))}</figcaption></figure>`).join("")}</div></section>` : o.threats ? `<section><h4>Ameaças</h4><p>${esc(o.threats)}</p></section>` : ""}
+      <section><h4>O que trazer do sideboard</h4>${mzSide(o)}</section>
+      <section><h4>Histórico contra ${esc(o.player || "ele")} <span class="mz-rec"><b class="w">${w}V</b> <b class="l">${l}D</b></span></h4>
+        <div class="mz-hist">${(o.hist || []).slice().sort((a, b) => b.t - a.t).slice(0, 8).map(h => `<span class="${h.win ? "w" : "l"}" title="${esc(h.src === "site" ? "partida no site" : "partida na mesa")}">${h.win ? "V" : "D"}<small>${new Date(h.t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small></span>`).join("") || `<p class="gmhint">Nenhuma partida anotada.</p>`}</div>
+        <div class="gmbtns"><button class="btn small" data-mzres="1">+ Vitória</button><button class="btn small" data-mzres="0">+ Derrota</button></div></section>
+      <section><h4>Lista dele</h4>${o.list ? `<p class="gmhint">${o.list.main.reduce((a, e) => a + e[0], 0)} cartas no deck · ${(o.list.side || []).reduce((a, e) => a + e[0], 0)} no sideboard${o.list.miss && o.list.miss.length ? ` · não reconheci: ${esc(o.list.miss.slice(0, 4).join(", "))}` : ""}</p>` : `<p class="gmhint">Cole a lista dele no modo edição (pena) para treinar contra ela.</p>`}
+        <button class="btn act-att" data-mztrain="1" ${o.list ? "" : "disabled"}>Treinar contra este deck</button></section>
+      ${o.notes ? `<section><h4>Notas</h4><div class="mz-notes">${mzNotes(o.notes)}</div></section>` : ""}
+      <section class="mz-actions"><button class="btn" data-mzshare="1">Compartilhar com a dupla</button><button class="btn" data-mzcopy="1">Copiar ficha</button><button class="btn danger" data-mzdel="1">Remover cartaz</button></section>
+    </div></div></div>`;
+}
+const admListTxtSafe = l => [...(l.main || []).map(([q, n]) => `${q} ${n}`), ...(l.side && l.side.length ? ["", "Sideboard", ...l.side.map(([q, n]) => `${q} ${n}`)] : [])].join("\n");
+/* ---------- página ---------- */
+function mzPage() {
+  const all = mesa(); let list = all.slice();
+  if (MZ.filter) list = list.filter(o => o.type === MZ.filter);
+  const cmp = { recente: (a, b) => (+(b.added || 0) - +(a.added || 0)), perigo: (a, b) => (b.danger || 0) - (a.danger || 0), ultimo: (a, b) => ((mzLast(b) || {}).t || 0) - ((mzLast(a) || {}).t || 0), nome: (a, b) => (a.player || a.deck || "").localeCompare(b.player || b.deck || "") }[MZ.sort];
+  if (cmp) list.sort(cmp);
+  const types = [...new Set(all.map(o => o.type || "outro"))];
+  const shares = MZ.shares.map(s => `<div class="mz-share"><span>📜 <b>${esc(s.fromName || "Alguém")}</b> compartilhou o cartaz de <b>${esc([s.opp.player, s.opp.deck].filter(Boolean).join(" · "))}</b></span><button class="btn small primary" data-mzaccept="${esc(s.id)}">Pregar no mural</button><button class="btn small" data-mzdeny="${esc(s.id)}">Ignorar</button></div>`).join("");
+  const body = !all.length ? `<div class="mz-empty"><div class="mz-wall"><span class="mz-nail"></span><span class="mz-ghost"></span></div><h3>Nenhum rival registrado</h3><p>O mural está vazio. Pregue o primeiro cartaz com o deck de um amigo para ter dicas, plano de sideboard e treino contra a lista dele.</p><button class="btn primary" data-mzadd="1">+ Pregar o primeiro cartaz</button></div>`
+    : `<div class="mz-tools"><div class="mz-filt"><button class="chip${!MZ.filter ? " on" : ""}" data-mzfilt="">Todos <b>${all.length}</b></button>${types.map(k => `<button class="chip${MZ.filter === k ? " on" : ""}" data-mzfilt="${k}" style="--tc:${(MZ_TYPE[k] || MZ_TYPE.outro)[1]}">${(MZ_TYPE[k] || MZ_TYPE.outro)[0]} ${esc((MZ_TYPE[k] || MZ_TYPE.outro)[2])} <b>${all.filter(o => (o.type || "outro") === k).length}</b></button>`).join("")}</div>
+      <label>Ordenar <select id="mzSort"><option value="recente"${MZ.sort === "recente" ? " selected" : ""}>Mais recentes</option><option value="perigo"${MZ.sort === "perigo" ? " selected" : ""}>Mais perigosos</option><option value="ultimo"${MZ.sort === "ultimo" ? " selected" : ""}>Último jogo</option><option value="nome"${MZ.sort === "nome" ? " selected" : ""}>Nome</option></select></label></div>
+      <div class="mz-wallg">${list.map(o => mzPoster(o)).join("")}</div>`;
+  const o = MZ.open && mzFind(MZ.open);
+  return `<div class="mz">
+    <header class="page-head mz-head"><div><h2>Mesa e adversários</h2><p>O mural dos decks dos seus amigos. Clique num cartaz para ver a ficha: dicas, ameaças, o que trazer do sideboard e treino contra a lista dele.</p></div>
+      <div class="drow"><button class="btn primary" data-mzadd="1">+ Novo cartaz</button><button class="btn" data-mzpaste="1">Colar ficha recebida</button></div></header>
+    ${shares}${all.length >= 1 ? mzMap(all) : ""}${body}
+    ${o ? `<div class="mz-modal" data-mzclose="1">${mzSheet(o)}</div>` : ""}
+  </div>`;
+}
+PAGES.mesa = { label: "Mesa", render: mzPage };
+
+/* ---------- ações ---------- */
+function mzReadForm(o) {
+  const box = document.querySelector(".mz-sheet.edit"); if (!box) return o;
+  box.querySelectorAll("[data-mf]").forEach(el => { o[el.dataset.mf] = el.value; });
+  o.colors = [...box.querySelectorAll("[data-mzcol]")].filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.mzcol);
+  o.danger = box.querySelectorAll("[data-mzskull].on").length;
+  return o;
+}
+async function mzCommitList(o) {
+  const ta = document.getElementById("mzList"); if (!ta) return o;
+  const txt = ta.value.trim(); if (!txt) { o.list = null; return o; }
+  try { const r = await importListFull(txt); o.list = { main: [...r.main.entries()].map(([n, q]) => [q, n]), side: [...r.side.entries()].map(([n, q]) => [q, n]), miss: (r.miss || r.unknown || []).slice(0, 12) };
+    if ((!o.type || o.type === "outro") && mzGuessType(o.list)) o.type = mzGuessType(o.list); } catch (e) { toast("Não consegui ler a lista"); }
+  return o;
+}
+function mzTear(id) {
+  const el = document.querySelector(`.mz-wallg [data-mzopen="${CSS.escape(id)}"]`);
+  const done = () => { saveMesa(mesa().filter(x => x.id !== id)); renderPage(); };
+  if (!el || document.body.classList.contains("lite")) return done();
+  const r = el.getBoundingClientRect(); const html = el.outerHTML;
+  const d = document.createElement("div"); d.className = "mz-tear"; d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  d.innerHTML = `<div class="half l">${html}</div><div class="half r">${html}</div>`; document.body.appendChild(d);
+  el.style.visibility = "hidden"; try { uiSound("page"); } catch (e) {}
+  setTimeout(() => { d.remove(); done(); }, 900);
+}
+function mzTrain(o) {
+  if (!o.list) return;
+  const mineId = lobPickSafe("eldrazi-botmine") || (lobDeckList(jgDeckOptions())[0] || {}).id;
+  const mine = jgDeckById(mineId); if (!mine) return toast("Crie ou escolha um deck seu primeiro");
+  const bot = { id: "opp_" + o.id, name: o.deck || ("Deck de " + (o.player || "adversário")), main: o.list.main.map(e => e.slice()), side: (o.list.side || []).map(e => e.slice()) };
+  MZ.open = null; setView("jogar"); setTimeout(() => bsbOpen(mine, bot), 60);
+}
+async function mzShare(o) {
+  if (!BK.user) return toast("Entre na sua conta para compartilhar");
+  let users = []; try { users = (await bkList("users")).map(r => ({ id: r.id, name: r.data && r.data.name })).filter(u => u.name && u.id !== BK.user.uid); } catch (e) {}
+  if (!users.length) { mzCopy(o); return toast("Ninguém encontrado: a ficha foi copiada para você colar na conversa"); }
+  const d = document.createElement("div"); d.className = "mz-modal"; d.id = "mzShareDlg";
+  d.innerHTML = `<div class="mz-sheet small"><button class="mz-x" data-mzsx="1">✕</button><h3>Compartilhar com…</h3><div class="mz-users">${users.map(u => `<button class="chip" data-mzto="${esc(u.id)}">${eldAva(u.name, "xs")} ${esc(u.name)}</button>`).join("")}</div><p class="gmhint">A pessoa recebe o cartaz na página Mesa e escolhe se prega no mural dela.</p></div>`;
+  document.body.appendChild(d); MZ.shareOpp = o;
+}
+function mzCopy(o) { const txt = "ELDRAZI-MESA:" + btoa(unescape(encodeURIComponent(JSON.stringify({ ...o, hist: [] })))); try { navigator.clipboard.writeText(txt); toast("Ficha copiada: mande para a sua dupla colar em Mesa → Colar ficha"); } catch (e) { prompt("Copie a ficha:", txt); } }
+function mzWatchShares() {
+  if (!BK.user || MZ.unsub) return;
+  try { MZ.unsub = bkWatchColl("share", rows => { MZ.shares = rows.filter(r => r.data && r.data.opp).map(r => ({ id: r.id, ...r.data })); if (MZ.shares.length && VIEW !== "mesa" && !MZ.toasted) { MZ.toasted = true; toast(`${MZ.shares[0].fromName || "Alguém"} compartilhou um cartaz com você (página Mesa)`); } if (VIEW === "mesa") renderPage(); }, "to", BK.user.uid); } catch (e) {}
+}
+BK.subs.add(u => { if (u) setTimeout(mzWatchShares, 1500); else { try { MZ.unsub && MZ.unsub(); } catch (e) {} MZ.unsub = null; MZ.shares = []; } });
+HOOKS.init.push(() => setTimeout(mzWatchShares, 3000));
+/* resultado das partidas no site entra no histórico do adversário certo (pelo nome do jogador ou do deck) */
+{ const _rg = eldRecordGame; eldRecordGame = function (r) {
+  const ok = _rg.apply(this, arguments); if (!ok) return ok;
+  try {
+    const g = JG.game; const me = jgUid(); const mine = g && g.seats.find(s => s.uid === me);
+    const opp = g ? g.seats.filter(s => mine && s.team !== mine.team) : [];
+    const keys = opp.flatMap(s => [fold(s.name), fold(s.deck && s.deck.name)]).filter(Boolean);
+    const m = mesa(); let hit = false;
+    m.forEach(o => { if ((o.player && keys.includes(fold(o.player))) || (o.deck && keys.includes(fold(o.deck))) || (g && g.solo && opp[0] && opp[0].deck && opp[0].deck.id === "opp_" + o.id)) { o.hist = [...(o.hist || []), { t: Date.now(), win: !!r.win, src: "site" }].slice(-40); hit = true; } });
+    if (hit) saveMesa(m);
+  } catch (e) {}
+  return ok;
+}; }
+
+document.addEventListener("click", async e => {
+  const t = e.target; if (!t.closest || VIEW !== "mesa" && !t.closest("#mzShareDlg")) return; let b;
+  if ((b = t.closest("[data-mzto]"))) { const o = MZ.shareOpp; const d = document.getElementById("mzShareDlg");
+    try { await bkSet(`share/${o.id}_${b.dataset.mzto}`, { opp: { ...o, hist: [] }, fromName: BK.user.name, at: Date.now() }, { from: BK.user.uid, to: b.dataset.mzto }); toast("Cartaz enviado"); }
+    catch (x) { mzCopy(o); toast("Não deu para enviar (publique as regras novas do Firestore). A ficha foi copiada."); }
+    if (d) d.remove(); return; }
+  if (t.closest("[data-mzsx]") || t.id === "mzShareDlg") { const d = document.getElementById("mzShareDlg"); if (d) d.remove(); return; }
+  if ((b = t.closest("[data-mzcard]")) && !t.closest("[data-mzopen]:not(.big)")) { e.stopPropagation(); try { openFicha(b.dataset.mzcard); } catch (x) {} return; }
+  if (t.closest("[data-mzadd]")) { const o = { id: "o" + Date.now(), player: "", deck: "", type: "outro", colors: [], threats: "", notes: "", danger: 2, added: Date.now(), hist: [] }; saveMesa([...mesa(), o]); MZ.open = o.id; MZ.edit = true; MZ.newId = o.id; renderPage(); return; }
+  if ((b = t.closest("[data-mzopen]")) && !b.classList.contains("big")) { MZ.open = b.dataset.mzopen; MZ.edit = false; renderPage(); try { uiSound("open"); } catch (x) {} return; }
+  if (t.closest("[data-mzedit]")) { MZ.edit = true; renderPage(); return; }
+  if (t.closest("[data-mzdone]")) { const o = mzReadForm({ ...mzFind(MZ.open) }); await mzCommitList(o); mzSave(o); const isNew = MZ.newId === o.id; MZ.edit = false; MZ.newId = null; if (isNew) { MZ.open = null; MZ.fresh = o.id; setTimeout(() => { MZ.fresh = null; }, 1200); try { uiSound("drop"); } catch (x) {} } renderPage(); return; }
+  if ((b = t.closest("[data-mzclose]")) && (b.classList.contains("mz-x") || t === b)) {
+    if (MZ.edit) { const o = mzReadForm({ ...mzFind(MZ.open) }); if (o.player || o.deck || o.threats || o.notes) { await mzCommitList(o); mzSave(o); if (MZ.newId === o.id) { MZ.fresh = o.id; setTimeout(() => { MZ.fresh = null; }, 1200); } } else if (MZ.newId === o.id) saveMesa(mesa().filter(x => x.id !== o.id)); }
+    MZ.open = null; MZ.edit = false; MZ.newId = null; renderPage(); return; }
+  if ((b = t.closest("[data-mzskull]"))) { const box = b.closest(".mz-skulls"); const cur = box.querySelectorAll(".on").length; const v = +b.dataset.mzskull === cur ? 0 : +b.dataset.mzskull; box.querySelectorAll("[data-mzskull]").forEach(x => x.classList.toggle("on", +x.dataset.mzskull <= v)); try { uiSound("click"); } catch (x) {} return; }
+  if ((b = t.closest("[data-mzcol]"))) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); return; }
+  if ((b = t.closest("[data-mzres]"))) { const o = mzFind(MZ.open); o.hist = [...(o.hist || []), { t: Date.now(), win: b.dataset.mzres === "1", src: "mesa" }]; mzSave(o); renderPage(); return; }
+  if ((b = t.closest("[data-mzguess]"))) { const o = mzFind(MZ.open); o.type = b.dataset.mzguess; mzSave(o); renderPage(); return; }
+  if (t.closest("[data-mztrain]")) { mzTrain(mzFind(MZ.open)); return; }
+  if (t.closest("[data-mzshare]")) { mzShare(mzFind(MZ.open)); return; }
+  if (t.closest("[data-mzcopy]")) { mzCopy(mzFind(MZ.open)); return; }
+  if ((b = t.closest("[data-mzdel]"))) { if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Rasgar mesmo?"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Remover cartaz"; } }, 3000); return; } const id = MZ.open; MZ.open = null; renderPage(); setTimeout(() => mzTear(id), 30); return; }
+  if ((b = t.closest("[data-mzfilt]"))) { MZ.filter = b.dataset.mzfilt; renderPage(); return; }
+  if ((b = t.closest("[data-mzaccept]"))) { const s = MZ.shares.find(x => x.id === b.dataset.mzaccept); if (s) { const o = { ...s.opp, id: "o" + Date.now(), added: Date.now(), hist: [] }; saveMesa([...mesa(), o]); MZ.fresh = o.id; setTimeout(() => { MZ.fresh = null; }, 1200); bkDel(`share/${s.id}`).catch(() => {}); MZ.shares = MZ.shares.filter(x => x !== s); renderPage(); } return; }
+  if ((b = t.closest("[data-mzdeny]"))) { bkDel(`share/${b.dataset.mzdeny}`).catch(() => {}); MZ.shares = MZ.shares.filter(x => x.id !== b.dataset.mzdeny); renderPage(); return; }
+  if (t.closest("[data-mzpaste]")) { const txt = prompt("Cole aqui a ficha que você recebeu (começa com ELDRAZI-MESA:)"); if (!txt) return; try { const o = JSON.parse(decodeURIComponent(escape(atob(txt.trim().replace(/^ELDRAZI-MESA:/, ""))))); o.id = "o" + Date.now(); o.added = Date.now(); o.hist = []; saveMesa([...mesa(), o]); MZ.fresh = o.id; setTimeout(() => { MZ.fresh = null; }, 1200); renderPage(); } catch (x) { toast("Essa ficha não está no formato certo"); } return; }
+});
+document.addEventListener("change", e => {
+  if (VIEW !== "mesa") return; const t = e.target;
+  if (t.id === "mzSort") { MZ.sort = t.value; try { store("eld-mz-sort", t.value); } catch (x) {} renderPage(); }
+  if (t.dataset && t.dataset.mzmap) { const s = lobPickSafe("eld-mz-map") || {}; s[t.dataset.mzmap] = t.value; try { store("eld-mz-map", s); } catch (x) {} renderPage(); }
+});
+document.addEventListener("keydown", e => {
+  if (VIEW !== "mesa") return;
+  if (e.key === "Escape" && MZ.open) { const x = document.querySelector(".mz-sheet .mz-x"); if (x) x.click(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".mz-wallg [data-mzopen]")) { e.preventDefault(); e.target.click(); }
+});
+
+/* ==== 61_sorteio.js ==== */
+/* ---- 61. Bot com deck sorteado: entram todos os decks do site (prontos, os seus e os que qualquer jogador salvar).
+   Cada deck salvo também vai para o "pool/" na nuvem (só o dono altera; todos leem), assim o bot tem acesso aos decks novos. ---- */
+const POOL = { cloud: [], unsub: null };
+const RAND_ID = "__random";
+function poolPublish(rec) {
+  if (!BK.user || !rec || !rec.id || rec.preset) return;
+  const total = (rec.main || []).reduce((a, e) => a + (Array.isArray(e) ? e[0] : 0), 0); if (total < 60) return;
+  const main = (rec.main || []).map(e => [e[0], e[1]]), side = (rec.side || []).map(e => [e[0], e[1]]);
+  bkSet(`pool/${rec.id}`, { name: rec.name || "Deck", main, side, by: BK.user.name, at: Date.now() }, { owner: BK.user.uid }).catch(() => {});
+}
+HOOKS.persist.push(rec => { clearTimeout(poolPublish.t); poolPublish.t = setTimeout(() => poolPublish(rec), 2000); });
+HOOKS.deckDelete.push(id => { if (BK.user) bkDel(`pool/${id}`).catch(() => {}); });
+/* na entrada: publica os decks da conta (uma vez por sessão) e escuta os decks de todo mundo */
+function poolWatch() {
+  if (!BK.user || POOL.unsub) return;
+  try { POOL.unsub = bkWatchColl("pool", rows => { POOL.cloud = rows.map(r => ({ id: "pool_" + r.id, ...r.data })).filter(d => d && d.main && d.main.length); }); } catch (e) {}
+  if (!sessionStorage.getItem("eld-pool-" + BK.user.uid)) { try { sessionStorage.setItem("eld-pool-" + BK.user.uid, "1"); } catch (e) {} setTimeout(() => saved.filter(d => !d.owner || d.owner === BK.user.uid).forEach(poolPublish), 3000); }
+}
+BK.subs.add(u => { if (u) setTimeout(poolWatch, 1200); else { try { POOL.unsub && POOL.unsub(); } catch (e) {} POOL.unsub = null; POOL.cloud = []; } });
+HOOKS.init.push(() => setTimeout(poolWatch, 2500));
+/* candidatos: decks prontos + os seus + os de todos (sem repetir a mesma lista) */
+function randCandidates() {
+  const key = d => JSON.stringify((d.main || []).map(e => [e[0], e[1]]).sort((a, b) => a[1] < b[1] ? -1 : 1));
+  const out = []; const seen = new Set();
+  [...PRESETS, ...saved, ...POOL.cloud].forEach(d => { if (!d || !d.main) return; const total = d.main.reduce((a, e) => a + e[0], 0); if (total < 60) return; const k = key(d); if (seen.has(k)) return; seen.add(k); out.push(d); });
+  return out;
+}
+/* sorteia um deck que o simulador joga inteiro sozinho (testa no máximo 10) */
+async function randPick() {
+  const list = randCandidates().slice(); const bad = store("eld-rand-bad") || {};
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  for (const d of list.slice(0, 10)) {
+    if (bad[d.id]) continue;
+    const names = [...new Set([...d.main, ...(d.side || [])].map(e => e[1]))];
+    try { await jgDefs(names); } catch (e) { continue; }
+    if (names.every(n => MTG.DEFS[n] && MTG.coverage(MTG.DEFS[n]).status === "auto"))
+      return { id: d.id, base: d.base || null, name: d.name, by: d.by || null, random: true, main: d.main.map(e => [e[0], e[1]]), side: (d.side || []).map(e => [e[0], e[1]]), ...(d.companion ? { companion: d.companion } : {}) };
+    bad[d.id] = 1;
+  }
+  try { store("eld-rand-bad", bad); } catch (e) {}
+  const p = PRESETS[Math.floor(Math.random() * PRESETS.length)]; return jgDeckById(p.id);
+}
+/* opção "Sorteado" na lista do bot */
+{ const _o = jgDeckOptions; jgDeckOptions = function (forBot) {
+  const h = _o.apply(this, arguments); if (!forBot) return h;
+  return `<optgroup label="Automático"><option value="${RAND_ID}">🎲 Deck sorteado (${randCandidates().length} decks do site)</option></optgroup>` + h;
+}; }
+{ const _di = lobDeckInfo; lobDeckInfo = function (id) { if (id === RAND_ID) return { id, name: "Deck sorteado", n: randCandidates().length, cols: ["W", "U", "B", "R", "G"], art: "img/ui/portal.webp", random: true }; return _di.apply(this, arguments); }; }
+/* começar contra o bot com o deck sorteado (passa pela tela do deck/sideboard como sempre) */
+window.addEventListener("click", async e => {
+  const go = e.target.closest && e.target.closest("[data-botgo]"); if (!go || VIEW !== "jogar") return;
+  const b = document.getElementById("botDeck"); if (!b || b.value !== RAND_ID) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const a = document.getElementById("botMine"); const mine = jgDeckById(a && a.value); if (!mine) return toast("Escolha o seu deck");
+  go.disabled = true; const t0 = go.textContent; go.textContent = "Sorteando…";
+  try { const bot = await randPick(); toast(`🎲 O bot sorteou: ${bot.name}${bot.by ? " (de " + bot.by + ")" : ""}`); bsbOpen(mine, bot); }
+  finally { go.disabled = false; go.textContent = t0; }
+}, true);
+{ const _bs = botStart; botStart = async function (a, b, keepSeats) {
+  if (b === RAND_ID && !keepSeats) { const mine = jgDeckById(a); const bot = await randPick(); toast(`🎲 O bot sorteou: ${bot.name}`); return _bs.call(this, null, null, [{ uid: jgMe(), deck: mine }, { uid: BOT_ID, deck: bot }]); }
+  return _bs.apply(this, arguments);
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
