@@ -620,4 +620,18 @@
     return { ...a, seq };
   };
   MTG.aiValue = value; MTG.aiProfile = profile;
+  /* impostos de combate (Arcanjo dos Dízimos): só ataca/bloqueia com o que dá para pagar; prenunciar no fim do turno com mana sobrando */
+  { const _ad = MTG.aiDecide; MTG.aiDecide = function (G, me) {
+    const q = G.pending; let a = _ad(G, me);
+    if (q && q.kind === 'yesno' && /para não perder o jogo/.test(q.text || '')) return { v: true, seq: a && a.seq };   // Pactos: sempre paga se puder
+    try {
+      if (q && q.kind === 'attackers' && a && a.decl && MTG.trimTax) a = { ...a, decl: MTG.trimTax(G, me, a.decl, 'att') };
+      if (q && q.kind === 'blockers' && a && a.decl && MTG.blockTax) { const ids = Object.keys(a.decl); const tx = MTG.blockTax(G, me, ids); if (tx.tot && !MTG.planPayment(G, me, { g: tx.tot, x: 0, s: [] }, {})) a = { ...a, decl: MTG.trimTax(G, me, a.decl, 'blk') }; }
+      if (q && q.kind === 'priority' && a && a.t === 'pass' && !G.stack.length && G.turn.step === 'main2' && MTG.isActive(G, me)) {
+        const ft = MTG.P(G, me).hand.map(id => MTG.card(G, id)).find(c => MTG.abilityList(G, c).some(e => e.a.api === 'Foretell') && MTG.planPayment(G, me, { g: 2, x: 0, s: [] }, {}));
+        if (ft) a = { t: 'act', id: ft.id, i: 'foretell', seq: a.seq };
+      }
+    } catch (e) { if (root.__aiDebug) console.log('aiTax', e.stack); }
+    return a;
+  }; }
 })(typeof window !== 'undefined' ? window : globalThis);

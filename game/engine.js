@@ -425,6 +425,7 @@
     }
     if ((m = s.match(/^(Revealed|Imprinted|Remembered|Targeted|Sacrificed|Discarded)\$Amount$/))) return ({ Revealed: ctx.revealed, Imprinted: ctx.imp, Remembered: ctx.rem, Targeted: ctx.targets, Sacrificed: ctx.sac, Discarded: ctx.disc })[m[1]]?.length || 0;
     if ((m = s.match(/^Count\$UrzaLands\.(\d+)\.(\d+)$/))) { const lands = G.bf.map(id => card(G, id)).filter(c => c.ctl === ctx.you); const has = t => lands.some(c => hasType(G, c, t)); return has('Mine') && has('Power-Plant') && has('Tower') ? +m[1] : +m[2]; }
+    if ((m = s.match(/^Count\$Foretold\.(\w+)\.(\w+)$/))) { const sp = ctx.so || {}; const v = sp.how === 'foretell' ? m[1] : m[2]; return /^\d+$/.test(v) ? +v : num(G, v, ctx); }   // "se esta mágica foi prenunciada"
     if ((m = s.match(/^Count\$Revolt\.(\d+)\.(\d+)$/))) return (G.flags.revolt || {})[ctx.you] ? +m[1] : +m[2];
     if ((m = s.match(/^Count\$Compare (.+?) (GE|LE|GT|LT|EQ)(\d+)\.(\d+)\.(\d+)$/))) { const v = MTG.evalNum(G, ctx, m[1]) || 0; return cmp(v, m[2] + m[3], G, ctx) ? +m[4] : +m[5]; }
     if (s === 'Count$CardsInYourHand' || s === 'Count$InYourHand') return P(G, ctx.you).hand.length;
@@ -593,6 +594,7 @@
     if (from === 'exile' && to !== 'exile') c.exiledWith = null;
     if (from !== 'stack' && to !== 'stack') { c.castFrom = null; c.castBy = null; }   // "foi conjurada de…" só vale para a permanente que acabou de sair da pilha
     if (to !== 'bf' && to !== 'stack') { c.tap = false; c.ctr = opt.ctr ? { ...opt.ctr } : {}; c.dmg = 0; c.dt = false; c.att = null; c.ctl = c.own; c.fd = !!opt.fd; c.xPaid = 0; c.chosen = null; if (to !== 'exile') { c.onAdv = false; c.warpExiled = false; } }
+    if (to === 'stack' && c.fd && !c.fdDef) c.fd = false;   // prenunciada sendo conjurada: revelada
     if (c.tok && to !== 'bf' && to !== 'stack') { c.zone = 'gone'; }
     else {
       c.zone = to;
@@ -726,7 +728,22 @@
   function gainLife(G, pid, n) { if (n <= 0) return;
     const tr = G.bf.map(id => card(G, id)).find(c => c.def.R.some(r => r.p.Event === 'GainLife' && /Opponent/.test(r.p.ValidPlayer || '') && (svarLine(c.def, r.p.ReplaceWith) || {}).api === 'LoseLife') && opps(G, c.ctl).includes(pid));
     if (tr) { log(G, `${nm(tr)}: em vez de ganhar ${n} de vida, ${P(G, pid).name} perde ${n}`); return loseLife(G, pid, n); }
+    n = lifeGainRepl(G, pid, n);
     teamOf(G, pid).life += n; emit(G, { type: 'life', pid, amount: n, gain: true }); }
+  /* "se você fosse ganhar vida, ganha esse tanto mais 1 / o dobro": somas primeiro, depois as multiplicações (o jogador escolheria assim) */
+  function lifeGainRepl(G, pid, n) {
+    const adds = [], muls = [];
+    for (const id of G.bf) { const c = card(G, id); if (!c || c.fd) continue;
+      for (const r of c.def.R) { const p = r.p; if (p.Event !== 'GainLife' || (p.ActiveZones && p.ActiveZones !== 'Battlefield')) continue;
+        const vp = p.ValidPlayer || 'You'; if (!(vp === 'Player' || (vp === 'You' && pid === c.ctl) || (/Opponent/.test(vp) && opps(G, c.ctl).includes(pid)))) continue;
+        const rw = svarLine(c.def, p.ReplaceWith); if (!rw || rw.api !== 'ReplaceEffect' || rw.p.VarName !== 'LifeGained') continue;
+        const x = String(c.def.SVar[rw.p.VarValue] || ''); let m;
+        if ((m = x.match(/LifeGained\/Plus\.(\d+)/))) adds.push([c, +m[1]]); else if (/LifeGained\/Twice/.test(x)) muls.push([c, 2]); else if ((m = x.match(/LifeGained\/Times\.(\d+)/))) muls.push([c, +m[1]]);
+      } }
+    if (!adds.length && !muls.length) return n;
+    const n0 = n; adds.forEach(([c, k]) => { n += k; }); muls.forEach(([c, k]) => { n *= k; });
+    log(G, `${[...adds, ...muls].map(([c]) => nm(c)).join(', ')}: ${P(G, pid).name} ganha ${n} em vez de ${n0}`); return n;
+  }
   function loseLife(G, pid, n) { if (n <= 0) return; teamOf(G, pid).life -= n; (G.flags.lostLife || (G.flags.lostLife = {}))[pid] = true; const ll = G.flags.lifeLostN || (G.flags.lifeLostN = {}); ll[pid] = (ll[pid] || 0) + n; emit(G, { type: 'life', pid, amount: n, gain: false }); }
   function protectedFrom(G, tgt, src) {
     const kws = kwList(G, tgt).filter(k => /^Protection/.test(k)); if (!kws.length || !src) return false;
@@ -846,11 +863,12 @@
       }
       case 'Sacrificed': return ev.type === 'zone' && ev.cause === 'sac' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
       case 'Championed': return ev.type === 'championed' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx)) && (!p.ValidSource || matchCard(G, card(G, ev.src), p.ValidSource, ctx));
+      case 'Transformed': return ev.type === 'transformed' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
       case 'CounterAddedOnce': case 'CounterAdded': return ev.type === 'counters' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx)) && (!p.CounterType || p.CounterType === ev.ctype);
       default: return false;
     }
   }
-  const SUPPORTED_TRIG = ['ChangesZone', 'ChangesZoneAll', 'SpellCast', 'Attacks', 'AttackersDeclared', 'Blocks', 'AttackerBlocked', 'Phase', 'Drawn', 'LifeGained', 'LifeLost', 'DamageDone', 'BecomesTarget', 'Sacrificed', 'Championed', 'CounterAddedOnce', 'CounterAdded', 'TapsForMana'];
+  const SUPPORTED_TRIG = ['ChangesZone', 'ChangesZoneAll', 'SpellCast', 'Attacks', 'AttackersDeclared', 'Blocks', 'AttackerBlocked', 'Phase', 'Drawn', 'LifeGained', 'LifeLost', 'DamageDone', 'BecomesTarget', 'Sacrificed', 'Championed', 'CounterAddedOnce', 'CounterAdded', 'TapsForMana', 'Transformed'];
   function trigsOf(G, c) { const g = []; G.fx.forEach(e => { if (e.trs && appliesTo(G, e, c)) g.push(...e.trs); });
     if (c.zone === 'bf' && c.def.K.some(k => /^Class:/.test(k))) { const cache = c.def._classTr || (c.def._classTr = {}); c.def.K.forEach(k => { const m = k.match(/^Class:(\d+):[^:]+:AddTrigger\$ ?(\w+)/); if (m && (c.classLv || 1) >= +m[1] && c.def.SVar[m[2]]) g.push(cache[m[2]] || (cache[m[2]] = F.parseLine(c.def.SVar[m[2]]))); }); }
     if (landTypeSet(G, c)) return g;
@@ -882,6 +900,8 @@
           const sv = leaving ? Object.assign(Object.create(c), { zone: 'bf', ctl: ev.ctl }) : c;
           if (trigMatches(G, t, sv, ev)) {
             if (t.p.IsPresent) { const n = countValid(G, t.p.IsPresent, { src: sv, you: sv.ctl, rem: c.rem, imp: c.imp }, t.p.PresentZone); if (!cmp(n, t.p.PresentCompare || 'GE1', G, { src: sv, you: sv.ctl })) return; }
+            if (t.p.WerewolfTransformCondition || t.p.WerewolfUntransformCondition) { const pc = Object.values(G.prevCast || {}); const tot = pc.reduce((a, b) => a + b, 0);
+              if (t.p.WerewolfTransformCondition && (tot !== 0 || G.turn.n <= 1)) return; if (t.p.WerewolfUntransformCondition && !pc.some(n => n >= 2)) return; }
             if (t.p.Delirium) { const ts = new Set(); P(G, sv.ctl).gy.forEach(id => card(G, id).def.types.types.forEach(x => ts.add(x))); if (ts.size < 4) return; }
             if (t.p.Mode === 'ChangesZoneAll' && G.trigQ.some(q => q.src === c.id && q.t === t)) return;   // "uma ou mais ao mesmo tempo": dispara uma vez só
             if (t.p.CheckSVar) { const tctx = { src: sv, you: sv.ctl, ab: { svars: c.def.SVar }, trig: trigInfo(G, { ev }), rem: c.rem }; const v = num(G, t.p.CheckSVar, tctx); if (!cmp(v, t.p.SVarCompare || 'GE1', G, tctx)) return; }
@@ -996,6 +1016,7 @@
     G.events = [];
   }
   function* takeTurn(G, team) {
+    G.prevCast = { ...((G.flags && G.flags.castCount) || {}) };   // mágicas conjuradas no turno anterior (lobisomens)
     G.turn.n++; G.turn.team = team; (G.turnsOf || (G.turnsOf = {}))[team] = (G.turnsOf[team] || 0) + 1; G.turn.step = 'untap'; G.flags = { revolt: {}, castCount: {}, attacked: false };
     const act = G.teams.find(t => t.id === team).players.filter(id => !teamOf(G, id).lost);
     act.forEach(id => { P(G, id).landsPlayed = 0; P(G, id).pwUsed = {}; });
@@ -1025,6 +1046,7 @@
         else if (c.sacEnd) { log(G, `${nm(c)} é sacrificada no fim do turno`); moveCard(G, c, 'gy', { cause: 'sac' }); }
         else if (c.exileEnd) { log(G, `${nm(c)} é exilada no fim do turno`); moveCard(G, c, 'exile'); }
       });
+      if (step === 'upkeep') G.players.forEach(p => p.ex.forEach(id => { const c = card(G, id); if (c && c.rebound && act.includes(c.rebound.pid) && G.turn.n > c.rebound.turn) G.trigQ.push({ src: c.id, ctl: c.rebound.pid, kw: 'Rebound', ev: { type: 'phase', step: 'upkeep' } }); }));
       if (step === 'draw') { const skip = G.turn.n === 1; if (!skip) act.forEach(id => { G._drawStep = true; G._drawStepUsed = false; draw(G, id, 1); G._drawStep = false; }); }
       if (step === 'begincombat') { G.combat = { att: {}, blk: {}, order: {} }; }
       if (step === 'attackers') {
@@ -1100,7 +1122,7 @@
   }
   function checkWinner(G) {
     if (G.over) return;
-    G.teams.forEach(t => { if (!t.lost && (t.life <= 0 || t.poison >= (G.mode === '2hg' ? 15 : 10) || t.players.some(id => P(G, id).drewEmpty))) { t.lost = true; log(G, `${t.players.map(id => P(G, id).name).join(' e ')} perde${t.players.length > 1 ? 'm' : ''} o jogo`); } });
+    G.teams.forEach(t => { if (!t.lost && (t.life <= 0 || t.poison >= (G.mode === '2hg' ? 15 : 10) || t.players.some(id => P(G, id).drewEmpty || P(G, id).lostGame))) { t.lost = true; log(G, `${t.players.map(id => P(G, id).name).join(' e ')} perde${t.players.length > 1 ? 'm' : ''} o jogo`); } });
     const left = G.teams.filter(t => !t.lost);
     if (left.length <= 1) { G.over = true; G.winner = left[0] ? left[0].id : null; if (left[0]) log(G, `Vitória de ${left[0].players.map(id => P(G, id).name).join(' e ')}!`); }
   }
@@ -1792,6 +1814,7 @@
       if (base.K.includes('Retrace') && timing(base)) opts.push({ how: 'retrace', addCost: 'Discard<1/Land>' });
       if (base.mode === 'Split') for (let i = 1; i < (base.faces || []).length; i++) { const d = splitDef(c, i); if (d && d.K.includes('Aftermath') && timing(d)) opts.push({ how: 'split' + i, name: d.pt || d.name, aftermath: true }); }
     }
+    if (c.zone === 'exile' && mine && c.foretold && G.turn.n > (c.foretoldTurn || 0) && timing(base)) { const fk = (base.K || []).find(k => /^Foretell:/.test(k)); if (fk) opts.push({ how: 'foretell', cost: fk.slice(9) }); }
     if (c.zone === 'exile' && mine && timing(base) && (c.onAdv || (c.warpExiled && G.turn.n > (c.warpTurn || 0)))) opts.push({ how: 'normal' });
     if (c.zone === 'exile' || c.zone === 'gy') mayPlayFrom(G, pid, c).forEach(o => { if (timing(base) && !opts.some(x => x.how === o.how)) opts.push(o); });
     return opts;
@@ -1896,7 +1919,7 @@
     so.colorsSpent = pay.colors; c.colorsSpent = pay.colors; if (pay.nc) so.uncounterable = true;
     so.manaSpent = total.g + total.s.length; c.manaSpent = so.manaSpent;
     { const cl = G.flags.castIds || (G.flags.castIds = {}); (cl[pid] = cl[pid] || []).push(c.id); }
-    c.castFrom = from; c.castBy = pid; c.onAdv = false; c.warpExiled = false;
+    c.castFrom = from; c.castBy = pid; c.onAdv = false; c.warpExiled = false; if (c.fd && !c.fdDef) c.fd = false; c.foretold = false;
     if (how.by) { const u = G.flags.mayPlayUsed || (G.flags.mayPlayUsed = {}); u[how.by] = (u[how.by] || 0) + 1; }
     if (how.aftermath || how.exileAfter) so.exileAfter = true;
     yield* payExtraCosts(G, pid, extra, c, ctx);
@@ -1904,7 +1927,7 @@
     G.stack.push(so); G.ver++;
     G.flags.castCount[pid] = (G.flags.castCount[pid] || 0) + 1;
     so.play = play(G, { k: 'cast', who: pid, src: c.id, tg: so.targets.slice(), x });
-    log(G, `${P(G, pid).name} conjurou ${nm(c)}${x ? ` (X=${x})` : ''}${how.how !== 'normal' ? ` [${({ evoke: 'evocar', flashback: 'recapitular', warp: 'warp', adventure: 'aventura', blitz: 'investida', alt: 'custo alternativo', free: 'sem pagar o custo', mayplay: from === 'gy' ? 'do cemitério' : 'do exílio', escape: 'fuga' })[how.how] || (/^split/.test(how.how) ? (how.aftermath ? 'consequências, do cemitério' : 'outra metade') : how.how)}]` : ''}`, pid);
+    log(G, `${P(G, pid).name} conjurou ${nm(c)}${x ? ` (X=${x})` : ''}${how.how !== 'normal' ? ` [${({ evoke: 'evocar', flashback: 'recapitular', warp: 'warp', adventure: 'aventura', blitz: 'investida', alt: 'custo alternativo', free: 'sem pagar o custo', mayplay: from === 'gy' ? 'do cemitério' : 'do exílio', escape: 'fuga', foretell: 'prenunciada' })[how.how] || (/^split/.test(how.how) ? (how.aftermath ? 'consequências, do cemitério' : 'outra metade') : how.how)}]` : ''}`, pid);
     if (!coverOk(G, c)) noteUnsupportedFromCoverage(G, c);
     emit(G, { type: 'cast', card: c.id, pid, so });
     for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
@@ -1957,6 +1980,7 @@
     const ue = kwVal(G, c, 'Unearth'); if (ue && c.zone === 'gy') list.push({ i: 'unearth', a: { kind: 'AB', api: 'Unearth', p: { Cost: ue, ActivationZone: 'Graveyard', SorcerySpeed: 'True', SpellDescription: `Desenterrar ${ue}: volta com ímpeto e é exilada no fim do turno` }, svars: c.def.SVar } });
     const crew = kwVal(G, c, 'Crew'); if (crew && c.zone === 'bf') list.push({ i: 'crew', a: { kind: 'AB', api: 'Animate', crew: +crew || 1, p: { Defined: 'Self', Types: 'Artifact,Creature', SpellDescription: `Tripular ${crew}: vire criaturas suas com poder total ${crew} ou mais — este Veículo vira criatura artefato até o fim do turno` }, svars: c.def.SVar } });
     const eq = kwVal(G, c, 'Equip'); if (eq && c.zone === 'bf') list.push({ i: 'equip', a: { kind: 'AB', api: 'Attach', p: { Cost: eq, ValidTgts: 'Creature.YouCtrl', SorcerySpeed: 'True', TgtPrompt: 'Equipar: escolha uma criatura sua', SpellDescription: `Equipar ${eq}` }, svars: c.def.SVar } });
+    { const ft = kwVal(G, c, 'Foretell'); if (ft && c.zone === 'hand') list.push({ i: 'foretell', a: { kind: 'AB', api: 'Foretell', special: true, p: { Cost: '2', ActivationZone: 'Hand', PlayerTurn: 'True', SpellDescription: `Prenunciar: pague {2} e exile esta carta virada para baixo. Num turno seguinte, conjure-a por ${ft}.` }, svars: c.def.SVar } }); }
     if (c.companion && c.zone === 'cmd') list.push({ i: 'companion', a: { kind: 'AB', api: 'CompanionHand', special: true, p: { Cost: '3', ActivationZone: 'Command', SorcerySpeed: 'True', SpellDescription: 'Companheiro: pague {3} para pôr esta carta na sua mão' }, svars: c.def.SVar } });
     if (c.zone === 'bf' && c.def.K.includes('Station')) list.push({ i: 'station', a: { kind: 'AB', api: 'Station', p: { Cost: 'tapXType<1/Creature.Other+YouCtrl>', SorcerySpeed: 'True', SpellDescription: 'Estação: vire outra criatura sua para pôr marcadores de carga iguais ao poder dela' }, svars: c.def.SVar } });
     const lu = kwVal(G, c, 'Level up'); if (lu && c.zone === 'bf') list.push({ i: 'levelup', a: { kind: 'AB', api: 'PutCounter', p: { Cost: lu, CounterType: 'LEVEL', CounterNum: '1', Defined: 'Self', SorcerySpeed: 'True', SpellDescription: `Subir de nível {${lu}}: põe um marcador de nível (agora ${c.ctr.LEVEL || 0})` }, svars: c.def.SVar } });
@@ -2034,6 +2058,7 @@
     so.sac = ctx.sac; so.disc = ctx.disc; so.retTarget = ctx.retTarget; so.revealed = ctx.revealed; so.tapped = ctx.tapped;
     if (a.p.Planeswalker) P(G, pid).pwUsed[c.id] = true;
     c.used = c.used || {}; c.used[a.raw] = (c.used[a.raw] || 0) + 1;
+    if (a.special && a.api === 'Foretell') { moveCard(G, c, 'exile', { fd: true }); c.foretold = true; c.foretoldTurn = G.turn.n; log(G, `${P(G, pid).name} prenunciou uma carta (exilada virada para baixo)`, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Prenunciou uma carta' }); G.ver++; return true; }
     if (a.special && a.api === 'TurnFaceUp') { turnFaceUp(G, c, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Desvirou para cima' }); G.ver++; return true; }
     if (a.special && a.api === 'CompanionHand') { c.companion = false; moveCard(G, c, 'hand'); log(G, `${P(G, pid).name} pagou {3} e pôs o companheiro ${nm(c)} na mão`, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Companheiro para a mão' }); G.ver++; return true; }
     G.stack.push(so); G.ver++;
@@ -2088,6 +2113,8 @@
       }
       yield* runSpell(G, ctx, so);
       if (so.how === 'adventure' && (src.zone === 'stack' || src.zone === null)) { src.zone = 'stack'; moveCard(G, src, 'exile'); src.onAdv = true; log(G, `${nm(src)} vai para o exílio em aventura: pode ser conjurada de lá depois`); return; }
+      if ((src.zone === 'stack' || src.zone === null) && src.def.K.includes('Rebound') && src.castFrom === 'hand' && so.how !== 'flashback' && !so.exileAfter) {
+        src.zone = 'stack'; moveCard(G, src, 'exile'); src.rebound = { pid: so.ctl, turn: G.turn.n }; log(G, `${nm(src)} vai para o exílio (ricochete): no começo da próxima manutenção de ${P(G, so.ctl).name}, pode ser conjurada de graça`); return; }
       if (src.zone === 'stack' || src.zone === null) { const dest = so.how === 'flashback' || so.exileAfter ? 'exile' : 'gy'; src.zone = 'stack'; moveCard(G, src, dest); }
       return;
     }
@@ -2113,6 +2140,47 @@
     G.bf.forEach(id => { const c = card(G, id); if (opps(G, pid).includes(c.ctl) && hasType(G, c, 'Planeswalker')) out.push({ c: id }); });
     return out;
   }
+  /* impostos de combate (Arcanjo dos Dízimos, Prisão Fantasmagórica, Propaganda): CantAttackUnless / CantBlockUnless com Cost$ */
+  function taxStatics(G, mode) {
+    const out = [];
+    for (const id of G.bf) { const s = card(G, id); if (!s || s.fd || ch(G, s).noAb) continue;
+      for (const st of s.def.S) { if (st.p.Mode !== mode || !st.p.Cost) continue; if (!condOk(G, s, st.p, s.ctl)) continue;
+        const v = String(st.p.Cost).trim(); if (!/^\d+$/.test(v) && !(s.def.SVar || {})[v]) continue;   // custo em mana colorida/phyrexiana (Anexo de Norn): ainda à mão
+        const per = /^\d+$/.test(v) ? +v : num(G, v, { src: s, you: s.ctl, ab: { svars: s.def.SVar } });
+        if (per > 0) out.push({ s, st, per }); } }
+    return out;
+  }
+  function attackTax(G, pid, decl) {
+    let tot = 0; const srcs = new Set();
+    for (const { s, st, per } of taxStatics(G, 'CantAttackUnless')) {
+      const T = String(st.p.Target || 'You').split(',');
+      for (const [id, t] of Object.entries(decl || {})) { const a = card(G, id); if (!a || !t) continue;
+        if (st.p.ValidCard && !matchCard(G, a, st.p.ValidCard, { src: s, you: s.ctl })) continue;
+        const hit = t.p ? T.includes('You') && teamOf(G, t.p) === teamOf(G, s.ctl) : t.c && card(G, t.c) && T.some(x => x !== 'You' && matchCard(G, card(G, t.c), x, { src: s, you: s.ctl }));
+        if (hit) { tot += per; srcs.add(s.id); } }
+    }
+    return { tot, srcs: [...srcs] };
+  }
+  function blockTax(G, pid, ids) {
+    let tot = 0; const srcs = new Set();
+    for (const { s, st, per } of taxStatics(G, 'CantBlockUnless')) for (const id of ids) { const b = card(G, id); if (!b) continue;
+      if (st.p.ValidCard && !matchCard(G, b, st.p.ValidCard, { src: s, you: s.ctl })) continue; tot += per; srcs.add(s.id); }
+    return { tot, srcs: [...srcs] };
+  }
+  /* tira atacantes/bloqueadores (os mais fracos primeiro) até o imposto caber na mana disponível */
+  function trimTax(G, pid, decl, kind) {
+    const d = { ...decl }; const cost = () => kind === 'blk' ? blockTax(G, pid, Object.keys(d)).tot : attackTax(G, pid, d).tot;
+    const order = Object.keys(d).sort((a, b) => (ch(G, card(G, a)).p || 0) - (ch(G, card(G, b)).p || 0));
+    while (Object.keys(d).length && cost() > 0 && !planPayment(G, pid, { g: cost(), x: 0, s: [] }, {})) delete d[order.shift()];
+    return d;
+  }
+  MTG.attackTax = attackTax; MTG.blockTax = blockTax; MTG.trimTax = trimTax;
+  function* payCombatTax(G, pid, tax, what) {
+    const mana = { g: tax.tot, x: 0, s: [] }; const src = card(G, tax.srcs[0]);
+    if (!planPayment(G, pid, mana, { card: src, src })) return false;
+    if (!(yield* MTG.payManaNow(G, pid, mana, src))) return false;
+    log(G, `${P(G, pid).name} pagou {${tax.tot}} para ${what} (${tax.srcs.map(id => nm(card(G, id))).join(', ')})`, pid); return true;
+  }
   function* declareAttackers(G, act) {
     let any = false;
     for (const pid of act) {
@@ -2124,8 +2192,20 @@
         const decl = (a && a.decl) || {};
         const ids = Object.keys(decl).filter(id => cands.includes(id));
         if (ids.every(id => targets.some(t => sameT(t, decl[id])))) {
-          ids.forEach(id => { G.combat.att[id] = decl[id]; const c = card(G, id); if (!hasKw(G, c, 'Vigilance')) c.tap = true; });
-          if (ids.length) { any = true; log(G, `${P(G, pid).name} ataca com ${ids.map(id => nm(card(G, id))).join(', ')}`, pid); play(G, { k: 'att', who: pid, src: ids[0], all: ids.slice(), tg: [...new Map(ids.map(id => [JSON.stringify(decl[id]), decl[id]])).values()] }); }
+          let use = ids; const dd = {}; ids.forEach(id => { dd[id] = decl[id]; });
+          const tax = attackTax(G, pid, dd);
+          if (tax.tot) {
+            if (!planPayment(G, pid, { g: tax.tot, x: 0, s: [] }, {})) {
+              const key = JSON.stringify(dd);
+              if (G._taxBad !== key) { G._taxBad = key; yield ask(pid, { kind: 'info', text: `Atacar com essas criaturas custa {${tax.tot}} (${tax.srcs.map(id => nm(card(G, id))).join(', ')}: {1} por criatura que ataca esse jogador) e você não tem mana para pagar. Ataque com menos criaturas.` }); continue; }
+              const t2 = trimTax(G, pid, dd, 'att'); use = Object.keys(t2);
+            }
+            G._taxBad = null;
+            const tx2 = attackTax(G, pid, Object.fromEntries(use.map(id => [id, decl[id]])));
+            if (tx2.tot && !(yield* payCombatTax(G, pid, tx2, 'atacar'))) continue;
+          }
+          use.forEach(id => { G.combat.att[id] = decl[id]; const c = card(G, id); if (!hasKw(G, c, 'Vigilance')) c.tap = true; });
+          if (use.length) { any = true; log(G, `${P(G, pid).name} ataca com ${use.map(id => nm(card(G, id))).join(', ')}`, pid); play(G, { k: 'att', who: pid, src: use[0], all: use.slice(), tg: [...new Map(use.map(id => [JSON.stringify(decl[id]), decl[id]])).values()] }); }
           break;
         }
       }
@@ -2133,7 +2213,7 @@
     if (!any) return false;
     G.flags.attacked = true;
     act.forEach(pid => emit(G, { type: 'attackers', pid }));
-    Object.keys(G.combat.att).forEach(id => { const ac = card(G, id); if (ac) { ac.atkN = ac.attackedT === G.turn.n ? (ac.atkN || 0) + 1 : 1; ac.attackedT = G.turn.n; } emit(G, { type: 'attack', card: id, tgt: G.combat.att[id] }); });
+    Object.keys(G.combat.att).forEach(id => { const ac = card(G, id); if (ac) { const tg = G.combat.att[id]; if (ac.attackedT !== G.turn.n) ac.atkPl = []; if (tg && tg.p && !(ac.atkPl || (ac.atkPl = [])).includes(tg.p)) ac.atkPl.push(tg.p); } if (ac) { ac.atkN = ac.attackedT === G.turn.n ? (ac.atkN || 0) + 1 : 1; ac.attackedT = G.turn.n; } emit(G, { type: 'attack', card: id, tgt: G.combat.att[id] }); });
     emit(G, { type: 'phase', step: 'attackers' });
     yield* priority(G);
     return true;
@@ -2182,6 +2262,13 @@
         const count = {}; pairs.forEach(([b, at]) => count[at] = (count[at] || 0) + 1);
         const bad = Object.entries(count).find(([at, n]) => n < minBlockers(G, card(G, at)));
         if (bad) { const mn = minBlockers(G, card(G, bad[0])); yield ask(pid, { kind: 'info', text: `${nm(card(G, bad[0]))} só pode ser bloqueado por ${mn} ou mais criaturas.` }); continue; }
+        const btx = blockTax(G, pid, [...new Set(pairs.map(x => x[0]))]);
+        if (btx.tot) {
+          if (!planPayment(G, pid, { g: btx.tot, x: 0, s: [] }, {})) { const key = JSON.stringify(pairs); if (G._taxBad !== key) { G._taxBad = key; yield ask(pid, { kind: 'info', text: `Bloquear com essas criaturas custa {${btx.tot}} (${btx.srcs.map(id => nm(card(G, id))).join(', ')}: {1} por criatura que bloqueia) e você não tem mana para pagar. Bloqueie com menos criaturas.` }); continue; }
+            G._taxBad = null; const keep = new Set(Object.keys(trimTax(G, pid, Object.fromEntries(pairs.map(([b, at]) => [b, at])), 'blk'))); pairs.splice(0, pairs.length, ...pairs.filter(([b]) => keep.has(b))); }
+          G._taxBad = null;
+          const b2 = blockTax(G, pid, [...new Set(pairs.map(x => x[0]))]); if (b2.tot && !(yield* payCombatTax(G, pid, b2, 'bloquear'))) continue;
+        }
         pairs.forEach(([b, at]) => { (G.combat.blk[b] = G.combat.blk[b] || []).push(at); (G.combat.order[at] = G.combat.order[at] || []).push(b); });
         if (pairs.length) { log(G, `${P(G, pid).name} bloqueia: ${pairs.map(([b, at]) => `${nm(card(G, b))} → ${nm(card(G, at))}`).join(', ')}`, pid); play(G, { k: 'blk', who: pid, src: pairs[0][0], pairs: pairs.map(x => x.slice()), tg: [...new Set(pairs.map(x => x[1]))].map(c => ({ c })) }); }
         pairs.forEach(([b, at]) => { emit(G, { type: 'block', card: b, att: at }); });
