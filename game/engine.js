@@ -171,7 +171,7 @@
   function cmp(v, expr, G, ctx) { const m = String(expr).match(/^(LT|LE|EQ|NE|GE|GT)(.+)$/); if (!m) return true; const n = num(G, m[2], ctx); return { LT: v < n, LE: v <= n, EQ: v === n, NE: v !== n, GE: v >= n, GT: v > n }[m[1]]; }
   function ch(G, c) {
     const d = c.def, bt = baseTypes(G, c);
-    const o = { name: c.n, sup: bt.sup, types: bt.types, sub: bt.sub, colors: colorsOf(G, c), p: null, t: null, kw: c.fd ? [] : d.K.slice(), mv: F.manaValue(d.cost), noAb: false, cantBlock: false, cantAttack: false };
+    const o = { name: c.fd ? '' : c.n, sup: bt.sup, types: bt.types, sub: bt.sub, colors: colorsOf(G, c), p: null, t: null, kw: c.fd ? [] : d.K.slice(), mv: F.manaValue(d.cost), noAb: false, cantBlock: false, cantAttack: false };
     if (c.fd) { o.p = 2; o.t = 2; }
     else if (d.P != null) { o.p = /^\d+$/.test(d.P) ? +d.P : 0; o.t = /^\d+$/.test(d.T) ? +d.T : 0; }
     if (G._chDepth > 3) return o;
@@ -574,6 +574,7 @@
     if (c._realDef && to !== 'stack') { c.def = c._realDef; c._realDef = null; }
     const bfDef = c.zone === 'bf' ? c.def : null;   // face que estava no campo (gatilhos de "sair do campo" olham para ela)
     if (c.frontDef && c.zone === 'bf' && to !== 'bf') { c.def = c.frontDef; c.frontDef = null; c.transformed = false; }   // saiu do campo: volta à face da frente
+    if (c.fdDef && c.zone === 'bf' && to !== 'bf') { c.def = c.fdDef; c.fdDef = null; }   // virada para baixo saiu do campo: é revelada
     if (!opt.noRepl) { const r2 = replaceMove(G, c, c.zone, to); if (r2 === null) return c; to = r2; if (c._repCtr) { opt = { ...opt, ctr: { ...(opt.ctr || {}), [c._repCtr]: 1 } }; c._repCtr = null; } }
     if (c.zone === 'hand' && to !== 'hand' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // saiu da mão: deixa de estar revelada
     if (c.zone === 'lib' && to !== 'hand' && to !== 'lib' && G.known && G.known[c.own]) delete G.known[c.own][c.id];   // revelada no grimório: comprada continua conhecida na mão; indo para outro lugar fica pública
@@ -605,6 +606,31 @@
     emit(G, { type: 'zone', card: c.id, from, to, lki, ctl: prevCtl, cause: opt.cause || null });
     return c;
   }
+  /* ---------- virada para baixo (manifestar) ----------
+     Enquanto está virada, a carta usa FD_DEF: criatura 2/2 sem nome, sem cor, sem custo e sem habilidades. A face real fica em c.fdDef. */
+  const FD_DEF = { name: '', pt: 'Criatura virada para baixo', cost: { g: 0, x: 0, s: [] }, types: { sup: [], types: ['Creature'], sub: [] }, P: '2', T: '2', loyalty: null, defense: null,
+    K: [], A: [], Tr: [], S: [], R: [], SVar: {}, oracle: '', colors: [], faces: [{ Name: '', ManaCost: 'no cost', Types: 'Creature', PT: '2/2' }], mode: '', ptOracle: '', ptType: 'Criatura', fpt: null, faceDown: true };
+  function* manifest(G, c, pid) {
+    if (!c || c.zone === 'bf' || c.zone === 'gone' || c.tok) return null;
+    if (c._realDef) { c.def = c._realDef; c._realDef = null; }
+    if (c.frontDef) { c.def = c.frontDef; c.frontDef = null; c.transformed = false; }
+    c.fdDef = c.def; c.def = FD_DEF; c.fd = true;
+    yield* enterBF(G, c, { ctl: pid });
+    if (c.zone !== 'bf') { if (c.fdDef) { c.def = c.fdDef; c.fdDef = null; } c.fd = false; return null; }
+    c.fd = true; G.ver = (G.ver || 0) + 1; return c;
+  }
+  /* custo para desvirar: o custo de mana impresso, se for criatura (regra do manifestar) */
+  function faceUpCost(c) {
+    const d = c.fdDef; if (!c.fd || !d || !d.types.types.includes('Creature')) return null;
+    const mc = String((d.faces && d.faces[0] && d.faces[0].ManaCost) || '').trim(); if (!mc || /no cost/i.test(mc)) return null; return mc;
+  }
+  function turnFaceUp(G, c, pid) {
+    if (!c || !c.fd || !c.fdDef) return false;
+    c.def = c.fdDef; c.fdDef = null; c.fd = false; G.ver = (G.ver || 0) + 1;
+    log(G, `${P(G, pid || c.ctl).name} desvirou para cima uma criatura manifestada: ${nm(c)}`);
+    emit(G, { type: 'faceup', card: c.id, ctl: c.ctl }); return true;
+  }
+  MTG.FD_DEF = FD_DEF; MTG.manifest = manifest; MTG.turnFaceUp = turnFaceUp; MTG.faceUpCost = faceUpCost;
   function* enterBF(G, c, opt) {
     opt = opt || {}; const ctl = opt.ctl || c.ctl;
     if (opt.transformed && MTG.backDef(c)) { c.frontDef = c.frontDef || c.def; c.def = MTG.backDef(c); c.transformed = true; }
@@ -1923,6 +1949,7 @@
   /* ---------- habilidades ativadas ---------- */
   function abilityList(G, c) {
     const list = [];
+    if (c.zone === 'bf' && c.fd) { const fc = faceUpCost(c); if (fc) list.push({ i: 'faceup', a: { kind: 'AB', api: 'TurnFaceUp', special: true, p: { Cost: fc, SpellDescription: `Desvirar para cima: pague ${fc} (custo de mana de ${c.fdDef.pt || c.fdDef.name}). Não usa a pilha.` }, svars: {} } }); }
     if (ch(G, c).noAb && c.zone === 'bf') return list;
     allAbilities(G, c).forEach(e => list.push(e));
     const tc = c.def.K.find(k => /^TypeCycling:/.test(k)); if (tc && c.zone === 'hand') { const [, type, cost, desc] = tc.split(':'); list.push({ i: 'tcycling', a: { kind: 'AB', api: 'ChangeZone', p: { Cost: cost + ' Discard<1/CARDNAME>', ActivationZone: 'Hand', Origin: 'Library', Destination: 'Hand', ChangeType: type, ChangeNum: '1', SpellDescription: `Ciclagem de ${desc || type} {${cost}}: busque e ponha na mão` }, svars: c.def.SVar } }); }
@@ -1958,7 +1985,7 @@
   }
   function canActivateNow(G, pid, c, a) {
     const p = a.p; const zone = p.ActivationZone || 'Battlefield';
-    if (abilityBlocked(G, c, a.api === 'Mana')) return false;
+    if (a.api !== 'TurnFaceUp' && abilityBlocked(G, c, a.api === 'Mana')) return false;
     if (a.api === 'Ninjutsu' && !(G.combat && G.turn.step === 'blockers' && isActive(G, pid))) return false;
     const zmap = { Battlefield: 'bf', Hand: 'hand', Graveyard: 'gy', Exile: 'exile', Command: 'cmd' };
     if (zmap[zone] !== c.zone) return false;
@@ -2007,6 +2034,7 @@
     so.sac = ctx.sac; so.disc = ctx.disc; so.retTarget = ctx.retTarget; so.revealed = ctx.revealed; so.tapped = ctx.tapped;
     if (a.p.Planeswalker) P(G, pid).pwUsed[c.id] = true;
     c.used = c.used || {}; c.used[a.raw] = (c.used[a.raw] || 0) + 1;
+    if (a.special && a.api === 'TurnFaceUp') { turnFaceUp(G, c, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Desvirou para cima' }); G.ver++; return true; }
     if (a.special && a.api === 'CompanionHand') { c.companion = false; moveCard(G, c, 'hand'); log(G, `${P(G, pid).name} pagou {3} e pôs o companheiro ${nm(c)} na mão`, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Companheiro para a mão' }); G.ver++; return true; }
     G.stack.push(so); G.ver++;
     log(G, `${P(G, pid).name} ativou ${nm(c)}: ${a.p.SpellDescription || a.api}`, pid); so.play = play(G, { k: 'act', who: pid, src: c.id, tg: so.targets.slice(), text: a.p.SpellDescription || '' });

@@ -1,5 +1,12 @@
 [
  {
+  "data": "2026-12-06",
+  "auto": true,
+  "titulo": "Cartas que passaram a jogar sozinhas",
+  "cartas": [],
+  "banco": 38
+ },
+ {
   "data": "2026-12-04",
   "titulo": "15 cartas dos decks importados: Mobilizar, Fortalecer, Contemplar, Coletar Evidências, Concessão, tipos de terreno, Andar no Pântano, bloqueio mínimo, combate extra, gatilhos atrasados, espiar, cópias",
   "cartas": [

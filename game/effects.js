@@ -659,6 +659,40 @@
     *Regenerate(G, ctx, ab) { const ids = cards(G, ctx, ab).filter(id => card(G, id) && card(G, id).zone === 'bf'); ids.forEach(id => { const c = card(G, id); c.regen = (c.regen || 0) + 1; }); if (ids.length) log(G, `${ids.map(id => nm(card(G, id))).join(', ')}: escudo de regeneração até o fim do turno`); G.ver++; },
     *RegenerateAll(G, ctx, ab) { const ids = G.bf.filter(id => MTG.matchCard(G, card(G, id), ab.p.ValidCards || 'Creature', ctx)); ids.forEach(id => { const c = card(G, id); c.regen = (c.regen || 0) + 1; }); log(G, `${ids.length} criatura(s) com escudo de regeneração`); G.ver++; },
     *Charm(G, ctx, ab) { yield* manualStep(G, ctx, ab); },
+    /* Manifestar: o card entra virado para baixo como criatura 2/2 (do topo do grimório, de cards definidos ou escolhidos da mão) */
+    *Manifest(G, ctx, ab) {
+      const n = Math.max(0, amt(G, ctx, ab.p.Amount, 1)); const got = [];
+      const who = ab.p.ValidTgts ? tg(G, ctx, ab).filter(x => x.p).map(x => x.p) : ab.p.DefinedPlayer ? players(G, ctx, ab, 'DefinedPlayer') : [ctx.you];
+      if (ab.p.Defined) {
+        let ids = cards(G, ctx, ab).filter(id => card(G, id) && card(G, id).zone !== 'bf');
+        if (ab.p.Shuffle) { ids = ids.slice(); shuffle(G, ids); }
+        if (ab.p.Amount) ids = ids.slice(0, n);
+        const pid = who[0] || ctx.you;
+        for (const id of ids) { const c = yield* MTG.manifest(G, card(G, id), pid); if (c) got.push(c.id); }
+        if (got.length) log(G, `${P(G, pid).name} manifestou ${got.length} card(s)`);
+      } else for (const pid of who) {
+        const pl = P(G, pid); let ids = [];
+        if (/Hand/.test(ab.p.ChoiceZone || '')) {
+          const filt = String(ab.p.Choices || 'Card').replace(/\.TargetedPlayerOwn|\+TargetedPlayerOwn|\.YouOwn|\+YouOwn/g, '');
+          const from = pl.hand.filter(id => MTG.matchCard(G, card(G, id), filt || 'Card', ctx));
+          const k = Math.min(n, from.length);
+          if (k) ids = yield* askCards(pid, { text: `${nm(ctx.src)}: manifeste ${k === 1 ? '1 card' : k + ' cards'} da sua mão`, hint: 'Entram virados para baixo como criaturas 2/2. Se for criatura, dá para desvirar depois pagando o custo de mana.', from, min: k, max: k, hiddenFromOthers: true, src: ctx.src && ctx.src.id, manifest: true });
+        } else ids = pl.lib.slice(0, n);
+        let k2 = 0; for (const id of ids) { const c = yield* MTG.manifest(G, card(G, id), pid); if (c) { got.push(c.id); k2++; } }
+        if (k2) log(G, `${pl.name} manifestou ${k2 === 1 ? '1 card' : k2 + ' cards'}${/Hand/.test(ab.p.ChoiceZone || '') ? ' da mão' : ' do topo do grimório'}`);
+      }
+      if (ab.p.RememberManifested) ctx.rem.push(...got);
+      G.ver++;
+    },
+    /* Manifestar o pavor: olha os 2 do topo, um entra virado para baixo e o outro vai para o cemitério */
+    *ManifestDread(G, ctx, ab) {
+      const pl = P(G, ctx.you); const top = pl.lib.slice(0, 2); if (!top.length) return;
+      const pick = top.length > 1 ? yield* askCards(ctx.you, { text: `${nm(ctx.src)}: manifestar o pavor — escolha o card que entra virado para baixo como criatura 2/2 (o outro vai para o cemitério)`, from: top, min: 1, max: 1, hiddenFromOthers: true, src: ctx.src && ctx.src.id, manifest: true }) : top;
+      const c = yield* MTG.manifest(G, card(G, pick[0]), ctx.you);
+      top.filter(id => id !== pick[0]).forEach(id => MTG.moveCard(G, card(G, id), 'gy'));
+      if (c && ab.p.RememberManifested) ctx.rem.push(c.id);
+      log(G, `${pl.name} manifestou o pavor`); G.ver++;
+    },
     *PermanentCreature() {}
   };
   MTG.EFFECTS = EFFECTS;

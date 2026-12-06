@@ -331,6 +331,8 @@
         if (best) { M.failed.add(best[1].x.id + '|' + best[1].x.i); return { t: 'act', id: best[1].x.id, i: best[1].x.i }; }
       }
       if (scored.length) return { t: 'cast', id: scored[0][1].id, how: scored[0][1].how };
+      const fu = acts.find(o => o.ab.api === 'TurnFaceUp' && o.c.fdDef && value(G, Object.assign(Object.create(o.c), { def: o.c.fdDef, fd: false })) > value(G, o.c) + 0.5);
+      if (fu) { M.failed.add(fu.x.id + '|' + fu.x.i); return { t: 'act', id: fu.x.id, i: fu.x.i }; }   // desvirar a manifestada que vale mais que uma 2/2
       const comp = acts.find(o => o.ab.api === 'CompanionHand');
       if (comp) { M.failed.add(comp.x.id + '|' + comp.x.i); return { t: 'act', id: comp.x.id, i: comp.x.i }; }
       const myCreatures = G.bf.map(id => C(G, id)).filter(c => c.ctl === me && MTG.isCreature(G, c));
@@ -376,7 +378,8 @@
     const inFight = id => G.combat && (G.combat.att[id] || G.combat.blk[id] || Object.values(G.combat.blk).some(l => (l || []).includes(id)));
     const underFire = threatsOnStack(G, me);
     const score = t => {
-      if (t.p) { const mineP = mine(G, me, t.p); if (['Token', 'Draw', 'Scry', 'GainLife', 'Surveil'].includes(api)) return mineP ? 10 : -10; if (api === 'Mill') return mineP ? -3 : 4; return harm ? (mineP ? -10 : 6) : (mineP ? 5 : -5); }
+      if (t.p) { const mineP = mine(G, me, t.p); if (api === 'Manifest') return t.p === me ? 10 : mineP ? 2 : 6;   // Kozilek: eu (viram 5/4) e um oponente (perde cards da mão); compro por card
+        if (['Token', 'Draw', 'Scry', 'GainLife', 'Surveil'].includes(api)) return mineP ? 10 : -10; if (api === 'Mill') return mineP ? -3 : 4; return harm ? (mineP ? -10 : 6) : (mineP ? 5 : -5); }
       if (t.s) { const so = G.stack.find(x => x.id === t.s); return so && !mine(G, me, so.ctl) ? 8 + (underFire.size ? 4 : 0) : -10; }
       const c = C(G, t.c); if (!c) return -99; const own = mine(G, me, c.ctl);
       if (harm) {
@@ -508,6 +511,11 @@
     const fromOppHand = cs.length && cs.every(c => c && c.zone === 'hand' && c.own !== me);
     let want;
     if (/fundo|bottom|coloque.*grim/i.test(txt) && /mulligan|mão inicial|London/i.test(txt + (q.reason || ''))) want = 'worst';
+    else if (q.manifest) {   // manifestar: terreno sobrando e criaturas (dá para desvirar depois) antes de mágicas que se perderiam
+      const lands = G.bf.filter(id => C(G, id).ctl === me && MTG.hasType(G, C(G, id), 'Land')).length;
+      const sc = c => MTG.hasType(G, c, 'Land') ? (lands >= 5 ? 0 : 3) : MTG.isCreature(G, c) ? 1 + (MTG.ch(G, c).mv || 0) * 0.1 : 5 + value(G, c);
+      return { ids: ids.slice().sort((a, b) => sc(C(G, a)) - sc(C(G, b))).slice(0, q.min) };
+    }
     else if (/Campeão|Champion/i.test(txt)) return { ids: ids.slice().sort((a, b) => value(G, C(G, a)) - value(G, C(G, b))).slice(0, Math.max(1, q.min)) };   // campeão: exila a menos valiosa em vez de perder a carta
     else if (/sacrifi/i.test(txt)) want = 'sac';
     else if (fromOppHand) want = 'best';

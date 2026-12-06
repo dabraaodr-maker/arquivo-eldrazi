@@ -3330,15 +3330,26 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .rk-ap { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; margin-top: 4px; background: rgba(255,255,255,.025); }
 .rk-ap span { color: #a99cb8; font-size: 12.5px; } .rk-ap.ban { opacity: .55; } .rk-ap.ban b { text-decoration: line-through; }
 @media (max-width: 760px) { .rk-ag, .rk-ap { grid-template-columns: 1fr; } }
+
+/* ==== 63_viradas.css ==== */
+/* ---- 63. Cartas viradas para baixo no campo ---- */
+.gc.gfd { position: relative; }
+.gc.gfd::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(183,124,255,.55), inset 0 0 18px rgba(120,60,200,.35); }
+.gfdtag { position: absolute; left: 4px; right: 4px; bottom: 22%; z-index: 3; padding: 2px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 700; line-height: 1.2; text-align: center; letter-spacing: .02em;
+  color: #e3d4f5; background: rgba(12,6,20,.82); border: 1px solid rgba(183,124,255,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.gfdtag.mine { color: #fff2c8; border-color: rgba(232,198,106,.7); background: linear-gradient(180deg, rgba(40,24,8,.9), rgba(16,8,20,.9)); }
+.gfdtag i { font-style: normal; margin-right: 3px; }
+.gbzfd .gc.back.big { width: 250px; aspect-ratio: 63 / 88; border-radius: 12px; }
+.gbzfd .gbzt p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #cbbcdc; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=473fc44d18"></script>
-<script src="game/forge.js?v=473fc44d18"></script>
-<script src="game/tokens_pt.js?v=473fc44d18"></script>
-<script src="game/engine.js?v=473fc44d18"></script>
-<script src="game/effects.js?v=473fc44d18"></script>
-<script src="game/ai.js?v=473fc44d18"></script>
-<meta name="eldrazi-ver" content="473fc44d18">
+<script src="config.js?v=42dbfcf2c4"></script>
+<script src="game/forge.js?v=42dbfcf2c4"></script>
+<script src="game/tokens_pt.js?v=42dbfcf2c4"></script>
+<script src="game/engine.js?v=42dbfcf2c4"></script>
+<script src="game/effects.js?v=42dbfcf2c4"></script>
+<script src="game/ai.js?v=42dbfcf2c4"></script>
+<meta name="eldrazi-ver" content="42dbfcf2c4">
 </head>
 <body>
 <div class="app">
@@ -12515,6 +12526,35 @@ document.addEventListener("click", e => {
   if ((b = t.closest("[data-rkadjx]"))) { const v = prompt("Quantos pontos somar? (use número negativo para tirar)", "50"); if (v != null && +v) rkAdmAdj(b.dataset.rkadjx, Math.round(+v)); return; }
   if ((b = t.closest("[data-rkaban]"))) { const u = b.dataset.rkaban; const ban = RK.cfg.ban || []; rkCfgSave({ ban: ban.includes(u) ? ban.filter(x => x !== u) : [...ban, u] }); return; }
 });
+
+/* ==== 63_viradas.js ==== */
+/* ---- 63. Cartas viradas para baixo no campo (manifestar): todos veem o shield com uma criatura 2/2 sem nome;
+   só quem controla vê qual é a carta e pode desvirar pagando o custo de mana. ---- */
+const jgFdReal = c => c && c.fdDef ? Object.assign(Object.create(c), { def: c.fdDef, fd: false }) : c;
+const jgFdMine = c => !!(c && JG.G && c.ctl === jgMe() && !JG.spec);
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  if (!c || !c.fd || c.zone !== "bf" || !c.fdDef) return _ch.apply(this, arguments);
+  const mine = jgFdMine(c); const real = c.fdDef;
+  let h = _ch.call(this, G, c, { ...(opt || {}), hidden: true });
+  const cost = MTG.faceUpCost(c);
+  const tag = mine ? `<span class="gfdtag mine" title="Só você vê: ${esc(real.pt || real.name)}${cost ? ` — desvire pagando ${esc(cost)}` : " — não dá para desvirar (não é criatura)"}"><i aria-hidden="true">👁</i>${esc(real.pt || real.name)}</span>`
+    : `<span class="gfdtag" title="Criatura 2/2 virada para baixo (manifestada): sem nome, sem cor e sem habilidades">virada</span>`;
+  h = h.replace(/^<div class="gc /, `<div class="gc gfd${mine ? " gfdmine" : ""} `);
+  const i = h.lastIndexOf("</div>"); return i > 0 ? h.slice(0, i) + tag + h.slice(i) : h;
+}; }
+/* prévia ampliada: quem controla vê a carta de verdade; os outros, só a 2/2 virada */
+{ const _zs = jgZoomShow; jgZoomShow = function (id) {
+  const G = JG.G; const c = G && MTG.card(G, id);
+  if (!c || !c.fd || c.zone !== "bf" || !c.fdDef) return _zs.apply(this, arguments);
+  const o = MTG.ch(G, c); const mine = jgFdMine(c); const real = jgFdReal(c); const cost = MTG.faceUpCost(c);
+  const url = mine ? (jgImgUrl(real, "large") || jgImgUrl(real, "normal")) : "";
+  const z = jgZoomEl();
+  z.innerHTML = `<div class="gbz gbzfd">${url ? `<img decoding="async" src="${esc(url)}" alt="">` : `<div class="gc back big ${jgSleeveCls(c.own)}"></div>`}
+    <div class="gbzt"><b>${mine ? esc(MTG.nm(real)) : "Criatura virada para baixo"}</b><small>${mine ? "virada para baixo · só você vê qual é" : "manifestada"}</small>
+      <div class="gbzty">Criatura ${o.p}/${o.t}${o.p !== 2 || o.t !== 2 ? " (2/2 com bônus)" : ""}</div>
+      <p>${mine ? (cost ? `Para os outros é uma criatura 2/2 sem nome, sem cor e sem habilidades. Você pode desvirar quando tiver a prioridade pagando <b>${esc(cost)}</b>; isso não usa a pilha.` : "Para os outros é uma criatura 2/2 sem nome. Como não é uma criatura, ela não pode ser desvirada.") : "Uma criatura 2/2 sem nome, sem cor e sem habilidades. Quem controla pode desvirá-la se for uma criatura."}</p></div></div>`;
+  z.classList.add("on", "side"); JGZ.id = id;
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
