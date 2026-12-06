@@ -39,6 +39,30 @@ service cloud.firestore {
       allow delete: if signed() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
     }
 
+    // ranking: cada jogador grava só os próprios pontos; o administrador corrige qualquer um
+    match /rank/{uid} {
+      allow read: if signed();
+      allow write: if signed() && (request.auth.uid == uid || adm());
+    }
+    // ranking das duplas: qualquer um dos dois grava
+    match /rankduo/{id} {
+      allow read: if signed();
+      allow create: if signed() && (request.auth.uid in request.resource.data.uids || adm());
+      allow update: if signed() && (request.auth.uid in resource.data.uids || adm());
+      allow delete: if adm();
+    }
+    // resultado de cada partida ranqueada, registrado por cada jogador (o dono não pode mudar depois)
+    match /rankrep/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.owner == request.auth.uid && request.auth.uid in request.resource.data.uids;
+      allow update, delete: if adm();
+    }
+    // fila da partida ranqueada rápida
+    match /queue/{uid} {
+      allow read: if signed();
+      allow write: if signed() && request.auth.uid == uid;
+    }
+
     // cartas que ainda não são automáticas (alerta para pedir automação)
     match /automation/{id} {
       allow read, write: if signed();
