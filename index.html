@@ -3375,15 +3375,26 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 /* ==== 67_mutacao.css ==== */
 .gmuttag { position: absolute; left: 4px; right: 4px; top: 6px; z-index: 3; padding: 1px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 700; text-align: center;
   color: #d6f3ff; background: rgba(6,18,28,.85); border: 1px solid rgba(90,190,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* ==== 68_rkbot.css ==== */
+/* ranqueada contra o bot */
+.jgbot .rkb-info { display: none; }
+.jgbot.rkb-on .rkb-info { display: block; margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(242,193,78,.35); background: linear-gradient(135deg, rgba(242,193,78,.10), rgba(120,60,200,.08)); }
+.jgbot.rkb-on .rkb-info > b { display: block; color: #f2c14e; font-size: 13px; margin-bottom: 4px; }
+.jgbot.rkb-on .rkb-info ul { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.5; color: var(--ink-2, #cfc6dd); }
+.jgbot.rkb-on .rkb-hide, .jgbot.rkb-on .lob-car.chal, .jgbot.rkb-on .lob-lvls, .jgbot.rkb-on h4:has(+ .lob-lvls) { display: none; }
+.rkb-kind { margin-bottom: 4px; }
+.autoblock .abban .abicon { background: radial-gradient(circle, rgba(225,40,63,.35), transparent 70%); }
+.autoblock .abban li em { color: #ff8a97; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=be1f3925a0"></script>
-<script src="game/forge.js?v=be1f3925a0"></script>
-<script src="game/tokens_pt.js?v=be1f3925a0"></script>
-<script src="game/engine.js?v=be1f3925a0"></script>
-<script src="game/effects.js?v=be1f3925a0"></script>
-<script src="game/ai.js?v=be1f3925a0"></script>
-<meta name="eldrazi-ver" content="be1f3925a0">
+<script src="config.js?v=f6a4717911"></script>
+<script src="game/forge.js?v=f6a4717911"></script>
+<script src="game/tokens_pt.js?v=f6a4717911"></script>
+<script src="game/engine.js?v=f6a4717911"></script>
+<script src="game/effects.js?v=f6a4717911"></script>
+<script src="game/ai.js?v=f6a4717911"></script>
+<meta name="eldrazi-ver" content="f6a4717911">
 </head>
 <body>
 <div class="app">
@@ -6668,7 +6679,7 @@ function jgEffective(acts) { const eff = []; for (const a of acts) { if (a.a && 
 function jgNewG() {
   const g = JG.game;
   JG.surr = false; JG.confirm = null;
-  const G = MTG.newGame({ seed: g.seed, mode: g.mode, players: g.seats.map(s => ({ id: s.uid, name: s.name, team: s.team, deck: s.deck })) });
+  const G = MTG.newGame({ seed: g.seed, mode: g.mode, players: g.seats.map(s => ({ id: s.uid, name: s.name, team: s.team, deck: s.deck, ...(s.goodHand ? { goodHand: s.goodHand } : {}) })) });
   MTG.start(G); return G;
 }
 function jgSync(force) {
@@ -7897,6 +7908,24 @@ function autoBlockShow(groups) {
     <div class="gmbtns center"><button class="btn act-ok" data-abclose="1">Entendi</button></div></div>`;
   d.classList.add("on");
 }
+/* carta banida no Modern (main ou sideboard) também não deixa começar */
+function autoBannedCards(deck) {
+  if (!deck || typeof eldBanned !== "function") return [];
+  const q = new Map(); [...(deck.main || []), ...(deck.side || [])].forEach(e => q.set(e[1], (q.get(e[1]) || 0) + (+e[0] || 0)));
+  return [...q.keys()].filter(n => eldBanned(n)).map(n => ({ n, q: q.get(n), side: !(deck.main || []).some(e => e[1] === n) }));
+}
+function autoBanShow(groups) {
+  let d = document.getElementById("autoBlock");
+  if (!d) { d = document.createElement("div"); d.id = "autoBlock"; d.className = "autoblock"; document.body.appendChild(d);
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-abclose]")) d.classList.remove("on"); }); }
+  const ptn = n => (MTG.DEFS[n] && MTG.DEFS[n].pt) || (typeof BY !== "undefined" && BY.get(n) && BY.get(n).pt) || n;
+  d.innerHTML = `<div class="abbox abban"><div class="abicon">⛓</div><h3>Carta banida no Modern</h3>
+    <p>${groups.length > 1 || groups[0].who ? "Estes decks têm" : "Este deck tem"} carta(s) banida(s) no formato Modern. A partida não pode começar com ela(s) no deck:</p>
+    ${groups.map(g => `${g.who ? `<h4>${esc(g.who)} — ${esc(g.deck)}</h4>` : `<h4>${esc(g.deck)}</h4>`}<ul>${g.cards.map(x => `<li><b>${esc(ptn(x.n))}</b>${ptn(x.n) !== x.n ? ` <small>(${esc(x.n)})</small>` : ""}<em>${x.q} cópia${x.q > 1 ? "s" : ""} ${x.side ? "no sideboard" : "no deck principal"} · banida no Modern</em></li>`).join("")}</ul>`).join("")}
+    <p class="gmhint">Tire essa(s) carta(s) do deck (em Decks) ou escolha outro deck.</p>
+    <div class="gmbtns center"><button class="btn act-ok" data-abclose="1">Entendi</button></div></div>`;
+  d.classList.add("on");
+}
 const DECK_MIN = 60;   // regra do Modern: pelo menos 60 cartas no deck principal
 function autoSmallShow(list) {
   let d = document.getElementById("autoBlock");
@@ -7912,6 +7941,8 @@ function autoSmallShow(list) {
 async function autoCheckDecks(list) {   // list: [{ deck, who }]
   const small = list.map(it => ({ who: it.who || "", name: (it.deck && it.deck.name) || "Deck", n: ((it.deck && it.deck.main) || []).reduce((a, e) => a + (+e[0] || 0), 0) })).filter(x => x.n < DECK_MIN);
   if (small.length) { autoSmallShow(small); return false; }
+  const bans = list.map(it => ({ who: it.who || "", deck: (it.deck && it.deck.name) || "Deck", cards: autoBannedCards(it.deck) })).filter(g => g.cards.length);
+  if (bans.length) { autoBanShow(bans); return false; }
   const groups = [];
   for (const it of list) { const bad = await autoBadCards(it.deck); if (bad.length) groups.push({ who: it.who || "", deck: (it.deck && it.deck.name) || "Deck", cards: bad }); }
   if (groups.length) { autoBlockShow(groups); return false; }
@@ -9690,7 +9721,7 @@ async function eldExportImage(btn) {
 
 /* ==== 53_arquivo.js ==== */
 /* ==== 53. Arquivo de cartas e montador ==== */
-const ELD_BANNED = new Set("Amped Raptor; Ancient Den; Arcum's Astrolabe; Birthing Pod; Blazing Shoal; Bridge from Below; Chrome Mox; Cloudpost; Dark Depths; Deathrite Shaman; Dig Through Time; Dread Return; Eye of Ugin; Field of the Dead; Fury; Gitaxian Probe; Glimpse of Nature; Golgari Grave-Troll; Great Furnace; Grief; Hogaak, Arisen Necropolis; Hypergenesis; Jegantha, the Wellspring; Krark-Clan Ironworks; Lotus Field; Lurrus of the Dream-Den; Mental Misstep; Mycosynth Lattice; Mystic Sanctuary; Nadu, Winged Wisdom; Oko, Thief of Crowns; Once Upon a Time; Ponder; Phlage, Titan of Fire's Fury; Punishing Fire; Rite of Flame; Seat of the Synod; Second Sunrise; Seething Song; Sensei's Divining Top; Simian Spirit Guide; Skullclamp; Summer Bloom; The One Ring; Tibalt's Trickery; Treasure Cruise; Tree of Tales; Underworld Breach; Up the Beanstalk; Uro, Titan of Nature's Wrath; Vault of Whispers; Yorion, Sky Nomad".split("; "));
+const ELD_BANNED = new Set("Amped Raptor; Ancient Den; Arcum's Astrolabe; Basking Broodscale; Birthing Pod; Blazing Shoal; Bridge from Below; Chrome Mox; Cloudpost; Dark Depths; Deathrite Shaman; Dig Through Time; Dread Return; Eye of Ugin; Field of the Dead; Fury; Gitaxian Probe; Glimpse of Nature; Golgari Grave-Troll; Great Furnace; Grief; Hogaak, Arisen Necropolis; Hypergenesis; Jegantha, the Wellspring; Krark-Clan Ironworks; Lotus Field; Lurrus of the Dream-Den; Malevolent Rumble; Mental Misstep; Mycosynth Lattice; Mystic Sanctuary; Nadu, Winged Wisdom; Oko, Thief of Crowns; Once Upon a Time; Ponder; Phlage, Titan of Fire's Fury; Punishing Fire; Rite of Flame; Seat of the Synod; Second Sunrise; Seething Song; Sensei's Divining Top; Simian Spirit Guide; Skullclamp; Summer Bloom; The One Ring; Tibalt's Trickery; Treasure Cruise; Tree of Tales; Underworld Breach; Up the Beanstalk; Uro, Titan of Nature's Wrath; Vault of Whispers; Yorion, Sky Nomad".split("; "));
 const eldBanned = n => ELD_BANNED.has(n) || !!((BY.get(n) || {}).ban);
 if (EUI.alist === undefined) EUI.alist = false; if (!EUI.bcoll) EUI.bcoll = {};
 const ELD_TYPE_IC = { Creature: "T", Instant: "D", Sorcery: "F", Artifact: "M", Enchantment: "C", Planeswalker: "F", Land: "L" };
@@ -11953,13 +11984,13 @@ function randCandidates() {
 }
 /* sorteia um deck que o simulador joga inteiro sozinho (testa no máximo 10) */
 async function randPick() {
-  const list = randCandidates().slice(); const bad = store("eld-rand-bad") || {};
+  const list = randCandidates().slice(); let bad = store("eld-rand-bad") || {}; if (bad._v !== jgVer()) bad = { _v: jgVer() };   // versão nova do simulador: testa de novo os decks que antes não jogavam sozinhos
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   for (const d of list.slice(0, 10)) {
     if (bad[d.id]) continue;
     const names = [...new Set([...d.main, ...(d.side || [])].map(e => e[1]))];
     try { await jgDefs(names); } catch (e) { continue; }
-    if (names.every(n => MTG.DEFS[n] && MTG.coverage(MTG.DEFS[n]).status === "auto"))
+    if (names.every(n => MTG.DEFS[n] && MTG.coverage(MTG.DEFS[n]).status === "auto" && !(typeof eldBanned === "function" && eldBanned(n))))   // sem carta banida no Modern
       return { id: d.id, base: d.base || null, name: d.name, by: d.by || null, random: true, main: d.main.map(e => [e[0], e[1]]), side: (d.side || []).map(e => [e[0], e[1]]), ...(d.companion ? { companion: d.companion } : {}) };
     bad[d.id] = 1;
   }
@@ -11975,7 +12006,7 @@ async function randPick() {
 /* começar contra o bot com o deck sorteado (passa pela tela do deck/sideboard como sempre) */
 window.addEventListener("click", async e => {
   const go = e.target.closest && e.target.closest("[data-botgo]"); if (!go || VIEW !== "jogar") return;
-  const b = document.getElementById("botDeck"); if (!b || b.value !== RAND_ID) return;
+  const b = document.getElementById("botDeck"); if (!b || b.value !== RAND_ID || (typeof rkBotOn === "function" && rkBotOn())) return;   // ranqueada contra o bot: o módulo 68 sorteia
   e.stopImmediatePropagation(); e.preventDefault();
   const a = document.getElementById("botMine"); const mine = jgDeckById(a && a.value); if (!mine) return toast("Escolha o seu deck");
   go.disabled = true; const t0 = go.textContent; go.textContent = "Sorteando…";
@@ -11997,6 +12028,8 @@ const RK = { cfg: {}, rows: [], duos: [], reps: [], mine: null, mineLoaded: fals
 const RK_DIVS = [["Pedra", 0, "#a29cab"], ["Bronze", 60, "#d0844a"], ["Prata", 180, "#d4dee8"], ["Ouro", 360, "#f2c14e"], ["Cristal", 600, "#62d6ff"], ["Mítico", 900, "#ff6ad5"]];
 const RK_WAIT = 10 * 60000;
 const RK_FARM = [1, 1, .5, .25];
+const RK_BOT_SCALE = 1 / 3, RK_BOT_DAY = [10, 15];   // contra o bot: 1/3 dos pontos; 10 partidas cheias por dia, mais 5 pela metade
+function rkBotFarm(hist, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.bot && eldDay(h.t) === day).length; return n < RK_BOT_DAY[0] ? 1 : n < RK_BOT_DAY[1] ? .5 : 0; }
 const RK_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const rkMe = () => BK.user && BK.user.uid;
 function rkSeason(t) { const d = new Date(t || Date.now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
@@ -12085,7 +12118,7 @@ async function rkApplyFor(uid, J) {
   const win = J.winners.includes(uid), draw = !J.winners.length;
   const mates = J.seats.filter(s => s.team === seat.team), opps = J.seats.filter(s => s.team !== seat.team);
   const vs = opps.map(s => s.uid).sort().join("+");
-  const oppM = opps.reduce((a, s) => a + rkMmrOf(s.uid, J.reps), 0) / Math.max(1, opps.length);
+  let oppM = opps.reduce((a, s) => a + rkMmrOf(s.uid, J.reps), 0) / Math.max(1, opps.length);
   let res = null;
   await bkTx(`rank/${uid}`, cur => {
     const d = rkRoll(cur, { uid, name: seat.name }); d.uid = uid; if (uid === rkMe()) d.name = BK.user.name; else d.name = d.name || seat.name;
@@ -12093,12 +12126,14 @@ async function rkApplyFor(uid, J) {
     d.done = [...d.done, J.gid].slice(-400);
     if (draw) return { data: d, meta: { owner: uid } };
     const myM = mates.reduce((a, s) => a + (s.uid === uid && !(J.reps.some(r => r.snap && r.snap[uid])) ? d.mmr : rkMmrOf(s.uid, J.reps)), 0) / mates.length;
-    const farm = rkFarm(d.hist, vs, J.t); const c = rkCalc(myM, oppM, win, d.g, farm, d.streak);
+    if (J.bot) oppM = myM;   // contra o bot: conta como um adversário do seu nível…
+    const farm = J.bot ? rkBotFarm(d.hist, J.t) : rkFarm(d.hist, vs, J.t); const c = rkCalc(myM, oppM, win, d.g, farm, d.streak);
+    if (J.bot) { c.dp = Math.round(c.dp * RK_BOT_SCALE); c.dm = Math.round(c.dm * RK_BOT_SCALE); }   // …e vale 1/3
     const before = d.pts; d.pts = Math.max(0, d.pts + c.dp); d.mmr += c.dm; d.g++;
     if (win) { d.w++; d.streak++; } else { d.l++; d.streak = 0; }
     d.best = Math.max(d.best, d.streak); d.peak = Math.max(d.peak, d.pts);
-    d.hist = [...d.hist, { t: Date.now(), gid: J.gid, d: d.pts - before, m: c.dm, pts: d.pts, win: win ? 1 : 0, vs, opp: opps.map(s => s.name).join(" + "), mode: J.mode, farm }].slice(-150);
-    res = { gid: J.gid, before, after: d.pts, dp: d.pts - before, farm, win, mode: J.mode };
+    d.hist = [...d.hist, { t: Date.now(), gid: J.gid, d: d.pts - before, m: c.dm, pts: d.pts, win: win ? 1 : 0, vs, opp: opps.map(s => s.name).join(" + "), mode: J.mode, farm, ...(J.bot ? { bot: 1 } : {}) }].slice(-150);
+    res = { gid: J.gid, before, after: d.pts, dp: d.pts - before, farm, win, mode: J.mode, bot: !!J.bot };
     return { data: d, meta: { owner: uid } };
   });
   if (J.mode === "2hg" && mates.length === 2 && opps.length === 2 && !draw) {
@@ -12258,7 +12293,7 @@ function rkEndHtml(gid) {
   return `<div class="rk-end ${r.win ? "pos" : "neg"}${move ? " mv-" + move : ""}" data-rkend="${esc(gid)}" style="--c:${esc(d1.color)}">${rkGem(d1, "lg")}
     <div class="rk-endtx"><b class="rk-delta" data-from="0" data-to="${r.dp}">${r.dp > 0 ? "+" : ""}${r.dp}</b><span>pontos no ranking · <em>${esc(d1.name)}</em></span>
       <div class="rk-bar"><i style="--p:${d1.pct}%"></i></div>
-      <small>${r.after} pontos${d1.next ? ` · faltam ${d1.need} para ${esc(d1.next)}` : " · divisão máxima"}${!r.win && r.dp === 0 && r.before === 0 && r.farm ? " · com 0 pontos não dá para perder mais" : ""}${r.farm < 1 ? ` · ${r.farm ? `partida repetida hoje: valeu ${Math.round(r.farm * 100)}%` : "partida repetida hoje: não valeu pontos"}` : ""}</small>
+      <small>${r.after} pontos${d1.next ? ` · faltam ${d1.need} para ${esc(d1.next)}` : " · divisão máxima"}${!r.win && r.dp === 0 && r.before === 0 && r.farm ? " · com 0 pontos não dá para perder mais" : ""}${r.bot ? " · contra o bot vale 1/3" : ""}${r.farm < 1 ? ` · ${r.bot ? (r.farm ? `limite diário contra o bot: valeu ${Math.round(r.farm * 100)}%` : "limite diário contra o bot: não valeu pontos") : r.farm ? `partida repetida hoje: valeu ${Math.round(r.farm * 100)}%` : "partida repetida hoje: não valeu pontos"}` : ""}</small>
       ${move ? `<strong class="rk-move">${move === "up" ? "Subiu para " : "Caiu para "}${esc(d1.name)}</strong>` : ""}</div></div>`;
 }
 function rkEndUpdate(gid) {
@@ -12425,7 +12460,8 @@ function rkHowHtml() {
   const L = rkDivs();
   return `<div class="rk-how"><div class="g-panel"><h3>Divisões</h3><div class="rk-ladder">${L.map((d, i) => { const dv = rkDiv(d[1]); return `<div class="rk-step" style="--c:${esc(dv.color)}">${rkGem(dv, "lg")}<b>${esc(d[0])}</b><small>${i ? `a partir de ${d[1]} pontos` : "todo mundo começa aqui, com 0 pontos"}</small></div>`; }).join("")}</div></div>
     <div class="g-panel"><h3>Como os pontos funcionam</h3><ul class="rk-rules">
-      <li><b>Só partidas online ranqueadas contam.</b> Partidas contra o bot e salas casuais não mexem nos pontos.</li>
+      <li><b>Contam as partidas online ranqueadas e a ranqueada contra o bot.</b> Salas casuais e as outras partidas contra o bot não mexem nos pontos.</li>
+      <li><b>Ranqueada contra o bot:</b> vale <b>1/3</b> dos pontos de uma partida contra um jogador do seu nível. O bot joga com a inteligência completa, um deck sorteado a cada partida, <b>30 de vida</b> e mão inicial quase perfeita. Por dia, as ${RK_BOT_DAY[0]} primeiras valem normal, as ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} seguintes valem metade e depois não valem mais. Sair no meio conta como derrota.</li>
       <li><b>Todo mundo começa com 0</b> e nunca fica negativo. Vitória dá cerca de <b>+15 a +40</b>, derrota tira cerca de <b>6 a 20</b>. Ganhar de quem está acima de você vale mais; perder para quem está abaixo custa mais.</li>
       <li>Nas <b>10 primeiras partidas</b> da temporada, as vitórias valem 25% a mais.</li>
       <li>A partir de <b>3 vitórias seguidas</b>, cada vitória ganha +4.</li>
@@ -12765,6 +12801,102 @@ document.addEventListener("click", e => {
   const names = c.mut.order.map(id => MTG.nm(MTG.card(G, id))).join(" + ");
   const tag = `<span class="gmuttag" title="Mutada: ${esc(names)} (de cima para baixo)">mutada ×${c.mut.order.length}</span>`;
   const i = h.lastIndexOf("</div>"); return i > 0 ? h.slice(0, i) + tag + h.slice(i) : h;
+}; }
+
+/* ==== 68_rkbot.js ==== */
+/* ---- 68. Ranqueada contra o bot: vale 1/3 dos pontos de uma partida contra jogador.
+   O bot joga com a inteligência completa, deck sorteado a cada partida (só decks que o simulador joga inteiros), 30 de vida
+   (o nível "Eldrazi") e mão inicial quase perfeita (o motor escolhe a melhor de 12 embaralhadas). ---- */
+const RKB = { pending: false, applied: new Set() };
+const RKB_HAND = 12;
+function rkBotOn() { return !!BK.user && lobPick("eld-rkbot") === 1; }
+
+/* ---------- portal do bot: Casual ou Ranqueada ---------- */
+{ const _lh = lobHtml; lobHtml = function () {
+  let h = _lh.apply(this, arguments); if (!BK.user) return h;
+  const on = rkBotOn(); const dv = rkDiv(rkMineView().pts);
+  const kb = (v, t, d, ic) => `<button class="rk-kindb${on === !!v ? " on" : ""}" data-rkbot="${v}" aria-pressed="${on === !!v}">${ic}<b>${t}</b><small>${d}</small></button>`;
+  const info = `<div class="rkb-info"><b>Ranqueada contra o bot</b><ul><li>vale <b>1/3</b> dos pontos de uma partida contra jogador</li><li>o bot sorteia um deck diferente a cada partida</li><li>ele começa com <b>30 de vida</b> e mão quase perfeita</li><li>sair no meio conta como derrota</li></ul></div>`;
+  h = h.replace('<div class="lob-pane g-panel jgbot">', `<div class="lob-pane g-panel jgbot${on ? " rkb-on" : ""}">`);
+  h = h.replace('<h4>Desafiante</h4><select id="botDeck"', `<h4>Tipo de partida</h4><div class="rk-kind rkb-kind">${kb(1, "Ranqueada", "vale pontos (1/3)", rkGem(dv))}${kb(0, "Casual", "treino, sem pontos", `<span class="rk-casic">☕</span>`)}</div>${info}<h4 class="rkb-hide">Desafiante</h4><select id="botDeck"`);
+  if (on) { h = h.replace('data-botgo="1">Desafiar o bot</button>', 'data-botgo="1">Jogar ranqueada contra o bot</button>'); h = h.replace(/(<span class="lob-prevbot">[\s\S]*?<em>)[^<]*(<\/em>)/, '$1Ranqueada$2'); }
+  return h;
+}; }
+window.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-rkbot]"); if (!b) return;
+  lobPick("eld-rkbot", b.dataset.rkbot === "1" ? 1 : 0); renderPage();
+});
+
+/* ---------- começar: sorteia o deck do bot e marca a partida como ranqueada ---------- */
+async function rkBotGo(mine, btn) {
+  if (!mine) return toast("Escolha o seu deck");
+  const t0 = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = "Sorteando o deck do bot…"; }
+  try { const bot = await randPick(); toast(`🎲 O bot sorteou: ${bot.name}${bot.by ? " (de " + bot.by + ")" : ""}`); RKB.pending = true; bsbOpen(mine, bot); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = t0; } }
+}
+window.addEventListener("click", e => {
+  const go = e.target.closest && e.target.closest("[data-botgo]"); if (!go || VIEW !== "jogar" || !rkBotOn()) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const a = document.getElementById("botMine"); rkBotGo(jgDeckById(a && a.value), go);
+}, true);
+{ const _bs = botStart; botStart = async function (a, b, keepSeats) {
+  rkBotForfeitStored();   // começar outra partida com uma ranqueada em andamento: a anterior conta como derrota
+  const ranked = RKB.pending; RKB.pending = false;
+  if (ranked) LOB.rematchLv = "eldrazi";   // o nível "Eldrazi" é o Mestre com 10 de vida a mais (30 no total)
+  const r = await _bs.apply(this, arguments);
+  if (ranked && JG.solo && JG.game && JG.game.seats) {
+    Object.assign(JG.game, { ranked: true, rkbot: true, botLevel: "eldrazi" });
+    JG.game.seats[1].goodHand = RKB_HAND; JG.game.seats[1].title = "Bot da Ranqueada";
+    botSave(); if (JG.defsReady) jgSync(true);
+    lobPick("eld-lastplay", { kind: "rkbot", deck: JG.game.seats[0].deck && JG.game.seats[0].deck.id });
+  }
+  return r;
+}; }
+/* revanche e "Jogar agora": nova ranqueada, com outro deck sorteado */
+{ const _rm = jgRematch; jgRematch = async function () {
+  if (JG.solo && JG.game && JG.game.rkbot) { const mine = JG.game.seats[0].deck; return rkBotGo(mine); }
+  return _rm.apply(this, arguments);
+}; }
+{ const _pn = lobPlayNow; lobPlayNow = function () {
+  const l = lobPick("eld-lastplay"); if (l && l.kind === "rkbot") return rkBotGo(jgDeckById(l.deck));
+  return _pn.apply(this, arguments);
+}; }
+{ const _lt = lobLastTxt; lobLastTxt = function (l) { if (l && l.kind === "rkbot") { const d = lobDeckInfo(l.deck); return `${d ? d.name : "?"} · ranqueada contra o bot`; } return _lt.apply(this, arguments); }; }
+
+/* ---------- pontos no fim ---------- */
+function rkBotJ(gid, g, winners) {
+  return { gid, bot: true, mode: "bot", reps: [], t: g.created || Date.now(), season: rkSeason(g.created), winners,
+    seats: g.seats.map(s => ({ uid: s.uid, name: s.uid === BOT_ID ? `Bot (${(s.deck && s.deck.name) || "deck sorteado"})` : s.name, team: s.team })) };
+}
+function rkBotApply(gid, g, winners) {
+  if (!BK.user || RKB.applied.has(gid)) return; RKB.applied.add(gid);
+  rkApply(gid, rkBotJ(gid, g, winners));
+}
+{ const _sy = jgSync; jgSync = function () {
+  const r = _sy.apply(this, arguments);
+  try { const G = JG.G, g = JG.game; if (JG.solo && g && g.rkbot && G && G.over && JG.gid) rkBotApply(JG.gid, g, rkWinners(G, g)); } catch (e) { console.warn(e); }
+  return r;
+}; }
+/* sair no meio é derrota */
+function rkBotForfeit(gid, g) { if (!g || !g.rkbot || g.status !== "jogo") return; rkBotApply(gid, { ...g, status: "fim" }, [BOT_ID]); }
+function rkBotForfeitStored() {
+  let s = null; try { s = store("eldrazi-solo"); } catch (e) {}
+  if (s && s.game && s.game.rkbot && s.game.status === "jogo" && (s.acts || []).length > 2) { rkBotForfeit(s.gid, s.game); toast("A ranqueada anterior contra o bot contou como derrota (abandonada)."); }
+}
+{ const _lv = jgLeave; jgLeave = async function () {
+  if (JG.solo && JG.game && JG.game.rkbot && JG.G && !JG.G.over && JG.game.status === "jogo") rkBotForfeit(JG.gid, JG.game);
+  return _lv.apply(this, arguments);
+}; }
+/* tela final: o mesmo painel de pontos das ranqueadas online */
+{ const _ov = jgOverHtml; jgOverHtml = function (G, me) {
+  let h = _ov.apply(this, arguments); if (!h || !JG.solo || !JG.game || !JG.game.rkbot) return h;
+  h = h.replace('<div class="gteams">', rkEndHtml(JG.gid) + '<div class="gteams">'); setTimeout(rkCount, 50); return h;
+}; }
+/* na mesa: selo "Ranqueada · 1/3" ao lado do seu nome */
+{ const _pb = jgPlayerBox; jgPlayerBox = function (G, p, me, extra) {
+  const h = _pb.apply(this, arguments); const g = JG.game; if (!g || !g.rkbot || !JG.solo || p.id !== me) return h;
+  const chip = rkChip(rkDiv(rkMineView().pts), " · ranqueada 1/3");
+  return /<div class="gptitle">/.test(h) ? h.replace(/(<div class="gptitle">[\s\S]*?<\/div>)/, `$1${chip}`) : h.replace(/(<div class="gpn">[\s\S]*?<\/div>)/, `$1${chip}`);
 }; }
 
 Promise.resolve(CARDS_DATA).then(data => {

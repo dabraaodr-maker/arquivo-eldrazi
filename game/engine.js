@@ -47,7 +47,7 @@
     const teamIds = [...new Set(cfg.players.map(p => p.team))];
     teamIds.forEach(t => G.teams.push({ id: t, life: G.mode === '2hg' ? 30 : 20, poison: 0, lost: false, players: cfg.players.filter(p => p.team === t).map(p => p.id) }));
     cfg.players.forEach(pc => {
-      const p = { id: pc.id, name: pc.name, team: pc.team, lib: [], hand: [], gy: [], ex: [], cmd: [], lost: false, drewEmpty: false, mull: 0, landsPlayed: 0, pwUsed: {} };
+      const p = { id: pc.id, name: pc.name, team: pc.team, lib: [], hand: [], gy: [], ex: [], cmd: [], lost: false, drewEmpty: false, mull: 0, landsPlayed: 0, pwUsed: {}, goodHand: pc.goodHand ? +pc.goodHand || 12 : 0 };
       G.players.push(p); G.pool[p.id] = [];
       (pc.deck.main || []).forEach(([q, n]) => { for (let i = 0; i < q; i++) { const c = mkCard(G, n, p.id); if (c) { c.zone = 'lib'; p.lib.push(c.id); } } });
       p.side = (pc.deck.side || []).map(e => e.slice());
@@ -1121,10 +1121,33 @@
       team = ts[(i + 1) % ts.length].id;
     }
   }
+  /* mão inicial "quase perfeita" (bot da ranqueada): embaralha algumas vezes e fica com a ordem cujas 7 primeiras cartas formam a melhor mão.
+     Usa o mesmo sorteio da partida, então a reprodução das jogadas continua igual. */
+  function landColors(def) { const out = new Set(); (def.A || []).forEach(a => { if (a.api !== 'Mana') return; String(a.p.Produced || '').split(/\s+/).forEach(t => { if (t === 'Any' || t === 'Combo') return; if (/^[WUBRGC]$/.test(t)) out.add(t); }); if (/Any/.test(a.p.Produced || '') || /Combo Any/.test(a.p.Produced || '')) 'WUBRG'.split('').forEach(x => out.add(x)); }); return out; }
+  function handScore(G, ids) {
+    const cs = ids.map(id => card(G, id)).filter(Boolean); const isLand = c => (c.def.types.types || []).includes('Land');
+    const lands = cs.filter(isLand), spells = cs.filter(c => !isLand(c)); const L = lands.length;
+    let sc = [-40, -14, 2, 8, 6, -2, -12, -24][Math.min(7, L)];
+    const cols = new Set(); lands.forEach(l => landColors(l.def).forEach(x => cols.add(x)));
+    const okCol = sym => sym.split('/').some(x => /P|\d|X|S/.test(x) || cols.has(x) || (x === 'C' && L > 0));
+    let early = 0, big = 0;
+    spells.forEach(c => { const cost = c.def.cost || { g: 0, s: [] }; const mv = (cost.g || 0) + (cost.s || []).length; const colOk = (cost.s || []).every(okCol);
+      if (colOk && mv <= L + 1) { sc += 3; if (mv <= 2) early++; } else if (!colOk) sc -= 2; else sc += 1;
+      if (mv >= 5) big++; if ((c.def.A || []).some(a => a.api === 'Mana')) sc += 1; });
+    sc += Math.min(early, 2) * 2; sc -= Math.max(0, big - 1) * 2;
+    return sc;
+  }
+  function bestOpening(G, pid, tries) {
+    const p = P(G, pid); if (p.lib.length < 8) return;
+    let best = p.lib.slice(), bs = handScore(G, best.slice(0, 7));
+    for (let k = 1; k < tries; k++) { const o = p.lib.slice(); shuffle(G, o); const v = handScore(G, o.slice(0, 7)); if (v > bs) { bs = v; best = o; } }
+    p.lib = best;
+  }
+  MTG.handScore = handScore;
   function* mulligans(G) {
     const order = seatOrder(G, G.turn.first); const free = G.mode === '2hg' || G.teams.length > 2 || G.players.length > 2;
     for (const pid of order) {
-      const p = P(G, pid); draw(G, pid, 7); p.mull = 0;
+      const p = P(G, pid); if (p.goodHand) bestOpening(G, pid, p.goodHand); draw(G, pid, 7); p.mull = 0;
       for (;;) {
         const a = yield ask(pid, { kind: 'mulligan', n: p.mull, free });
         if (a && a.t === 'mull' && p.mull < 7) {

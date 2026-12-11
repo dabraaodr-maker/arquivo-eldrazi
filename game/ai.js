@@ -40,6 +40,58 @@
     if ((c.def.Tr || []).length || (c.def.S || []).length) v += 1.5;   // peças de combo / motores
     return v;
   }
+  /* ---------- "imposto" para mirar numa permanente do oponente: Resguardo (Ward) ou "anule a menos que descarte" (Arrebentador da Realidade) ---------- */
+  function parseTax(str) {
+    const s = String(str || ''); let m;
+    if ((m = /Discard<(\d+)/.exec(s))) return { k: 'discard', n: +m[1] };
+    if ((m = /PayLife<(\d+)>/.exec(s))) return { k: 'life', n: +m[1], mana: +(/^(\d+)/.exec(s) || [0, 0])[1] };
+    if ((m = /^(\d+)/.exec(s.trim()))) return { k: 'mana', n: +m[1] };
+    return { k: 'other', n: 1 };
+  }
+  function tgTax(G, me, c, isSpell) {
+    if (!c || c.zone !== 'bf' || mine(G, me, c.ctl)) return null;
+    const ward = (MTG.ch(G, c).kw || []).find(k => /^Ward:/.test(k)); if (ward) return parseTax(ward.slice(5));
+    for (const t of c.def.Tr || []) { if (t.p.Mode !== 'BecomesTarget' || !/Card\.Self/.test(t.p.ValidTarget || '')) continue;
+      if (/^Spell/.test(t.p.ValidSource || '') && !isSpell) continue;
+      const ex = svarLine(c, t.p.Execute); if (!ex || ex.api !== 'Counter' || !ex.p.UnlessCost) continue; return parseTax(ex.p.UnlessCost); }
+    return null;
+  }
+  function freeMana(G, me) { return G.bf.map(id => C(G, id)).filter(x => x.ctl === me && !x.tap && (x.def.A || []).some(a => a.api === 'Mana' && /(^|\b)T\b/.test(a.p.Cost || ''))).length; }
+  /* dá para pagar o imposto depois de conjurar esta carta? e quanto ele custa (valor da carta descartada, mana, vida) */
+  function taxPay(G, me, tax, card) {
+    if (!tax) return { ok: true, cost: 0 };
+    const hand = MTG.P(G, me).hand.filter(id => id !== (card && card.id)).map(id => C(G, id));
+    if (tax.k === 'discard') { if (hand.length < tax.n) return { ok: false };
+      const vals = hand.map(h => MTG.hasType(G, h, 'Land') ? (G.bf.filter(id => C(G, id).ctl === me && MTG.hasType(G, C(G, id), 'Land')).length >= 5 ? 0.5 : 2.5) : 1.5 + value(G, h) * 0.6).sort((a, b) => a - b);
+      return { ok: true, cost: vals.slice(0, tax.n).reduce((a, b) => a + b, 0) + 1.5 }; }
+    const spellMv = card ? ((card.def.cost || {}).g || 0) + ((card.def.cost || {}).s || []).length : 0;
+    const left = G._casting && card && G._casting === card.id ? freeMana(G, me) : freeMana(G, me) - spellMv;
+    if (tax.k === 'mana') return left >= tax.n ? { ok: true, cost: tax.n * 0.8 } : { ok: false };
+    if (tax.k === 'life') return lifeOf(G, me) > tax.n + 4 && left >= (tax.mana || 0) ? { ok: true, cost: tax.n * (lifeOf(G, me) <= 10 ? 1.2 : 0.4) + (tax.mana || 0) * 0.8 } : { ok: false };
+    return { ok: false };
+  }
+  /* perigo real: a criatura me mata logo ou está forte demais (só aí vale pagar caro para tirá-la) */
+  function danger(G, me, c) {
+    let d = threat(G, me, c); if (!MTG.isCreature(G, c)) return d;
+    const life = lifeOf(G, me); const p = pw(G, c); const oppPow = G.bf.map(id => C(G, id)).filter(x => !mine(G, me, x.ctl) && MTG.isCreature(G, x)).reduce((a, x) => a + pw(G, x), 0);
+    if (p >= life) d += 12; else if (oppPow >= life) d += 8; else if (p * 2 >= life) d += 5; else if (p >= 5) d += 2;
+    return d;
+  }
+  /* valor de mirar esta permanente com a carta (já descontado o imposto); -Infinity quando a mágica seria anulada */
+  function effThreat(G, me, c, card, isSpell) {
+    const tax = tgTax(G, me, c, isSpell); if (!tax) return threat(G, me, c);
+    const pay = taxPay(G, me, tax, card); if (!pay.ok) return -Infinity;
+    const d = danger(G, me, c); const net = d - pay.cost;
+    return tax.k === 'discard' && d < 9 ? Math.min(net, 0.5) : net;   // descartar só para tirar algo que mata ou está muito forte
+  }
+  /* vale gastar esta remoção agora? melhor alvo do oponente já descontado o imposto (e, para dano, só o que morre) */
+  function remWorth(G, me, c, attackersOnly) {
+    const sp = (c.def.A || []).find(a => a.kind === 'SP'); const api = sp ? sp.api : ''; const n = api === 'DealDamage' ? numOf(sp.p.NumDmg) : null;
+    return G.bf.map(id => C(G, id)).filter(p => !mine(G, me, p.ctl) && !MTG.hasType(G, p, 'Land') && (!attackersOnly || (G.combat && G.combat.att[p.id])))
+      .filter(p => n == null || (MTG.isCreature(G, p) && tg(G, p) <= n && !kw(G, p, 'Indestructible')) || (MTG.hasType(G, p, 'Planeswalker') && (p.ctr.LOYALTY || 0) <= n))
+      .filter(p => !(api === 'Destroy' && kw(G, p, 'Indestructible')) && !kw(G, p, 'Hexproof') && !kw(G, p, 'Shroud'))
+      .reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true) + (attackersOnly ? 2 : 0)), -1);
+  }
   /* ---------- perfil do deck (uma vez por partida) ---------- */
   const PROF = {};
   function profile(G, me) {
@@ -164,7 +216,7 @@
     if (x.how === 'evoke' || x.how === 'alt') s -= 6;
     if (apis.includes('Counter')) return -99;   // anulações ficam para a vez do adversário
     const oppPerms = G.bf.map(id => C(G, id)).filter(p => opps.includes(p.ctl) && !(MTG.hasType(G, p, 'Land') && !MTG.isCreature(G, p)));
-    const bestThreat = oppPerms.reduce((m, p) => Math.max(m, threat(G, me, p)), 0);
+    const isSp = !(d.A || []).some(a => a.kind === 'AB') || true; const bestThreat = oppPerms.reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true)), 0);
     const oppCr = oppPerms.filter(p => MTG.isCreature(G, p));
     if (MTG.isCreature(G, c)) { s += value(G, c) + eventGain(G, me, { type: 'etb', card: c }); if (kw(G, c, 'Haste') && G.turn.step === 'main1') s += 2; if (kw(G, c, 'Haste') && G.turn.step === 'main2') s -= 2; }
     else if (MTG.hasType(G, c, 'Planeswalker')) s += 6 + (d.loyalty || 0);
@@ -181,13 +233,13 @@
     if (removal) {
       if (apis[0] === 'DealDamage' && /Player|Any/.test(spp.ValidTgts || '')) {
         const n = numOf(spp.NumDmg); const face = opps.some(p => lifeOf(G, p) <= n);
-        const kill = oppCr.filter(p => tg(G, p) <= n).reduce((m, p) => Math.max(m, threat(G, me, p)), 0);
+        const kill = oppCr.filter(p => tg(G, p) <= n).reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true)), 0);
         s = face ? 60 : (kill ? s + 3 + kill : (lifeOf(G, opps[0]) <= n * 2 ? s : -20));
         if (!face && isInstantish(G, c) && kill < 5) s -= 4;   // queima instantânea: espera um alvo melhor ou o turno do oponente
       } else if (apis.includes('DestroyAll') || /All$/.test(apis[0])) {
         const myV = G.bf.map(id => C(G, id)).filter(p => p.ctl === me && MTG.isCreature(G, p)).reduce((a, p) => a + value(G, p), 0);
         const opV = oppCr.reduce((a, p) => a + value(G, p), 0); s = opV - myV * 1.2 + 2;
-      } else s = oppPerms.length ? s + 3 + bestThreat : -50;
+      } else s = oppPerms.length && bestThreat > 0 ? s + 3 + bestThreat : -50;
       if (removal && isInstantish(G, c) && s > 0 && s < 60) s -= 3;   // remoção instantânea: prefere usar no combate/fim do turno do oponente
     }
     if (apis.includes('Discard') && apis[0] === 'Discard') { const h = MTG.P(G, opps[0]).hand.length; s = h ? s + 2 + (prof.handHate ? 4 : 0) + eventGain(G, me, { type: 'oppdiscard', n: 1 }) : -50; }
@@ -348,7 +400,7 @@
     // vez do oponente / combate
     const inCombat = G.combat && Object.keys(G.combat.att).length;
     if (!myTurn && inCombat && (step === 'blockers' || step === 'attackers')) {   // remoção no atacante mais perigoso
-      const rem = L.casts.find(x => { const c = C(G, x.id); return isInstantish(G, c) && !MTG.isCreature(G, c) && spellApis(c.def).some(a => ['Destroy', 'DealDamage', 'ChangeZone'].includes(a)) && x.how !== 'evoke'; });
+      const rem = L.casts.find(x => { const c = C(G, x.id); return isInstantish(G, c) && !MTG.isCreature(G, c) && spellApis(c.def).some(a => ['Destroy', 'DealDamage', 'ChangeZone'].includes(a)) && x.how !== 'evoke' && remWorth(G, me, c, true) > 0; });
       if (rem) return { t: 'cast', id: rem.id, how: rem.how };
     }
     if (inCombat && step === 'blockers') { const regen = acts.find(o => o.ab.api === 'Regenerate' && !(o.c.regen > 0) && actScore(G, me, o, ctx) > 0); if (regen) return { t: 'act', id: regen.x.id, i: regen.x.i }; }
@@ -364,7 +416,7 @@
         if (x.how === 'evoke' || x.how === 'alt') return [s, x];
         if (MTG.isCreature(G, c) && kw(G, c, 'Flash')) s = 5 + value(G, c);
         else if (apis[0] === 'Draw' || apis[0] === 'Token') s = 4;
-        else if (['Destroy', 'ChangeZone', 'DealDamage'].includes(apis[0])) { const best = G.bf.map(id => C(G, id)).filter(p => opps.includes(p.ctl) && !MTG.hasType(G, p, 'Land')).reduce((m, p) => Math.max(m, threat(G, me, p)), 0); s = best >= 4 ? best : -1; }
+        else if (['Destroy', 'ChangeZone', 'DealDamage'].includes(apis[0])) { const best = remWorth(G, me, c, false); s = best >= 4 ? best : -1; }
         return [s, x]; }).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]);
       if (fl.length) return { t: 'cast', id: fl[0][1].id, how: fl[0][1].how };
       const gen = acts.filter(o => !o.ab.p.Planeswalker && !o.ab.crew && o.ab.api !== 'Attach' && !/Pump/.test(o.ab.api)).map(o => { let s; try { s = actScore(G, me, o, ctx); } catch (e) { s = -9; } return [s, o]; }).filter(([s]) => s > 1).sort((a, b) => b[0] - a[0]);
@@ -385,7 +437,9 @@
       if (harm) {
         if (c.zone !== 'bf') return own ? -value(G, c) : value(G, c);   // exilar do cemitério do oponente
         if (own) return -10 - value(G, c) + (c.tok ? 4 : 0);
-        let s = threat(G, me, c);
+        const srcC = q.src ? C(G, q.src) : null; const et = effThreat(G, me, c, srcC, !!(srcC && G._casting === srcC.id));
+        if (et === -Infinity) return -60;   // a mágica seria anulada (não tenho carta para descartar / mana para o resguardo)
+        let s = et;
         if (api === 'DealDamage' || (api === 'Pump' && q.neg)) {
           const n = q.amt != null ? q.amt : 3;
           if (MTG.isCreature(G, c)) s += tg(G, c) <= n && !kw(G, c, 'Indestructible') ? 3 : -8;
