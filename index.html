@@ -3398,13 +3398,13 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .autoblock .abban li em { color: #ff8a97; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=f6a4717911"></script>
-<script src="game/forge.js?v=f6a4717911"></script>
-<script src="game/tokens_pt.js?v=f6a4717911"></script>
-<script src="game/engine.js?v=f6a4717911"></script>
-<script src="game/effects.js?v=f6a4717911"></script>
-<script src="game/ai.js?v=f6a4717911"></script>
-<meta name="eldrazi-ver" content="f6a4717911">
+<script src="config.js?v=8aea8d918f"></script>
+<script src="game/forge.js?v=8aea8d918f"></script>
+<script src="game/tokens_pt.js?v=8aea8d918f"></script>
+<script src="game/engine.js?v=8aea8d918f"></script>
+<script src="game/effects.js?v=8aea8d918f"></script>
+<script src="game/ai.js?v=8aea8d918f"></script>
+<meta name="eldrazi-ver" content="8aea8d918f">
 </head>
 <body>
 <div class="app">
@@ -6739,7 +6739,9 @@ function jgShouldAutoPass(G, me) {
   const can = L.lands.length + L.casts.length + L.acts.length > 0;
   if (!can) return true;
   const mine = MTG.isActive(G, me), s = G.turn.step;
-  if (JG.untilTurn) { if (mine && (s === "main1" || s === "main2")) { JG.untilTurn = false; return false; } return true; }
+  const oppTop = G.stack.length && MTG.teamOf(G, G.stack[G.stack.length - 1].ctl) !== MTG.teamOf(G, me);
+  // "Até meu turno" continua parando quando o adversário conjura algo e você tem resposta (anular com o Kozilek, mágica instantânea…)
+  if (JG.untilTurn) { if (mine && (s === "main1" || s === "main2")) { JG.untilTurn = false; return false; } if (oppTop && (L.casts.length || L.acts.some(a => { const c = MTG.card(G, a.id); return c && !(c.zone === "bf" && MTG.hasType(G, c, "Land")); }))) return false; return true; }
   if (G.stack.length) { const top = G.stack[G.stack.length - 1]; return !!top && MTG.teamOf(G, top.ctl) === MTG.teamOf(G, me); }   // sua mágica/gatilho no topo: quem decide responder é o adversário
   // no combate só para se houver resposta de verdade: mágica instantânea/lampejo ou habilidade que não seja de terreno (fetch, Cofres…)
   const realActs = L.acts.filter(a => { const c = MTG.card(G, a.id); return c && !(c.zone === "bf" && MTG.hasType(G, c, "Land")); });

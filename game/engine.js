@@ -1885,6 +1885,24 @@
   }
   function tgtZoneOf(ab) { const p = (ab && ab.p) || {}; if (p.TgtZone) return p.TgtZone; if (ab && ab.api === 'ChangeZone' && p.Origin && !p.ChangeType && ['Graveyard', 'Exile'].includes(p.Origin)) return p.Origin; return 'Battlefield'; }
   MTG.tgtZoneOf = tgtZoneOf;
+  /* a mágica faria algo neste alvo? (Empurrão Fatal sem revolta não destrói criatura de valor 3+): usa a dica AITgts do Forge
+     e a condição "se o alvo for…" (ConditionDefined$ Targeted). Serve para o bot não gastar mágica à toa. */
+  function aiUseful(G, you, src, ab, tc) {
+    if (!ab || !ab.p || !tc) return true; const p = ab.p;
+    const cx = { G, src, you, ab: { ...ab, svars: ab.svars || (src && src.def && src.def.SVar) || {} }, targets: [{ c: tc.id }], x: 0 };
+    try {
+      if (p.AITgts && !matchCard(G, tc, p.AITgts, cx)) return false;
+      if (p.ConditionDefined === 'Targeted' && p.ConditionPresent) { const has = matchCard(G, tc, p.ConditionPresent, cx) ? 1 : 0; if (!cmp(has, p.ConditionCompare || 'GE1', G, cx)) return false; }
+      // "se o poder dele for menor ou igual ao da carta revelada" (Presença do Titã): revela a de maior poder que tiver na mão
+      if (p.ConditionCheckSVar && /Targeted/.test(cx.ab.svars[p.ConditionCheckSVar] || '')) {
+        const rv = F.parseCost(p.Cost || '').parts.find(x => x.k === 'Reveal');
+        if (rv) { const from = P(G, you).hand.filter(id => id !== (src && src.id) && matchCard(G, card(G, id), rv.v, { src, you })).sort((a, b) => (ch(G, card(G, b)).p || 0) - (ch(G, card(G, a)).p || 0)); if (!from.length) return false; cx.revealed = [from[0]]; }
+        if (!cmp(num(G, p.ConditionCheckSVar, cx), p.ConditionSVarCompare || 'GE1', G, cx)) return false;
+      }
+    } catch (e) { return true; }
+    return true;
+  }
+  MTG.aiUseful = aiUseful;
   function* chooseTargets(G, ctx, ab, so, optional) {
     const p = ab.p; if (!p.ValidTgts) return true;
     const cands = targetCandidates(G, ctx, ab);
@@ -1893,7 +1911,8 @@
     if (!cands.length && min === 0) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = []; return true; }
     // escolha óbvia (ex.: "oponente alvo" no X1): escolhe sozinho
     if (min >= 1 && cands.length === min && cands.every(t => t.p)) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = cands.slice(); so.targets.push(...cands); return true; }
-    const a = yield ask(ctx.you, { kind: 'targets', text: p.TgtPrompt || `Escolha ${max > 1 ? 'até ' + max + ' alvos' : 'o alvo'}: ${describeAb(G, ab, ctx)}`, cands, min, max, src: ctx.src && ctx.src.id, cancel: !optional, api: ab.api || null, neg: /^-/.test(String(p.NumAtt || p.NumDef || '')), amt: ab.api === 'DealDamage' ? (() => { try { return num(G, p.NumDmg || 1, ctx); } catch (e) { return null; } })() : null, kws: p.KW || p.KWs || null });
+    const useless = (p.AITgts || p.ConditionDefined === 'Targeted' || p.ConditionCheckSVar) ? cands.filter(t => t.c && !aiUseful(G, ctx.you, ctx.src, ab, card(G, t.c))).map(t => t.c) : undefined;
+    const a = yield ask(ctx.you, { kind: 'targets', text: p.TgtPrompt || `Escolha ${max > 1 ? 'até ' + max + ' alvos' : 'o alvo'}: ${describeAb(G, ab, ctx)}`, cands, min, max, src: ctx.src && ctx.src.id, useless, cancel: !optional, api: ab.api || null, neg: /^-/.test(String(p.NumAtt || p.NumDef || '')), amt: ab.api === 'DealDamage' ? (() => { try { return num(G, p.NumDmg || 1, ctx); } catch (e) { return null; } })() : null, kws: p.KW || p.KWs || null });
     if (a && a.t === 'cancel') throw cancel('Jogada cancelada');
     const picked = ((a && a.tg) || []).filter(t => cands.some(c => sameT(c, t)));
     if (picked.length < min || picked.length > max) return yield* chooseTargets(G, ctx, ab, so, optional);

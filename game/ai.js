@@ -89,7 +89,7 @@
     const sp = (c.def.A || []).find(a => a.kind === 'SP'); const api = sp ? sp.api : ''; const n = api === 'DealDamage' ? numOf(sp.p.NumDmg) : null;
     return G.bf.map(id => C(G, id)).filter(p => !mine(G, me, p.ctl) && !MTG.hasType(G, p, 'Land') && (!attackersOnly || (G.combat && G.combat.att[p.id])))
       .filter(p => n == null || (MTG.isCreature(G, p) && tg(G, p) <= n && !kw(G, p, 'Indestructible')) || (MTG.hasType(G, p, 'Planeswalker') && (p.ctr.LOYALTY || 0) <= n))
-      .filter(p => !(api === 'Destroy' && kw(G, p, 'Indestructible')) && !kw(G, p, 'Hexproof') && !kw(G, p, 'Shroud'))
+      .filter(p => !(api === 'Destroy' && kw(G, p, 'Indestructible')) && !kw(G, p, 'Hexproof') && !kw(G, p, 'Shroud') && (!MTG.aiUseful || MTG.aiUseful(G, me, c, sp, p)))
       .reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true) + (attackersOnly ? 2 : 0)), -1);
   }
   /* ---------- perfil do deck (uma vez por partida) ---------- */
@@ -216,7 +216,8 @@
     if (x.how === 'evoke' || x.how === 'alt') s -= 6;
     if (apis.includes('Counter')) return -99;   // anulações ficam para a vez do adversário
     const oppPerms = G.bf.map(id => C(G, id)).filter(p => opps.includes(p.ctl) && !(MTG.hasType(G, p, 'Land') && !MTG.isCreature(G, p)));
-    const isSp = !(d.A || []).some(a => a.kind === 'AB') || true; const bestThreat = oppPerms.reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true)), 0);
+    const spAb = (d.A || []).find(a => a.kind === 'SP'); const useful = p => !MTG.aiUseful || MTG.aiUseful(G, me, c, spAb, p);
+    const bestThreat = oppPerms.filter(useful).reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true)), 0);
     const oppCr = oppPerms.filter(p => MTG.isCreature(G, p));
     if (MTG.isCreature(G, c)) { s += value(G, c) + eventGain(G, me, { type: 'etb', card: c }); if (kw(G, c, 'Haste') && G.turn.step === 'main1') s += 2; if (kw(G, c, 'Haste') && G.turn.step === 'main2') s -= 2; }
     else if (MTG.hasType(G, c, 'Planeswalker')) s += 6 + (d.loyalty || 0);
@@ -233,7 +234,7 @@
     if (removal) {
       if (apis[0] === 'DealDamage' && /Player|Any/.test(spp.ValidTgts || '')) {
         const n = numOf(spp.NumDmg); const face = opps.some(p => lifeOf(G, p) <= n);
-        const kill = oppCr.filter(p => tg(G, p) <= n).reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true)), 0);
+        const kill = oppCr.filter(p => tg(G, p) <= n && useful(p)).reduce((m, p) => Math.max(m, effThreat(G, me, p, c, true)), 0);
         s = face ? 60 : (kill ? s + 3 + kill : (lifeOf(G, opps[0]) <= n * 2 ? s : -20));
         if (!face && isInstantish(G, c) && kill < 5) s -= 4;   // queima instantânea: espera um alvo melhor ou o turno do oponente
       } else if (apis.includes('DestroyAll') || /All$/.test(apis[0])) {
@@ -279,12 +280,27 @@
     if (cost.tap && MTG.isCreature(G, c) && !c.sick && MTG.isActive(G, me) && G.turn.step === 'main1') pen += pw(G, c) * 0.7;
     if (cost.mana) pen += 0.25 * (cost.mana.g + cost.mana.s.length);
     gain += abGain(G, me, c, ab, 0);
+    if (ab.api === 'DealDamage' && ab.p.ValidTgts) {   // dano: só vale se mata algo, se fecha o jogo ou se o oponente já está baixo (Comandante da Prole sacrificando para nada)
+      const n = numOf(ab.p.NumDmg); const v = String(ab.p.ValidTgts); const toCr = /Any|Creature/.test(v), toPw = /Any|Planeswalker/.test(v), toPl = /Any|Player|Opponent/.test(v);
+      const opps = oppsOf(G, me); const ol = Math.min(...opps.map(o => lifeOf(G, o)));
+      const kill = G.bf.map(id => C(G, id)).filter(x => !mine(G, me, x.ctl) && ((toCr && MTG.isCreature(G, x) && tg(G, x) <= n && !kw(G, x, 'Indestructible')) || (toPw && MTG.hasType(G, x, 'Planeswalker') && (x.ctr.LOYALTY || 0) <= n)) && !kw(G, x, 'Hexproof') && !kw(G, x, 'Shroud'))
+        .reduce((m, x) => Math.max(m, threat(G, me, x) + 2), 0);
+      const face = toPl ? (ol <= n ? 60 : ol <= 6 ? n * 1.5 : ol <= 10 ? n * 0.8 : n * 0.3) : 0;
+      gain += Math.max(kill, face) - n * 1.5;
+    }
     if (ab.api === 'Pump' || ab.api === 'PumpAll') gain = G.combat ? gain + 1.5 : -5;   // bombas só no combate
     if (ab.api === 'Regenerate') { const tgt = /Self|CARDNAME/.test(ab.p.Defined || 'Self') ? c : null; return (tgt ? sacTarget.has(tgt.id) : sacTarget.size) ? value(G, tgt || c) + 1 - pen : -9; }   // regenerar só quando vai morrer
     if (ab.api === 'ChangeZone' && /Land/.test(ab.p.ChangeType || '') && /Library/.test(ab.p.Origin || '')) {   // buscar terreno (fetch, mapa): só se a vida aguenta e o terreno faz falta
       const lifeC = cost.parts.filter(p => p.k === 'PayLife').reduce((a, p) => a + (+p.n || 1), 0);
       if (lifeC && lifeOf(G, me) <= 6) return -9;
       gain = 3 + (lifeC ? 0 : 1);
+      // Mapa da Expedição e afins: buscar a peça do Tron que falta vale muito; e sacrificar o próprio mapa é o propósito dele
+      const prof = profile(G, me); const P0 = MTG.P(G, me);
+      const have = new Set([...G.bf.map(id => C(G, id)).filter(x => x.ctl === me).map(x => x.n), ...P0.hand.map(id => C(G, id).n)]);
+      const missing = prof.tron && ["Urza's Tower", "Urza's Mine", "Urza's Power Plant"].some(n => !have.has(n) && P0.lib.some(id => C(G, id).n === n)) && (!ab.p.ChangeType || /Land/.test(ab.p.ChangeType));
+      const handLands = P0.hand.filter(id => MTG.hasType(G, C(G, id), 'Land')).length;
+      if (missing) gain += 9; if (!handLands) gain += 2;
+      if (cost.parts.some(p => p.k === 'Sac' && /CARDNAME/.test(p.v)) && !(c.def.types.types || []).includes('Land')) pen -= sacTarget.has(c.id) ? 0 : value(G, c);
     }
     if (ab.api === 'Draw' && MTG.isActive(G, me) && G.turn.step === 'main1' && !cost.parts.some(p => p.k === 'Sac')) gain -= 1;   // comprar: melhor no fim do turno
     return gain - pen;
@@ -352,6 +368,13 @@
     }
     const main = myTurn && (step === 'main1' || step === 'main2');
     if (main) {
+      // 0) antes de baixar terreno: se um Mapa/busca acha a peça do Tron que falta, busca primeiro (para baixar a peça neste turno)
+      if (L.lands.length && prof.tron) {
+        const haveT = new Set([...G.bf.map(id => C(G, id)).filter(c => c.ctl === me).map(c => c.n), ...P.hand.map(id => C(G, id).n)]);
+        const miss = ["Urza's Tower", "Urza's Mine", "Urza's Power Plant"].filter(n => !haveT.has(n) && P.lib.some(id => C(G, id).n === n));
+        if (miss.length) { const tut = acts.find(o => o.ab.api === 'ChangeZone' && /Library/.test(o.ab.p.Origin || '') && /Hand/.test(o.ab.p.Destination || '') && /Land/.test(o.ab.p.ChangeType || '') && actScore(G, me, o, ctx) > 0);
+          if (tut) return { t: 'act', id: tut.c.id, i: tut.x.i }; }
+      }
       // 1) terreno: peça do Tron que falta, Templo com Eldrazi na mão, a cor que falta
       if (L.lands.length) {
         const need = new Set(); P.hand.forEach(id => { const c = C(G, id); if (!MTG.hasType(G, c, 'Land')) (c.def.colors || []).forEach(k => need.add(k)); });
@@ -434,6 +457,7 @@
         if (['Token', 'Draw', 'Scry', 'GainLife', 'Surveil'].includes(api)) return mineP ? 10 : -10; if (api === 'Mill') return mineP ? -3 : 4; return harm ? (mineP ? -10 : 6) : (mineP ? 5 : -5); }
       if (t.s) { const so = G.stack.find(x => x.id === t.s); return so && !mine(G, me, so.ctl) ? 8 + (underFire.size ? 4 : 0) : -10; }
       const c = C(G, t.c); if (!c) return -99; const own = mine(G, me, c.ctl);
+      if (harm && !own && q.useless && q.useless.includes(c.id)) return -60;   // a mágica não faria nada nele (Empurrão Fatal sem revolta)
       if (harm) {
         if (c.zone !== 'bf') return own ? -value(G, c) : value(G, c);   // exilar do cemitério do oponente
         if (own) return -10 - value(G, c) + (c.tok ? 4 : 0);
@@ -442,7 +466,7 @@
         let s = et;
         if (api === 'DealDamage' || (api === 'Pump' && q.neg)) {
           const n = q.amt != null ? q.amt : 3;
-          if (MTG.isCreature(G, c)) s += tg(G, c) <= n && !kw(G, c, 'Indestructible') ? 3 : -8;
+          if (MTG.isCreature(G, c)) { if (tg(G, c) <= n && !kw(G, c, 'Indestructible')) s += 3; else if (!inFight(c.id)) return -6; else s -= 8; }   // dano que não mata (Ulamog 10/10) fora do combate: melhor no rosto
           else if (MTG.hasType(G, c, 'Planeswalker')) s += (c.ctr.LOYALTY || 0) <= n ? 4 : 1;
         }
         if (api === 'Destroy' && kw(G, c, 'Indestructible')) s -= 20;
@@ -678,6 +702,8 @@
   { const _ad = MTG.aiDecide; MTG.aiDecide = function (G, me) {
     const q = G.pending; let a = _ad(G, me);
     if (q && q.kind === 'yesno' && /para não perder o jogo/.test(q.text || '')) return { v: true, seq: a && a.seq };   // Pactos: sempre paga se puder
+    if (q && q.kind === 'cards' && /^Revele/.test(q.text || '') && q.who === me) {   // revelar como custo: a de maior poder (Presença do Titã compara com ela)
+      const ids = q.from.slice().sort((x, y) => (MTG.ch(G, MTG.card(G, y)).p || 0) - (MTG.ch(G, MTG.card(G, x)).p || 0)); return { ids: ids.slice(0, q.min || 1), seq: a && a.seq }; }
     try {
       if (q && q.kind === 'attackers' && a && a.decl && MTG.trimTax) a = { ...a, decl: MTG.trimTax(G, me, a.decl, 'att') };
       if (q && q.kind === 'attackers' && a && a.decl && MTG.attacksAlone) { const ids = Object.keys(a.decl); const al = ids.filter(id => MTG.attacksAlone(G, MTG.card(G, id)));
