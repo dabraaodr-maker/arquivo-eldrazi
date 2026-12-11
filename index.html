@@ -3366,6 +3366,16 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .trf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; max-height: 320px; overflow: auto; }
 .trf-d { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); cursor: pointer; }
 .trf-d.on { border-color: rgba(232,198,106,.6); background: rgba(232,198,106,.08); } .trf-d b { flex: 1; font-size: 13px; } .trf-d small { color: #a99cb8; }
+.trf-jump { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+.trf-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.trf-to { margin: 6px 0 12px; } .trf-to h4 { margin: 0 0 6px; } .trf-to h4 small { color: #a99cb8; font-weight: 400; margin-left: 6px; }
+.trf-q { width: 100%; max-width: 360px; margin-bottom: 8px; }
+.trf-users { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow: auto; }
+.trf-u { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; cursor: pointer; color: #e8e0f2;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); font: inherit; font-size: 13px; }
+.trf-u:hover { border-color: rgba(232,198,106,.5); }
+.trf-u.on { border-color: #e8c66a; background: rgba(232,198,106,.16); box-shadow: 0 0 0 2px rgba(232,198,106,.25); }
+.trf-u em { font-style: normal; color: #e8c66a; font-size: 11px; font-weight: 700; }
 
 /* ==== 66_dianoite.css ==== */
 .gphase .gdn{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.3px;pointer-events:auto}
@@ -12724,7 +12734,7 @@ HOOKS.init.push(() => { arqTypeBox(); });
 
 /* ==== 65_transferir.js ==== */
 /* ---- 65. Oficina: transferir decks salvos de um jogador para outro (ex.: os "Deck importado" para o page157) ---- */
-const TRF = { src: null, decks: null, sel: new Set(), dst: "", ask: false, busy: false };
+const TRF = { src: null, decks: null, sel: new Set(), dst: "", dstId: null, q: "", ask: false, busy: false };
 async function trfLoad(uid) {
   TRF.src = uid; TRF.decks = null; TRF.ask = false; renderPage();
   try { const l = await bkList("decks", "owner", uid); TRF.decks = l.map(r => ({ id: r.id, ...r.data })).sort((a, b) => String(a.name).localeCompare(String(b.name))); }
@@ -12736,11 +12746,14 @@ function trfHtml() {
   if (!TRF.src && BK.user) setTimeout(() => trfLoad(BK.user.uid), 0);
   const nm = u => (users.find(x => x.id === u) || {}).name || (BK.user && u === BK.user.uid ? BK.user.name : u);
   const total = d => (d.main || []).reduce((a, e) => a + (+e[0] || 0), 0);
-  const dst = users.find(u => fold(u.name) === fold(TRF.dst));
+  const dst = users.find(u => u.id === TRF.dstId) || users.find(u => fold(u.name) === fold(TRF.dst));
+  const others = users.filter(u => u.id !== TRF.src && (!TRF.q || fold(u.name).includes(fold(TRF.q))));
   return `<section class="adm-card trf"><h3>Transferir decks <small>passa decks salvos de um jogador para outro; somem da conta de origem</small></h3>
     <div class="trf-row"><label>De <select id="trfSrc">${users.map(u => `<option value="${esc(u.id)}"${u.id === TRF.src ? " selected" : ""}>${esc(u.name)}</option>`).join("")}</select></label>
-      <label>Para <input id="trfDst" list="trfUsers" value="${esc(TRF.dst)}" placeholder="nome do jogador (ex.: page157)"><datalist id="trfUsers">${users.map(u => `<option value="${esc(u.name)}">`).join("")}</datalist></label>
-      ${TRF.dst && !dst ? `<span class="jgwarn">Não achei o jogador "${esc(TRF.dst)}". Ele precisa ter entrado no site pelo menos uma vez.</span>` : ""}</div>
+      </div>
+    <div class="trf-to"><h4>Para quem? <small>clique no jogador que vai receber os decks</small></h4>
+      <input id="trfQ" class="trf-q" value="${esc(TRF.q)}" placeholder="🔍 procurar jogador (ex.: page157)" autocomplete="off">
+      <div class="trf-users">${others.map(u => `<button type="button" class="trf-u${dst && dst.id === u.id ? " on" : ""}" data-trf-pick="${esc(u.id)}">${eldAva(u.name, "xs")}<b>${esc(u.name)}</b>${dst && dst.id === u.id ? "<em>✓ escolhido</em>" : ""}</button>`).join("") || `<span class="gmhint">Nenhum jogador com esse nome. Quem vai receber precisa ter entrado no site pelo menos uma vez.</span>`}</div></div>
     ${TRF.decks == null ? `<p class="gmhint">Carregando os decks de ${esc(nm(TRF.src))}…</p>` : !TRF.decks.length ? `<p class="gmhint">${esc(nm(TRF.src))} não tem decks salvos na nuvem.</p>` : `
       <div class="trf-tools"><button class="chip" data-trf="imp">Marcar os "Deck importado"</button><button class="chip" data-trf="all">Marcar todos</button><button class="chip" data-trf="none">Desmarcar</button><span>${TRF.sel.size} de ${TRF.decks.length} marcados</span></div>
       <div class="trf-list">${TRF.decks.map(d => `<label class="trf-d${TRF.sel.has(d.id) ? " on" : ""}"><input type="checkbox" data-trfd="${esc(d.id)}"${TRF.sel.has(d.id) ? " checked" : ""}><b>${esc(d.name || "Sem nome")}</b><small>${total(d)} + ${(d.side || []).reduce((a, e) => a + (+e[0] || 0), 0)}</small></label>`).join("")}</div>
@@ -12749,7 +12762,7 @@ function trfHtml() {
     <p class="gmhint">Precisa das regras do Firestore publicadas (o administrador lê e passa decks de outros jogadores). O jogador que recebe vê os decks na próxima vez que abrir o site.</p></section>`;
 }
 async function trfGo() {
-  const dst = ADM.users.find(u => fold(u.name) === fold(TRF.dst)); if (!dst || !TRF.sel.size) return;
+  const dst = ADM.users.find(u => u.id === TRF.dstId) || ADM.users.find(u => fold(u.name) === fold(TRF.dst)); if (!dst || !TRF.sel.size) return;
   TRF.busy = true; renderPage(); let n = 0; const fail = [];
   for (const id of [...TRF.sel]) {
     try { const cur = await bkGet(`decks/${id}`); if (!cur) { fail.push(id); continue; } await bkSet(`decks/${id}`, { ...cur, owner: dst.id }, { owner: dst.id }); n++; }
@@ -12764,7 +12777,14 @@ async function trfGo() {
   toast(fail.length ? `${n} deck(s) transferidos; ${fail.length} falharam (confira as regras do Firestore)` : `${n} deck(s) transferidos para ${dst.name}`);
   trfLoad(TRF.src);
 }
-{ const _j = admJog; admJog = function () { return _j.apply(this, arguments) + trfHtml(); }; }
+{ const _j = admJog; admJog = function () {
+  // em cada jogador: botões para escolher de quem saem e para quem vão os decks
+  const h = _j.apply(this, arguments).replace(/<td><button class="btn small" data-adm-pw="([^"]+)"/g, (m, id) =>
+    `<td class="trf-acts"><button class="btn small" data-trf-src="${id}" title="Mostrar os decks deste jogador para transferir">⇄ Decks dele</button><button class="btn small${TRF.dstId === id ? " primary" : ""}" data-trf-to="${id}" title="Escolher este jogador para receber os decks">➜ Mandar para ele</button><button class="btn small" data-adm-pw="${id}"`);
+  return `<div class="trf-jump"><button class="btn primary" data-trf-jump="1">⇄ Transferir decks entre jogadores</button></div>` + h + trfHtml();
+}; }
+const trfScroll = () => setTimeout(() => { const el = document.querySelector(".adm-card.trf"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+document.addEventListener("input", e => { if (e.target && e.target.id === "trfQ") { TRF.q = e.target.value; const pos = e.target.selectionStart; renderPage(); const i = document.getElementById("trfQ"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
 document.addEventListener("change", e => {
   const t = e.target; if (!t || !t.closest || !t.closest(".trf")) return;
   if (t.id === "trfSrc") trfLoad(t.value);
@@ -12772,6 +12792,11 @@ document.addEventListener("change", e => {
   if (t.dataset.trfd) { t.checked ? TRF.sel.add(t.dataset.trfd) : TRF.sel.delete(t.dataset.trfd); TRF.ask = false; renderPage(); }
 });
 document.addEventListener("click", e => {
+  const pk = e.target.closest && e.target.closest("[data-trf-pick],[data-trf-to],[data-trf-src],[data-trf-jump]");
+  if (pk) { const u = ADM.users.find(x => x.id === (pk.dataset.trfPick || pk.dataset.trfTo || pk.dataset.trfSrc));
+    if (pk.dataset.trfSrc) { trfLoad(pk.dataset.trfSrc); if (TRF.dstId === pk.dataset.trfSrc) { TRF.dstId = null; TRF.dst = ""; } }
+    else if (u) { TRF.dstId = u.id; TRF.dst = u.name; TRF.ask = false; renderPage(); }
+    if (!pk.dataset.trfPick) trfScroll(); return; }
   const b = e.target.closest && e.target.closest("[data-trf]"); if (!b) return; const k = b.dataset.trf;
   if (k === "imp") TRF.sel = new Set(TRF.decks.filter(d => /^Deck importado/i.test(d.name || "")).map(d => d.id));
   if (k === "all") TRF.sel = new Set(TRF.decks.map(d => d.id));
