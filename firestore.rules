@@ -13,9 +13,10 @@ service cloud.firestore {
 
     // decks: só o dono lê e altera
     match /decks/{id} {
-      allow read: if signed() && resource.data.owner == request.auth.uid;
+      allow read: if signed() && (resource.data.owner == request.auth.uid || adm());
       allow create: if signed() && request.resource.data.owner == request.auth.uid;
-      allow update: if signed() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      // o dono edita; o administrador pode passar o deck para outro jogador
+      allow update: if signed() && ((resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid) || adm());
       allow delete: if signed() && resource.data.owner == request.auth.uid;
     }
 

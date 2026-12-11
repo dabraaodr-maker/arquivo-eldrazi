@@ -49,6 +49,7 @@
     while ((m = re.exec(txt))) m[1].split(',').map(s => s.trim()).filter(Boolean).forEach(k => keys.add(k));
     if (/Investigate/.test(txt)) keys.add('c_a_clue_draw');
     if (/Living Weapon/i.test(txt)) keys.add('b_0_0_phyrexian_germ');
+    if (/For Mirrodin/i.test(txt)) keys.add('r_2_2_rebel');
     const am = txt.match(/DB\$ Amass[^"]*?Type\$ (\w+)/) || (/Amass/.test(txt) && [0, 'Orc']); if (am) keys.add('b_0_0_' + am[1].toLowerCase() + '_army');
     if (/Incubate/.test(txt)) keys.add('c_a_incubator');
     return [...keys].filter(k => MTG.TOKENS && MTG.TOKENS[k]);

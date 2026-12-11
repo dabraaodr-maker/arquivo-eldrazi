@@ -1,10 +1,17 @@
 [
  {
+  "data": "2026-12-11",
+  "auto": true,
+  "titulo": "Cartas que passaram a jogar sozinhas",
+  "cartas": [],
+  "banco": 12
+ },
+ {
   "data": "2026-12-06",
   "auto": true,
   "titulo": "Cartas que passaram a jogar sozinhas",
   "cartas": [],
-  "banco": 282
+  "banco": 1451
  },
  {
   "data": "2026-12-04",

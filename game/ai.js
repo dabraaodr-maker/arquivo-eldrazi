@@ -626,6 +626,11 @@
     if (q && q.kind === 'yesno' && /para não perder o jogo/.test(q.text || '')) return { v: true, seq: a && a.seq };   // Pactos: sempre paga se puder
     try {
       if (q && q.kind === 'attackers' && a && a.decl && MTG.trimTax) a = { ...a, decl: MTG.trimTax(G, me, a.decl, 'att') };
+      if (q && q.kind === 'attackers' && a && a.decl && MTG.attacksAlone) { const ids = Object.keys(a.decl); const al = ids.filter(id => MTG.attacksAlone(G, MTG.card(G, id)));
+        if (ids.length > 1 && al.length) {   // "só ataca sozinha" (Mestre das Crueldades): sozinha quando o oponente não tem quem bloqueie e a vida dele está alta
+          const t = a.decl[al[0]]; const opp = t && t.p; const blockers = opp ? G.bf.map(id => MTG.card(G, id)).filter(c => c.ctl !== me && MTG.isCreature(G, c) && !c.tap) : [];
+          const solo = opp && !blockers.length && MTG.teamOf(G, opp).life > 4;
+          a = { ...a, decl: solo ? { [al[0]]: t } : Object.fromEntries(ids.filter(id => !al.includes(id)).map(id => [id, a.decl[id]])) }; } }
       if (q && q.kind === 'blockers' && a && a.decl && MTG.blockTax) { const ids = Object.keys(a.decl); const tx = MTG.blockTax(G, me, ids); if (tx.tot && !MTG.planPayment(G, me, { g: tx.tot, x: 0, s: [] }, {})) a = { ...a, decl: MTG.trimTax(G, me, a.decl, 'blk') }; }
       if (q && q.kind === 'priority' && a && a.t === 'pass' && !G.stack.length && G.turn.step === 'main2' && MTG.isActive(G, me)) {
         const ft = MTG.P(G, me).hand.map(id => MTG.card(G, id)).find(c => MTG.abilityList(G, c).some(e => e.a.api === 'Foretell') && MTG.planPayment(G, me, { g: 2, x: 0, s: [] }, {}));

@@ -3356,15 +3356,34 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .arq-cx { border: 0; background: none; color: #e8c6d0; cursor: pointer; font-size: 12px; padding: 2px 6px; border-radius: 50%; } .arq-cx:hover { background: rgba(255,255,255,.1); }
 .arq-note { margin: -4px 0 10px; color: #b9aac9; font-size: 13px; line-height: 1.6; } .arq-note .rk-qspin { display: inline-block; vertical-align: -2px; margin-right: 6px; } .arq-note .chip { margin-left: 6px; } .arq-note b { color: #f1e6ff; }
 .rk-qspin.sm { width: 14px; height: 14px; border-width: 2px; }
+
+/* ==== 65_transferir.css ==== */
+/* ---- 65. Oficina: transferir decks ---- */
+.trf { margin-top: 16px; }
+.trf-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; } .trf-row label { display: flex; align-items: center; gap: 8px; color: #cbbcdc; }
+.trf-row input, .trf-row select { min-width: 200px; }
+.trf-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; } .trf-tools span { color: #a99cb8; font-size: 13px; }
+.trf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; max-height: 320px; overflow: auto; }
+.trf-d { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+.trf-d.on { border-color: rgba(232,198,106,.6); background: rgba(232,198,106,.08); } .trf-d b { flex: 1; font-size: 13px; } .trf-d small { color: #a99cb8; }
+
+/* ==== 66_dianoite.css ==== */
+.gphase .gdn{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.3px;pointer-events:auto}
+.gphase .gdn.day{background:rgba(255,205,90,.18);color:#ffd36a;border:1px solid rgba(255,205,90,.45)}
+.gphase .gdn.night{background:rgba(120,140,255,.16);color:#b8c4ff;border:1px solid rgba(120,140,255,.45)}
+
+/* ==== 67_mutacao.css ==== */
+.gmuttag { position: absolute; left: 4px; right: 4px; top: 6px; z-index: 3; padding: 1px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 700; text-align: center;
+  color: #d6f3ff; background: rgba(6,18,28,.85); border: 1px solid rgba(90,190,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=7430d4f48f"></script>
-<script src="game/forge.js?v=7430d4f48f"></script>
-<script src="game/tokens_pt.js?v=7430d4f48f"></script>
-<script src="game/engine.js?v=7430d4f48f"></script>
-<script src="game/effects.js?v=7430d4f48f"></script>
-<script src="game/ai.js?v=7430d4f48f"></script>
-<meta name="eldrazi-ver" content="7430d4f48f">
+<script src="config.js?v=be1f3925a0"></script>
+<script src="game/forge.js?v=be1f3925a0"></script>
+<script src="game/tokens_pt.js?v=be1f3925a0"></script>
+<script src="game/engine.js?v=be1f3925a0"></script>
+<script src="game/effects.js?v=be1f3925a0"></script>
+<script src="game/ai.js?v=be1f3925a0"></script>
+<meta name="eldrazi-ver" content="be1f3925a0">
 </head>
 <body>
 <div class="app">
@@ -3998,7 +4017,9 @@ function forkIfPreset() {
   toast("Criei uma cópia sua para editar"); if (typeof renderDeckView === "function") renderDeckView();
 }
 
-const isBasic = n => { const c = BY.get(n); return c && /\bBasic\b/.test(c.t); };
+/* sem limite de 4 cópias: terrenos básicos e cartas que dizem "um deck pode ter qualquer número" (Colônia de Ratos, Ratos Implacáveis…) */
+const ANY_COPIES = new Set(["Rat Colony", "Relentless Rats", "Persistent Petitioners", "Shadowborn Apostle", "Dragon's Approach", "Slime Against Humanity", "Hare Apparent", "Templar Knight", "Tempest Hawk", "Cid, Timeless Artificer", "Sphinx's Approach"]);
+const isBasic = n => { const c = BY.get(n); return ANY_COPIES.has(n) || !!(c && /\bBasic\b/.test(c.t)); };
 const total = m => [...m.values()].reduce((a,b)=>a+b,0);
 function copies(n) { return deck ? (deck.main.get(n)||0) + (deck.side.get(n)||0) : 0; }
 function add(n, where) {
@@ -6377,6 +6398,7 @@ async function cloudSync() {
   try { cloud = await bkList("decks", "owner", uid); } catch (e) { toast("Não consegui ler seus decks: " + bkErr(e)); return; }
   const have = new Set(cloud.map(c => c.id));
   cloud.forEach(c => { const rec = { ...c.data, owner: uid }; const i = saved.findIndex(x => x.id === c.id); if (i >= 0) saved[i] = rec; else saved.push(rec); });
+  saved = saved.filter(x => !(x.owner === uid && !have.has(x.id)));   // deck meu que saiu da nuvem (apagado ou transferido para outro jogador)
   const orphans = saved.filter(x => !x.owner && !have.has(x.id));
   orphans.forEach(x => cloudSaveDeck(x));
   store("eldrazi-decks", saved); BK.synced = uid;
@@ -6729,7 +6751,8 @@ function jgTypeLine(G, c, o) {
   return [...o.types, ...o.sup].map(x => JG_TYPEPT[x] || x).join(" ") + (o.sub.length ? " — " + o.sub.map(x => JG_SUBPT[x] || x).join(" ") : "");
 }
 /* texto de uma habilidade em português: acha a linha do texto em inglês e usa a mesma linha da tradução */
-function jgAbPt(d, en) {
+function jgAbPt(d, en) { const r = jgAbPt0(d, en); return String(r || "").replace(/CARDNAME|NICKNAME/g, (d && (d.pt || d.name)) || "esta carta"); }
+function jgAbPt0(d, en) {
   if (!en || !d || !d.ptOracle) return en || "";
   const nm = String(d.name || "").toLowerCase();
   const norm = x => String(x).toLowerCase().replace(/cardname|~/g, nm).replace(/[^a-z0-9{}]+/g, " ").trim();
@@ -7005,7 +7028,7 @@ function jgMenuHtml(G, me) {
   const L = JG._legal || { lands: [], casts: [], acts: [], mana: [] };
   if (G.pending && G.pending.who === me && G.pending.kind === "priority") {
     if (L.lands.includes(c.id)) items.push(["land", "Jogar terreno"]);
-    L.casts.filter(x => x.id === c.id).forEach(x => { const adv = x.how === "adventure" && MTG.advDef(c); items.push(["cast:" + x.how, x.how === "normal" ? (c.zone === "exile" ? "Conjurar do exílio" : c.def.mode === "Split" ? `Conjurar ${String(c.def.pt || c.n).split(" // ")[0]}` : "Conjurar") : ({ evoke: "Conjurar com evocar", flashback: "Recapitular", warp: `Warp ${(((c.def.K || []).find(k => /^Warp:/.test(k)) || "").slice(5).split(/\s+/).filter(Boolean).join("") || "")}`, alt: "Conjurar pelo custo alternativo", free: "Conjurar sem pagar o custo de mana", foretell: `Conjurar prenunciada (${String(x.cost || "").replace(/\b([WUBRGC])\b/g, "{$1}").replace(/\b(\d+)\b/g, "{$1}").replace(/\s+/g, "")})`, mayplay: c.zone === "gy" ? "Conjurar do cemitério" : "Conjurar do exílio", escape: "Conjurar com fuga (exilar cartas do cemitério)", bestow: `Conjurar com concessão (${(x.cost || ((c.def.K || []).find(k => /^Bestow:/.test(k)) || "").slice(7)).replace(/CollectEvidence<(\d+)>/, "coletar evidências $1").replace(/\b([WUBRGC])\b/g, "{$1}")})${c.zone === "gy" ? " do cemitério" : ""}`, blitz: "Conjurar com investida", adventure: `Conjurar a aventura: ${adv ? (adv.pt || adv.name) : ""}` })[x.how] || (/^split\d$/.test(x.how) ? (() => { const d = MTG.splitDef(c, +x.how.slice(5)); return `Conjurar ${d ? (d.pt || d.name) : "a outra metade"}${c.zone === "gy" ? " (consequências, do cemitério)" : ""}`; })() : x.how)]); });
+    L.casts.filter(x => x.id === c.id).forEach(x => { const adv = x.how === "adventure" && MTG.advDef(c); items.push(["cast:" + x.how, x.how === "normal" ? (c.zone === "exile" ? "Conjurar do exílio" : c.def.mode === "Split" ? `Conjurar ${String(c.def.pt || c.n).split(" // ")[0]}` : "Conjurar") : ({ mutate: `Conjurar com mutação ({${String(x.cost || ((c.def.K || []).find(k => /^Mutate:/.test(k)) || "").slice(7)).split(" ").join("}{")}})`, evoke: "Conjurar com evocar", flashback: "Recapitular", warp: `Warp ${(((c.def.K || []).find(k => /^Warp:/.test(k)) || "").slice(5).split(/\s+/).filter(Boolean).join("") || "")}`, alt: "Conjurar pelo custo alternativo", free: "Conjurar sem pagar o custo de mana", foretell: `Conjurar prenunciada (${String(x.cost || "").replace(/\b([WUBRGC])\b/g, "{$1}").replace(/\b(\d+)\b/g, "{$1}").replace(/\s+/g, "")})`, mayplay: c.zone === "gy" ? "Conjurar do cemitério" : "Conjurar do exílio", escape: "Conjurar com fuga (exilar cartas do cemitério)", bestow: `Conjurar com concessão (${(x.cost || ((c.def.K || []).find(k => /^Bestow:/.test(k)) || "").slice(7)).replace(/CollectEvidence<(\d+)>/, "coletar evidências $1").replace(/\b([WUBRGC])\b/g, "{$1}")})${c.zone === "gy" ? " do cemitério" : ""}`, blitz: "Conjurar com investida", adventure: `Conjurar a aventura: ${adv ? (adv.pt || adv.name) : ""}` })[x.how] || (/^split\d$/.test(x.how) ? (() => { const d = MTG.splitDef(c, +x.how.slice(5)); return `Conjurar ${d ? (d.pt || d.name) : "a outra metade"}${c.zone === "gy" ? " (consequências, do cemitério)" : ""}`; })() : x.how)]); });
     L.acts.filter(x => x.id === c.id).forEach(x => items.push(["act:" + x.i, "Ativar: " + String(jgAbPt(c.def, x.d)).slice(0, 90)]));
     L.mana.filter(x => x.id === c.id).forEach(x => x.opts.forEach(col => items.push([`mana:${x.i}:${col}`, `Gerar {${col}} na reserva`])));
   }
@@ -8093,7 +8116,7 @@ function pwAbilities(G, c, me) {
   // inclui as habilidades de lealdade que geram mana (Ugin, Olho das Tempestades: 0: adicione {C}{C}{C})
   const isMana = a => a.api === "Mana";
   return MTG.abilityList(G, c).filter(({ i, a }) => isMana(a) ? !!a.p.Planeswalker : (a.p.Planeswalker || L.acts.some(x => x.id === c.id && String(x.i) === String(i)))).map(({ i, a }) => ({
-    i, mana: isMana(a), cost: pwCostTxt(a), text: jgAbPt(c.def, a.p.SpellDescription || a.p.StackDescription || a.api),
+    i, mana: isMana(a), cost: pwCostTxt(a), text: jgAbPt(c.def, a.p.SpellDescription || a.p.StackDescription || a.api).replace(/^[+−\-]?[0-9X]+:\s*/, ""),   // o custo já aparece no selo
     ok: isMana(a) ? (L.mana || []).some(x => x.id === c.id && String(x.i) === String(i)) : L.acts.some(x => x.id === c.id && String(x.i) === String(i)),
   }));
 }
@@ -12662,6 +12685,87 @@ HOOKS.init.push(() => { arqTypeBox(); });
 /* cartas da base: antes de abrir a ficha ou pôr no deck, carrega a carta completa */
 { const _of = openFicha; openFicha = function (n) { if (BY.has(n) || !ARQ.base.some(c => c.n === n)) return _of.apply(this, arguments); const a = arguments; ensureCards([n]).then(() => _of.apply(this, a)); }; }
 { const _ad = add; add = function (n, where) { if (BY.has(n) || !ARQ.base.some(c => c.n === n)) return _ad.apply(this, arguments); const a = arguments; ensureCards([n]).then(() => { ARQ.base = ARQ.base.filter(c => c.n !== n); _ad.apply(this, a); }); }; }
+
+/* ==== 65_transferir.js ==== */
+/* ---- 65. Oficina: transferir decks salvos de um jogador para outro (ex.: os "Deck importado" para o page157) ---- */
+const TRF = { src: null, decks: null, sel: new Set(), dst: "", ask: false, busy: false };
+async function trfLoad(uid) {
+  TRF.src = uid; TRF.decks = null; TRF.ask = false; renderPage();
+  try { const l = await bkList("decks", "owner", uid); TRF.decks = l.map(r => ({ id: r.id, ...r.data })).sort((a, b) => String(a.name).localeCompare(String(b.name))); }
+  catch (e) { TRF.decks = []; toast("Não consegui ler os decks desse jogador: " + bkErr(e)); }
+  TRF.sel = new Set(TRF.decks.filter(d => /^Deck importado/i.test(d.name || "")).map(d => d.id)); renderPage();
+}
+function trfHtml() {
+  const users = ADM.users.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if (!TRF.src && BK.user) setTimeout(() => trfLoad(BK.user.uid), 0);
+  const nm = u => (users.find(x => x.id === u) || {}).name || (BK.user && u === BK.user.uid ? BK.user.name : u);
+  const total = d => (d.main || []).reduce((a, e) => a + (+e[0] || 0), 0);
+  const dst = users.find(u => fold(u.name) === fold(TRF.dst));
+  return `<section class="adm-card trf"><h3>Transferir decks <small>passa decks salvos de um jogador para outro; somem da conta de origem</small></h3>
+    <div class="trf-row"><label>De <select id="trfSrc">${users.map(u => `<option value="${esc(u.id)}"${u.id === TRF.src ? " selected" : ""}>${esc(u.name)}</option>`).join("")}</select></label>
+      <label>Para <input id="trfDst" list="trfUsers" value="${esc(TRF.dst)}" placeholder="nome do jogador (ex.: page157)"><datalist id="trfUsers">${users.map(u => `<option value="${esc(u.name)}">`).join("")}</datalist></label>
+      ${TRF.dst && !dst ? `<span class="jgwarn">Não achei o jogador "${esc(TRF.dst)}". Ele precisa ter entrado no site pelo menos uma vez.</span>` : ""}</div>
+    ${TRF.decks == null ? `<p class="gmhint">Carregando os decks de ${esc(nm(TRF.src))}…</p>` : !TRF.decks.length ? `<p class="gmhint">${esc(nm(TRF.src))} não tem decks salvos na nuvem.</p>` : `
+      <div class="trf-tools"><button class="chip" data-trf="imp">Marcar os "Deck importado"</button><button class="chip" data-trf="all">Marcar todos</button><button class="chip" data-trf="none">Desmarcar</button><span>${TRF.sel.size} de ${TRF.decks.length} marcados</span></div>
+      <div class="trf-list">${TRF.decks.map(d => `<label class="trf-d${TRF.sel.has(d.id) ? " on" : ""}"><input type="checkbox" data-trfd="${esc(d.id)}"${TRF.sel.has(d.id) ? " checked" : ""}><b>${esc(d.name || "Sem nome")}</b><small>${total(d)} + ${(d.side || []).reduce((a, e) => a + (+e[0] || 0), 0)}</small></label>`).join("")}</div>
+      <div class="rk-abtns">${TRF.ask ? `<button class="btn" data-trf="no">Cancelar</button><button class="btn primary" data-trf="go"${TRF.busy ? " disabled" : ""}>${TRF.busy ? "Transferindo…" : `Confirmar: ${TRF.sel.size} deck(s) de ${esc(nm(TRF.src))} para ${esc(dst ? dst.name : "?")}`}</button>`
+        : `<button class="btn primary" data-trf="ask"${!TRF.sel.size || !dst || (dst && dst.id === TRF.src) ? " disabled" : ""}>Transferir ${TRF.sel.size} deck(s)${dst ? ` para ${esc(dst.name)}` : ""}</button>`}</div>`}
+    <p class="gmhint">Precisa das regras do Firestore publicadas (o administrador lê e passa decks de outros jogadores). O jogador que recebe vê os decks na próxima vez que abrir o site.</p></section>`;
+}
+async function trfGo() {
+  const dst = ADM.users.find(u => fold(u.name) === fold(TRF.dst)); if (!dst || !TRF.sel.size) return;
+  TRF.busy = true; renderPage(); let n = 0; const fail = [];
+  for (const id of [...TRF.sel]) {
+    try { const cur = await bkGet(`decks/${id}`); if (!cur) { fail.push(id); continue; } await bkSet(`decks/${id}`, { ...cur, owner: dst.id }, { owner: dst.id }); n++; }
+    catch (e) { fail.push(id); console.warn("transferir", e); }
+  }
+  if (BK.user && TRF.src === BK.user.uid) {   // eram meus: saem da lista deste navegador também
+    const moved = new Set([...TRF.sel].filter(id => !fail.includes(id)));
+    saved = saved.filter(x => !moved.has(x.id)); store("eldrazi-decks", saved);
+    if (deck && moved.has(deck.id)) loadDeck(PRESETS[0].id); else renderDeckSel();
+  }
+  TRF.busy = false; TRF.ask = false;
+  toast(fail.length ? `${n} deck(s) transferidos; ${fail.length} falharam (confira as regras do Firestore)` : `${n} deck(s) transferidos para ${dst.name}`);
+  trfLoad(TRF.src);
+}
+{ const _j = admJog; admJog = function () { return _j.apply(this, arguments) + trfHtml(); }; }
+document.addEventListener("change", e => {
+  const t = e.target; if (!t || !t.closest || !t.closest(".trf")) return;
+  if (t.id === "trfSrc") trfLoad(t.value);
+  if (t.id === "trfDst") { TRF.dst = t.value.trim(); TRF.ask = false; renderPage(); }
+  if (t.dataset.trfd) { t.checked ? TRF.sel.add(t.dataset.trfd) : TRF.sel.delete(t.dataset.trfd); TRF.ask = false; renderPage(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-trf]"); if (!b) return; const k = b.dataset.trf;
+  if (k === "imp") TRF.sel = new Set(TRF.decks.filter(d => /^Deck importado/i.test(d.name || "")).map(d => d.id));
+  if (k === "all") TRF.sel = new Set(TRF.decks.map(d => d.id));
+  if (k === "none") TRF.sel = new Set();
+  if (k === "ask") TRF.ask = true; if (k === "no") TRF.ask = false;
+  if (k === "go") { trfGo(); return; }
+  renderPage();
+});
+
+/* ==== 66_dianoite.js ==== */
+/* ---------- Diurno/Noturno: mostra se é dia ou noite ao lado da fase ---------- */
+{ const _ph = jgPhaseHtml; jgPhaseHtml = function (G, me) {
+  const h = _ph(G, me); if (!G || !G.dayNight) return h;
+  const night = G.dayNight === "night";
+  const tip = night ? "É noite: se o jogador do turno conjurar duas ou mais mágicas, vira dia no turno seguinte." : "É dia: se o jogador do turno não conjurar nenhuma mágica, vira noite no turno seguinte.";
+  return h.replace(/<\/div>$/, `<em class="gdn ${night ? "night" : "day"}" title="${tip}" data-dn="${G.dayNight}">${night ? "☾ Noite" : "☀ Dia"}</em></div>`);
+}; }
+
+/* ==== 67_mutacao.js ==== */
+/* ---- 67. Mutação (Polvo Velocimarino): o permanente mutado mostra a carta de cima e uma etiqueta com quantas cartas tem ---- */
+{ const _iu = jgImgUrl; jgImgUrl = function (c, size) {
+  const G = JG.G; if (c && c.mut && G && c.mut.order[0] !== c.id) { const top = MTG.card(G, c.mut.order[0]); if (top) return _iu.call(this, top, size); }
+  return _iu.apply(this, arguments);
+}; }
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  const h = _ch.apply(this, arguments); if (!c || !c.mut || c.zone !== "bf" || c.mut.order.length < 2) return h;
+  const names = c.mut.order.map(id => MTG.nm(MTG.card(G, id))).join(" + ");
+  const tag = `<span class="gmuttag" title="Mutada: ${esc(names)} (de cima para baixo)">mutada ×${c.mut.order.length}</span>`;
+  const i = h.lastIndexOf("</div>"); return i > 0 ? h.slice(0, i) + tag + h.slice(i) : h;
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
