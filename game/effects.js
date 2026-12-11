@@ -408,7 +408,25 @@
     *Untap(G, ctx, ab) { cards(G, ctx, ab).forEach(id => { card(G, id).tap = false; }); G.ver++; },
     *TapAll(G, ctx, ab) { let ids = G.bf.filter(id => MTG.matchCard(G, card(G, id), ab.p.ValidCards || 'Permanent', ctx)); if (ab.p.ValidTgts) { const ps = tg(G, ctx, ab).filter(x => x.p).map(x => x.p); ids = ids.filter(id => ps.includes(card(G, id).ctl)); } ids.forEach(id => MTG.tapC(G, card(G, id))); if (ids.length) log(G, `${ids.length} permanente(s) virado(s)`); G.ver++; },
     *UntapAll(G, ctx, ab) { G.bf.filter(id => MTG.matchCard(G, card(G, id), ab.p.ValidCards || 'Permanent', ctx)).forEach(id => { card(G, id).tap = false; }); G.ver++; },
-    *Reveal(G, ctx, ab) { const ids = cards(G, ctx, { p: { Defined: ab.p.RevealDefined || ab.p.Defined || 'Self' } }); if (ids.length) log(G, `${P(G, ctx.you).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')}`); },
+    /* Revelar: RevealDefined revela cartas já definidas; senão o(s) jogador(es) (Defined ou alvo, padrão você) revelam da mão —
+       ao acaso (Random), quantas quiserem (AnyNumber), opcional (Optional) ou NumCards escolhidas; RevealValid filtra; RememberRevealed lembra */
+    *Reveal(G, ctx, ab) {
+      const p = ab.p; ctx.rem = ctx.rem || []; const all = G.players.map(x => x.id);
+      const show = (pid, ids) => { all.forEach(q => MTG.know(G, q, ids)); log(G, `${P(G, pid).name} revelou ${ids.map(id => nm(card(G, id))).join(', ')}`); if (p.RememberRevealed) ids.forEach(id => { if (!ctx.rem.includes(id)) ctx.rem.push(id); }); };
+      if (p.RevealDefined) { const ids = cards(G, ctx, { p: { Defined: p.RevealDefined } }); if (ids.length) show(ctx.you, ids); return; }
+      for (const pid of players(G, ctx, ab)) {
+        let pool = P(G, pid).hand.slice(); if (p.RevealValid) pool = pool.filter(id => MTG.matchCard(G, card(G, id), p.RevealValid, ctx));
+        if (!pool.length) { if (!p.RevealValid) log(G, `${P(G, pid).name} não tem cartas na mão para revelar`); continue; }
+        const n = Math.max(1, amt(G, ctx, p.NumCards, 1)); let ids = [];
+        if (p.Random) { const pl = pool.slice(); while (ids.length < n && pl.length) ids.push(pl.splice(Math.floor(MTG.rnd(G) * pl.length), 1)[0]); }
+        else {
+          const min = p.AnyNumber || p.Optional ? 0 : Math.min(n, pool.length), max = p.AnyNumber ? pool.length : Math.min(n, pool.length);
+          const a = yield ask(pid, { kind: 'cards', text: `${nm(ctx.src)}: ${min ? 'revele' : 'você pode revelar'} ${p.AnyNumber ? 'quantas cartas quiser' : max > 1 ? max + ' cartas' : 'uma carta'} da mão`, from: pool, min, max, card: ctx.src && ctx.src.id });
+          ids = ((a && a.ids) || []).filter(id => pool.includes(id)).slice(0, max); if (ids.length < min) ids = ids.concat(pool.filter(id => !ids.includes(id)).slice(0, min - ids.length));
+        }
+        if (ids.length) show(pid, ids);
+      }
+    },
     *RevealHand(G, ctx, ab) { players(G, ctx, ab).forEach(pid => { MTG.know(G, pid, P(G, pid).hand); log(G, `${P(G, pid).name} revelou a mão: ${P(G, pid).hand.map(id => nm(card(G, id))).join(', ') || '(vazia)'}`); }); },
     *Attach(G, ctx, ab) { const t = cards(G, ctx, ab).find(id => card(G, id).zone === 'bf'); if (t && ctx.src.zone === 'bf') { ctx.src.att = t; log(G, `${nm(ctx.src)} foi anexado a ${nm(card(G, t))}`); G.ver++; } },
     *Shuffle(G, ctx, ab) { players(G, ctx, ab).forEach(pid => shuffle(G, P(G, pid).lib)); },
@@ -623,15 +641,7 @@
       const n = Math.max(1, amt(G, ctx, ab.p.Amount, 1));
       for (const so of stackTargets(G, ctx, ab)) {
         if (so.kind !== 'spell' && !ab.p.ValidTgts) continue;
-        for (let i = 0; i < n; i++) {
-          const cp = { ...so, id: 's' + (++G.nid), copy: true, ctl: ctx.you, targets: (so.targets || []).map(t => ({ ...t })), tmap: Object.fromEntries(Object.entries(so.tmap || {}).map(([k, v]) => [k, (v || []).map(t => ({ ...t }))])), modes: so.modes ? so.modes.slice() : so.modes, play: null };
-          if (cp.targets.length && (ab.p.MayChooseTarget || ab.p.MayChooseNewTargets)) {
-            const a = yield ask(ctx.you, { kind: 'yesno', text: `${nm(ctx.src)}: escolher novos alvos para a cópia de ${nm(card(G, so.card || so.src))}?`, card: so.card || so.src });
-            if (a && a.v) { const keep = cp.targets, km = cp.tmap; cp.targets = []; cp.tmap = {}; const ok = yield* MTG.chooseTargetsChain(G, MTG.mkCtx(G, cp), cp.ab, cp, true); if (!ok || !cp.targets.length) { cp.targets = keep; cp.tmap = km; } }
-          }
-          G.stack.push(cp); log(G, `${P(G, ctx.you).name} copiou ${nm(card(G, so.card || so.src))}`);
-          for (const t of cp.targets) if (t.c) MTG.emit(G, { type: 'target', so: cp, tgt: t });
-        }
+        for (let i = 0; i < n; i++) yield* copySpellSo(G, so, ctx.you, !!(ab.p.MayChooseTarget || ab.p.MayChooseNewTargets), nm(ctx.src));
       }
       G.ver++;
     },
@@ -802,6 +812,15 @@
       }
       if (tot) log(G, `${nm(ctx.src)}: ${dmg.length} criatura(s) causam dano igual ao poder`);
     },
+    /* Eternizar / Embalsamar (Dragão Atemporal): ficha cópia da carta exilada — Zumbi preto 4/4 (eternizar) ou branco (embalsamar), sem custo de mana */
+    *Eternalize(G, ctx, ab) {
+      const c = ctx.src; if (!c) return; const base = c.frontDef || c.def; const et = ab.mode !== 'Embalm';
+      const def = Object.assign({}, base, { types: { sup: base.types.sup.slice(), types: base.types.types.slice(), sub: base.types.sub.includes('Zombie') ? base.types.sub.slice() : [...base.types.sub, 'Zombie'] }, cost: { g: 0, x: 0, s: [] }, colors: [et ? 'B' : 'W'], _cov: null });
+      if (et) { def.P = 4; def.T = 4; }
+      const tk = MTG.mkCard(G, def.name, ctx.you, def); tk.tok = true; tk.etern = et ? 'eternalize' : 'embalm';
+      yield* MTG.enterBFgen(G, tk, { ctl: ctx.you });
+      log(G, `${P(G, ctx.you).name} ${et ? 'eternizou' : 'embalsamou'} ${nm(c)}: ficha Zumbi ${et ? 'preta 4/4' : 'branca'}`);
+    },
     /* troca o total de vida com o poder/resistência desta criatura (Evra, Testemunha Serena) */
     *ExchangeLifeVariant(G, ctx, ab) {
       const c = ctx.src; if (!c || c.zone !== 'bf' || !MTG.isCreature(G, c)) return;
@@ -928,6 +947,18 @@
   }
 
   /* gatilhos de palavra-chave */
+  /* cópia de mágica na pilha (Golpe Duplo, Tempestade): mesmos alvos, ou novos se quem copia quiser */
+  function* copySpellSo(G, so, who, mayNew, label) {
+    const cp = { ...so, id: 's' + (++G.nid), copy: true, ctl: who, targets: (so.targets || []).map(t => ({ ...t })), tmap: Object.fromEntries(Object.entries(so.tmap || {}).map(([k, v]) => [k, (v || []).map(t => ({ ...t }))])), modes: so.modes ? so.modes.slice() : so.modes, play: null };
+    if (cp.targets.length && mayNew) {
+      const a = yield ask(who, { kind: 'yesno', text: `${label}: escolher novos alvos para a cópia de ${nm(card(G, so.card || so.src))}?`, card: so.card || so.src });
+      if (a && a.v) { const keep = cp.targets, km = cp.tmap; cp.targets = []; cp.tmap = {}; const ok = yield* MTG.chooseTargetsChain(G, MTG.mkCtx(G, cp), cp.ab, cp, true); if (!ok || !cp.targets.length) { cp.targets = keep; cp.tmap = km; } }
+    }
+    G.stack.push(cp); log(G, `${P(G, who).name} copiou ${nm(card(G, so.card || so.src))}`);
+    for (const t of cp.targets) if (t.c) MTG.emit(G, { type: 'target', so: cp, tgt: t });
+    return cp;
+  }
+  MTG.copySpellSo = copySpellSo;
   MTG.resolveKeywordTrigger = function* (G, so, ctx) {
     const src = card(G, so.src);
     if (so.kw === 'BattleCry') { const ids = G.combat ? Object.keys(G.combat.att).filter(id => id !== src.id && card(G, id) && card(G, id).zone === 'bf') : []; if (ids.length) { G.fx.push({ id: 'f' + (++G.nid), ids, p: 1, t: 0, until: 'eot', src: src.id }); log(G, `Grito de guerra: ${ids.length} criatura(s) atacante(s) recebem +1/+0`); G.ver++; } return; }
@@ -946,6 +977,12 @@
       try { yield* MTG.castNow(G, so.ctl, src, { how: 'free' }); }
       catch (e) { if (e && e.cancel) log(G, `${nm(src)} não foi conjurada: ${e.msg || 'cancelado'}`, so.ctl); else throw e; }
       return;
+    }
+    if (so.kw === 'Storm') {   // Tempestade: copia a mágica uma vez para cada mágica conjurada antes dela neste turno
+      const orig = G.stack.find(x => x.kind === 'spell' && !x.copy && x.card === so.src); if (!orig) { log(G, `Tempestade: ${nm(src)} já não está na pilha`); return; }
+      log(G, `Tempestade: ${so.n} cópia(s) de ${nm(src)}`);
+      for (let i = 0; i < (so.n || 0); i++) yield* copySpellSo(G, orig, so.ctl, true, `Tempestade (${i + 1}/${so.n})`);
+      G.ver++; return;
     }
     if (so.kw === 'Cascade') {   // exila do topo até achar uma não-terreno de valor menor; pode conjurar de graça; o resto vai para o fundo em ordem aleatória
       const mv = F.manaValue((src._realDef || src.def).cost); const pl = P(G, so.ctl); const ex = []; let hit = null;
@@ -1052,7 +1089,7 @@
   };
 
   /* ---------- cobertura: o que é automático em cada carta ---------- */
-  const KW_OK = ['Splice', 'Mutate', 'Ascend', 'CARDNAME can only attack alone', 'Daybound', 'Nightbound', 'Renown', 'For Mirrodin', 'Undying', 'Evolve', 'Cascade', 'Madness', 'Split second', 'A deck can have any number of cards named', 'Rebound', 'Foretell', 'Mobilize', 'Bestow', 'Landwalk', 'Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath', 'Level up', 'Battle cry', 'Retrace', 'Class', 'Escalate', 'Extort', 'Crew'];
+  const KW_OK = ['Storm', 'Eternalize', 'Embalm', 'Splice', 'Mutate', 'Ascend', 'CARDNAME can only attack alone', 'Daybound', 'Nightbound', 'Renown', 'For Mirrodin', 'Undying', 'Evolve', 'Cascade', 'Madness', 'Split second', 'A deck can have any number of cards named', 'Rebound', 'Foretell', 'Mobilize', 'Bestow', 'Landwalk', 'Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath', 'Level up', 'Battle cry', 'Retrace', 'Class', 'Escalate', 'Extort', 'Crew'];
   const COST_OK = ['PutCardToLibFromBattlefield', 'RemoveAnyCounter', 'Draw', 'Behold', 'CollectEvidence', 'PayLife', 'Sac', 'Discard', 'AddCounter', 'SubCounter', 'Exile', 'ExileFromGrave', 'ExileFromHand', 'tapXType', 'Return', 'Reveal'];
   const STATIC_OK = ['AssignNoCombatDamage', 'CantDraw', 'CantGainLife', 'CantPreventDamage', 'WitherDamage', 'CanAttackDefender', 'CantAttackUnless', 'CantBlockUnless', 'CastWithFlash', 'MinMaxBlocker', 'Continuous', 'ReduceCost', 'RaiseCost', 'CantBlockBy', 'CantAttack', 'CantBlock', 'CantBeCast', 'CantBeActivated', 'UntapOtherPlayer', 'SetCost', 'AlternativeCost', 'DisableTriggers'];
   const CONT_OK = new Set(['AddTrigger', 'AddStaticAbility', 'SetMaxHandSize', 'AdjustLandPlays', 'RemoveKeyword', 'AddAllCreatureTypes', 'RemoveLandTypes', 'AddSVar', 'Mode', 'Affected', 'AffectedDefined', 'AddPower', 'AddToughness', 'AddKeyword', 'SetPower', 'SetToughness', 'CharacteristicDefining', 'Description', 'EffectZone', 'AffectedZone', 'Condition', 'Metalcraft', 'CheckSVar', 'SVarCompare', 'IsPresent', 'PresentCompare', 'RemoveAllAbilities', 'AddType', 'Secondary', 'Threshold', 'RemoveType', 'RemoveCardTypes', 'MayPlay', 'MayPlayWithoutManaCost', 'AddAbility', 'MayLookAt', 'AffectedAmount', 'ValidSA', 'Static', 'MayPlayLimit', 'ValidAfterStack']);

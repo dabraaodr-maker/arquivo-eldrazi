@@ -345,6 +345,10 @@
       let ok;
       if (ty === 'Card' || ty === 'Any') ok = true;
       else if (ty === 'TargetedCard') return (ctx.targets || []).some(t => t.c === c.id);
+      else if (ty === 'Remembered' || ty === 'Imprinted') {   // a própria carta lembrada; com .sameName, qualquer carta com o mesmo nome dela (Tutor Infernal)
+        const refs = ((ty === 'Remembered' ? ctx.rem : ctx.imp) || []).map(id => G.cards[id]).filter(Boolean);
+        if (props.includes('sameName')) return refs.some(r => r.n === c.n) && props.filter(x => x !== 'sameName').every(pr => propOk(G, c, pr, ctx));
+        ok = refs.some(r => r.id === c.id); }
       else if (ty === 'Permanent') ok = c.zone === 'bf' || propOk(G, c, 'Permanent', ctx);
       else if (ty === 'Spell') ok = c.zone === 'stack' || !!ctx.spell;
       else if (ty === 'Activated') ok = !!ctx.activated;
@@ -695,11 +699,15 @@
     for (const r of c.def.R) {
       const p = r.p; if (p.Event !== 'Moved' || p.Destination !== 'Battlefield' || !/Self/.test(p.ValidCard || '')) continue;
       let rep = svarLine(c.def, p.ReplaceWith); if (!rep) continue;
+      const ectx = { G, src: c, you: ctl, ab: { svars: c.def.SVar }, rem: [] };   // contexto comum da cadeia (o que foi revelado fica lembrado para a condição do virar)
       for (let guard = 0; rep && guard < 6; guard++) {
-      if (rep.api === 'ChooseType' && rep.p.ETB) { rep.svars = c.def.SVar; yield* MTG.EFFECTS.ChooseType(G, { G, src: c, you: ctl, ab: rep }, rep); }
+      if (rep.api === 'Reveal') { rep.svars = c.def.SVar; ectx.ab = rep; yield* MTG.EFFECTS.Reveal(G, ectx, rep); ectx.ab = { svars: c.def.SVar }; }
+      else if (rep.api === 'Cleanup') { }
+      else if (rep.api === 'ChooseType' && rep.p.ETB) { rep.svars = c.def.SVar; yield* MTG.EFFECTS.ChooseType(G, { G, src: c, you: ctl, ab: rep }, rep); }
       else if (rep.api === 'Tap' && rep.p.ETB) {
-        const ctx = { src: c, you: ctl, ab: { svars: c.def.SVar } };
+        const ctx = ectx;
         let cond = true, skip = false;
+        if (rep.p.ConditionCheckSVar) cond = cmp(num(G, rep.p.ConditionCheckSVar, ctx) || 0, rep.p.ConditionSVarCompare || 'GE1', G, ctx);
         if (rep.p.ConditionPresent) { const n = G.bf.filter(id => id !== c.id && matchCard(G, card(G, id), rep.p.ConditionPresent, ctx)).length; cond = cmp(n, rep.p.ConditionCompare || 'GE1', G, ctx); }
         if (cond && rep.p.UnlessCost) {
           const uc = F.parseCost(rep.p.UnlessCost); const life = uc.parts.find(x => x.k === 'PayLife'); const bh = uc.parts.find(x => x.k === 'Behold');
@@ -937,6 +945,7 @@
       }
       case 'AttackersDeclared': return ev.type === 'attackers' && (!p.AttackingPlayer || matchPlayer(G, ev.pid, p.AttackingPlayer, ctx));
       case 'Blocks': return ev.type === 'block' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
+      case 'Cycled': return ev.type === 'cycled' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
       case 'Mutates': return ev.type === 'mutates' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
       case 'LosesGame': return ev.type === 'losegame' && (!p.ValidPlayer || matchPlayer(G, ev.pid, p.ValidPlayer, ctx));
       case 'AttackerUnblocked': return ev.type === 'unblocked' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx)) && (!p.ValidDefender || (p.ValidDefender === 'Player' ? !!(ev.tgt && ev.tgt.p) : true));
@@ -988,7 +997,7 @@
       default: return false;
     }
   }
-  const SUPPORTED_TRIG = ['ChangesZone', 'ChangesZoneAll', 'SpellCast', 'Attacks', 'AttackersDeclared', 'Blocks', 'AttackerBlocked', 'Phase', 'Drawn', 'LifeGained', 'LifeLost', 'DamageDone', 'BecomesTarget', 'Sacrificed', 'Championed', 'CounterAddedOnce', 'CounterAdded', 'TapsForMana', 'Transformed', 'DamageDoneOnce', 'Crewed', 'BecomeRenowned', 'Taps', 'DayTimeChanges', 'AttackerUnblocked', 'LosesGame', 'Mutates'];
+  const SUPPORTED_TRIG = ['ChangesZone', 'ChangesZoneAll', 'SpellCast', 'Attacks', 'AttackersDeclared', 'Blocks', 'AttackerBlocked', 'Phase', 'Drawn', 'LifeGained', 'LifeLost', 'DamageDone', 'BecomesTarget', 'Sacrificed', 'Championed', 'CounterAddedOnce', 'CounterAdded', 'TapsForMana', 'Transformed', 'DamageDoneOnce', 'Crewed', 'BecomeRenowned', 'Taps', 'DayTimeChanges', 'AttackerUnblocked', 'LosesGame', 'Mutates', 'Cycled'];
   function grantHit(G, s, p, c) { if (p.AffectedDefined) return (p.AffectedDefined === 'Self' && s.id === c.id) || (p.AffectedDefined === 'Equipped' && s.att === c.id); return c.zone === 'bf' && !!p.Affected && matchCard(G, c, p.Affected, { src: s, you: s.ctl }); }
   function trigsOf(G, c) { const g = []; G.fx.forEach(e => { if (e.trs && appliesTo(G, e, c)) g.push(...e.trs); });
     if (c.zone === 'bf' && !G._grTr) { G._grTr = 1; try { for (const { c: s, s: st } of staticEffects(G)) { const p = st.p; if (!p.AddTrigger || !condOk(G, s, p, s.ctl) || !grantHit(G, s, p, c)) continue;
@@ -1010,6 +1019,7 @@
     G.bf.forEach(id => cand.push(card(G, id)));
     if (ev.type === 'zone' && ev.lki) cand.push(card(G, ev.card));
     if (ev.type === 'cast') cand.push(card(G, ev.card));   // "quando você conjura esta mágica"
+    if (ev.type === 'cycled') cand.push(card(G, ev.card));   // a carta reciclada (já no cemitério) dispara o próprio gatilho
     if (ev.type === 'cast' && G.delayedCast && G.delayedCast.length) {   // gatilho atrasado de conjuração (Golpe Duplo): dispara uma vez
       G.delayedCast = G.delayedCast.filter(d => !d.thisTurn || d.turn === G.turn.n);
       const c = card(G, ev.card); const d = G.delayedCast.find(d => { const sc = card(G, d.src) || c; const cx = { src: sc, you: d.ctl };
@@ -1021,6 +1031,7 @@
     if (ev.type === 'zone' && ev.to === 'bf') { const ent = card(G, ev.card); for (const s of staticSources(G)) if (s.def.S.some(st => st.p.Mode === 'DisableTriggers' && (!(st.p.ValidCard || st.p.ValidCause) || String(st.p.ValidCard || st.p.ValidCause).split(',').some(v => matchCard(G, ent, v, { src: s, you: s.ctl }))))) return; }
     for (const c of cand) {
       if (!c || seen.has(c.id)) continue; seen.add(c.id);
+      if (ev.type === 'cast' && ev.card === c.id && c.zone === 'stack' && (c.def.K || []).includes('Storm')) { const n = Object.values(G.flags.castCount || {}).reduce((a, b) => a + b, 0) - 1; if (n > 0) G.trigQ.push({ src: c.id, ctl: ev.pid || c.ctl, kw: 'Storm', ev, n }); }   // Tempestade: uma cópia para cada mágica conjurada antes neste turno
       if (ev.type === 'cast' && ev.card === c.id && c.zone === 'stack') { const n = cascadeCount(G, c); for (let k = 0; k < n; k++) G.trigQ.push({ src: c.id, ctl: ev.pid || c.ctl, kw: 'Cascade', ev }); }
       if (ev.type === 'zone' && ev.card === c.id && ev.lki && ev.from === 'bf' && ev.to === 'gy' && (ev.lki.kw || []).includes('Undying') && !((ev.lki.ctr || {}).P1P1 > 0)) G.trigQ.push({ src: c.id, ctl: ev.ctl || c.own, kw: 'Undying', ev });
       const leaving = ev.type === 'zone' && ev.card === c.id && ev.lki;
@@ -1032,7 +1043,7 @@
         const tz = t.p.TriggerZones || (c.zone === 'cmd' ? 'Command' : 'Battlefield');
         if (leaving) { if (!(t.p.Mode === 'ChangesZone' && /Battlefield/.test(t.p.Origin || '') && ev.card === c.id)) { if (!tz.includes('Battlefield') || t.p.Mode !== 'ChangesZone') return; } }
         else if (!inZone || !tz.includes(inZone)) {
-          const selfCast = t.p.Mode === 'SpellCast' && ev.type === 'cast' && ev.card === c.id && c.zone === 'stack' && /Card\.Self|^Self/.test(t.p.ValidCard || '');
+          const selfCast = (t.p.Mode === 'SpellCast' && ev.type === 'cast' && ev.card === c.id && c.zone === 'stack' && /Card\.Self|^Self/.test(t.p.ValidCard || '')) || (t.p.Mode === 'Cycled' && ev.type === 'cycled' && ev.card === c.id && /Card\.Self|^Self/.test(t.p.ValidCard || ''));
           if (!selfCast && !(t.p.Mode === 'ChangesZone' && ev.type === 'zone' && ev.card === c.id && ev.to === 'bf' && /Self/.test(t.p.ValidCard || ''))) return;
         }
         try {
@@ -1975,6 +1986,15 @@
   }
   MTG.splitDef = splitDef;
   /* verso de carta de duas faces (transformar) ou modal (terreno do verso) */
+  /* texto em português da linha do oráculo que corresponde a um texto em inglês (gatilhos, perguntas) */
+  MTG.ptOf = function (d, en) {
+    if (!en || !d || !d.ptOracle) return en || '';
+    const nmL = String(d.name || '').toLowerCase(); const norm = x => String(x).toLowerCase().replace(/cardname|~/g, nmL).replace(/[^a-z0-9{}]+/g, ' ').trim();
+    const E = String(d.oracle || '').split('\n'), Pt = d.ptOracle.split('\n'); if (E.length !== Pt.length) return en;
+    const k = norm(en).slice(0, 36); if (!k) return en;
+    const i = E.findIndex(l => norm(l).includes(k) || k.includes(norm(l).slice(0, 36)));
+    return i >= 0 ? Pt[i] : en;
+  };
   MTG.backDef = function (c) { const base = c.frontDef || c._realDef || c.def; if (!['DoubleFaced', 'Modal'].includes(base.mode) || !base.faces || !base.faces[1]) return null; const k = 'back:' + base.name; if (!DEFS[k]) { const f = base.faces[1]; DEFS[k] = mkDef(f.Name || base.name, f, {}); const fp = base.fpt && base.fpt[0]; DEFS[k].pt = (fp && fp[0]) || String(base.pt || '').split(' // ')[1] || f.Name || ''; if (fp) { DEFS[k].ptOracle = fp[2] || ''; DEFS[k].ptType = fp[1] || ''; } DEFS[k].backOf = base.name; } return DEFS[k]; };
   MTG.landBack = c => { const b = c.zone === 'hand' && (c.def.mode === 'Modal') ? MTG.backDef(c) : null; return b && b.types.types.includes('Land') ? b : null; };
   function castForbidden(G, pid, c) {
@@ -2210,6 +2230,7 @@
     allAbilities(G, c).forEach(e => list.push(e));
     const tc = c.def.K.find(k => /^TypeCycling:/.test(k)); if (tc && c.zone === 'hand') { const [, type, cost, desc] = tc.split(':'); list.push({ i: 'tcycling', a: { kind: 'AB', api: 'ChangeZone', p: { Cost: cost + ' Discard<1/CARDNAME>', ActivationZone: 'Hand', Origin: 'Library', Destination: 'Hand', ChangeType: type, ChangeNum: '1', SpellDescription: `Ciclagem de ${desc || type} {${cost}}: busque e ponha na mão` }, svars: c.def.SVar } }); }
     const nj = kwVal(G, c, 'Ninjutsu'); if (nj && c.zone === 'hand') list.push({ i: 'ninjutsu', a: { kind: 'AB', api: 'Ninjutsu', p: { Cost: nj + ' Return<1/Creature.attacking+unblocked+YouCtrl>', ActivationZone: 'Hand', SpellDescription: `Ninjutsu ${nj}: devolva um atacante não bloqueado e ponha esta carta atacando` }, svars: c.def.SVar } });
+    for (const [kw, nmK] of [['Eternalize', 'Eternizar'], ['Embalm', 'Embalsamar']]) { const v = kwVal(G, c, kw); if (v && c.zone === 'gy') list.push({ i: kw.toLowerCase(), a: { kind: 'AB', api: 'Eternalize', mode: kw, p: { Cost: v + ' ExileFromGrave<1/CARDNAME>', ActivationZone: 'Graveyard', SorcerySpeed: 'True', SpellDescription: `${nmK} ${v}: exile esta carta do cemitério e crie uma ficha que é cópia dela${kw === 'Eternalize' ? ', mas é um Zumbi preto 4/4' : ', mas é um Zumbi branco'} sem custo de mana` }, svars: c.def.SVar } }); }
     const ue = kwVal(G, c, 'Unearth'); if (ue && c.zone === 'gy') list.push({ i: 'unearth', a: { kind: 'AB', api: 'Unearth', p: { Cost: ue, ActivationZone: 'Graveyard', SorcerySpeed: 'True', SpellDescription: `Desenterrar ${ue}: volta com ímpeto e é exilada no fim do turno` }, svars: c.def.SVar } });
     const crew = kwVal(G, c, 'Crew'); if (crew && c.zone === 'bf') list.push({ i: 'crew', a: { kind: 'AB', api: 'Animate', crew: +crew || 1, p: { Defined: 'Self', Types: 'Artifact,Creature', SpellDescription: `Tripular ${crew}: vire criaturas suas com poder total ${crew} ou mais — este Veículo vira criatura artefato até o fim do turno` }, svars: c.def.SVar } });
     const eq = kwVal(G, c, 'Equip'); if (eq && c.zone === 'bf') list.push({ i: 'equip', a: { kind: 'AB', api: 'Attach', p: { Cost: eq, ValidTgts: 'Creature.YouCtrl', SorcerySpeed: 'True', TgtPrompt: 'Equipar: escolha uma criatura sua', SpellDescription: `Equipar ${eq}` }, svars: c.def.SVar } });
@@ -2284,6 +2305,7 @@
     if (mcost) { const plan = planPayment(G, pid, mcost, { card: c, activated: true, src: c }); if (!plan) throw cancel('Mana insuficiente'); yield* confirmSacPay(G, pid, plan); plan.costForRecheck = mcost; if (!executePayment(G, pid, plan, { card: c, activated: true, src: c })) throw cancel('Falha ao pagar'); }
     if (cost.tap) tapC(G, c); if (cost.untap) c.tap = false;
     yield* payExtraCosts(G, pid, cost, c, ctx);
+    if (i === 'cycling' || i === 'tcycling') { G.flags.cycled = (G.flags.cycled || 0) + 1; emit(G, { type: 'cycled', card: c.id, pid }); }   // "quando você recicla" (Deriva Astral, Decreto de Justiça)
     if (a.crew) {   // Tripular N: vire criaturas suas (pode ser com enjoo) com poder total N ou mais
       const from = crewCands(G, pid, c).map(x => x.id);
       const ids = yield* askCards(pid, { text: `Tripular ${a.crew}: escolha criaturas suas para virar (poder total ${a.crew} ou mais)`, from, min: 1, max: from.length, cancel: true, crew: a.crew, card: c.id });
@@ -2332,7 +2354,7 @@
     so.targets = so.targets.filter(t => targetLegal(G, so, t));
     const ctx = mkCtx(G, so);
     if (so.kw) { yield* MTG.resolveKeywordTrigger(G, so, ctx); return; }
-    if (so.optional) { const a = yield ask(so.ctl, { kind: 'yesno', text: `${nm(src)}: usar a habilidade? ${so.text || ''}`, card: src.id }); if (!a || !a.v) return; }
+    if (so.optional) { const a = yield ask(so.ctl, { kind: 'yesno', text: `${nm(src)}: usar a habilidade? ${String(MTG.ptOf(src.def, so.text || '')).replace(/CARDNAME/g, nm(src))}`, card: src.id }); if (!a || !a.v) return; }
     if (so.kind === 'spell' && so.copy) { yield* runSpell(G, ctx, so); return; }   // cópia de mágica: resolve e deixa de existir
     if (so.kind === 'spell') {
       const isPerm = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'].some(t => hasType(G, src, t));

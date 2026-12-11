@@ -3398,13 +3398,13 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .autoblock .abban li em { color: #ff8a97; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=8aea8d918f"></script>
-<script src="game/forge.js?v=8aea8d918f"></script>
-<script src="game/tokens_pt.js?v=8aea8d918f"></script>
-<script src="game/engine.js?v=8aea8d918f"></script>
-<script src="game/effects.js?v=8aea8d918f"></script>
-<script src="game/ai.js?v=8aea8d918f"></script>
-<meta name="eldrazi-ver" content="8aea8d918f">
+<script src="config.js?v=e1bebabadd"></script>
+<script src="game/forge.js?v=e1bebabadd"></script>
+<script src="game/tokens_pt.js?v=e1bebabadd"></script>
+<script src="game/engine.js?v=e1bebabadd"></script>
+<script src="game/effects.js?v=e1bebabadd"></script>
+<script src="game/ai.js?v=e1bebabadd"></script>
+<meta name="eldrazi-ver" content="e1bebabadd">
 </head>
 <body>
 <div class="app">
@@ -6741,7 +6741,7 @@ function jgShouldAutoPass(G, me) {
   const mine = MTG.isActive(G, me), s = G.turn.step;
   const oppTop = G.stack.length && MTG.teamOf(G, G.stack[G.stack.length - 1].ctl) !== MTG.teamOf(G, me);
   // "Até meu turno" continua parando quando o adversário conjura algo e você tem resposta (anular com o Kozilek, mágica instantânea…)
-  if (JG.untilTurn) { if (mine && (s === "main1" || s === "main2")) { JG.untilTurn = false; return false; } if (oppTop && (L.casts.length || L.acts.some(a => { const c = MTG.card(G, a.id); return c && !(c.zone === "bf" && MTG.hasType(G, c, "Land")); }))) return false; return true; }
+  if (JG.untilTurn) { const uf = JG.utFrom; if (mine && (s === "main1" || s === "main2") && !(uf && uf.n === G.turn.n && uf.late)) { JG.untilTurn = false; JG.utFrom = null; return false; } if (oppTop && (L.casts.length || L.acts.some(a => { const c = MTG.card(G, a.id); return c && !(c.zone === "bf" && MTG.hasType(G, c, "Land")); }))) return false; return true; }
   if (G.stack.length) { const top = G.stack[G.stack.length - 1]; return !!top && MTG.teamOf(G, top.ctl) === MTG.teamOf(G, me); }   // sua mágica/gatilho no topo: quem decide responder é o adversário
   // no combate só para se houver resposta de verdade: mágica instantânea/lampejo ou habilidade que não seja de terreno (fetch, Cofres…)
   const realActs = L.acts.filter(a => { const c = MTG.card(G, a.id); return c && !(c.zone === "bf" && MTG.hasType(G, c, "Land")); });
@@ -6926,7 +6926,7 @@ function jgActHtml(G, me, on) {
   return `<div class="gact ${on ? "on" : "off"}${top && on ? " res" : ""}">
     ${on && top ? `<div class="gactst">Na pilha: <b>${esc(jgStackName(G, top))}</b></div>` : ""}
     <button class="gpassbig" ${on ? `data-jg="pass"` : "tabindex=-1"} title="${on ? "Passar a prioridade" : "Aguardando o oponente"}">${esc(label)}</button>
-    <div class="gactrow"><button class="gactsm${JG.untilTurn ? " on" : ""}" data-jg="untilturn" title="Passa tudo até a sua próxima fase principal">${JG.untilTurn ? "⏩ Passando…" : "⏭ Até meu turno"}</button>
+    <div class="gactrow"><button class="gactsm${JG.untilTurn ? " on" : ""}" data-jg="untilturn" title="Passa tudo até a fase principal do seu próximo turno (para antes se o adversário fizer algo que você possa responder)">${JG.untilTurn ? "⏩ Passando…" : "⏭ Até meu turno"}</button>
     <label class="gswitch" title="Nunca passar sozinho: para em todas as fases"><input type="checkbox" data-jg="hold" ${JG.hold ? "checked" : ""}><i></i>Parar sempre</label></div>
     ${on && last && last.pid === me ? `<button class="gactsm undo" data-jg="undo">↶ Desfazer jogada</button>` : ""}
   </div>`;
@@ -7347,7 +7347,10 @@ function jgButton(k, el) {
     case "sbsave": return jgSbSave();
     case "sbreset": JG.sb = null; return renderPage();
     case "pass": return jgSend({ t: "pass" });
-    case "untilturn": JG.untilTurn = !JG.untilTurn; jgRedraw(); return jgAuto();
+    case "untilturn": JG.untilTurn = !JG.untilTurn; JG.utFrom = null;
+      // ligado na sua própria fase principal (ou depois dela): vai até o seu PRÓXIMO turno, em vez de desligar na hora
+      if (JG.untilTurn && JG.G) { const G = JG.G; JG.utFrom = { n: G.turn.n, late: MTG.isActive(G, jgMe()) && !["untap", "upkeep", "draw"].includes(G.turn.step) }; }
+      jgRedraw(); return jgAuto();
     case "undo": return jgSend({ t: "undo" });
     case "concede": JG.surr = JG.gid + "|" + (JG.G ? JG.G.seed : ""); return jgRedraw();
     case "surrno": JG.surr = false; return jgRedraw();
