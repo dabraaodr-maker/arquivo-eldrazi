@@ -3333,6 +3333,15 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .rk-ap { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; margin-top: 4px; background: rgba(255,255,255,.025); }
 .rk-ap span { color: #a99cb8; font-size: 12.5px; } .rk-ap.ban { opacity: .55; } .rk-ap.ban b { text-decoration: line-through; }
 @media (max-width: 760px) { .rk-ag, .rk-ap { grid-template-columns: 1fr; } }
+/* últimas partidas no perfil */
+.rk-last { display: grid; gap: 4px; margin-top: 6px; }
+.rk-lrow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto 54px 62px; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.035); border-left: 3px solid #7a6a86; font-size: 13px; }
+.rk-lrow.w { border-left-color: #4fd18b; } .rk-lrow.l { border-left-color: #e5536b; }
+.rk-lrow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted, #b9aec4); }
+.rk-lrow small { color: var(--muted, #9b90a6); font-size: 11.5px; text-align: right; }
+.rk-lrow em { font-style: normal; font-weight: 700; text-align: right; } .rk-lrow em.up { color: #4fd18b; } .rk-lrow em.dn { color: #ff7a8e; }
+.rk-lrow i { font-style: normal; text-align: right; opacity: .8; }
+@media (max-width: 700px) { .rk-lrow { grid-template-columns: 64px 1fr 44px; } .rk-lrow small, .rk-lrow i { display: none; } }
 
 /* ==== 63_viradas.css ==== */
 /* ---- 63. Cartas viradas para baixo no campo ---- */
@@ -3396,6 +3405,28 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .rkb-kind { margin-bottom: 4px; }
 .autoblock .abban .abicon { background: radial-gradient(circle, rgba(225,40,63,.35), transparent 70%); }
 .autoblock .abban li em { color: #ff8a97; }
+
+/* ==== 69_enviar.css ==== */
+/* enviar/transferir o deck: embaixo do "Editar deck", no canto do topo do deck */
+.dhero .dsend { position: absolute; top: 60px; right: 14px; z-index: 4; display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 252px; }
+.dhero .dsend .btn { background: rgba(9,6,11,.72); backdrop-filter: blur(4px); }
+.dsend-who { display: flex; align-items: center; gap: 8px; justify-content: flex-start; text-align: left; }
+.dsend-who span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsend-who i { font-style: normal; opacity: .7; }
+.dsend-who.on { border-color: var(--accent, #b77cff); }
+.dsend-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dsend-acts .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.dsend-pop { background: rgba(14,9,18,.97); border: 1px solid rgba(183,124,255,.35); border-radius: 10px; padding: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.dsend-q { width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: inherit; font: inherit; font-size: 13px; }
+.dsend-list { max-height: 240px; overflow-y: auto; margin-top: 6px; display: grid; gap: 3px; }
+.dsend-u { display: flex; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.dsend-u:hover { background: rgba(183,124,255,.14); }
+.dsend-u.on { border-color: var(--accent, #b77cff); background: rgba(183,124,255,.18); }
+.dsend-u b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsend-u em { font-style: normal; color: #4fd18b; }
+.dsend-ask { background: rgba(14,9,18,.97); border: 1px solid rgba(255,196,90,.45); border-radius: 10px; padding: 9px; font-size: 13px; line-height: 1.4; display: grid; gap: 8px; }
+.dsend-ask div { display: flex; justify-content: flex-end; gap: 6px; }
+@media (max-width: 700px) { .dhero .dsend { position: static; width: auto; margin: 10px 16px 0; } }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=e1bebabadd"></script>
@@ -12043,7 +12074,7 @@ const RK = { cfg: {}, rows: [], duos: [], reps: [], mine: null, mineLoaded: fals
 const RK_DIVS = [["Pedra", 0, "#a29cab"], ["Bronze", 60, "#d0844a"], ["Prata", 180, "#d4dee8"], ["Ouro", 360, "#f2c14e"], ["Cristal", 600, "#62d6ff"], ["Mítico", 900, "#ff6ad5"]];
 const RK_WAIT = 10 * 60000;
 const RK_FARM = [1, 1, .5, .25];
-const RK_BOT_SCALE = 1 / 3, RK_BOT_DAY = [10, 15];   // contra o bot: 1/3 dos pontos; 10 partidas cheias por dia, mais 5 pela metade
+const RK_BOT_SCALE = 1 / 3, RK_BOT_DAY = [10, 15], RK_BOT_EDGE = 200;   // o bot (30 de vida, mão quase perfeita) conta como adversário 200 de MMR acima de você   // contra o bot: 1/3 dos pontos; 10 partidas cheias por dia, mais 5 pela metade
 function rkBotFarm(hist, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.bot && eldDay(h.t) === day).length; return n < RK_BOT_DAY[0] ? 1 : n < RK_BOT_DAY[1] ? .5 : 0; }
 const RK_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const rkMe = () => BK.user && BK.user.uid;
@@ -12141,7 +12172,7 @@ async function rkApplyFor(uid, J) {
     d.done = [...d.done, J.gid].slice(-400);
     if (draw) return { data: d, meta: { owner: uid } };
     const myM = mates.reduce((a, s) => a + (s.uid === uid && !(J.reps.some(r => r.snap && r.snap[uid])) ? d.mmr : rkMmrOf(s.uid, J.reps)), 0) / mates.length;
-    if (J.bot) oppM = myM;   // contra o bot: conta como um adversário do seu nível…
+    if (J.bot) oppM = myM + RK_BOT_EDGE;   // contra o bot: um adversário um pouco acima do seu nível (ele tem 30 de vida e mão quase perfeita)…
     const farm = J.bot ? rkBotFarm(d.hist, J.t) : rkFarm(d.hist, vs, J.t); const c = rkCalc(myM, oppM, win, d.g, farm, d.streak);
     if (J.bot) { c.dp = Math.round(c.dp * RK_BOT_SCALE); c.dm = Math.round(c.dm * RK_BOT_SCALE); }   // …e vale 1/3
     const before = d.pts; d.pts = Math.max(0, d.pts + c.dp); d.mmr += c.dm; d.g++;
@@ -12476,7 +12507,7 @@ function rkHowHtml() {
   return `<div class="rk-how"><div class="g-panel"><h3>Divisões</h3><div class="rk-ladder">${L.map((d, i) => { const dv = rkDiv(d[1]); return `<div class="rk-step" style="--c:${esc(dv.color)}">${rkGem(dv, "lg")}<b>${esc(d[0])}</b><small>${i ? `a partir de ${d[1]} pontos` : "todo mundo começa aqui, com 0 pontos"}</small></div>`; }).join("")}</div></div>
     <div class="g-panel"><h3>Como os pontos funcionam</h3><ul class="rk-rules">
       <li><b>Contam as partidas online ranqueadas e a ranqueada contra o bot.</b> Salas casuais e as outras partidas contra o bot não mexem nos pontos.</li>
-      <li><b>Ranqueada contra o bot:</b> vale <b>1/3</b> dos pontos de uma partida contra um jogador do seu nível. O bot joga com a inteligência completa, um deck sorteado a cada partida, <b>30 de vida</b> e mão inicial quase perfeita. Por dia, as ${RK_BOT_DAY[0]} primeiras valem normal, as ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} seguintes valem metade e depois não valem mais. Sair no meio conta como derrota.</li>
+      <li><b>Ranqueada contra o bot:</b> vale <b>1/3</b> dos pontos de uma partida contra um jogador um pouco mais forte que você (o bot tem 30 de vida e mão quase perfeita): a vitória vale um pouco mais e a derrota tira menos. O bot joga com a inteligência completa, um deck sorteado a cada partida, <b>30 de vida</b> e mão inicial quase perfeita. Por dia, as ${RK_BOT_DAY[0]} primeiras valem normal, as ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} seguintes valem metade e depois não valem mais. Sair no meio conta como derrota.</li>
       <li><b>Todo mundo começa com 0</b> e nunca fica negativo. Vitória dá cerca de <b>+15 a +40</b>, derrota tira cerca de <b>6 a 20</b>. Ganhar de quem está acima de você vale mais; perder para quem está abaixo custa mais.</li>
       <li>Nas <b>10 primeiras partidas</b> da temporada, as vitórias valem 25% a mais.</li>
       <li>A partir de <b>3 vitórias seguidas</b>, cada vitória ganha +4.</li>
@@ -12520,13 +12551,22 @@ function rkGraph(hist) {
   const cuts = rkDivs().filter(d => d[1] > 0 && d[1] < mx).map(d => `<line x1="${P}" x2="${W - P}" y1="${y(d[1]).toFixed(1)}" y2="${y(d[1]).toFixed(1)}" stroke="${esc(d[2])}" stroke-opacity=".45" stroke-dasharray="3 5"/><text x="${W - P}" y="${(y(d[1]) - 4).toFixed(1)}" text-anchor="end" fill="${esc(d[2])}" font-size="10">${esc(d[0])}</text>`).join("");
   return `<svg class="rk-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pontos ao longo da temporada">${cuts}<polygon points="${x(0).toFixed(1)},${H - P} ${line} ${x(pts.length - 1).toFixed(1)},${H - P}" fill="url(#rkgf)"/><defs><linearGradient id="rkgf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b77cff" stop-opacity=".45"/><stop offset="1" stop-color="#b77cff" stop-opacity="0"/></linearGradient></defs><polyline points="${line}" fill="none" stroke="#d9b8ff" stroke-width="2.2" stroke-linejoin="round"/>${pts.map((v, i) => i === pts.length - 1 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="#fff"/>` : "").join("")}</svg>`;
 }
+/* últimas partidas: quanto cada uma valeu e por quê (1/3 contra o bot, limite do dia, mesmo adversário) */
+function rkLastHtml(me) {
+  const h = (me.hist || []).filter(e => e.gid).slice(-10).reverse(); if (!h.length) return "";
+  const today = eldDay(Date.now()); const botToday = (me.hist || []).filter(e => e.gid && e.bot && eldDay(e.t) === today).length;
+  const why = e => [e.bot ? "contra o bot (1/3)" : "", e.farm === 0 ? (e.bot ? "limite do dia: não vale pontos" : "mesmo adversário demais hoje: não vale pontos") : e.farm < 1 ? (e.bot ? "depois das 10 do dia: metade" : "mesmo adversário hoje: vale menos") : ""].filter(Boolean).join(" · ");
+  const when = t => { const d = new Date(t); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  return `<h4>Últimas partidas <small>ranqueadas contra o bot hoje: ${botToday} (${RK_BOT_DAY[0]} valem inteiras, mais ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} pela metade)</small></h4>
+    <div class="rk-last">${h.map(e => `<div class="rk-lrow ${e.win ? "w" : "l"}"><b>${e.win ? "Vitória" : "Derrota"}</b><span>${esc(e.opp || "")}</span><small>${when(e.t)}${why(e) ? " · " + esc(why(e)) : ""}</small><em class="${e.d > 0 ? "up" : e.d < 0 ? "dn" : ""}">${e.d > 0 ? "+" : ""}${e.d || 0}</em><i>${e.pts} pts</i></div>`).join("")}</div>`;
+}
 function rkProfileHtml() {
   const me = rkMineView(); const dv = rkDiv(me.pts); const st = rkStanding(rkSeason(), RK.rows.map(rkView), RK.cfg.ban); const pos = st.findIndex(x => x.uid === rkMe());
   const peak = Math.max(me.peak || 0, ...(me.prevs || []).map(p => p.peak || p.pts || 0)); const pdv = rkDiv(peak);
   const past = (me.prevs || []).slice().reverse().map(p => { const i = rkStanding(p.season, RK.rows, RK.cfg.ban).findIndex(x => x.uid === rkMe()); return `<div class="rk-past"><b>${esc(rkSeasonName(p.season))}</b>${rkChip(rkDiv(p.pts))}<span>${p.pts} pontos · ${p.w}V ${p.l}D${i >= 0 ? ` · ${i + 1}º lugar${i < 3 ? " 🏆" : ""}` : ""}</span></div>`; }).join("");
   return `<section class="g-panel rk-pf" style="--c:${esc(dv.color)}"><h3>Ranking <small>temporada de ${esc(rkSeasonName(rkSeason()))}</small><button class="chip" data-rkopen="1">Abrir o ranking</button></h3>
     <div class="rk-pfgrid"><div class="rk-pfme">${rkGem(dv, "xl")}<div><b>${me.pts} pontos</b><span>${esc(dv.name)}${pos >= 0 ? ` · ${pos + 1}º lugar` : ""}</span><div class="rk-bar"><i style="--p:${dv.pct}%"></i></div><small>${me.w}V ${me.l}D · maior divisão: ${esc(pdv.name)}</small></div></div>
-      <div>${rkGraph(me.hist)}</div></div>${past ? `<h4>Temporadas passadas</h4><div class="rk-pasts">${past}</div>` : ""}</section>`;
+      <div>${rkGraph(me.hist)}</div></div>${rkLastHtml(me)}${past ? `<h4>Temporadas passadas</h4><div class="rk-pasts">${past}</div>` : ""}</section>`;
 }
 { const _pp = PAGES.perfil.render; PAGES.perfil.render = function () {
   let h = _pp.apply(this, arguments); if (!BK.user) return h;
@@ -12846,7 +12886,7 @@ function rkBotOn() { return !!BK.user && lobPick("eld-rkbot") === 1; }
   let h = _lh.apply(this, arguments); if (!BK.user) return h;
   const on = rkBotOn(); const dv = rkDiv(rkMineView().pts);
   const kb = (v, t, d, ic) => `<button class="rk-kindb${on === !!v ? " on" : ""}" data-rkbot="${v}" aria-pressed="${on === !!v}">${ic}<b>${t}</b><small>${d}</small></button>`;
-  const info = `<div class="rkb-info"><b>Ranqueada contra o bot</b><ul><li>vale <b>1/3</b> dos pontos de uma partida contra jogador</li><li>o bot sorteia um deck diferente a cada partida</li><li>ele começa com <b>30 de vida</b> e mão quase perfeita</li><li>sair no meio conta como derrota</li></ul></div>`;
+  const info = `<div class="rkb-info"><b>Ranqueada contra o bot</b><ul><li>vale <b>1/3</b> dos pontos de uma partida contra jogador (o bot conta como um pouco mais forte: derrota tira menos)</li><li>o bot sorteia um deck diferente a cada partida</li><li>ele começa com <b>30 de vida</b> e mão quase perfeita</li><li>sair no meio conta como derrota</li></ul></div>`;
   h = h.replace('<div class="lob-pane g-panel jgbot">', `<div class="lob-pane g-panel jgbot${on ? " rkb-on" : ""}">`);
   h = h.replace('<h4>Desafiante</h4><select id="botDeck"', `<h4>Tipo de partida</h4><div class="rk-kind rkb-kind">${kb(1, "Ranqueada", "vale pontos (1/3)", rkGem(dv))}${kb(0, "Casual", "treino, sem pontos", `<span class="rk-casic">☕</span>`)}</div>${info}<h4 class="rkb-hide">Desafiante</h4><select id="botDeck"`);
   if (on) { h = h.replace('data-botgo="1">Desafiar o bot</button>', 'data-botgo="1">Jogar ranqueada contra o bot</button>'); h = h.replace(/(<span class="lob-prevbot">[\s\S]*?<em>)[^<]*(<\/em>)/, '$1Ranqueada$2'); }
@@ -12928,6 +12968,81 @@ function rkBotForfeitStored() {
   const chip = rkChip(rkDiv(rkMineView().pts), " · ranqueada 1/3");
   return /<div class="gptitle">/.test(h) ? h.replace(/(<div class="gptitle">[\s\S]*?<\/div>)/, `$1${chip}`) : h.replace(/(<div class="gpn">[\s\S]*?<\/div>)/, `$1${chip}`);
 }; }
+
+/* ==== 69_enviar.js ==== */
+/* ---- 69. Enviar ou transferir o deck aberto para outro jogador, direto do topo do deck (ao lado de "Editar deck") ----
+   "Escolher jogador" abre a lista de quem tem conta no site (com busca pelo nome). Embaixo:
+   "Enviar cópia" cria o mesmo deck na conta do outro e o seu continua com você;
+   "Transferir" passa o seu deck para o outro e ele sai da sua conta. Os dois pedem confirmação. ---- */
+const ENV = { open: false, to: null, q: "", ask: null, busy: false };
+const envMe = () => BK.user && BK.user.uid;
+function envPlayers() {
+  const me = envMe(); const q = fold(ENV.q || "");
+  return (PF.users || []).filter(u => u.id !== me && u.name && (!q || fold(u.name).includes(q))).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+}
+/* o deck aberto é meu (salvo na minha conta)? só esse pode ser transferido; cópia vale para qualquer deck, até os do site */
+function envMine() { if (!deck || !BK.user) return null; const r = saved.find(x => x.id === deck.id); return r && (!r.owner || r.owner === envMe()) ? r : null; }
+function envHtml() {
+  if (!BK.user || !deck) return "";
+  const to = ENV.to && (PF.users || []).find(u => u.id === ENV.to); const mine = envMine();
+  const list = envPlayers();
+  const pick = ENV.open ? `<div class="dsend-pop" role="dialog" aria-label="Escolher jogador">
+      <input class="dsend-q" data-envq="1" value="${esc(ENV.q)}" placeholder="🔍 nome do jogador" autocomplete="off">
+      <div class="dsend-list">${list.map(u => `<button type="button" class="dsend-u${to && to.id === u.id ? " on" : ""}" data-envto="${esc(u.id)}">${eldAva(u.name, "xs")}<b>${esc(u.name)}</b>${to && to.id === u.id ? "<em>✓</em>" : ""}</button>`).join("")
+        || `<span class="gmhint">${(PF.users || []).length ? "Ninguém com esse nome." : "Carregando os jogadores…"} Quem vai receber precisa ter entrado no site pelo menos uma vez.</span>`}</div></div>` : "";
+  const nm = esc(deck.name || "este deck"), tn = to ? esc(to.name) : "";
+  const ask = ENV.ask && to ? `<div class="dsend-ask"><span>${ENV.ask === "move" ? `Transferir <b>${nm}</b> para <b>${tn}</b>? O deck sai da sua conta.` : `Enviar uma cópia de <b>${nm}</b> para <b>${tn}</b>? O seu continua com você.`}</span>
+      <div><button class="btn small" data-env="no">Cancelar</button><button class="btn small primary" data-env="go"${ENV.busy ? " disabled" : ""}>${ENV.busy ? "Enviando…" : "Confirmar"}</button></div></div>` : "";
+  return `<div class="dsend">
+    <button type="button" class="btn dsend-who${to ? " on" : ""}" data-env="pick" aria-expanded="${ENV.open}" aria-label="Escolher o jogador que vai receber o deck">${to ? eldAva(to.name, "xs") : "👤"}<span>${to ? tn : "Escolher jogador"}</span><i>▾</i></button>${pick}
+    <div class="dsend-acts"><button type="button" class="btn small" data-env="copy"${to ? "" : " disabled"} title="${to ? `Mandar uma cópia deste deck para ${tn}` : "Escolha o jogador primeiro"}">📤 Enviar cópia</button><button type="button" class="btn small" data-env="move"${to && mine ? "" : " disabled"} title="${!mine ? "Só dá para transferir um deck salvo na sua conta (os decks do site você pode enviar como cópia)" : to ? `Passar este deck para ${tn}` : "Escolha o jogador primeiro"}">⇄ Transferir</button></div>${ask}</div>`;
+}
+function envPaint(focusQ) {
+  const hero = document.querySelector("#deckView .dhero"); if (!hero) return;
+  const old = hero.querySelector(".dsend"); const h = envHtml();
+  if (old) old.outerHTML = h; else if (h) hero.insertAdjacentHTML("beforeend", h);
+  if (focusQ) { const i = hero.querySelector(".dsend-q"); if (i) { i.focus(); const n = i.value.length; i.setSelectionRange(n, n); } }
+}
+HOOKS.deckView.push(() => envPaint(false));
+BK.subs.add(() => { ENV.open = false; ENV.to = null; ENV.ask = null; setTimeout(() => envPaint(false), 0); });
+
+async function envGo() {
+  const to = (PF.users || []).find(u => u.id === ENV.to); const me = envMe(); if (!to || !me || !deck || ENV.busy) return;
+  const kind = ENV.ask; ENV.busy = true; envPaint(false);
+  try {
+    if (kind === "move") {
+      const rec = envMine(); if (!rec) throw new Error("só dá para transferir um deck salvo na sua conta");
+      clearTimeout(deckSaveT[rec.id]);
+      await bkSet(`decks/${rec.id}`, { ...cloudDeckRec(rec), from: BK.user.name }, { owner: to.id, from: me });
+      saved = saved.filter(x => x.id !== rec.id); store("eldrazi-decks", saved);
+      toast(`"${rec.name}" foi para ${to.name}`);
+      ENV.ask = null; ENV.busy = false; ENV.open = false;
+      loadDeck(PRESETS[0].id); return;
+    }
+    const src = deckRec(deck.id) || {}; const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const main = src.main || [...deck.main].map(([n, q]) => [q, n]), side = src.side || [...deck.side].map(([n, q]) => [q, n]);
+    const rec = { ...cloudDeckRec({ ...src, id, name: deck.name || src.name || "Deck", main, side }), from: BK.user.name };
+    await bkSet(`decks/${id}`, rec, { owner: to.id, from: me });
+    toast(`Cópia de "${rec.name}" enviada para ${to.name}`);
+  } catch (e) {
+    const msg = bkErr ? bkErr(e) : String(e && e.message || e);
+    toast(/permiss|insufficient/i.test(msg) ? "O Firestore recusou: publique as regras novas (firestore.rules) e tente de novo" : "Não consegui enviar: " + msg);
+  }
+  ENV.busy = false; ENV.ask = null; envPaint(false);
+}
+document.addEventListener("click", e => {
+  const t = e.target; if (!t || !t.closest) return;
+  const u = t.closest("[data-envto]"); if (u) { ENV.to = u.dataset.envto; ENV.open = false; ENV.ask = null; envPaint(false); return; }
+  const b = t.closest("[data-env]");
+  if (!b) { if (ENV.open && !t.closest(".dsend")) { ENV.open = false; envPaint(false); } return; }
+  const k = b.dataset.env;
+  if (k === "pick") { ENV.open = !ENV.open; ENV.ask = null; envPaint(ENV.open); return; }
+  if (k === "copy" || k === "move") { if (!ENV.to) { ENV.open = true; envPaint(true); return; } ENV.ask = k; ENV.open = false; envPaint(false); return; }
+  if (k === "no") { ENV.ask = null; envPaint(false); return; }
+  if (k === "go") envGo();
+});
+document.addEventListener("input", e => { if (e.target && e.target.dataset && e.target.dataset.envq) { ENV.q = e.target.value; envPaint(true); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ENV.open) { ENV.open = false; envPaint(false); } });
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
