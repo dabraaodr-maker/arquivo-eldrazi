@@ -3427,15 +3427,26 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .dsend-ask { background: rgba(14,9,18,.97); border: 1px solid rgba(255,196,90,.45); border-radius: 10px; padding: 9px; font-size: 13px; line-height: 1.4; display: grid; gap: 8px; }
 .dsend-ask div { display: flex; justify-content: flex-end; gap: 6px; }
 @media (max-width: 700px) { .dhero .dsend { position: static; width: auto; margin: 10px 16px 0; } }
+
+/* ==== 70_fixar.css ==== */
+/* prévia fixada: recebe o mouse e rola */
+#jgBigZoom.pin { pointer-events: none; }
+#jgBigZoom.pin .gbz { pointer-events: auto; }
+#jgBigZoom.pin .gbz { position: relative; border-color: rgba(241,215,154,.7); }
+#jgBigZoom.pin .gbzt { overscroll-behavior: contain; user-select: text; }
+#jgBigZoom.side.pin .gbzt { max-height: 38vh; }
+.gbzx { position: absolute; top: 6px; right: 6px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(241,215,154,.5); background: rgba(10,6,14,.92); color: #f1d79a; font-size: 14px; line-height: 1; cursor: pointer; }
+.gbzx:hover { background: rgba(224,40,63,.35); }
+.gbzpin { font-size: 11px; color: #f1d79a; opacity: .85; margin: 0 0 6px; padding-right: 34px; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=e1bebabadd"></script>
-<script src="game/forge.js?v=e1bebabadd"></script>
-<script src="game/tokens_pt.js?v=e1bebabadd"></script>
-<script src="game/engine.js?v=e1bebabadd"></script>
-<script src="game/effects.js?v=e1bebabadd"></script>
-<script src="game/ai.js?v=e1bebabadd"></script>
-<meta name="eldrazi-ver" content="e1bebabadd">
+<script src="config.js?v=78d473dcc2"></script>
+<script src="game/forge.js?v=78d473dcc2"></script>
+<script src="game/tokens_pt.js?v=78d473dcc2"></script>
+<script src="game/engine.js?v=78d473dcc2"></script>
+<script src="game/effects.js?v=78d473dcc2"></script>
+<script src="game/ai.js?v=78d473dcc2"></script>
+<meta name="eldrazi-ver" content="78d473dcc2">
 </head>
 <body>
 <div class="app">
@@ -7075,6 +7086,13 @@ function jgTokPickHtml(G, me) {
     ${tp.q && tp.q.length >= 2 ? `<p class="gmhint">${found.length ? "Resultado da busca:" : "Nenhuma ficha com esse nome."}</p><div class="gtoklist">${found.map(jgTokItem).join("")}</div>` : ""}
     <div class="gmbtns"><button class="btn" data-jg="tokcustom">Ficha personalizada…</button><button class="btn" data-jg="tokclose">Fechar</button></div></div></div>`;
 }
+/* rótulo da mana no menu da carta: a mana com restrição explica para que serve (Caverna das Almas: só criatura do tipo escolhido, e ela não pode ser anulada) */
+function jgManaLbl(x, col) {
+  if (x.nc) return `Gerar {${col}} — só para conjurar criatura${x.ct ? " " + x.ct : ""}, e ela não pode ser anulada`;
+  if (x.r && /Creature/.test(x.r) && x.ct) return `Gerar {${col}} — só para criatura ${x.ct}`;
+  if (x.r) return `Gerar {${col}} na reserva (uso restrito)`;
+  return `Gerar {${col}} na reserva`;
+}
 function jgMenuHtml(G, me) {
   const m = JG.menu; if (!m) return "";
   const c = MTG.card(G, m.id); if (!c) return "";
@@ -7084,7 +7102,7 @@ function jgMenuHtml(G, me) {
     if (L.lands.includes(c.id)) items.push(["land", "Jogar terreno"]);
     L.casts.filter(x => x.id === c.id).forEach(x => { const adv = x.how === "adventure" && MTG.advDef(c); items.push(["cast:" + x.how, x.how === "normal" ? (c.zone === "exile" ? "Conjurar do exílio" : c.def.mode === "Split" ? `Conjurar ${String(c.def.pt || c.n).split(" // ")[0]}` : "Conjurar") : ({ mutate: `Conjurar com mutação ({${String(x.cost || ((c.def.K || []).find(k => /^Mutate:/.test(k)) || "").slice(7)).split(" ").join("}{")}})`, evoke: "Conjurar com evocar", flashback: "Recapitular", warp: `Warp ${(((c.def.K || []).find(k => /^Warp:/.test(k)) || "").slice(5).split(/\s+/).filter(Boolean).join("") || "")}`, alt: "Conjurar pelo custo alternativo", free: "Conjurar sem pagar o custo de mana", foretell: `Conjurar prenunciada (${String(x.cost || "").replace(/\b([WUBRGC])\b/g, "{$1}").replace(/\b(\d+)\b/g, "{$1}").replace(/\s+/g, "")})`, mayplay: c.zone === "gy" ? "Conjurar do cemitério" : "Conjurar do exílio", escape: "Conjurar com fuga (exilar cartas do cemitério)", bestow: `Conjurar com concessão (${(x.cost || ((c.def.K || []).find(k => /^Bestow:/.test(k)) || "").slice(7)).replace(/CollectEvidence<(\d+)>/, "coletar evidências $1").replace(/\b([WUBRGC])\b/g, "{$1}")})${c.zone === "gy" ? " do cemitério" : ""}`, blitz: "Conjurar com investida", adventure: `Conjurar a aventura: ${adv ? (adv.pt || adv.name) : ""}` })[x.how] || (/^split\d$/.test(x.how) ? (() => { const d = MTG.splitDef(c, +x.how.slice(5)); return `Conjurar ${d ? (d.pt || d.name) : "a outra metade"}${c.zone === "gy" ? " (consequências, do cemitério)" : ""}`; })() : x.how)]); });
     L.acts.filter(x => x.id === c.id).forEach(x => items.push(["act:" + x.i, "Ativar: " + String(jgAbPt(c.def, x.d)).slice(0, 90)]));
-    L.mana.filter(x => x.id === c.id).forEach(x => x.opts.forEach(col => items.push([`mana:${x.i}:${col}`, `Gerar {${col}} na reserva`])));
+    L.mana.filter(x => x.id === c.id).forEach(x => x.opts.forEach(col => items.push([`mana:${x.i}:${col}`, jgManaLbl(x, col)])));
   }
   const man = [];
   if (c.zone === "bf") { man.push(["tap", c.tap ? "Desvirar" : "Virar"], ["ctr:P1P1:1", "+1/+1 marcador"], ["ctr:P1P1:-1", "Tirar +1/+1"], ["ctr:M1M1:1", "−1/−1 marcador"]); if (MTG.hasType(G, c, "Planeswalker")) man.push(["ctr:LOYALTY:1", "+1 lealdade"], ["ctr:LOYALTY:-1", "−1 lealdade"]); man.push(["pt:1:1", "+1/+1 até o fim do turno"], ["pt:-1:-1", "−1/−1 até o fim do turno"], ["dmg:1", "+1 de dano"], ["mv:hand", "Devolver para a mão"], ["mv:gy", "Pôr no cemitério"], ["mv:exile", "Exilar"], ["mv:top", "Pôr no topo do grimório"]); jgOpps(G, c.ctl).concat(MTG.teamOf(G, c.ctl).players.filter(x => x !== c.ctl)).forEach(pid => man.push(["ctl:" + pid, "Dar controle a " + MTG.P(G, pid).name])); }
@@ -13043,6 +13061,39 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => { if (e.target && e.target.dataset && e.target.dataset.envq) { ENV.q = e.target.value; envPaint(true); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && ENV.open) { ENV.open = false; envPaint(false); } });
+
+/* ==== 70_fixar.js ==== */
+/* ---- 70. Prévia da carta fixa ao clicar ----
+   Passar o mouse mostra a prévia (foto + texto em português) e ela some quando o mouse sai.
+   Clicar na carta (o mesmo clique que abre o menu) FIXA a prévia: dá para levar o mouse até ela e rolar o texto inteiro.
+   Fecha no ✕, no Esc, ao escolher uma ação do menu ou ao clicar num lugar vazio da mesa; clicar em outra carta fixa a outra. ---- */
+JGZ.pin = null;
+{ const _zh = jgZoomHide; jgZoomHide = function (force) { if (JGZ.pin && force !== true) return; JGZ.pin = null; const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("pin"); return _zh.apply(this, arguments); }; }
+{ const _zs = jgZoomShow; jgZoomShow = function (id, force) { if (JGZ.pin && JGZ.pin !== id && force !== true) return; return _zs.apply(this, arguments); }; }
+function jgZoomPin(id) {
+  if (!JG.G || !MTG.card(JG.G, id)) return;
+  JGZ.pin = null; clearTimeout(JGZ.t); jgZoomShow(id, true); JGZ.pin = id;
+  const z = document.getElementById("jgBigZoom"); if (!z) return;
+  z.classList.add("pin");
+  const box = z.querySelector(".gbz"); if (box && !box.querySelector(".gbzx")) box.insertAdjacentHTML("afterbegin", `<button type="button" class="gbzx" data-zx="1" aria-label="Fechar a prévia">✕</button><div class="gbzpin">📌 fixada · role para ler o texto todo</div>`);
+}
+const jgZoomUnpin = () => { if (JGZ.pin) jgZoomHide(true); };
+/* clique: fixa a carta clicada; ações do menu e clique fora fecham */
+document.addEventListener("mousedown", e => {
+  if (!JGZ.pin || !e.target.closest) return;
+  if (e.target.closest("#jgBigZoom")) { e.stopPropagation(); if (e.target.closest("[data-zx]")) jgZoomUnpin(); }   // dentro da prévia: rolar/selecionar não fecha nada
+}, true);
+document.addEventListener("click", e => {
+  if (!e.target.closest) return;
+  if (e.target.closest("#jgBigZoom")) { e.stopPropagation(); return; }
+  if (VIEW !== "jogar" || !JG.G) return;
+  if (e.target.closest(".gmenu [data-mi]")) { jgZoomUnpin(); return; }
+  if (e.target.closest(".gmenu")) return;
+  const gc = e.target.closest(".gc[data-c]");
+  if (gc && !gc.classList.contains("back")) { const id = gc.dataset.c; setTimeout(() => { if (JG.menu && String(JG.menu.id) === String(id)) jgZoomPin(id); else if (JGZ.pin) jgZoomUnpin(); }, 0); return; }
+  if (JGZ.pin) jgZoomUnpin();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && JGZ.pin) jgZoomUnpin(); });
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
