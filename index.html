@@ -1412,6 +1412,10 @@ body.gtgt .ghand .gc.cand:hover { transform: translateY(calc(var(--k, 0) * var(-
 .gtgact .gpassbig.tgok { background: linear-gradient(180deg, #4aa3ff, #1f6fd1); box-shadow: 0 0 0 2px rgba(255,255,255,.2) inset, 0 6px 18px rgba(31,111,209,.45), 0 0 22px rgba(74,163,255,.35); }
 .gtgact .gpassbig[disabled] { filter: grayscale(.8) brightness(.6); cursor: not-allowed; transform: none; }
 body.lite.gtgt .gc.cand, body.lite.gtgt .gplayer.cand { animation: none; }
+/* o que está sendo pedido fica junto do botão de confirmar (no meio da mesa ele ficava atrás da pilha e das criaturas) */
+.gtgact { position: relative; }
+.gtgtxt { position: absolute; right: 0; bottom: calc(100% + 10px); width: 300px; padding: 9px 12px; border-radius: 10px; background: rgba(10,6,14,.94); border: 1px solid rgba(127,208,255,.55); box-shadow: 0 10px 26px rgba(0,0,0,.55); color: #e8f4ff; font-size: 13px; line-height: 1.35; text-align: left; z-index: 5; }
+.gtgtxt small { display: block; margin-top: 4px; color: #9fc9e8; font-size: 11.5px; }
 
 /* ==== 39_arena2.css ==== */
 /* ---- 39. estilo Arena (2) ---- */
@@ -1570,6 +1574,7 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 /* fileira do campo numa linha só (encolhe para caber) */
 .gboard .gbmid .grow.gnowrap { flex-wrap: nowrap; }
 .gboard .gbmid .grow.gwrap { flex-wrap: wrap; }
+.gboard .gbmid .grow.gwrap { row-gap: 8px; align-content: flex-start; }
 
 /* ==== 44_revela_d20.css ==== */
 /* carta revelada no topo do grimório */
@@ -1608,7 +1613,7 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 
 /* compra: carta voando do grimório */
 .gfx-draw { position: fixed; z-index: 8000; pointer-events: none; transform-origin: top left; }
-.gfx-draw .gc { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+.gfx-draw .gc { width: 100% !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important; max-width: none; aspect-ratio: auto; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
 
 /* ==== 50_base.css ==== */
 /* ==== 50. Base visual ==== */
@@ -3440,13 +3445,13 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .gbzpin { font-size: 11px; color: #f1d79a; opacity: .85; margin: 0 0 6px; padding-right: 34px; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=78d473dcc2"></script>
-<script src="game/forge.js?v=78d473dcc2"></script>
-<script src="game/tokens_pt.js?v=78d473dcc2"></script>
-<script src="game/engine.js?v=78d473dcc2"></script>
-<script src="game/effects.js?v=78d473dcc2"></script>
-<script src="game/ai.js?v=78d473dcc2"></script>
-<meta name="eldrazi-ver" content="78d473dcc2">
+<script src="config.js?v=0884773d6b"></script>
+<script src="game/forge.js?v=0884773d6b"></script>
+<script src="game/tokens_pt.js?v=0884773d6b"></script>
+<script src="game/engine.js?v=0884773d6b"></script>
+<script src="game/effects.js?v=0884773d6b"></script>
+<script src="game/ai.js?v=0884773d6b"></script>
+<meta name="eldrazi-ver" content="0884773d6b">
 </head>
 <body>
 <div class="app">
@@ -8342,7 +8347,7 @@ function tgaHint() {
   const q = G.pending;
   if (q && !G.over && q.who === me && q.kind === "targets") {
     const sel = jgSelFor(G); const n = sel.picked.length; const okDis = n < q.min || n > q.max;
-    return `<div class="gact on gtgact"><button class="gpassbig tgok" data-jg="tgok" ${okDis ? "disabled" : ""}>Confirmar ${n}</button>
+    return `<div class="gact on gtgact"><div class="gtgtxt">${esc(q.text || "Escolha o alvo")}${q.min === 0 ? `<small>Clique nos alvos com contorno azul, ou confirme sem nenhum.</small>` : ""}</div><button class="gpassbig tgok" data-jg="tgok" ${okDis ? "disabled" : ""}>${q.min === 0 && !n ? "Sem alvo" : `Confirmar ${n}`}</button>
       <div class="gactrow">${q.cancel ? `<button class="gactsm" data-jg="cancel">Cancelar</button>` : q.min === 0 && n ? `<button class="gactsm" data-jg="tgclear">Limpar</button>` : ""}</div></div>`;
   }
   return _jp(G, me);
@@ -8976,7 +8981,8 @@ const JGS_MIN = 0.45;
   let h = _th3();
   const st = `zoom:${JGS.z.toFixed(3)};${JGS.rows ? `grid-template-rows:${JGS.rows};` : ""}`;
   h = h.replace('<div class="gmain">', `<div class="gmain" style="${st}">`);
-  let ri = 0; h = h.replace(/<div class="grow( lands)?">/g, (m0, l) => { const r = JGS.rowZ[ri++]; if (!r || (r.z === 1 && !r.wrap)) return `<div class="grow${l || ""} gnowrap">`; return `<div class="grow${l || ""} ${r.wrap ? "gwrap" : "gnowrap"}" style="zoom:${r.z.toFixed(3)}">`; });
+  let ri = 0; h = h.replace(/<div class="grow( lands)?">/g, (m0, l) => { const r = JGS.rowZ[ri++]; if (!r || (r.z === 1 && (r.k || 1) === 1)) return `<div class="grow${l || ""} gnowrap">`;
+    const k = r.k || 1; return `<div class="grow${l || ""} ${k > 1 ? "gwrap" : "gnowrap"}" style="zoom:${r.z.toFixed(3)}${k > 1 ? `;padding-left:${r.pl || 0}%;padding-right:${r.pr || 0}%` : ""}">`; });
   return h;
 }; }
 function jgsContent(side) {   // altura do que há no lado (px da própria mesa)
@@ -8987,23 +8993,37 @@ function jgsContent(side) {   // altura do que há no lado (px da própria mesa)
    entre o quadro do jogador e o grimório/fase, em vez de passar por cima deles ou jogar cartas para fora da mesa.
    O tamanho de cada fileira entra já no desenho seguinte (para as setas do combate apontarem para o lugar certo). */
 function jgsRows(m) {
+  /* Cada fileira (criaturas, terrenos) cabe entre o quadro do jogador e o grimório/fase.
+     Se encolher numa linha só deixaria as cartas pequenas demais, ela QUEBRA EM MAIS LINHAS (uma fileira nova embaixo).
+     A decisão usa a largura que as cartas teriam com a mesa em tamanho cheio, então não depende do zoom geral da mesa
+     (antes: quebrar a linha diminuía o zoom geral, que fazia caber numa linha, que aumentava o zoom… e a mesa ficava piscando). */
   const rows = [...m.querySelectorAll(".gboard .gbmid .grow")]; if (!rows.length) return false;
+  const Gz = parseFloat(m.style.zoom) || JGS.z || 1;
   const obst = [...m.querySelectorAll('.gplayer, .gpiles, .gpilesx, [class*="gphase"], .gact')].map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
-  const next = {}; let changed = false;
+  const next = {}; let changed = false; const MINS = 0.62;
   rows.forEach((row, i) => {
-    const cur = JGS.rowZ[i] || { z: 1, wrap: false };
+    const cur = JGS.rowZ[i] || { z: 1, k: 1, pl: 0, pr: 0 };
     const kids = [...row.children].map(c => c.getBoundingClientRect()).filter(r => r.width);
-    if (!kids.length) { next[i] = { z: 1, wrap: false }; if (cur.z !== 1) changed = true; return; }
+    if (!kids.length) { next[i] = { z: 1, k: 1, pl: 0, pr: 0 }; if (cur.z !== 1 || (cur.k || 1) !== 1) changed = true; return; }
     const R = row.getBoundingClientRect(); const seat = row.closest(".gseat"); const S = seat ? seat.getBoundingClientRect() : R;
     let L = Math.max(R.left, S.left + 8, 0), Rt = Math.min(R.right, S.right - 8, innerWidth); const cx = (L + Rt) / 2;
     obst.forEach(o => { if (o.bottom < R.top - 20 || o.top > R.bottom + 20) return; if (o.right <= cx) L = Math.max(L, o.right + 10); else if (o.left >= cx) Rt = Math.min(Rt, o.left - 10); });
-    const avail = Math.max(120, Rt - L);
-    const sum = kids.reduce((a, r) => a + r.width, 0) * 1.07;   // soma das larguras + espaços (não depende de como quebrou a linha)
-    const at1 = sum / (cur.z || 1);   // largura que a fileira teria sem encolher, numa linha só
-    let z = Math.min(1, avail / at1), wrap = false;
-    if (z < 0.55) { wrap = true; z = Math.min(1, Math.max(0.55, z * 2)); }   // muitíssimas: duas linhas
-    if (Math.abs(z - (cur.z || 1)) < 0.015 && wrap === !!cur.wrap) z = cur.z || 1;
-    next[i] = { z, wrap }; if (z !== (cur.z || 1) || wrap !== !!cur.wrap) changed = true;
+    const avail = Math.max(120, Rt - L);                                     // px na tela
+    const sum = kids.reduce((a, r) => a + r.width, 0) * 1.07;               // px na tela, com os espaços
+    const nat = sum / ((cur.z || 1) * Gz);                                  // largura com mesa e fileira em tamanho cheio
+    const z1 = avail / nat;                                                 // escala para caber numa linha (mesa cheia)
+    let k = z1 >= MINS ? 1 : Math.min(5, Math.ceil(MINS / (z1 * 0.92)));  // linhas necessárias para as cartas não ficarem pequenas demais
+    const ck = cur.k || 1;
+    if (ck > k && z1 * k * (k > 1 ? 0.92 : 1) < MINS + 0.1) k = ck;        // folga: só volta a juntar linhas com sobra
+    const eff = Math.min(1, k === 1 ? z1 : z1 * k * 0.92);                  // tamanho final das cartas (fração do cheio)
+    let z = Math.min(1, eff / Gz);
+    if (Math.abs(z - (cur.z || 1)) < 0.02 && k === ck) z = cur.z || 1;
+    // margens em % da largura da fileira (não dependem do zoom: em px, um zoom diferente no desenho seguinte espremia a fileira
+    // e cada carta ia para uma linha própria)
+    const W = (R.width || 1) * z; const pl = k > 1 ? Math.round(Math.max(0, L - R.left) / W * 1000) / 10 : 0, pr = k > 1 ? Math.round(Math.max(0, R.right - Rt) / W * 1000) / 10 : 0;
+    next[i] = { z, k, pl, pr };
+    if (z !== (cur.z || 1) || k !== ck || Math.abs(pl - (cur.pl || 0)) > 1 || Math.abs(pr - (cur.pr || 0)) > 1) changed = true;
+    else { next[i].pl = cur.pl || 0; next[i].pr = cur.pr || 0; }
   });
   JGS.rowZ = next; return changed;
 }
@@ -9118,8 +9138,10 @@ function drawFx(box) {
         const dx = pr.left + pr.width / 2 - (r.left + r.width / 2), dy = pr.top + pr.height / 2 - (r.top + r.height / 2), sc = Math.max(.3, pr.width / r.width);
         el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotateY(180deg)`, filter: "brightness(.6)", offset: 0 }, { transform: `translate(${dx * .45}px, ${dy * .45 - 40}px) scale(${(sc + 1) / 2}) rotateY(90deg)`, filter: "brightness(.9)", offset: .5 }, { transform: end, filter: "none", offset: 1 }], { duration: 620, delay, easing: "cubic-bezier(.25,.8,.25,1)", fill: "backwards" });
       } else {
-        const hand = box.querySelector(`.gohand[data-zone="${CSS.escape(own)}|hand"]`); const tgt = hand && ([...hand.querySelectorAll(".gc")].slice(-ids.length)[i] || hand); if (!tgt) return;
-        const r = tgt.getBoundingClientRect(); if (!r.width) return;
+        // destino: a carta virada na mão do oponente (nunca a caixa inteira da mão: a capa crescia até cobrir a tela)
+        const hand = box.querySelector(`.gohand[data-zone="${CSS.escape(own)}|hand"]`); const tgt = hand && [...hand.querySelectorAll(".gc")].slice(-ids.length)[i]; if (!tgt) return;
+        const r = tgt.getBoundingClientRect(); if (r.width < 12 || pr.width < 12 || r.bottom < 0 || r.top > innerHeight) return;
+        if (r.width / pr.width > 3 || r.width / pr.width < .2) return;
         const g = document.createElement("div"); g.className = "gfx-draw"; g.style.cssText = `left:${pr.left}px;top:${pr.top}px;width:${pr.width}px;height:${pr.height}px`;
         g.innerHTML = `<div class="gc back ${typeof jgSleeveCls === "function" ? jgSleeveCls(own) : ""}"></div>`; document.body.appendChild(g);
         const dx = r.left - pr.left, dy = r.top - pr.top, sc = r.width / pr.width;

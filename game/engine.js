@@ -1926,7 +1926,7 @@
     // escolha óbvia (ex.: "oponente alvo" no X1): escolhe sozinho
     if (min >= 1 && cands.length === min && cands.every(t => t.p)) { (so.tmap || (so.tmap = {}))[ab.raw || '?'] = cands.slice(); so.targets.push(...cands); return true; }
     const useless = (p.AITgts || p.ConditionDefined === 'Targeted' || p.ConditionCheckSVar) ? cands.filter(t => t.c && !aiUseful(G, ctx.you, ctx.src, ab, card(G, t.c))).map(t => t.c) : undefined;
-    const a = yield ask(ctx.you, { kind: 'targets', text: p.TgtPrompt || `Escolha ${max > 1 ? 'até ' + max + ' alvos' : 'o alvo'}: ${describeAb(G, ab, ctx)}`, cands, min, max, src: ctx.src && ctx.src.id, useless, cancel: !optional, api: ab.api || null, neg: /^-/.test(String(p.NumAtt || p.NumDef || '')), amt: ab.api === 'DealDamage' ? (() => { try { return num(G, p.NumDmg || 1, ctx); } catch (e) { return null; } })() : null, kws: p.KW || p.KWs || null });
+    const a = yield ask(ctx.you, { kind: 'targets', text: (p.TgtPrompt && !/^(Select|Choose|Target)\b/i.test(p.TgtPrompt) ? p.TgtPrompt : `${ctx.src ? nm(ctx.src) + ' — ' : ''}${min === 0 ? (max > 1 ? 'escolha até ' + max + ' alvos (ou nenhum)' : 'escolha até 1 alvo (ou nenhum)') : max > 1 ? 'escolha até ' + max + ' alvos' : 'escolha o alvo'}${tgtDesc(G, ab, ctx)}`), cands, min, max, src: ctx.src && ctx.src.id, useless, cancel: !optional, api: ab.api || null, neg: /^-/.test(String(p.NumAtt || p.NumDef || '')), amt: ab.api === 'DealDamage' ? (() => { try { return num(G, p.NumDmg || 1, ctx); } catch (e) { return null; } })() : null, kws: p.KW || p.KWs || null });
     if (a && a.t === 'cancel') throw cancel('Jogada cancelada');
     const picked = ((a && a.tg) || []).filter(t => cands.some(c => sameT(c, t)));
     if (picked.length < min || picked.length > max) return yield* chooseTargets(G, ctx, ab, so, optional);
@@ -1968,6 +1968,13 @@
   }
   function linked(ab, name) { const s = ab.svars && ab.svars[name]; if (!s) return null; const l = F.parseLine(s); l.svars = ab.svars; return l; }
   function describeAb(G, ab, ctx) { return ab.p.SpellDescription || ab.p.StackDescription || ab.api || ''; }
+  /* descrição curta do que o alvo vai sofrer, em português quando a carta tem o texto traduzido (sem frases em inglês no aviso) */
+  function tgtDesc(G, ab, ctx) {
+    const en = String(ab.p.SpellDescription || ab.p.StackDescription || '').replace(/CARDNAME/g, ctx.src ? nm(ctx.src) : '');
+    const d = ctx.src && ctx.src.def; if (!en) return '';
+    const pt = d && d.ptOracle ? MTG.ptOf(d, en) : en; if (pt === en && d && d.ptOracle) return '';
+    return ': ' + String(pt).replace(/CARDNAME/g, ctx.src ? nm(ctx.src) : '');
+  }
   MTG.linked = linked;
 
   /* ---------- conjurar ---------- */
