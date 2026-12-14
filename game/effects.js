@@ -615,6 +615,10 @@
       if (ab.p.Mode === 'Phase' && ph && ex) {
         (G.delayed = G.delayed || []).push({ step: ph, minTurn: ab.p.NextTurn ? G.turn.n + 1 : G.turn.n, ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, rem: remObj || (ctx.rem || []).slice(), validPlayer: ab.p.ValidPlayer || null, text: ab.p.SpellDescription || ab.p.StackDescription || '' });
         log(G, `${nm(ctx.src)}: ${(MTG.abPt && MTG.abPt(ctx.src, ab)) || ab.p.SpellDescription || 'efeito atrasado registrado'}`); return; }
+      if (ab.p.Mode === 'ChangesZone' && ex && remObj) {   // "quando aquela criatura morrer neste turno" (Sangue Escaldante)
+        const Z = { Battlefield: 'bf', Graveyard: 'gy', Exile: 'exile', Hand: 'hand', Library: 'lib' };
+        (G.delayedZone = G.delayedZone || []).push({ ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, turn: G.turn.n, thisTurn: !!ab.p.ThisTurn, rem: remObj.slice(), from: Z[ab.p.Origin] || null, to: Z[ab.p.Destination] || null, text: ab.p.SpellDescription || ab.p.StackDescription || '' });
+        return; }
       if (ab.p.Mode === 'SpellCast' && ex) {   // "quando você conjurar a próxima mágica… neste turno" (Golpe Duplo)
         (G.delayedCast = G.delayedCast || []).push({ ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, turn: G.turn.n, thisTurn: !!ab.p.ThisTurn, valid: ab.p.ValidCard || null, validAct: ab.p.ValidActivatingPlayer || null, text: ab.p.SpellDescription || '' });
         log(G, `${nm(ctx.src)}: a próxima mágica válida deste turno será copiada`); return; }
@@ -1028,6 +1032,16 @@
       return;
     }
     if (so.kw === 'Ingest') { const pid = so.trig.target && so.trig.target.p; if (pid && P(G, pid).lib.length) { const c = card(G, P(G, pid).lib[0]); MTG.moveCard(G, c, 'exile'); log(G, `${P(G, pid).name} exilou ${nm(c)} (ingerir)`); } return; }
+    if (so.kw === 'Echo') {   // eco: na sua manutenção depois de entrar, pague o custo de eco ou sacrifique
+      if (!src || src.zone !== 'bf') return;
+      const pc = F.parseCost(so.cost || ''); const mana = pc.mana || { g: 0, x: 0, s: [] };
+      const can = MTG.planPayment(G, so.ctl, mana, { card: src, src });
+      const txt = String(so.cost || '').trim().split(/\s+/).map(t => '{' + t + '}').join('');
+      let pay = false;
+      if (can) { const a = yield ask(so.ctl, { kind: 'yesno', text: `${nm(src)}: pagar o eco ${txt}? Se não pagar, ela é sacrificada.`, card: src.id }); pay = !!(a && a.v); }
+      if (pay && (yield* MTG.payManaNow(G, so.ctl, mana, src))) { log(G, `${P(G, so.ctl).name} pagou o eco de ${nm(src)}`); return; }
+      MTG.moveCard(G, src, 'gy', { cause: 'sac' }); log(G, `${nm(src)} foi sacrificada (eco não pago)`); return;
+    }
     if (so.kw === 'Chapter' || so.kw === 'Delayed') { if (so.ab) yield* MTG.runChain(G, ctx, so.ab); return; }
     if (so.kw === 'Mobilize') {
       const tgt = (G.combat && G.combat.att[src.id]) || (G.combat && Object.values(G.combat.att)[0]) || null;
@@ -1089,10 +1103,10 @@
   };
 
   /* ---------- cobertura: o que é automático em cada carta ---------- */
-  const KW_OK = ['Storm', 'Eternalize', 'Embalm', 'Splice', 'Mutate', 'Ascend', 'CARDNAME can only attack alone', 'Daybound', 'Nightbound', 'Renown', 'For Mirrodin', 'Undying', 'Evolve', 'Cascade', 'Madness', 'Split second', 'A deck can have any number of cards named', 'Rebound', 'Foretell', 'Mobilize', 'Bestow', 'Landwalk', 'Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath', 'Level up', 'Battle cry', 'Retrace', 'Class', 'Escalate', 'Extort', 'Crew'];
+  const KW_OK = ['Surge', 'Overload', 'Spectacle', 'Echo', 'Storm', 'Eternalize', 'Embalm', 'Splice', 'Mutate', 'Ascend', 'CARDNAME can only attack alone', 'Daybound', 'Nightbound', 'Renown', 'For Mirrodin', 'Undying', 'Evolve', 'Cascade', 'Madness', 'Split second', 'A deck can have any number of cards named', 'Rebound', 'Foretell', 'Mobilize', 'Bestow', 'Landwalk', 'Warp', 'Improvise', 'Living Weapon', 'TypeCycling', 'Sunburst', 'Unearth', 'Champion', 'Ninjutsu', 'MayEffectFromOpeningHand', 'Chapter', 'HIDDEN', 'ETBReplacement', 'Flying', 'Reach', 'First Strike', 'Double Strike', 'Deathtouch', 'Lifelink', 'Trample', 'Vigilance', 'Haste', 'Defender', 'Menace', 'Indestructible', 'Hexproof', 'Shroud', 'Flash', 'Annihilator', 'Prowess', 'Ward', 'Protection', 'Devoid', 'Affinity', 'Flashback', 'Evoke', 'Kicker', 'Cycling', 'Equip', 'Entwine', 'Infect', 'Wither', 'Intimidate', 'Fear', 'Shadow', 'Unblockable', 'Ingest', 'etbCounter', 'Enchant', 'CARDNAME enters', 'This spell can\'t be countered', 'Changeling', 'Toxic', 'Blitz', 'Station', 'Escape', 'Companion', 'AlternateAdditionalCost', 'Aftermath', 'Level up', 'Battle cry', 'Retrace', 'Class', 'Escalate', 'Extort', 'Crew'];
   const COST_OK = ['PutCardToLibFromBattlefield', 'RemoveAnyCounter', 'Draw', 'Behold', 'CollectEvidence', 'PayLife', 'Sac', 'Discard', 'AddCounter', 'SubCounter', 'Exile', 'ExileFromGrave', 'ExileFromHand', 'tapXType', 'Return', 'Reveal'];
-  const STATIC_OK = ['AssignNoCombatDamage', 'CantDraw', 'CantGainLife', 'CantPreventDamage', 'WitherDamage', 'CanAttackDefender', 'CantAttackUnless', 'CantBlockUnless', 'CastWithFlash', 'MinMaxBlocker', 'Continuous', 'ReduceCost', 'RaiseCost', 'CantBlockBy', 'CantAttack', 'CantBlock', 'CantBeCast', 'CantBeActivated', 'UntapOtherPlayer', 'SetCost', 'AlternativeCost', 'DisableTriggers'];
-  const CONT_OK = new Set(['AddTrigger', 'AddStaticAbility', 'SetMaxHandSize', 'AdjustLandPlays', 'RemoveKeyword', 'AddAllCreatureTypes', 'RemoveLandTypes', 'AddSVar', 'Mode', 'Affected', 'AffectedDefined', 'AddPower', 'AddToughness', 'AddKeyword', 'SetPower', 'SetToughness', 'CharacteristicDefining', 'Description', 'EffectZone', 'AffectedZone', 'Condition', 'Metalcraft', 'CheckSVar', 'SVarCompare', 'IsPresent', 'PresentCompare', 'RemoveAllAbilities', 'AddType', 'Secondary', 'Threshold', 'RemoveType', 'RemoveCardTypes', 'MayPlay', 'MayPlayWithoutManaCost', 'AddAbility', 'MayLookAt', 'AffectedAmount', 'ValidSA', 'Static', 'MayPlayLimit', 'ValidAfterStack']);
+  const STATIC_OK = ['MustAttack', 'AssignNoCombatDamage', 'CantDraw', 'CantGainLife', 'CantPreventDamage', 'WitherDamage', 'CanAttackDefender', 'CantAttackUnless', 'CantBlockUnless', 'CastWithFlash', 'MinMaxBlocker', 'Continuous', 'ReduceCost', 'RaiseCost', 'CantBlockBy', 'CantAttack', 'CantBlock', 'CantBeCast', 'CantBeActivated', 'UntapOtherPlayer', 'SetCost', 'AlternativeCost', 'DisableTriggers'];
+  const CONT_OK = new Set(['TopCardOfLibraryIs', 'GainsAbilitiesOf', 'GainsAbilitiesOfZones', 'AddTrigger', 'AddStaticAbility', 'SetMaxHandSize', 'AdjustLandPlays', 'RemoveKeyword', 'AddAllCreatureTypes', 'RemoveLandTypes', 'AddSVar', 'Mode', 'Affected', 'AffectedDefined', 'AddPower', 'AddToughness', 'AddKeyword', 'SetPower', 'SetToughness', 'CharacteristicDefining', 'Description', 'EffectZone', 'AffectedZone', 'Condition', 'Metalcraft', 'CheckSVar', 'SVarCompare', 'IsPresent', 'PresentCompare', 'RemoveAllAbilities', 'AddType', 'Secondary', 'Threshold', 'RemoveType', 'RemoveCardTypes', 'MayPlay', 'MayPlayWithoutManaCost', 'AddAbility', 'MayLookAt', 'AffectedAmount', 'ValidSA', 'Static', 'MayPlayLimit', 'ValidAfterStack']);
   const COPY_OK = new Set(['Defined', 'ValidTgts', 'TgtPrompt', 'TargetMin', 'TargetMax', 'DefinedName', 'NumCopies', 'TokenTapped', 'TokenAttacking', 'NonLegendary', 'SetPower', 'SetToughness', 'AddKeywords', 'AddTypes', 'AtEOT', 'RememberTokens', 'Controller', 'SpellDescription', 'StackDescription', 'SubAbility', 'Cost', 'AILogic', 'SorcerySpeed', 'Planeswalker', 'ValidTgtsDesc', 'ConditionPresent', 'ConditionCompare', 'ConditionDefined', 'ConditionCheckSVar', 'ConditionSVarCompare']);
   const EFFECT_OK = new Set(['EffectOwner', 'ReplacementEffects', 'OneOff', 'StaticAbilities', 'Triggers', 'RememberObjects', 'ImprintCards', 'Duration', 'ForgetOnMoved', 'ExileOnMoved', 'Name', 'Image', 'AILogic', 'SpellDescription', 'StackDescription', 'SubAbility', 'Cost', 'Planeswalker', 'Ultimate', 'ValidTgts', 'TgtPrompt', 'ActivationZone', 'Stackable', 'ConditionDefined', 'ConditionPresent', 'ConditionCompare', 'IsCurse', 'TargetMin', 'TargetMax', 'AILogic2']);
   MTG.coverage = function (def0) {
@@ -1105,7 +1119,7 @@
       let cur = ab; let guard = 0;
       while (cur && guard++ < 20) {
         parts++;
-        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '') && !(cur.p.Mode === 'SpellCast' && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'Phase' && /^(Upkeep|Draw|End of Turn|Main1|Main2|BeginCombat|EndCombat|Cleanup)$/i.test(cur.p.Phase || ''))))) missing.push(`${label}: efeito ${cur.api}`);
+        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '') && !(cur.p.Mode === 'SpellCast' && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'ChangesZone' && cur.p.RememberObjects && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'Phase' && /^(Upkeep|Draw|End of Turn|Main1|Main2|BeginCombat|EndCombat|Cleanup)$/i.test(cur.p.Phase || ''))))) missing.push(`${label}: efeito ${cur.api}`);
         if (cur.api === 'Charm') String(cur.p.Choices || '').split(',').forEach(k => { const l = def.SVar[k.trim()]; if (l && !seen.has(k)) { seen.add(k); chain(F.parseLine(l), label, seen); } });
         if (cur.api === 'Effect') {
           const bad = Object.keys(cur.p).filter(k => !EFFECT_OK.has(k)); if (bad.length) missing.push(`${label}: efeito especial (${bad.join(', ')})`);
@@ -1138,7 +1152,8 @@
       const drawRep = (p.Event === 'Draw' && rep) || (p.Event === 'GainLife' && rep && rep.api === 'LoseLife'); const lifeRep = p.Event === 'GainLife' && rep && rep.api === 'ReplaceEffect' && rep.p.VarName === 'LifeGained' && /ReplaceCount\$LifeGained\/(Plus\.\d+|Twice|Times\.\d+)$/.test(def.SVar[rep.p.VarValue] || ''); const noCounter = p.Event === 'Counter' && (/Self/.test(p.ValidCard || '') || (p.ValidSA && (!p.ActiveZones || p.ActiveZones === 'Battlefield')));
       const ctrRep = p.Event === 'AddCounter' && rep && rep.api === 'ReplaceCounter' && /ReplaceCount\$CounterNum\/(Plus\.\d+|Twice|HalfDown)$/.test(def.SVar[rep.p.Amount] || '') && (!p.ValidSource || /^(You|Opponent)$/.test(p.ValidSource));
       const dmgRep = p.Event === 'DamageDone' && rep && rep.api === 'ReplaceEffect' && rep.p.VarName === 'DamageAmount' && /ReplaceCount\$DamageAmount\/Twice$/.test(def.SVar[rep.p.VarValue] || '');
-      if (lifeRep || ctrRep || dmgRep) return;
+      const dampRep = p.Event === 'ProduceMana' && /^GE2$/.test(p.ManaAmount || '') && rep && rep.api === 'ReplaceMana';   // Esfera de Amortecimento
+      if (lifeRep || ctrRep || dmgRep || dampRep) return;
       if (!(etb || redirect || drawRep || noCounter)) missing.push(`Substituição: ${(p.Description || p.Event || '').slice(0, 80)}`); else if (rep && !etb) chain(rep, 'Substituição'); });
     def.S.forEach(st => { if (st.p.AddAbility) String(st.p.AddAbility).split(' & ').forEach(k => { const l = def.SVar[k.trim()]; if (l) chain(F.parseLine(l), 'Habilidade concedida'); }); });
     def.K.forEach(k => { parts++; const m = k.match(/^ETBReplacement:(\w+):(\w+)/); if (m) { const l = def.SVar[m[2]]; if (!l || !['ChooseType', 'NameCard', 'ChooseCard', 'ChoosePlayer'].includes(F.parseLine(l).api)) missing.push(`Ao entrar: ${m[1]}`); return; }
