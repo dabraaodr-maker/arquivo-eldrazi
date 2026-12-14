@@ -1575,6 +1575,8 @@ body.gfull[data-campo] .gtable, .gtable { min-height: 0; }
 .gboard .gbmid .grow.gnowrap { flex-wrap: nowrap; }
 .gboard .gbmid .grow.gwrap { flex-wrap: wrap; }
 .gboard .gbmid .grow.gwrap { row-gap: 8px; align-content: flex-start; }
+/* a fileira nunca fica mais larga que a coluna do meio (sem isso ela crescia junto com as cartas e passava por cima dos planeswalkers) */
+.gboard .gbmid > .grow { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* ==== 44_revela_d20.css ==== */
 /* carta revelada no topo do grimório */
@@ -3347,6 +3349,14 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .rk-lrow em { font-style: normal; font-weight: 700; text-align: right; } .rk-lrow em.up { color: #4fd18b; } .rk-lrow em.dn { color: #ff7a8e; }
 .rk-lrow i { font-style: normal; text-align: right; opacity: .8; }
 @media (max-width: 700px) { .rk-lrow { grid-template-columns: 64px 1fr 44px; } .rk-lrow small, .rk-lrow i { display: none; } }
+/* tabela de pontos por divisão */
+.rk-tabh { margin: 16px 0 8px; } .rk-tabh small { font-weight: 400; color: var(--muted, #9b90a6); font-size: 12px; margin-left: 6px; }
+.rk-tabw { overflow-x: auto; }
+.rk-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rk-tab th, .rk-tab td { padding: 6px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.07); white-space: nowrap; }
+.rk-tab th { color: var(--muted, #b9aec4); font-weight: 600; font-size: 12px; }
+.rk-tab td:first-child { text-align: left; }
+.rk-tab td.up { color: #4fd18b; font-weight: 700; } .rk-tab td.dn { color: #ff7a8e; font-weight: 700; }
 
 /* ==== 63_viradas.css ==== */
 /* ---- 63. Cartas viradas para baixo no campo ---- */
@@ -9006,7 +9016,8 @@ function jgsRows(m) {
     const kids = [...row.children].map(c => c.getBoundingClientRect()).filter(r => r.width);
     if (!kids.length) { next[i] = { z: 1, k: 1, pl: 0, pr: 0 }; if (cur.z !== 1 || (cur.k || 1) !== 1) changed = true; return; }
     const R = row.getBoundingClientRect(); const seat = row.closest(".gseat"); const S = seat ? seat.getBoundingClientRect() : R;
-    let L = Math.max(R.left, S.left + 8, 0), Rt = Math.min(R.right, S.right - 8, innerWidth); const cx = (L + Rt) / 2;
+    const P = (row.parentElement || row).getBoundingClientRect();   // a coluna do meio (os planeswalkers ficam à direita dela)
+    let L = Math.max(R.left, P.left, S.left + 8, 0), Rt = Math.min(R.right, P.right, S.right - 8, innerWidth); const cx = (L + Rt) / 2;
     obst.forEach(o => { if (o.bottom < R.top - 20 || o.top > R.bottom + 20) return; if (o.right <= cx) L = Math.max(L, o.right + 10); else if (o.left >= cx) Rt = Math.min(Rt, o.left - 10); });
     const avail = Math.max(120, Rt - L);                                     // px na tela
     const sum = kids.reduce((a, r) => a + r.width, 0) * 1.07;               // px na tela, com os espaços
@@ -12113,9 +12124,12 @@ const RK = { cfg: {}, rows: [], duos: [], reps: [], mine: null, mineLoaded: fals
   deckReps: null, deckAt: 0, adm: null, admAt: 0, anim: new Set(), create: null, refreshT: 0 };
 const RK_DIVS = [["Pedra", 0, "#a29cab"], ["Bronze", 60, "#d0844a"], ["Prata", 180, "#d4dee8"], ["Ouro", 360, "#f2c14e"], ["Cristal", 600, "#62d6ff"], ["Mítico", 900, "#ff6ad5"]];
 const RK_WAIT = 10 * 60000;
-const RK_FARM = [1, 1, .5, .25];
-const RK_BOT_SCALE = 1 / 3, RK_BOT_DAY = [10, 15], RK_BOT_EDGE = 200;   // o bot (30 de vida, mão quase perfeita) conta como adversário 200 de MMR acima de você   // contra o bot: 1/3 dos pontos; 10 partidas cheias por dia, mais 5 pela metade
-function rkBotFarm(hist, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.bot && eldDay(h.t) === day).length; return n < RK_BOT_DAY[0] ? 1 : n < RK_BOT_DAY[1] ? .5 : 0; }
+const RK_FARM = [1, 1, .5, .25, .1];   // mesmo adversário no mesmo dia: 1ª e 2ª inteiras, depois metade, 1/4 e 1/10 (nunca zero)
+/* quanto mais alta a divisão, menos pontos a vitória dá (Pedra ganha 1,5×; Mítico 0,6×). A derrota tira o mesmo em todas. */
+const RK_DIV_GAIN = [1.5, 1.3, 1.1, 0.9, 0.75, 0.6];
+function rkGainMult(pts) { const dv = rkDiv(pts || 0); if (dv.n === RK_DIV_GAIN.length) return RK_DIV_GAIN[dv.i]; return +(1.5 - 0.9 * dv.i / Math.max(1, dv.n - 1)).toFixed(2); }
+const RK_BOT_SCALE = 1 / 3, RK_BOT_DAY = [25, 50], RK_BOT_EDGE = 200;   // contra o bot: 1/3 dos pontos; o bot conta como 200 de MMR acima de você; 25 partidas cheias por dia, mais 25 pela metade, depois 1/4 (nunca zero)
+function rkBotFarm(hist, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.bot && eldDay(h.t) === day).length; return n < RK_BOT_DAY[0] ? 1 : n < RK_BOT_DAY[1] ? .5 : .25; }
 const RK_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const rkMe = () => BK.user && BK.user.uid;
 function rkSeason(t) { const d = new Date(t || Date.now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
@@ -12189,12 +12203,14 @@ function rkJudge(gid, byUid) {
 
 /* ---------- pontos ---------- */
 function rkMmrOf(uid, reps) { for (const r of reps || []) if (r.snap && r.snap[uid]) return r.snap[uid].mmr; const d = rkRowOf(uid); return d ? rkView(d).mmr : 1000; }
-function rkFarm(hist, vs, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.vs === vs && eldDay(h.t) === day).length; return RK_FARM[n] != null ? RK_FARM[n] : 0; }
+function rkFarm(hist, vs, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.vs === vs && eldDay(h.t) === day).length; return RK_FARM[n] != null ? RK_FARM[n] : RK_FARM[RK_FARM.length - 1]; }
 /* MMR oculto (Elo) mede a força; os pontos que aparecem começam em 0 e sobem mais do que descem */
-function rkCalc(my, opp, win, g, farm, streak) {
-  const E = 1 / (1 + Math.pow(10, (opp - my) / 400));
-  const dm = Math.round((g < 10 ? 48 : 28) * ((win ? 1 : 0) - E) * farm);
-  const dp = win ? Math.round((14 + 22 * (1 - E)) * (g < 10 ? 1.25 : 1) * farm) + (streak >= 2 && farm ? 4 : 0) : -Math.round((6 + 14 * E) * farm);
+function rkCalc(my, opp, win, g, farm, streak, pts, scale) {
+  const E = 1 / (1 + Math.pow(10, (opp - my) / 400)); const sc = scale || 1;
+  const dm = Math.round((g < 10 ? 48 : 28) * ((win ? 1 : 0) - E) * farm * sc);
+  // vitória: base × bônus das 10 primeiras × divisão (quanto mais alto, menos) × repetição/limite do dia × (1/3 contra o bot); sempre pelo menos 1 ponto
+  const dp = win ? Math.max(1, Math.round(((14 + 22 * (1 - E)) * (g < 10 ? 1.25 : 1) * rkGainMult(pts) + (streak >= 2 ? 4 : 0)) * farm * sc))
+                 : -Math.round((6 + 14 * E) * farm * sc);
   return { dp, dm, E };
 }
 /* aplica a partida no documento de um jogador (o próprio; o administrador pode aplicar para qualquer um) */
@@ -12213,8 +12229,7 @@ async function rkApplyFor(uid, J) {
     if (draw) return { data: d, meta: { owner: uid } };
     const myM = mates.reduce((a, s) => a + (s.uid === uid && !(J.reps.some(r => r.snap && r.snap[uid])) ? d.mmr : rkMmrOf(s.uid, J.reps)), 0) / mates.length;
     if (J.bot) oppM = myM + RK_BOT_EDGE;   // contra o bot: um adversário um pouco acima do seu nível (ele tem 30 de vida e mão quase perfeita)…
-    const farm = J.bot ? rkBotFarm(d.hist, J.t) : rkFarm(d.hist, vs, J.t); const c = rkCalc(myM, oppM, win, d.g, farm, d.streak);
-    if (J.bot) { c.dp = Math.round(c.dp * RK_BOT_SCALE); c.dm = Math.round(c.dm * RK_BOT_SCALE); }   // …e vale 1/3
+    const farm = J.bot ? rkBotFarm(d.hist, J.t) : rkFarm(d.hist, vs, J.t); const c = rkCalc(myM, oppM, win, d.g, farm, d.streak, d.pts, J.bot ? RK_BOT_SCALE : 1);   // …e vale 1/3
     const before = d.pts; d.pts = Math.max(0, d.pts + c.dp); d.mmr += c.dm; d.g++;
     if (win) { d.w++; d.streak++; } else { d.l++; d.streak = 0; }
     d.best = Math.max(d.best, d.streak); d.peak = Math.max(d.peak, d.pts);
@@ -12228,7 +12243,7 @@ async function rkApplyFor(uid, J) {
     try { await bkTx(`rankduo/${key}`, cur => {
       const d = rkRoll(cur, { key }); d.key = key; d.uids = ms.map(s => s.uid); d.names = ms.map(s => s.name);
       if (d.done.includes(J.gid)) return null; d.done = [...d.done, J.gid].slice(-400);
-      const farm = rkFarm(d.hist, okey, J.t); const c = rkCalc(d.mmr, om, win, d.g, farm, d.streak);
+      const farm = rkFarm(d.hist, okey, J.t); const c = rkCalc(d.mmr, om, win, d.g, farm, d.streak, d.pts);
       const before = d.pts; d.pts = Math.max(0, d.pts + c.dp); d.mmr += c.dm; d.g++;
       if (win) { d.w++; d.streak++; } else { d.l++; d.streak = 0; } d.best = Math.max(d.best, d.streak); d.peak = Math.max(d.peak, d.pts);
       d.hist = [...d.hist, { t: Date.now(), gid: J.gid, d: d.pts - before, m: c.dm, pts: d.pts, win: win ? 1 : 0, vs: okey, mode: J.mode, farm }].slice(-150);
@@ -12542,21 +12557,32 @@ async function rkLoadSeasonReps(force) {
   try { RK.deckReps = await bkList("rankrep", "season", rkSeason()); } catch (e) { RK.deckReps = []; }
   if (VIEW === "ranking" || (VIEW === "automacao" && ADM.tab === "ranking")) renderPage(); return RK.deckReps;
 }
+/* tabela de pontos por divisão (adversário do mesmo nível, depois das 10 primeiras partidas), calculada com a mesma conta do jogo */
+function rkTableHtml() {
+  const c = (pts, edge, win, sc, st, farm) => rkCalc(1000, 1000 + edge, win, 20, farm || 1, st || 0, pts, sc).dp;
+  const f = n => (n > 0 ? "+" : "") + n;
+  return `<h4 class="rk-tabh">Tabela de pontos <small>adversário do seu nível, depois das 10 primeiras partidas</small></h4><div class="rk-tabw"><table class="rk-tab">
+    <thead><tr><th rowspan="2">Divisão</th><th colspan="3">Contra jogador</th><th colspan="5">Ranqueada contra o bot</th></tr>
+    <tr><th>vitória</th><th>em sequência</th><th>derrota</th><th>vitória</th><th>em sequência</th><th>derrota</th><th>vitória após ${RK_BOT_DAY[0]} no dia</th><th>após ${RK_BOT_DAY[1]}</th></tr></thead>
+    <tbody>${rkDivs().map(d => { const p = d[1]; const dv = rkDiv(p); return `<tr><td>${rkChip(dv)}</td><td class="up">${f(c(p, 0, true, 1))}</td><td class="up">${f(c(p, 0, true, 1, 2))}</td><td class="dn">${f(c(p, 0, false, 1))}</td>
+      <td class="up">${f(c(p, RK_BOT_EDGE, true, RK_BOT_SCALE))}</td><td class="up">${f(c(p, RK_BOT_EDGE, true, RK_BOT_SCALE, 2))}</td><td class="dn">${f(c(p, RK_BOT_EDGE, false, RK_BOT_SCALE))}</td><td class="up">${f(c(p, RK_BOT_EDGE, true, RK_BOT_SCALE, 0, .5))}</td><td class="up">${f(c(p, RK_BOT_EDGE, true, RK_BOT_SCALE, 0, .25))}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
 function rkHowHtml() {
   const L = rkDivs();
   return `<div class="rk-how"><div class="g-panel"><h3>Divisões</h3><div class="rk-ladder">${L.map((d, i) => { const dv = rkDiv(d[1]); return `<div class="rk-step" style="--c:${esc(dv.color)}">${rkGem(dv, "lg")}<b>${esc(d[0])}</b><small>${i ? `a partir de ${d[1]} pontos` : "todo mundo começa aqui, com 0 pontos"}</small></div>`; }).join("")}</div></div>
     <div class="g-panel"><h3>Como os pontos funcionam</h3><ul class="rk-rules">
       <li><b>Contam as partidas online ranqueadas e a ranqueada contra o bot.</b> Salas casuais e as outras partidas contra o bot não mexem nos pontos.</li>
-      <li><b>Ranqueada contra o bot:</b> vale <b>1/3</b> dos pontos de uma partida contra um jogador um pouco mais forte que você (o bot tem 30 de vida e mão quase perfeita): a vitória vale um pouco mais e a derrota tira menos. O bot joga com a inteligência completa, um deck sorteado a cada partida, <b>30 de vida</b> e mão inicial quase perfeita. Por dia, as ${RK_BOT_DAY[0]} primeiras valem normal, as ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} seguintes valem metade e depois não valem mais. Sair no meio conta como derrota.</li>
+      <li><b>Ranqueada contra o bot:</b> vale <b>1/3</b> dos pontos de uma partida contra um jogador um pouco mais forte que você (o bot tem 30 de vida e mão quase perfeita): a vitória vale um pouco mais e a derrota tira menos. O bot joga com a inteligência completa, um deck sorteado a cada partida, <b>30 de vida</b> e mão inicial quase perfeita. Por dia, as ${RK_BOT_DAY[0]} primeiras valem normal, as ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} seguintes valem metade e as demais valem 1/4. Sair no meio conta como derrota.</li>
       <li><b>Todo mundo começa com 0</b> e nunca fica negativo. Vitória dá cerca de <b>+15 a +40</b>, derrota tira cerca de <b>6 a 20</b>. Ganhar de quem está acima de você vale mais; perder para quem está abaixo custa mais.</li>
       <li>Nas <b>10 primeiras partidas</b> da temporada, as vitórias valem 25% a mais.</li>
       <li>A partir de <b>3 vitórias seguidas</b>, cada vitória ganha +4.</li>
-      <li><b>Mesmo adversário no mesmo dia:</b> as 2 primeiras partidas valem normal, a 3ª vale metade, a 4ª um quarto e depois não vale mais.</li>
+      <li><b>Mesmo adversário no mesmo dia:</b> as 2 primeiras partidas valem normal, a 3ª vale metade, a 4ª um quarto e depois um décimo. <b>Toda vitória vale pelo menos 1 ponto.</b></li>
+      <li><b>Quanto mais alta a divisão, menos a vitória dá:</b> ${rkDivs().map((d, i) => `${esc(d[0])} ${String(rkGainMult(d[1])).replace('.', ',')}×`).join(' · ')}. A derrota tira o mesmo em todas.</li>
       <li>No <b>2HG</b>, cada jogador ganha os próprios pontos e a dupla tem um ranking só dela.</li>
       <li><b>Abandonar é derrota.</b> Se o adversário sumir por mais de 2 minutos, aparece o botão para reivindicar a vitória.</li>
       <li>O resultado conta quando os dois lados registram o mesmo vencedor. Se o outro lado não registrar nada em 10 minutos, vale o que foi registrado. Se os lados discordarem, o administrador decide.</li>
       <li><b>Temporadas mensais.</b> No começo de cada mês os pontos de todo mundo caem pela metade, e a disputa recomeça.</li>
-      <li><b>Prêmios:</b> o top 3 da temporada ganha o título <b>Pódio da Temporada</b>, a moldura e o shield <b>Coroa da Temporada</b>. O 1º lugar ganha também o título <b>Campeão da Temporada</b>.</li></ul></div></div>`;
+      <li><b>Prêmios:</b> o top 3 da temporada ganha o título <b>Pódio da Temporada</b>, a moldura e o shield <b>Coroa da Temporada</b>. O 1º lugar ganha também o título <b>Campeão da Temporada</b>.</li></ul>${rkTableHtml()}</div></div>`;
 }
 function rkPage() {
   if (!BK.user) return `<div class="g-panel"><h2>Ranking</h2><p>Entre na sua conta para ver o ranking e jogar partidas ranqueadas.</p><button class="btn primary" id="accIn">Entrar ou criar conta</button></div>`;
@@ -12595,9 +12621,9 @@ function rkGraph(hist) {
 function rkLastHtml(me) {
   const h = (me.hist || []).filter(e => e.gid).slice(-10).reverse(); if (!h.length) return "";
   const today = eldDay(Date.now()); const botToday = (me.hist || []).filter(e => e.gid && e.bot && eldDay(e.t) === today).length;
-  const why = e => [e.bot ? "contra o bot (1/3)" : "", e.farm === 0 ? (e.bot ? "limite do dia: não vale pontos" : "mesmo adversário demais hoje: não vale pontos") : e.farm < 1 ? (e.bot ? "depois das 10 do dia: metade" : "mesmo adversário hoje: vale menos") : ""].filter(Boolean).join(" · ");
+  const why = e => [e.bot ? "contra o bot (1/3)" : "", e.farm === 0 ? (e.bot ? "limite do dia: não vale pontos" : "mesmo adversário demais hoje: não vale pontos") : e.farm < 1 ? (e.bot ? (e.farm >= .5 ? `depois das ${RK_BOT_DAY[0]} do dia: metade` : `depois das ${RK_BOT_DAY[1]} do dia: 1/4`) : "mesmo adversário hoje: vale menos") : ""].filter(Boolean).join(" · ");
   const when = t => { const d = new Date(t); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  return `<h4>Últimas partidas <small>ranqueadas contra o bot hoje: ${botToday} (${RK_BOT_DAY[0]} valem inteiras, mais ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} pela metade)</small></h4>
+  return `<h4>Últimas partidas <small>ranqueadas contra o bot hoje: ${botToday} (${RK_BOT_DAY[0]} valem inteiras, mais ${RK_BOT_DAY[1] - RK_BOT_DAY[0]} pela metade, depois 1/4)</small></h4>
     <div class="rk-last">${h.map(e => `<div class="rk-lrow ${e.win ? "w" : "l"}"><b>${e.win ? "Vitória" : "Derrota"}</b><span>${esc(e.opp || "")}</span><small>${when(e.t)}${why(e) ? " · " + esc(why(e)) : ""}</small><em class="${e.d > 0 ? "up" : e.d < 0 ? "dn" : ""}">${e.d > 0 ? "+" : ""}${e.d || 0}</em><i>${e.pts} pts</i></div>`).join("")}</div>`;
 }
 function rkProfileHtml() {
