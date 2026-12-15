@@ -2387,7 +2387,7 @@
     if (a.special && a.api === 'TurnFaceUp') { turnFaceUp(G, c, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Desvirou para cima' }); G.ver++; return true; }
     if (a.special && a.api === 'CompanionHand') { c.companion = false; moveCard(G, c, 'hand'); log(G, `${P(G, pid).name} pagou {3} e pôs o companheiro ${nm(c)} na mão`, pid); play(G, { k: 'act', who: pid, src: c.id, tg: [], text: 'Companheiro para a mão' }); G.ver++; return true; }
     G.stack.push(so); G.ver++;
-    log(G, `${P(G, pid).name} ativou ${nm(c)}: ${a.p.SpellDescription || a.api}`, pid); so.play = play(G, { k: 'act', who: pid, src: c.id, tg: so.targets.slice(), text: a.p.SpellDescription || '' });
+    log(G, `${P(G, pid).name} ativou ${nm(c)}: ${String(MTG.ptOf(c.def, a.p.SpellDescription || '') || a.p.SpellDescription || a.api).replace(/CARDNAME/g, nm(c))}`, pid); so.play = play(G, { k: 'act', who: pid, src: c.id, tg: so.targets.slice(), text: a.p.SpellDescription || '' });
     for (const t of so.targets) if (t.c) emit(G, { type: 'target', so, tgt: t });
     return true;
   }

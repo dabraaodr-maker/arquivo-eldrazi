@@ -3453,15 +3453,18 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .gbzx { position: absolute; top: 6px; right: 6px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(241,215,154,.5); background: rgba(10,6,14,.92); color: #f1d79a; font-size: 14px; line-height: 1; cursor: pointer; }
 .gbzx:hover { background: rgba(224,40,63,.35); }
 .gbzpin { font-size: 11px; color: #f1d79a; opacity: .85; margin: 0 0 6px; padding-right: 34px; }
+
+/* ==== 71_descartar.css ==== */
+.gmenu .gmi-kz { color: #c9a8ff; font-weight: 600; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=9008a3ef84"></script>
-<script src="game/forge.js?v=9008a3ef84"></script>
-<script src="game/tokens_pt.js?v=9008a3ef84"></script>
-<script src="game/engine.js?v=9008a3ef84"></script>
-<script src="game/effects.js?v=9008a3ef84"></script>
-<script src="game/ai.js?v=9008a3ef84"></script>
-<meta name="eldrazi-ver" content="9008a3ef84">
+<script src="config.js?v=277ee28353"></script>
+<script src="game/forge.js?v=277ee28353"></script>
+<script src="game/tokens_pt.js?v=277ee28353"></script>
+<script src="game/engine.js?v=277ee28353"></script>
+<script src="game/effects.js?v=277ee28353"></script>
+<script src="game/ai.js?v=277ee28353"></script>
+<meta name="eldrazi-ver" content="277ee28353">
 </head>
 <body>
 <div class="app">
@@ -13154,6 +13157,46 @@ document.addEventListener("click", e => {
   if (JGZ.pin) jgZoomUnpin();
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && JGZ.pin) jgZoomUnpin(); });
+
+/* ==== 71_descartar.js ==== */
+/* ---- 71. Descartar para anular direto da mão (Kozilek, a Grande Distorção) ----
+   A habilidade é do Kozilek ("descarte uma carta de valor de mana X: anule a mágica alvo de valor X"), mas o jeito natural é clicar na
+   carta da mão que vai ser descartada. Com uma mágica do oponente na pilha de mesmo valor, o menu da carta da mão ganha
+   "Descartar para anular <mágica>": ativa o Kozilek com aquele alvo e aquela carta, sem mais cliques. ---- */
+function jgDiscOpts(G, me, hid) {
+  const h = MTG.card(G, hid); if (!h || h.zone !== "hand" || h.own !== me || !G.stack.length) return [];
+  const mv = MTG.forge.manaValue(h.def.cost); const L = MTG.legal(G, me); const out = [];
+  L.acts.forEach(a => {
+    const src = MTG.card(G, a.id); if (!src) return; const e = MTG.abilityList(G, src).find(x => String(x.i) === String(a.i)); const ab = e && e.a; if (!ab || ab.api !== "Counter") return;
+    if (!/Discard<1\/Card\.cmcEQX/.test(String(ab.p.Cost || ""))) return;
+    G.stack.forEach(so => { if (so.kind !== "spell" || so.ctl === me) return; const sc = MTG.card(G, so.card); if (!sc) return;
+      if (MTG.forge.manaValue(sc.def.cost) + (so.x || 0) !== mv) return;
+      out.push({ k: `kzd:${a.id}:${a.i}:${so.id}`, label: `Descartar para anular ${MTG.nm(sc)} (habilidade de ${MTG.nm(src)})` }); });
+  });
+  return out;
+}
+{ const _mh = jgMenuHtml; jgMenuHtml = function (G, me) {
+    let h = _mh.apply(this, arguments); const id = JG.menu && JG.menu.id; if (!h || !id) return h;
+    const opts = jgDiscOpts(G, me, id); if (!opts.length) return h;
+    const extra = opts.map(o => `<button data-mi="${esc(o.k)}" class="gmi-kz">🌀 ${esc(o.label)}</button>`).join("");
+    const i = h.indexOf("</div>") + 6;   // logo depois do título da carta
+    return h.slice(0, i) + extra + h.slice(i);
+  }; }
+{ const _mi = jgMenuItem; jgMenuItem = function (k, label) {
+    if (String(k).startsWith("kzd:")) { const [, src, ab, so] = k.split(":"); const hid = JG.menu && JG.menu.id; JG.menu = null;
+      JG.preAns = { so, hid, t: Date.now() }; return jgSend({ t: "act", id: src, i: isNaN(+ab) ? ab : +ab }); }
+    return _mi.apply(this, arguments); }; }
+{ const _au = jgAuto; jgAuto = function () {
+    const G = JG.G, me = jgMe(), pa = JG.preAns;
+    if (pa && G && G.pending && G.pending.who === me && Date.now() - pa.t < 15000) {
+      const q = G.pending;
+      if (q.kind === "targets" && (q.cands || []).some(x => x.s === pa.so)) { setTimeout(() => jgSend({ tg: [{ s: pa.so }] }), 30); return; }
+      if (q.kind === "cards" && (q.from || []).includes(pa.hid)) { JG.preAns = null; setTimeout(() => jgSend({ ids: [pa.hid] }), 30); return; }
+      if (q.kind === "priority") JG.preAns = null;
+    } else if (pa && Date.now() - pa.t >= 15000) JG.preAns = null;
+    return _au.apply(this, arguments); }; }
+/* com a opção de descartar para anular, o clique na carta abre o menu (antes conjurava direto quando só havia "Conjurar") */
+{ const _qp = jgQuickPlay; jgQuickPlay = function (G, me, id) { if (jgDiscOpts(G, me, id).length) return false; return _qp.apply(this, arguments); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
