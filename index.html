@@ -3361,6 +3361,13 @@ body.lite .pf-ava.fr-temporada, body.lite .pf-ava.fr-temporada img { animation: 
 .rk-tab td:first-child { text-align: left; }
 .rk-tab td.up { color: #4fd18b; font-weight: 700; } .rk-tab td.dn { color: #ff7a8e; font-weight: 700; }
 
+/* ícones novos das divisões (imagens) */
+img.rk-gem { width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); animation: none; }
+img.rk-gem.lg { width: 56px; height: 56px; } img.rk-gem.xl { width: 104px; height: 104px; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--c) 70%, transparent)); }
+img.rk-gem.top { animation: rkTopGlow 2.8s ease-in-out infinite; }
+@keyframes rkTopGlow { 50% { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c) 90%, transparent)) brightness(1.12); } }
+@media (prefers-reduced-motion: reduce) { img.rk-gem.top { animation: none; } }
+
 /* ==== 63_viradas.css ==== */
 /* ---- 63. Cartas viradas para baixo no campo ---- */
 .gc.gfd { position: relative; }
@@ -12152,12 +12159,15 @@ window.addEventListener("click", async e => {
    10 minutos, vale o que foi registrado; se os lados discordarem, a partida fica contestada até o administrador decidir. */
 const RK = { cfg: {}, rows: [], duos: [], reps: [], mine: null, mineLoaded: false, last: {}, busy: new Set(), unsub: [], tab: "jog",
   deckReps: null, deckAt: 0, adm: null, admAt: 0, anim: new Set(), create: null, refreshT: 0 };
-const RK_DIVS = [["Pedra", 0, "#a29cab"], ["Bronze", 60, "#d0844a"], ["Prata", 180, "#d4dee8"], ["Ouro", 360, "#f2c14e"], ["Cristal", 600, "#62d6ff"], ["Mítico", 900, "#ff6ad5"]];
+const RK_DIVS = [["Pedra", 0, "#a29cab"], ["Bronze", 60, "#d0844a"], ["Prata", 150, "#d4dee8"], ["Ouro", 270, "#f2c14e"], ["Cristal", 420, "#62d6ff"], ["Rubi", 600, "#ff4d5e"],
+  ["Âmbar", 810, "#e7a04a"], ["Safira", 1050, "#5f86ff"], ["Esmeralda", 1320, "#3fd27a"], ["Ametista", 1620, "#b46bff"], ["Mítico", 2000, "#ff3b2f"]];
+/* ícones das divisões (assets/rank/01…11): pelo nome; divisões criadas no painel usam o ícone da posição equivalente */
+const RK_ICONS = ["Pedra", "Bronze", "Prata", "Ouro", "Cristal", "Rubi", "Âmbar", "Safira", "Esmeralda", "Ametista", "Mítico"];
 const RK_WAIT = 10 * 60000;
 const RK_FARM = [1, 1, .5, .25, .1];   // mesmo adversário no mesmo dia: 1ª e 2ª inteiras, depois metade, 1/4 e 1/10 (nunca zero)
 /* quanto mais alta a divisão, menos pontos a vitória dá (Pedra ganha 1,5×; Mítico 0,6×). A derrota tira o mesmo em todas. */
-const RK_DIV_GAIN = [1.5, 1.3, 1.1, 0.9, 0.75, 0.6];
-function rkGainMult(pts) { const dv = rkDiv(pts || 0); if (dv.n === RK_DIV_GAIN.length) return RK_DIV_GAIN[dv.i]; return +(1.5 - 0.9 * dv.i / Math.max(1, dv.n - 1)).toFixed(2); }
+const RK_DIV_GAIN = [1.5, 1.4, 1.3, 1.2, 1.1, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5];
+function rkGainMult(pts) { const dv = rkDiv(pts || 0); if (dv.n === RK_DIV_GAIN.length) return RK_DIV_GAIN[dv.i]; return +(1.5 - 1.0 * dv.i / Math.max(1, dv.n - 1)).toFixed(2); }
 const RK_BOT_SCALE = 1 / 3, RK_BOT_DAY = [25, 50], RK_BOT_EDGE = 200;   // contra o bot: 1/3 dos pontos; o bot conta como 200 de MMR acima de você; 25 partidas cheias por dia, mais 25 pela metade, depois 1/4 (nunca zero)
 function rkBotFarm(hist, t) { const day = eldDay(t); const n = (hist || []).filter(h => h.gid && h.bot && eldDay(h.t) === day).length; return n < RK_BOT_DAY[0] ? 1 : n < RK_BOT_DAY[1] ? .5 : .25; }
 const RK_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -12167,7 +12177,7 @@ function rkSeasonName(k) { const [y, m] = String(k).split("-"); return m ? `${RK
 function rkDaysLeft() { const d = new Date(); const end = new Date(d.getFullYear(), d.getMonth() + 1, 1); return Math.max(0, Math.ceil((end - d) / 86400000)); }
 
 /* ---------- divisões ---------- */
-function rkDivs() { const d = Array.isArray(RK.cfg.divs) && RK.cfg.divs.length >= 2 ? RK.cfg.divs : RK_DIVS; return [...d].sort((a, b) => a[1] - b[1]); }
+function rkDivs() { const d = Array.isArray(RK.cfg.divs) && RK.cfg.divs.length >= 2 && RK.cfg.divsV === 2 ? RK.cfg.divs : RK_DIVS; return [...d].sort((a, b) => a[1] - b[1]); }   // divisões salvas antes dos ícones novos (6 divisões) são ignoradas
 function rkDiv(pts) {
   const L = rkDivs(); let i = 0; L.forEach((d, j) => { if (pts >= d[1]) i = j; });
   const d = L[i], nx = L[i + 1];
@@ -12175,10 +12185,8 @@ function rkDiv(pts) {
 }
 /* cristal da divisão: quanto mais alta, mais facetas; a última brilha em todas as cores */
 function rkGem(dv, cls) {
-  const f = Math.min(dv.i, 5);
-  const shapes = ["M12 3 19 12 12 21 5 12Z", "M12 2 19 9 12 22 5 9Z", "M12 2 20 8 16 21H8L4 8Z", "M12 1 20 6V17L12 23 4 17V6Z", "M12 1 18 4 21 11 17 20 12 23 7 20 3 11 6 4Z", "M12 1 16 5 22 7 19 13 20 20 12 23 4 20 5 13 2 7 8 5Z"];
-  const lines = ["M5 12H19M12 3V21", "M5 9H19M12 2 9 9 12 22 15 9Z", "M4 8H20M12 2 9 8 12 21 15 8Z", "M4 6 12 11 20 6M12 11V23", "M3 11H21M12 1V23M6 4 12 11 18 4", "M2 7 12 12 22 7M12 12V23M8 5 12 12 16 5"];
-  return `<svg class="rk-gem${dv.top ? " top" : ""} ${cls || ""}" viewBox="0 0 24 24" style="--c:${esc(dv.color)}" aria-hidden="true"><path class="b" d="${shapes[f]}"/><path class="l" d="${lines[f]}"/></svg>`;
+  let k = RK_ICONS.indexOf(dv.name); if (k < 0) k = Math.round(dv.i * (RK_ICONS.length - 1) / Math.max(1, dv.n - 1));
+  return `<img decoding="async" class="rk-gem${dv.top ? " top" : ""} ${cls || ""}" src="img/rank/${String(k + 1).padStart(2, "0")}.webp" alt="" style="--c:${esc(dv.color)}" loading="lazy" draggable="false">`;
 }
 const rkChip = (dv, extra) => `<span class="rk-chip${dv.top ? " top" : ""}" style="--c:${esc(dv.color)}">${rkGem(dv)}${esc(dv.name)}${extra || ""}</span>`;
 
@@ -12710,7 +12718,7 @@ function rkAdmHtml() {
       <div class="adm-kpis"><div><b>${players.length}</b><span>jogadores no ranking</span></div><div><b>${games.filter(g => g.st === "ok").length}</b><span>partidas valendo</span></div><div><b>${games.filter(g => g.st === "conflict").length}</b><span>contestadas</span></div><div><b>${RK.duos.filter(d => rkView(d).g > 0).length}</b><span>duplas</span></div></div></div>
     <div class="adm-card rk-adivs"><h3>Divisões <small>nomes, cores e a partir de quantos pontos</small></h3>
       <div class="rk-adivlist">${divs.map((d, i) => `<div class="rk-adiv" data-rkdrow="${i}">${rkGem(rkDiv(d[1]))}<input type="color" data-rkdc value="${esc(d[2] || "#b77cff")}" aria-label="Cor"><input data-rkdn value="${esc(d[0])}" maxlength="20" aria-label="Nome da divisão"><label>a partir de <input type="number" data-rkdm value="${d[1]}" min="0" step="10" ${i === 0 ? "disabled" : ""} aria-label="Pontos mínimos"></label>${divs.length > 3 ? `<button class="chip" data-rkddel="${i}" title="Remover esta divisão">✕</button>` : ""}</div>`).join("")}</div>
-      <div class="rk-abtns">${divs.length < 8 ? `<button class="btn" data-rkdadd="1">+ Divisão</button>` : ""}<button class="btn" data-rkddef="1">Voltar ao padrão</button><button class="btn primary" data-rkdsave="1">Salvar divisões</button></div>
+      <div class="rk-abtns">${divs.length < 12 ? `<button class="btn" data-rkdadd="1">+ Divisão</button>` : ""}<button class="btn" data-rkddef="1">Voltar ao padrão</button><button class="btn primary" data-rkdsave="1">Salvar divisões</button></div>
       <p class="gmhint">A primeira divisão sempre começa em 0. A última é a mais alta do ranking e brilha em todas as cores.</p></div>
     <div class="adm-card rk-agames"><h3>Partidas ranqueadas da temporada <button class="btn small" data-rkareload="1">Atualizar</button></h3>
       ${games.length ? games.slice(0, 60).map(J => { const [k, l] = stLab(J); const teams = [...new Set(J.seats.map(s => s.team))]; const win = J.winners ? teams.find(t => J.seats.some(s => s.team === t && J.winners.includes(s.uid))) : null;
@@ -12739,10 +12747,10 @@ document.addEventListener("click", e => {
   if ((b = t.closest("[data-rkq]"))) { if (b.dataset.rkq === "go") rkqStart(); else rkqStop(false); return; }
   if ((b = t.closest("[data-rkclaim]"))) { const k = b.dataset.rkclaim; if (k === "ask") RK.claimAsk = true; else if (k === "no") RK.claimAsk = false; else rkClaim(); rkGoneCheck(); return; }
   if (VIEW !== "automacao" || !isAdm()) return;
-  if (t.closest("[data-rkdsave]")) { const d = rkAdmReadDivs(); const mins = d.map(x => x[1]); if (mins.some((m, i) => i && m <= mins[i - 1])) return toast("Os pontos de cada divisão precisam ser maiores que os da anterior"); rkCfgSave({ divs: d }); return; }
+  if (t.closest("[data-rkdsave]")) { const d = rkAdmReadDivs(); const mins = d.map(x => x[1]); if (mins.some((m, i) => i && m <= mins[i - 1])) return toast("Os pontos de cada divisão precisam ser maiores que os da anterior"); rkCfgSave({ divs: d, divsV: 2 }); return; }
   if (t.closest("[data-rkdadd]")) { const d = rkAdmReadDivs(); const last = d[d.length - 1]; d.push(["Nova divisão", last[1] + 300, "#b77cff"]); RK.cfg = { ...RK.cfg, divs: d }; renderPage(); return; }
   if ((b = t.closest("[data-rkddel]"))) { const d = rkAdmReadDivs(); d.splice(+b.dataset.rkddel, 1); d[0][1] = 0; RK.cfg = { ...RK.cfg, divs: d }; renderPage(); return; }
-  if (t.closest("[data-rkddef]")) { rkCfgSave({ divs: RK_DIVS }); return; }
+  if (t.closest("[data-rkddef]")) { rkCfgSave({ divs: RK_DIVS, divsV: 2 }); return; }
   if (t.closest("[data-rkareload]")) { rkLoadSeasonReps(true); return; }
   if ((b = t.closest("[data-rkavoid]"))) { rkAdmAct("void", b.dataset.rkavoid); return; }
   if ((b = t.closest("[data-rkaunvoid]"))) { rkAdmAct("unvoid", b.dataset.rkaunvoid); return; }
