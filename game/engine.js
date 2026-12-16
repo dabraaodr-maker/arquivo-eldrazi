@@ -632,7 +632,7 @@
     removeFromZone(G, c);
     const prevCtl = c.ctl;
     if (from === 'exile' && to !== 'exile') c.exiledWith = null;
-    if (from !== 'stack' && to !== 'stack') { c.castFrom = null; c.castBy = null; c.castHow = null; }   // "foi conjurada de…" só vale para a permanente que acabou de sair da pilha
+    if (from !== 'stack' && to !== 'stack') { c.castFrom = null; c.castBy = null; c.castHow = null; c.kicked = false; }   // "foi conjurada de…" só vale para a permanente que acabou de sair da pilha
     if (to !== 'bf' && to !== 'stack') { c.tap = false; c.ctr = opt.ctr ? { ...opt.ctr } : {}; c.dmg = 0; c.dt = false; c.att = null; c.ctl = c.own; c.fd = !!opt.fd; c.xPaid = 0; c.chosen = null; if (to !== 'exile') { c.onAdv = false; c.warpExiled = false; } }
     if (to === 'stack' && c.fd && !c.fdDef) c.fd = false;   // prenunciada sendo conjurada: revelada
     if (c.tok && to !== 'bf' && to !== 'stack') { c.zone = 'gone'; }
@@ -1579,15 +1579,16 @@
       if (ch(G, c).noAb || abilityBlocked(G, c, true)) return;
       manaAbilities(G, c).forEach(({ i, a }) => {
         const cost = F.parseCost(a.p.Cost); if (cost.mana || cost.unknown.length || a.p.Planeswalker) return;
-        let tapX = null, sac = false;
-        for (const part of cost.parts) { if (part.k === 'tapXType') tapX = part.v; else if (part.k === 'Sac' && /CARDNAME/.test(part.v)) sac = true; else return; }
+        let tapX = null, sac = false, life = 0;
+        for (const part of cost.parts) { if (part.k === 'tapXType') tapX = part.v; else if (part.k === 'Sac' && /CARDNAME/.test(part.v)) sac = true; else if (part.k === 'PayLife') life += +part.n || 1; else return; }
+        if (life && teamOf(G, pid).life <= life) return;   // Ruínas de Ramunap: {T}, pague 1 de vida: {R} (sem se matar)
         if (!cost.tap && !sac) return;
         if (sac && !allowSac) return;   // fichas como Cria Eldrazi e Tesouro: só como último recurso
         if (cost.tap && c.tap) return;
         if (cost.tap && isCreature(G, c) && c.sick && !hasKw(G, c, 'Haste')) return;
         const em = effMana(G, c, a, pid); if (!em) return;
         let amt = em.amt; if (cost.tap && em.opts.length === 1) amt += tapExtra(G, pid, c, em.opts[0]); if (amt <= 0) return;
-        out.push({ id, i, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX, sac });
+        out.push({ id, i, opts: em.opts, amt, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX, sac, life });
       });
     });
     // Improvisar: artefatos desvirados pagam {1} cada
@@ -1685,7 +1686,7 @@
       if (withSac && !usable.some(s => s.sac)) break;
       // mana que deixa a mágica impossível de anular (Caverna das Almas) vem primeiro quando a mágica pode usá-la
       const ncFirst = x => spellCtx && spellCtx.spell && x.nc ? 0 : 1;
-      usable.sort((a, b) => ncFirst(a) - ncFirst(b) || (a.sac ? 1 : 0) - (b.sac ? 1 : 0) || (a.improv ? 1 : 0) - (b.improv ? 1 : 0) || a.opts.length - b.opts.length || b.amt - a.amt);
+      usable.sort((a, b) => ncFirst(a) - ncFirst(b) || (a.sac ? 1 : 0) - (b.sac ? 1 : 0) || (a.life || 0) - (b.life || 0) || (a.improv ? 1 : 0) - (b.improv ? 1 : 0) || a.opts.length - b.opts.length || b.amt - a.amt);
       tries = 0; taken.clear(); dfs(0, [], units0); if (best) break;
     }
     if (!best) {   // ainda falta: tenta antes ativar um conversor (Cofres da Cabala), pagando o custo dele com outras fontes
@@ -2237,7 +2238,7 @@
     so.colorsSpent = pay.colors; c.colorsSpent = pay.colors; if (pay.nc) { so.uncounterable = true; const ns = pay.ncSrc && card(G, pay.ncSrc); log(G, `🛡 ${nm(c)} não pode ser anulada${ns ? ` (mana de ${nm(ns)})` : ''}`); }
     so.manaSpent = total.g + total.s.length; c.manaSpent = so.manaSpent;
     { const cl = G.flags.castIds || (G.flags.castIds = {}); (cl[pid] = cl[pid] || []).push(c.id); }
-    c.castFrom = from; c.castBy = pid; c.castHow = (how && how.how) || 'normal'; c.onAdv = false; c.warpExiled = false; if (c.fd && !c.fdDef) c.fd = false; c.foretold = false;
+    c.castFrom = from; c.castBy = pid; c.castHow = (how && how.how) || 'normal'; c.kicked = !!so.kicked; c.onAdv = false; c.warpExiled = false; if (c.fd && !c.fdDef) c.fd = false; c.foretold = false;
     if (how.by) { const u = G.flags.mayPlayUsed || (G.flags.mayPlayUsed = {}); u[how.by] = (u[how.by] || 0) + 1; }
     if (how.aftermath || how.exileAfter) so.exileAfter = true;
     yield* payExtraCosts(G, pid, extra, c, ctx);
