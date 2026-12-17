@@ -13278,12 +13278,26 @@ function jgManualSync() {
 
 /* ==== 73_fluido.js ==== */
 /* ---- 73. Mesa sem piscar ----
-   A mesa é redesenhada inteira a cada jogada. Imagem com decoding="async"/loading="lazy" recriada pode aparecer vazia por um
-   quadro até decodificar de novo, e com várias jogadas seguidas (o bot jogando) a mesa toda parece "recarregar".
-   Na mesa as imagens das cartas já estão no cache: desenha direto, no mesmo quadro. ---- */
+   A mesa é redesenhada inteira a cada jogada. Uma imagem já carregada, recriada com decoding="async", pode aparecer vazia por um
+   quadro até decodificar de novo. Só para as fotos que já carregaram nesta aba: desenha no mesmo quadro (decoding="sync").
+   As que ainda não carregaram continuam do jeito normal (preguiçosas), para não disparar dezenas de downloads de uma vez. ---- */
+const JG_IMG_SEEN = new Set();
+document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.naturalWidth) JG_IMG_SEEN.add(t.getAttribute("src")); }, true);
 { const _rj = PAGES.jogar.render; PAGES.jogar.render = function () {
     const h = _rj.apply(this, arguments);
-    return typeof h === "string" ? h.replace(/ decoding="async"/g, ' decoding="sync"').replace(/ loading="lazy"/g, "") : h;
+    if (typeof h !== "string" || !JG_IMG_SEEN.size) return h;
+    return h.replace(/<im[g] decoding="async" src="([^"]*)"([^>]*?) loading="lazy"/g, (m, src, mid) => {
+      const raw = src.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      return JG_IMG_SEEN.has(raw) || JG_IMG_SEEN.has(src) ? `<im` + `g decoding="sync" src="${src}"${mid}` : m;
+    });
+  }; }
+/* miniaturas do histórico: foto que não carregou vira as iniciais da carta (em vez do ícone de imagem quebrada) */
+{ const _ht = jgHistThumb; jgHistThumb = function (G, c) {
+    const h = _ht.apply(this, arguments);
+    const IMG = "<im" + "g ";   // (o build acrescenta decoding em todo "<im"+"g " literal)
+    if (!c || h.indexOf(IMG) !== 0) return h;
+    const ini = esc((MTG.nm(c) || "?").slice(0, 2));
+    return h.replace(IMG, IMG + `onerror="this.outerHTML='<span class=&quot;ghth0&quot;>${ini}</span>'" `);
   }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
