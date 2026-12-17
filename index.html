@@ -3466,15 +3466,18 @@ img.rk-gem.top { animation: rkTopGlow 2.8s ease-in-out infinite; }
 
 /* ==== 71_descartar.css ==== */
 .gmenu .gmi-kz { color: #c9a8ff; font-weight: 600; }
+
+/* ==== 72_manual.css ==== */
+.gactsm.gman.on { background: rgba(255, 196, 90, .18); border-color: rgba(255, 196, 90, .6); color: #ffd98a; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=52121b52c9"></script>
-<script src="game/forge.js?v=52121b52c9"></script>
-<script src="game/tokens_pt.js?v=52121b52c9"></script>
-<script src="game/engine.js?v=52121b52c9"></script>
-<script src="game/effects.js?v=52121b52c9"></script>
-<script src="game/ai.js?v=52121b52c9"></script>
-<meta name="eldrazi-ver" content="52121b52c9">
+<script src="config.js?v=7b6e12647c"></script>
+<script src="game/forge.js?v=7b6e12647c"></script>
+<script src="game/tokens_pt.js?v=7b6e12647c"></script>
+<script src="game/engine.js?v=7b6e12647c"></script>
+<script src="game/effects.js?v=7b6e12647c"></script>
+<script src="game/ai.js?v=7b6e12647c"></script>
+<meta name="eldrazi-ver" content="7b6e12647c">
 </head>
 <body>
 <div class="app">
@@ -6779,7 +6782,7 @@ async function jgSend(a) {
   const G = JG.G;
   if (G && G.over) return;   // partida encerrada: a mesa fica só para olhar
   if (jgCtlBlocked() && a.t !== "concede") { toast("Este turno está sendo controlado pelo adversário (Emrakul)"); return; }
-  if (a.t !== "m" && a.t !== "undo" && a.t !== "concede") { if (!G.pending || G.pending.who !== jgMe()) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
+  if (a.t !== "m" && a.t !== "undo" && a.t !== "concede" && a.t !== "automode") { if (!G.pending || G.pending.who !== jgMe()) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
   for (let tries = 0; tries < 5; tries++) {
     const seq = JG.acts.length;
     let ok = false;
@@ -7885,7 +7888,7 @@ function botTick() {
   if (!JG.solo) return _send(a);
   const G = JG.G; const me = jgMe(); if (!G || G.over) return;
   if (jgCtlBlocked() && a.t !== "concede") { toast("Este turno está sendo controlado pelo bot (Emrakul)"); return; }
-  if (a.t !== "m" && a.t !== "undo" && a.t !== "concede") { if (!G.pending || G.pending.who !== me) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
+  if (a.t !== "m" && a.t !== "undo" && a.t !== "concede" && a.t !== "automode") { if (!G.pending || G.pending.who !== me) return; if (JG.sentFor === G.pending.seq) return; a.seq = G.pending.seq; JG.sentFor = G.pending.seq; }
   botPush(me, a);
 }; }
 { const _sync = jgSync; jgSync = function (force) {
@@ -13220,6 +13223,46 @@ function jgDiscOpts(G, me, hid) {
     return _au.apply(this, arguments); }; }
 /* com a opção de descartar para anular, o clique na carta abre o menu (antes conjurava direto quando só havia "Conjurar") */
 { const _qp = jgQuickPlay; jgQuickPlay = function (G, me, id) { if (jgDiscOpts(G, me, id).length) return false; return _qp.apply(this, arguments); }; }
+
+/* ==== 72_manual.js ==== */
+/* ---- 72. Botão Auto/Manual ----
+   Automático (padrão): o site escolhe as terras que pagam, qual criatura o Tambor vira e a ordem do dano entre bloqueadores.
+   Manual: você escolhe as fontes de mana de cada pagamento, a criatura que vira para gerar mana e a ordem do dano.
+   A escolha fica guardada neste navegador e vale para todas as suas partidas. ---- */
+JG.manual = (() => { try { return localStorage.getItem("eld-manual") === "1"; } catch (e) { return false; } })();
+function jgManualSync() {
+  const G = JG.G, me = jgMe && jgMe(); if (!G || !me || G.over) return;
+  const want = !!JG.manual, has = !!(G.manualPay && G.manualPay[me]);
+  if (want !== has && JG._manSent !== `${JG.gid}|${want}`) { JG._manSent = `${JG.gid}|${want}`; jgSend({ t: "automode", manual: want }); }
+}
+{ const _ah = jgActHtml; jgActHtml = function (G, me, on) {
+    const h = _ah.apply(this, arguments);
+    const tg = `<button class="gactsm gman${JG.manual ? " on" : ""}" data-jg="manualmode" title="${JG.manual ? "Manual: você escolhe as terras que pagam, a criatura que vira para gerar mana e a ordem do dano entre bloqueadores. Clique para voltar ao automático." : "Automático: o site escolhe as terras que pagam, a criatura que vira para gerar mana e a ordem do dano. Clique para escolher você mesmo."}">${JG.manual ? "✋ Manual" : "⚙ Auto"}</button>`;
+    return h.replace('<label class="gswitch" title="Nunca passar sozinho', tg + '<label class="gswitch" title="Nunca passar sozinho');
+  }; }
+{ const _bt = jgButton; jgButton = function (k, el) {
+    if (k === "manualmode") { JG.manual = !JG.manual; try { localStorage.setItem("eld-manual", JG.manual ? "1" : "0"); } catch (e) {} JG._manSent = null; jgManualSync(); toast(JG.manual ? "Modo manual: você escolhe as terras, a criatura que vira e a ordem do dano" : "Modo automático"); return jgRedraw(); }
+    return _bt.apply(this, arguments); }; }
+{ const _rd = jgRedraw; jgRedraw = function () { const r = _rd.apply(this, arguments); try { jgManualSync(); } catch (e) {} return r; }; }
+/* menu da carta, no manual: uma opção por criatura que pode virar (Tambor da Folha da Primavera) */
+{ const _mh = jgMenuHtml; jgMenuHtml = function (G, me) {
+    let h = _mh.apply(this, arguments); const id = JG.menu && JG.menu.id; if (!JG.manual || !h || !id) return h;
+    const L = JG._legal || MTG.legal(G, me); const src = MTG.card(G, id);
+    L.mana.filter(x => x.id === id && x.tapX).forEach(x => {
+      const cands = G.bf.map(c => MTG.card(G, c)).filter(c => c && c.ctl === me && !c.tap && c.id !== id && MTG.matchCard(G, c, x.tapX, { src, you: me }));
+      if (cands.length < 2) return;
+      x.opts.forEach(col => {
+        const re = new RegExp(`<button data-mi="mana:${x.i}:${col}">[^<]*</button>`);
+        const items = cands.map(c => `<button data-mi="mana:${x.i}:${col}:${esc(c.id)}">Gerar {${col}} virando ${esc(MTG.nm(c))}</button>`).join("");
+        h = h.replace(re, items);
+      });
+    });
+    return h;
+  }; }
+{ const _mi = jgMenuItem; jgMenuItem = function (k, label) {
+    const p = String(k).split(":"); const id = JG.menu && JG.menu.id;
+    if (p[0] === "mana" && p[3] && id) { JG.menu = null; return jgSend({ t: "mana", id, i: +p[1], color: p[2], tapId: p[3] }); }
+    return _mi.apply(this, arguments); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;

@@ -1105,6 +1105,7 @@
   MTG.act = function (G, pid, a) {
     if (!a || G.over) return false;
     if (a.t === 'm') { MTG.manual(G, pid, a); return true; }
+    if (a.t === 'automode') { (G.manualPay = G.manualPay || {})[pid] = !!a.manual; return true; }   // botão Auto/Manual: só muda escolhas deste jogador
     if (a.t === 'concede') { const t = teamOf(G, pid); if (t && !t.lost) { t.lost = true; log(G, `${P(G, pid).name} desistiu`); checkWinner(G); if (G.over) G.pending = null; } return true; }
     if (!G.pending || G.pending.who !== pid) return false;
     if (a.seq != null && a.seq !== G.pending.seq) return false;
@@ -1431,7 +1432,7 @@
       if (a.t === 'land') return yield* playLand(G, pid, a.id);
       if (a.t === 'cast') return yield* castSpell(G, pid, a.id, a);
       if (a.t === 'act') return yield* activate(G, pid, a.id, a.i, a);
-      if (a.t === 'mana') return tapForMana(G, pid, a.id, a.i, a.color);
+      if (a.t === 'mana') return tapForMana(G, pid, a.id, a.i, a.color, false, a.tapId || null);
     } catch (e) { if (e && e.cancel) { log(G, e.msg || 'Jogada cancelada', pid); return false; } throw e; }
     return false;
   }
@@ -1576,6 +1577,7 @@
     G.bf.forEach(id => {
       const c = card(G, id); if (c.ctl !== pid) return;
       if (spellCtx && spellCtx.exclude && spellCtx.exclude.has(id)) return;
+      if (spellCtx && spellCtx.only && !spellCtx.only.has(id)) return;   // modo manual: só as fontes que o jogador escolheu
       if (ch(G, c).noAb || abilityBlocked(G, c, true)) return;
       manaAbilities(G, c).forEach(({ i, a }) => {
         const cost = F.parseCost(a.p.Cost); if (cost.mana || cost.unknown.length || a.p.Planeswalker) return;
@@ -1669,7 +1671,8 @@
       let tapId = null;
       if (s.tapX) {
         const cands = G.bf.map(id => card(G, id)).filter(x => x.ctl === pid && !x.tap && x.id !== s.id && !taken.has(x.id) && !(spellCtx && spellCtx.exclude && spellCtx.exclude.has(x.id)) && matchCard(G, x, s.tapX, { src: card(G, s.id), you: pid }));
-        const t = pickTapper(G, cands); if (!t) { dfs(k + 1, chosen, units); return; } tapId = t.id;
+        const pref = spellCtx && spellCtx.tapPref && spellCtx.tapPref[s.id];
+        const t = (pref && cands.find(x => x.id === pref)) || pickTapper(G, cands); if (!t) { dfs(k + 1, chosen, units); return; } tapId = t.id;
       }
       for (const col of s.opts) {
         const add = []; for (let q = 0; q < s.amt; q++) add.push({ c: col, r: s.r, ct: s.ct, nc: s.nc, src: s.id, flex: s.improv ? 0.5 : s.opts.length });
@@ -1714,7 +1717,31 @@
     return { pool: best.units.map((u, j) => best.r.used[j] && u.pool != null ? u.pool : null).filter(x => x != null), srcs: best.chosen, life: best.r.lifePay };
   }
   /* pagar sacrificando fichas (Cria, Rebento, Tesouro…) sempre pede confirmação */
-  function* confirmSacPay(G, pid, plan) {
+  const manaTxt = m => `${m.g ? '{' + m.g + '}' : ''}${(m.s || []).map(x => '{' + (typeof x === 'string' ? x : (x.c || x.join && x.join('/') || '?')) + '}').join('')}` || '{0}';
+  /* modo manual: o jogador escolhe quais permanentes pagam a mana e, quando a fonte vira outra criatura (Tambor da Folha da Primavera), qual criatura vira */
+  function* manualPay(G, pid, plan, cost, ctx) {
+    if (!(G.manualPay && G.manualPay[pid]) || !cost || !plan || !(plan.srcs || []).length) return;
+    const ctx0 = ctx || {};
+    const cands = [...new Set(manaSources(G, pid, ctx0, true).map(s => s.id))];
+    if (cands.length < 2 && !plan.srcs.some(s => s.tapId)) return;
+    const auto = plan.srcs.map(s => nm(card(G, s.id))).join(', ');
+    for (let tries = 0; tries < 4; tries++) {
+      const a = yield ask(pid, { kind: 'cards', text: `Pague ${manaTxt(cost)}${ctx0.card ? ' por ' + nm(ctx0.card) : ''}: escolha as fontes de mana. Sem escolher nada, paga no automático (${auto}).`, from: cands, min: 0, max: cands.length, manualPay: true });
+      const ids = ((a && a.ids) || []).filter(id => cands.includes(id)); if (!ids.length) return;
+      const tapPref = {}; const only = new Set(ids);
+      for (const s of manaSources(G, pid, { ...ctx0, only }, true)) {
+        if (!s.tapX || tapPref[s.id]) continue;
+        const cc = G.bf.map(x => card(G, x)).filter(x => x.ctl === pid && !x.tap && x.id !== s.id && !only.has(x.id) && matchCard(G, x, s.tapX, { src: card(G, s.id), you: pid }));
+        if (cc.length > 1) { const r = yield* askCards(pid, { text: `${nm(card(G, s.id))}: qual criatura você vira para gerar a mana?`, from: cc.map(x => x.id), min: 1, max: 1 }); tapPref[s.id] = r[0]; }
+        else if (cc.length) tapPref[s.id] = cc[0].id;
+      }
+      const p2 = planPayment(G, pid, cost, { ...ctx0, only, tapPref });
+      if (p2) { Object.keys(plan).forEach(k => { if (k !== 'costForRecheck') delete plan[k]; }); Object.assign(plan, p2); return; }
+      yield ask(pid, { kind: 'info', text: `Essas fontes não pagam ${manaTxt(cost)}. Escolha de novo (ou confirme sem escolher para pagar no automático).` });
+    }
+  }
+  function* confirmSacPay(G, pid, plan, cost, ctx) {
+    yield* manualPay(G, pid, plan, cost, ctx);
     const sacs = (plan.srcs || []).filter(x => x.sac); if (!sacs.length) return;
     const names = sacs.map(x => nm(card(G, x.id))).join(', ');
     const a = yield ask(pid, { kind: 'yesno', text: `Para pagar, sacrificar ${names}?`, card: sacs[0].id });
@@ -2228,7 +2255,7 @@
     const spellCtx = { card: c, spell: true, src: c };
     const plan = planPayment(G, pid, total, spellCtx);
     if (!plan) throw cancel(`Mana insuficiente para ${nm(c)}`);
-    yield* confirmSacPay(G, pid, plan);
+    yield* confirmSacPay(G, pid, plan, total, spellCtx);
     // paga: move para a pilha, mana, custos adicionais
     const from = c.zone;
     removeFromZone(G, c); c.zone = 'stack';
@@ -2261,7 +2288,7 @@
   }
   MTG.payManaNow = function* (G, pid, mana, srcCard) {
     const plan = planPayment(G, pid, mana, { card: srcCard, src: srcCard }); if (!plan) return false;
-    yield* confirmSacPay(G, pid, plan);
+    yield* confirmSacPay(G, pid, plan, mana, { card: srcCard, src: srcCard });
     plan.costForRecheck = mana; for (const s of plan.srcs) tapForMana(G, pid, s.id, s.i, s.color, true);
     const again = planPayment(G, pid, mana, { card: srcCard, src: srcCard }); if (!again) return false;
     for (const i of again.pool.sort((a, b) => b - a)) G.pool[pid].splice(i, 1);
@@ -2369,7 +2396,7 @@
       for (const k of so.modes) { const l = linked(a, k); if (l) { const ok = yield* chooseTargetsChain(G, ctx, l, so, false); if (!ok) throw cancel('Sem alvos válidos'); } }
     } else { const ok = yield* chooseTargetsChain(G, ctx, a, so, false); if (!ok) throw cancel('Sem alvos válidos'); }
     let mcost = cost.mana ? { g: cost.mana.g + so.x * cost.mana.x, x: 0, s: cost.mana.s.slice() } : null;
-    if (mcost) { const plan = planPayment(G, pid, mcost, { card: c, activated: true, src: c }); if (!plan) throw cancel('Mana insuficiente'); yield* confirmSacPay(G, pid, plan); plan.costForRecheck = mcost; if (!executePayment(G, pid, plan, { card: c, activated: true, src: c })) throw cancel('Falha ao pagar'); }
+    if (mcost) { const plan = planPayment(G, pid, mcost, { card: c, activated: true, src: c }); if (!plan) throw cancel('Mana insuficiente'); yield* confirmSacPay(G, pid, plan, mcost, { card: c, activated: true, src: c }); plan.costForRecheck = mcost; if (!executePayment(G, pid, plan, { card: c, activated: true, src: c })) throw cancel('Falha ao pagar'); }
     if (cost.tap) tapC(G, c); if (cost.untap) c.tap = false;
     yield* payExtraCosts(G, pid, cost, c, ctx);
     if (i === 'cycling' || i === 'tcycling') { G.flags.cycled = (G.flags.cycled || 0) + 1; emit(G, { type: 'cycled', card: c.id, pid }); }   // "quando você recicla" (Deriva Astral, Decreto de Justiça)
@@ -2645,6 +2672,15 @@
         break;
       }
     }
+    // vários bloqueadores no mesmo atacante: quem recebe dano primeiro. Manual: o dono do atacante escolhe; automático: mata primeiro o que vale mais e dá para matar
+    for (const at of Object.keys(G.combat.order)) {
+      const ord = (G.combat.order[at] || []).filter(b => card(G, b)); const ac = card(G, at); if (ord.length < 2 || !ac) continue;
+      if (G.manualPay && G.manualPay[ac.ctl]) G.combat.order[at] = yield* askOrder(ac.ctl, ord, `${nm(ac)} foi bloqueada por ${ord.length}: escolha a ordem do dano (a 1ª recebe dano primeiro)`);
+      else { const pw = ch(G, ac).p, dt = hasKw(G, ac, 'Deathtouch'); const val = b => { const x = card(G, b), o = ch(G, x); return F.manaValue(x.def.cost) * 2 + o.p + o.t; };
+        const kill = b => { const x = card(G, b); return dt || ch(G, x).t - (x.dmg || 0) <= pw; };
+        G.combat.order[at] = ord.slice().sort((a, b) => (kill(b) - kill(a)) || (val(b) - val(a))); }
+      log(G, `Ordem do dano de ${nm(ac)}: ${G.combat.order[at].map(b => nm(card(G, b))).join(' → ')}`, ac.ctl);
+    }
     const blkd = new Set(Object.values(G.combat.blk).flat()); blkd.forEach(at => emit(G, { type: 'blocked', card: at }));
     Object.keys(G.combat.att).filter(at => !blkd.has(at) && card(G, at) && card(G, at).zone === 'bf').forEach(at => emit(G, { type: 'unblocked', card: at, tgt: G.combat.att[at] }));
     emit(G, { type: 'phase', step: 'blockers' });
@@ -2704,7 +2740,7 @@
     [...G.bf, ...p.hand, ...p.gy, ...p.cmd].forEach(id => {
       const c = card(G, id); if (!c || c.def.effect) return;
       abilityList(G, c).forEach(({ i, a }) => {
-        if (a.api === 'Mana') { const cost = F.parseCost(a.p.Cost); if (c.zone === 'bf' && c.ctl === pid && (!cost.tap || !c.tap) && (!a.p.Planeswalker || (canSorcery(G, pid) && !P(G, pid).pwUsed[c.id])) && !abilityBlocked(G, c, true)) { const em = effMana(G, c, a, pid); if (em && (!cost.mana || (!cost.mana.x && planPayment(G, pid, { g: cost.mana.g, x: 0, s: cost.mana.s.slice() }, { card: c, activated: true, src: c, exclude: new Set([c.id]) })))) out.mana.push({ id, i, opts: em.opts, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type }); } return; }
+        if (a.api === 'Mana') { const cost = F.parseCost(a.p.Cost); if (c.zone === 'bf' && c.ctl === pid && (!cost.tap || !c.tap) && (!a.p.Planeswalker || (canSorcery(G, pid) && !P(G, pid).pwUsed[c.id])) && !abilityBlocked(G, c, true)) { const em = effMana(G, c, a, pid); if (em && (!cost.mana || (!cost.mana.x && planPayment(G, pid, { g: cost.mana.g, x: 0, s: cost.mana.s.slice() }, { card: c, activated: true, src: c, exclude: new Set([c.id]) })))) out.mana.push({ id, i, opts: em.opts, r: em.ab.p.RestrictValid || null, nc: !!em.ab.p.AddsNoCounter, ct: c.chosen && c.chosen.type, tapX: (F.parseCost(a.p.Cost).parts.find(x => x.k === 'tapXType') || {}).v || null }); } return; }
         if (!canActivateNow(G, pid, c, a)) return;
         const cost = F.parseCost(a.p.Cost);
         if (cost.mana && !planPayment(G, pid, { g: cost.mana.g, x: 0, s: cost.mana.s }, { card: c, activated: true, src: c })) return;
