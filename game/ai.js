@@ -832,7 +832,8 @@
     [h, ...cands].forEach(a => { if (!a) return; const k = keyOf(a); if (seen.has(k)) return; seen.add(k); list.push(a); });
     if (list.length < 2) return h;
     let best = h, bestV = -Infinity, hv = null;
-    for (const a of list) { const v = tryOpt(G, me, a, hz); if (v == null) continue; if (a === h) hv = v; if (v > bestV) { bestV = v; best = a; } }
+    const t0 = Date.now(); const cap = AIW.cap || (typeof window !== 'undefined' ? 350 : 1e9);   // no navegador: no máximo ~0,35 s por decisão
+    for (const a of list) { if (hv != null && Date.now() - t0 > cap) break; const v = tryOpt(G, me, a, hz); if (v == null) continue; if (a === h) hv = v; if (v > bestV) { bestV = v; best = a; } }
     if (hv != null && bestV < hv + (AIW.margin != null ? AIW.margin : 1.5)) return h;   // só troca a jogada da heurística se a simulação mostrar ganho claro
     return best;
   }
@@ -883,7 +884,7 @@
     if (!SR.on || SR.depth || !q || !a || G.forked || !G.hist || !G.cfg || AIW.nosearch) return a;
     try {
       const tk = G.turn.n + ':' + me; if (SR.turnKey !== tk) { SR.turnKey = tk; SR.turnMs = 0; }
-      if (SR.turnMs > (AIW.budget || (typeof window !== 'undefined' ? 2500 : 4000))) return a;   // limite de tempo pensando por turno
+      if (SR.turnMs > (AIW.budget || (typeof window !== 'undefined' ? 1500 : 4000))) return a;   // limite de tempo pensando por turno
       const myTurn = MTG.isActive(G, me); let pick = a; const t0 = Date.now();
       if (q.kind === 'priority' && myTurn && !G.stack.length && (G.turn.step === 'main1' || G.turn.step === 'main2')) {
         const cands = a.i === 'foretell' ? [] : mainCands(G, me, a); if (cands.length) pick = searchPick(G, me, cands, a);
