@@ -5,6 +5,7 @@
    o contra-ataque do oponente; responde a remoções (sacrificando em resposta, protegendo) e guarda mágicas instantâneas. */
 (function (root) {
   const MTG = root.MTG;
+  const AIW = Object.assign({ dw: 0.6, dk: 10, bl: 0.6, bh: 0.25 }, (typeof process !== 'undefined' && process.env && process.env.AIW) ? JSON.parse(process.env.AIW) : {});
   const HARM = new Set(['DealDamage', 'Destroy', 'ChangeZone', 'Counter', 'Tap', 'Sacrifice', 'Discard', 'Mill', 'LoseLife', 'Fight', 'Debuff', 'TapAll', 'RevealHand', 'Dig', 'GainControl', 'SetLife', 'PumpAll', 'DestroyAll', 'ChangeZoneAll', 'Exile']);
   const mine = (G, me, x) => MTG.teamOf(G, x) === MTG.teamOf(G, me);
   const oppsOf = (G, me) => G.players.filter(p => !mine(G, me, p.id) && !MTG.teamOf(G, p.id).lost).map(p => p.id);
@@ -204,8 +205,8 @@
     return out;
   }
   /* quanto o oponente perde quando uma criatura minha morre (Artista de Sangue, Celebrante Cruel…) */
-  function drainPerDeath(G, me) {
-    const dummy = G.bf.map(id => C(G, id)).find(c => c.ctl === me && MTG.isCreature(G, c)); if (!dummy) return 0;
+  function drainPerDeath(G, me, dummy0) {
+    const dummy = dummy0 || G.bf.map(id => C(G, id)).find(c => c.ctl === me && MTG.isCreature(G, c)); if (!dummy) return 0;
     let n = 0; G.bf.map(id => C(G, id)).filter(c => c.ctl === me).forEach(h => (h.def.Tr || []).forEach(t => { if (!trigMatches(G, me, h, t, { type: 'dies', card: dummy })) return; const ex = svarLine(h, t.p.Execute); if (ex && (ex.api === 'LoseLife' || ex.api === 'DealDamage') && !/You$/.test(ex.p.Defined || '')) n += numOf(ex.p.LifeAmount || ex.p.NumDmg); }));
     return n;
   }
@@ -256,7 +257,9 @@
         if (t.p.Mode === 'ChangesZone' && /Battlefield/.test(t.p.Destination || '') && !/Battlefield/.test(t.p.Origin || '')) s += per * (1 + hand.reduce((n, h) => n + (MTG.isCreature(G, h) ? 1 : spellApis(h.def).includes('Token') ? Math.max(1, numOf(((h.def.A || []).find(a => a.kind === 'SP') || { p: {} }).p.TokenAmount)) : 0), 0));
         if (t.p.Mode === 'SpellCast') s += per * 0.8 * hand.filter(h => !MTG.hasType(G, h, 'Land')).length;
         if (t.p.Mode === 'ChangesZone' && t.p.Origin === 'Battlefield') s += 0.6 * G.bf.filter(id => C(G, id).ctl === me && MTG.isCreature(G, C(G, id))).length; }); }
-    if (MTG.isCreature(G, c) && kw(G, c, 'Flash') && MTG.isActive(G, me)) s -= 6;   // lampejo: guarda para o fim do turno do oponente
+    if (MTG.isCreature(G, c) && kw(G, c, 'Flash') && MTG.isActive(G, me)) s -= 6;
+    // lampejo que anula ao entrar (Sílfide Magioclasta): no meu turno não tem o que anular — guarda para a mágica do oponente
+    if (MTG.isCreature(G, c) && kw(G, c, 'Flash') && MTG.isActive(G, me) && (d.Tr || []).some(t => /Self/.test(t.p.ValidCard || '') && /Battlefield/.test(t.p.Destination || '') && (svarLine(c, t.p.Execute) || {}).api === 'Counter') && !G.stack.some(so => !mine(G, me, so.ctl))) s -= 30;   // lampejo: guarda para o fim do turno do oponente
     const lifeCost = sp && /PayLife<(\d+)>/.exec(sp.p.Cost || ''); if (lifeCost) s -= +lifeCost[1] * (lifeOf(G, me) <= 8 ? 2.5 : 0.3);   // Thoughtseize, etc. com pouca vida
     if (x.how === 'phyrexian' || /\/P/.test(JSON.stringify(c.def.cost || {}))) s -= lifeOf(G, me) <= 8 ? 4 : 0;
     return s;
@@ -338,7 +341,10 @@
       const brood = G.bf.map(id => C(G, id)).find(c => c.ctl === me && (c.def.Tr || []).some(t => t.p.Mode === 'CounterAddedOnce' && /Self/.test(t.p.ValidCard || '')) && G.bf.some(e => C(G, e).att === c.id && (C(G, e).def.Tr || []).some(t => t.p.Origin === 'Battlefield' && t.p.Destination === 'Graveyard' && /Creature/.test(t.p.ValidCard || ''))));
       const spawn = brood && L.mana.find(m => { const c = C(G, m.id); return c && c.tok && c.id !== brood.id && MTG.isCreature(G, c) && /Sac<1\/CARDNAME/.test(((MTG.abilityList(G, c).find(a => String(a.i) === String(m.i)) || {}).a || { p: {} }).p.Cost || ''); });
       if (M.loopT !== G.turn.n) { M.loopT = G.turn.n; M.loop = 0; }
-      if (spawn && M.loop < 24) { M.loop++; return { t: 'mana', id: spawn.id, i: spawn.i }; }
+      // cada Prole que morre dispara os drenos do oponente (Artista do Sangue, Celebrante Cruel): o laço me mataria
+      const oppDrain = spawn ? opps.reduce((n, o) => n + drainPerDeath(G, o, C(G, spawn.id)), 0) : 0;
+      const maxLoop = oppDrain > 0 ? Math.max(0, Math.min(6, Math.floor((lifeOf(G, me) - 12) / oppDrain))) : 24;
+      if (spawn && M.loop < Math.min(24, maxLoop)) { M.loop++; return { t: 'mana', id: spawn.id, i: spawn.i }; }
     }
     // Chapeamento Craniano: depois dos bloqueios, passa para o atacante sem bloqueio
     if (!top && myTurn && step === 'blockers' && G.combat) {
@@ -405,6 +411,15 @@
         const best = pwA.map(o => [sc(o), o]).sort((a, b) => b[0] - a[0])[0];
         if (best) { M.failed.add(best[1].x.id + '|' + best[1].x.i); return { t: 'act', id: best[1].x.id, i: best[1].x.i }; }
       }
+      // mana bem usada: duas mágicas de 2 valem mais que uma de 3 deixando mana parada
+      if (scored.length > 1 && AIW.knap !== 0) { try {
+        const avail = MTG.potentialMana(G, me, {}); const cand = scored.slice(0, 8).map(([sc, x]) => [sc, x, MTG.ch(G, C(G, x.id)).mv || 0]).filter(([, , mv]) => mv <= avail);
+        let best = [scored[0][0], [scored[0][1]]];
+        const rec = (i, left, tot, set) => { if (tot > best[0] + 1.5 && set.length) best = [tot, set.slice()]; if (i >= cand.length) return; const [sc, x, mv] = cand[i];
+          if (mv <= left && !set.some(y => y.id === x.id)) { set.push(x); rec(i + 1, left - mv, tot + sc, set); set.pop(); } rec(i + 1, left, tot, set); };
+        rec(0, avail, 0, []);
+        if (best[1][0] !== scored[0][1]) { const pick = best[1].slice().sort((a, b) => (MTG.isCreature(G, C(G, b.id)) ? 1 : 0) - (MTG.isCreature(G, C(G, a.id)) ? 1 : 0))[0]; if (pick) return { t: 'cast', id: pick.id, how: pick.how }; }
+      } catch (e) { } }
       if (scored.length) return { t: 'cast', id: scored[0][1].id, how: scored[0][1].how };
       const fu = acts.find(o => o.ab.api === 'TurnFaceUp' && o.c.fdDef && value(G, Object.assign(Object.create(o.c), { def: o.c.fdDef, fd: false })) > value(G, o.c) + 0.5);
       if (fu) { M.failed.add(fu.x.id + '|' + fu.x.i); return { t: 'act', id: fu.x.id, i: fu.x.i }; }   // desvirar a manifestada que vale mais que uma 2/2
@@ -452,6 +467,12 @@
     const api = q.api || ''; const harm = (HARM.has(api) || (api === 'Pump' && q.neg)) && !(api === 'Pump' && !q.neg);
     const inFight = id => G.combat && (G.combat.att[id] || G.combat.blk[id] || Object.values(G.combat.blk).some(l => (l || []).includes(id)));
     const underFire = threatsOnStack(G, me);
+    // alvos do oponente que uma mágica/habilidade minha já na pilha vai remover: não desperdiça o segundo efeito no mesmo alvo
+    const myHit = new Set(); G.stack.forEach(so => { if (!mine(G, me, so.ctl) || !so.ab || (q.src && (so.card === q.src || so.src === q.src) && !so.targets)) return; const ap = so.ab.api;
+      if (!['Destroy', 'DealDamage', 'ChangeZone', 'Sacrifice'].includes(ap)) return;
+      (so.targets || []).forEach(t => { const tc = t.c && C(G, t.c); if (!tc || mine(G, me, tc.ctl) || tc.zone !== 'bf') return;
+        if (ap === 'DealDamage') { const n = numOf((so.ab.p || {}).NumDmg); if (!(MTG.isCreature(G, tc) && n >= tg(G, tc))) return; }
+        myHit.add(tc.id); }); });
     const score = t => {
       if (t.p) { const mineP = mine(G, me, t.p); if (api === 'Manifest') return t.p === me ? 10 : mineP ? 2 : 6;   // Kozilek: eu (viram 5/4) e um oponente (perde cards da mão); compro por card
         if (['Token', 'Draw', 'Scry', 'GainLife', 'Surveil'].includes(api)) return mineP ? 10 : -10; if (api === 'Mill') return mineP ? -3 : 4; return harm ? (mineP ? -10 : 6) : (mineP ? 5 : -5); }
@@ -461,6 +482,7 @@
       if (harm) {
         if (c.zone !== 'bf') return own ? -value(G, c) : value(G, c);   // exilar do cemitério do oponente
         if (own) return -10 - value(G, c) + (c.tok ? 4 : 0);
+        if (myHit.has(c.id) && AIW.myhit !== 0) return -7;
         const srcC = q.src ? C(G, q.src) : null; const et = effThreat(G, me, c, srcC, !!(srcC && G._casting === srcC.id));
         if (et === -Infinity) return -60;   // a mágica seria anulada (não tenho carta para descartar / mana para o resguardo)
         let s = et;
@@ -503,6 +525,7 @@
     return { aDies, bDies };
   }
   function attackers(G, me, q) {
+    if (AIW.noatk) return { decl: {} };
     const opps = oppsOf(G, me); const target = q.targets.find(t => t.p && opps.includes(t.p)) || q.targets[0];
     const oppCr = G.bf.map(id => C(G, id)).filter(c => opps.includes(c.ctl) && MTG.isCreature(G, c));
     const blockers = oppCr.filter(c => !c.tap);
@@ -526,6 +549,40 @@
       if (bs.length >= 2 && !kw(G, a, 'Menace')) { const two = bs.slice().sort((x, y) => pw(G, y) - pw(G, x)).slice(0, 2); if (pw(G, two[0]) + pw(G, two[1]) >= tg(G, a) && !kw(G, a, 'Indestructible') && value(G, a) > 4 && !two.some(b => fight(G, a, b).bDies)) ok = false; }
       if (ok) decl[a.id] = target;
     });
+    // ataque em grupo: simula os bloqueios do oponente (com a mesma lógica de bloqueio do bot) e acrescenta/retira atacantes
+    // enquanto o resultado melhora — com mais atacantes que bloqueadores, alguns passam mesmo que cada um sozinho fosse barrado
+    if (!lethal && atk.length && !root.__aiNoGroup) {
+      const oppId = target && target.p ? target.p : opps[0];
+      const simScore = set => {
+        const ids = Object.keys(set); if (!ids.length) return 0;
+        const allowed = {}; blockers.forEach(b => { const l = ids.filter(id => canB(b, C(G, id))); if (l.length) allowed[b.id] = l; });
+        let bd = {}; try { bd = blockersFn(G, oppId, { kind: 'blockers', allowed, attackers: ids }).decl || {}; } catch (e) { bd = {}; }
+        const byAt = {}; Object.entries(bd).forEach(([b, at]) => { (byAt[at] = byAt[at] || []).push(C(G, b)); });
+        let dmg = 0, myLoss = 0, opLoss = 0;
+        ids.forEach(id => { const a = C(G, id); const bs = byAt[id] || [];
+          if (!bs.length) { dmg += pw(G, a) * (kw(G, a, 'Double Strike') ? 2 : 1); return; }
+          let left = pw(G, a); let aDead = false; const tot = bs.reduce((x, b) => x + pw(G, b), 0);
+          if ((tot >= tg(G, a) || bs.some(b => kw(G, b, 'Deathtouch'))) && !kw(G, a, 'Indestructible') && !(firstS(G, a) && bs.every(b => fight(G, a, b).bDies && !firstS(G, b)))) aDead = true;
+          bs.forEach(b => { const need = kw(G, a, 'Deathtouch') ? 1 : tg(G, b); if (left >= need && !kw(G, b, 'Indestructible')) { opLoss += value(G, b); left -= need; } });
+          if (kw(G, a, 'Trample')) dmg += Math.max(0, left);
+          if (aDead) myLoss += value(G, a); });
+        const ol = Math.max(1, oppLife); const dw = AIW.dw + AIW.dk / ol;   // dano vale mais quanto mais perto de matar
+        // quem atacou e virou não bloqueia no turno do oponente: pesa o contra-ataque
+        const myLife = lifeOf(G, me); const def = G.bf.map(id => C(G, id)).filter(c => c.ctl === me && MTG.isCreature(G, c) && !c.tap && (!set[c.id] || kw(G, c, 'Vigilance')));
+        const used = new Set(); let back = 0; oppCr.slice().sort((x, y) => pw(G, y) - pw(G, x)).forEach(o => { const b = def.find(b => !used.has(b.id) && canB(b, o)); if (b) used.add(b.id); else back += pw(G, o); });
+        const backPen = back >= myLife ? 99 : back * (myLife <= 10 ? AIW.bl : AIW.bh);
+        return dmg * dw + opLoss - myLoss * 1.05 - backPen;
+      };
+      const climb = start => { let cur = { ...start }, best = simScore(cur);
+        for (let round = 0; round < 3; round++) { let moved = false;
+          for (const a of atk) { const t2 = { ...cur }; if (t2[a.id]) delete t2[a.id]; else t2[a.id] = target; const sc = simScore(t2); if (sc > best + 0.25) { best = sc; cur = t2; moved = true; } }
+          if (!moved) break; }
+        return [best, cur]; };
+      const allD = {}; atk.forEach(a => { allD[a.id] = target; });
+      const r0 = climb(decl); const r1 = atk.length <= 8 ? climb(allD) : r0; const r2 = atk.length <= 8 ? climb({}) : r0;
+      const cur = [r0, r1, r2].sort((x, y) => y[0] - x[0])[0][1];
+      Object.keys(decl).forEach(k => delete decl[k]); Object.assign(decl, cur);
+    }
     // defesa: não deixa o contra-ataque do oponente me matar
     if (!lethal) {
       const myLife = lifeOf(G, me);
@@ -544,6 +601,7 @@
     });
     return { decl };
   }
+  function blockersFn(G, me, q) { return blockers(G, me, q); }
   function blockers(G, me, q) {
     const decl = {}; const used = new Set();
     const atks = (q.attackers || [...new Set(Object.values(q.allowed).flat())]).map(id => C(G, id)).filter(Boolean).sort((a, b) => pw(G, b) - pw(G, a));
@@ -554,13 +612,16 @@
     const life = lifeOf(G, me);
     const optsFor = a => Object.entries(q.allowed).filter(([b, list]) => !used.has(b) && list.includes(a.id)).map(([b]) => C(G, b)).filter(Boolean);
     const assign = (b, a) => { decl[b.id] = a.id; used.add(b.id); };
+    // corrida: se o que passa agora me deixa ao alcance do próximo ataque do oponente, aceito trocas piores e bloqueios de sacrifício com o que vale pouco
+    const oppsB = oppsOf(G, me); const oppPow = G.bf.map(id => C(G, id)).filter(c => oppsB.includes(c.ctl) && MTG.isCreature(G, c)).reduce((t, c) => t + dmgOf(c), 0);
+    const pressed = AIW.race !== 0 && life - incoming <= oppPow;
     // 1) bloqueios bons: mata e sobrevive, ou segura (parede), ou troca favorável
     atks.forEach(a => {
       const opts = optsFor(a); if (!opts.length) return;
       const win = opts.filter(b => { const f = fight(G, a, b); return f.bDies === false && f.aDies; }).sort((x, y) => value(G, x) - value(G, y))[0];
       const wall = opts.filter(b => !fight(G, a, b).bDies).sort((x, y) => value(G, x) - value(G, y))[0];
-      const trade = opts.filter(b => { const f = fight(G, a, b); return f.aDies && f.bDies && value(G, b) <= value(G, a); }).sort((x, y) => value(G, x) - value(G, y))[0];
-      const pick = win || (wall && (dmgOf(a) >= 3 || kw(G, a, 'Infect')) ? wall : null) || trade;
+      const trade = opts.filter(b => { const f = fight(G, a, b); return f.aDies && f.bDies && value(G, b) <= value(G, a) * (pressed ? 1.6 : 1); }).sort((x, y) => value(G, x) - value(G, y))[0];
+      const pick = win || (wall && (dmgOf(a) >= (AIW.wall || 1) || kw(G, a, 'Infect')) && !kw(G, a, 'Trample') ? wall : null) || (wall && (dmgOf(a) >= 3 || kw(G, a, 'Infect')) ? wall : null) || trade;
       if (!pick) return;
       if (kw(G, a, 'Menace')) { const second = opts.filter(b => b !== pick).sort((x, y) => value(G, x) - value(G, y))[0]; if (!second) return; assign(second, a); }
       assign(pick, a); incoming -= dmgOf(a);
@@ -578,6 +639,12 @@
       if (kw(G, a, 'Menace')) { if (opts.length < 2) return; assign(opts[1], a); }
       assign(opts[0], a); incoming -= dmgOf(a);
     });
+    // 4) corrida perdida: ainda ao alcance do próximo ataque → fichas e criaturas baratas seguram os maiores atacantes
+    if (AIW.race !== 0 && !deadly()) { const after = () => life - incoming;
+      atks.filter(a => !Object.values(decl).includes(a.id) && !kw(G, a, 'Trample')).forEach(a => {
+        if (after() > oppPow - dmgOf(a) * 0 && after() > oppPow) return;
+        const opts = optsFor(a).filter(b => value(G, b) <= Math.max(2.5, dmgOf(a) * 0.6)).sort((x, y) => value(G, x) - value(G, y)); if (!opts.length || kw(G, a, 'Menace')) return;
+        if (dmgOf(a) < 2) return; assign(opts[0], a); incoming -= dmgOf(a); }); }
     // atacante que exige 2+ (ameaça) ou 3+ (Troll de Khazad-dûm) bloqueadores: se não deu para juntar o mínimo, não bloqueia ele
     if (MTG.minBlockers) { const cnt = {}; Object.values(decl).forEach(at => { cnt[at] = (cnt[at] || 0) + 1; }); Object.keys(decl).forEach(b => { const at = decl[b]; if (cnt[at] < MTG.minBlockers(G, C(G, at))) delete decl[b]; }); }
     return { decl };
@@ -661,6 +728,7 @@
   function mulligan(G, me, q) {
     const hand = MTG.P(G, me).hand.map(id => C(G, id)); const landsC = hand.filter(c => MTG.hasType(G, c, 'Land')); const lands = landsC.length;
     const n = hand.length; if (q.n >= 2) return { t: 'keep' };
+    if (AIW.keepall) return { t: "keep" };
     const prod = new Set(); landsC.forEach(c => (c.def.A || []).filter(a => a.api === 'Mana').forEach(a => { const pr = String(a.p.Produced || ''); if (/Any|Combo|Chosen/.test(pr)) 'WUBRG'.split('').forEach(k => prod.add(k)); pr.split(/\s+/).forEach(k => prod.add(k)); }));
     landsC.forEach(c => { if (/Search your library for an? .*(Plains|Island|Swamp|Mountain|Forest)/i.test(c.def.oracle || '')) { const o = c.def.oracle; [['Plains', 'W'], ['Island', 'U'], ['Swamp', 'B'], ['Mountain', 'R'], ['Forest', 'G']].forEach(([t, k]) => { if (o.includes(t)) prod.add(k); }); } });
     const castable = c => { const cost = c.def.cost || { s: [] }; return (cost.s || []).every(sym => String(sym).split('/').some(k => k === 'C' ? true : prod.has(k[0]) || k === 'P')); };
@@ -718,5 +786,114 @@
       }
     } catch (e) { if (root.__aiDebug) console.log('aiTax', e.stack); }
     return a;
+  }; }
+
+  /* ---------- planejamento por simulação ----------
+     Nas decisões que mais pesam (o que fazer na fase principal do meu turno e com quem atacar) o bot copia a partida (MTG.fork),
+     testa cada opção e joga o resto do turno e o turno seguinte do oponente com as próprias heurísticas, depois compara as posições.
+     Sem trapaça: na simulação o oponente não conjura nem ativa nada (não usa a mão escondida dele), só ataca e bloqueia com o que está na mesa. */
+  const SR = { on: !(typeof process !== 'undefined' && process.env && process.env.AISEARCH === '0'), depth: 0, ms: 0, turnKey: null, turnMs: 0 };
+  MTG.aiSearch = SR;
+  const lifeTerm = l => (AIW.lw || 20) * Math.log(1 + Math.max(0, l) / 4);
+  function evalPos(R, me) {
+    const myT = MTG.teamOf(R, me);
+    if (R.over) return R.winner === myT.id ? 1e4 : (R.winner ? -1e4 : 0);
+    if (myT.lost) return -1e4;
+    const opps = oppsOf(R, me); const oT = opps.map(o => MTG.teamOf(R, o)).filter(Boolean);
+    if (oT.length && oT.every(t => t.lost)) return 1e4;
+    let e = lifeTerm(myT.life) - Math.min(...oT.map(t => lifeTerm(t.life)));
+    const pmax = R.mode === '2hg' ? 15 : 10; e -= (myT.poison || 0) * 30 / pmax; e += Math.max(...oT.map(t => t.poison || 0)) * 30 / pmax;
+    for (const id of R.bf) { const c = C(R, id); if (!c) continue; let v = value(R, c); if (MTG.isCreature(R, c) && c.tap && !kw(R, c, 'Vigilance')) v *= 0.97; e += mine(R, me, c.ctl) ? v : -v; }
+    R.players.forEach(p => { const n = p.hand.length + (p.ex || []).filter(id => { const c = C(R, id); return c && (c.foretold || c.onAdv); }).length; e += (mine(R, me, p.id) ? 1 : -1) * (AIW.hw || 3.2) * n; });
+    return e;
+  }
+  function rollout(R, me, T0, hz) {
+    SR.depth++; let k = 0;
+    try {
+      while (!R.over && R.pending && k++ < 700 && R.turn.n < T0 + (hz || 2)) {
+        const q = R.pending; const w = q.who; let d;
+        if (q.kind === 'priority' && (!mine(R, me, w) || R.turn.n >= T0 + 2)) d = { t: 'pass', seq: q.seq };   // no meu próximo turno só ataco (a carta comprada não entra na conta)
+        else d = MTG.aiDecide(R, w);
+        if (!MTG.act(R, w, d)) { if (q.kind === 'priority') MTG.act(R, w, { t: 'pass', seq: q.seq }); else break; }
+      }
+    } catch (e) { if (root.__aiDebug) console.log('rollout', e.stack); SR.depth--; return null; }
+    SR.depth--; return evalPos(R, me);
+  }
+  function tryOpt(G, me, a, hz) {
+    let R; const tf = Date.now(); try { R = MTG.fork(G); } catch (e) { return null; } SR.forks = (SR.forks || 0) + 1; SR.forkMs = (SR.forkMs || 0) + Date.now() - tf;
+    const q = R.pending; if (!q || q.who !== me) return null;
+    const T0 = G.turn.n; const ok = MTG.act(R, me, { ...a, seq: q.seq }); if (!ok) return null;
+    return rollout(R, me, T0, hz);
+  }
+  const keyOf = a => JSON.stringify({ ...a, seq: 0 });
+  function searchPick(G, me, cands, h, hz) {
+    if (!hz && AIW.ext) hz = 3;
+    const seen = new Set(); const list = [];
+    [h, ...cands].forEach(a => { if (!a) return; const k = keyOf(a); if (seen.has(k)) return; seen.add(k); list.push(a); });
+    if (list.length < 2) return h;
+    let best = h, bestV = -Infinity, hv = null;
+    for (const a of list) { const v = tryOpt(G, me, a, hz); if (v == null) continue; if (a === h) hv = v; if (v > bestV) { bestV = v; best = a; } }
+    if (hv != null && bestV < hv + (AIW.margin != null ? AIW.margin : 1.5)) return h;   // só troca a jogada da heurística se a simulação mostrar ganho claro
+    return best;
+  }
+  function mainCands(G, me, h) {
+    const L = MTG.legal(G, me); if (L.lands.length && h && h.t === 'land') return [];
+    const out = [{ t: 'pass' }]; const ctx = { underFire: threatsOnStack(G, me) };
+    L.casts.map(x => { let s; try { s = castScore(G, me, x, ctx); } catch (e) { s = -99; } return [s, x]; }).filter(([s]) => s > -40).sort((a, b) => b[0] - a[0]).slice(0, AIW.wc || 3).forEach(([, x]) => out.push({ t: 'cast', id: x.id, how: x.how }));
+    const acts = L.acts.map(x => { const c = C(G, x.id); const ab = (MTG.abilityList(G, c).find(a => String(a.i) === String(x.i)) || {}).a; return { x, c, ab }; }).filter(o => o.ab && o.ab.api !== 'Mana');
+    acts.map(o => { let s; try { s = o.ab.p.Planeswalker ? 1 : actScore(G, me, o, ctx); } catch (e) { s = -9; } return [s, o]; }).filter(([s]) => s > -3).sort((a, b) => b[0] - a[0]).slice(0, 2).forEach(([, o]) => out.push({ t: 'act', id: o.x.id, i: o.x.i }));
+    return out;
+  }
+  function attackCands(G, me, q, h) {
+    const tgt = (h && h.decl && Object.values(h.decl)[0]) || (() => { const opps = oppsOf(G, me); return q.targets.find(t => t.p && opps.includes(t.p)) || q.targets[0]; })();
+    const ids = q.cands.slice(); const hd = (h && h.decl) || {};
+    const mk = list => ({ decl: Object.fromEntries(list.map(id => [id, hd[id] || tgt])) });
+    const out = [mk([]), mk(ids)];
+    const inH = ids.filter(id => hd[id]), outH = ids.filter(id => !hd[id]);
+    outH.slice(0, 3).forEach(id => out.push(mk(inH.concat([id]))));
+    if (inH.length > 1) inH.slice(0, 2).forEach(id => out.push(mk(inH.filter(x => x !== id))));
+    return out.slice(0, 6);
+  }
+  function oppTurnCands(G, me) {   // vez do oponente: responder, remover no combate, jogar no fim do turno — ou guardar
+    const L = MTG.legal(G, me); const out = [{ t: 'pass' }];
+    L.casts.filter(x => x.how !== 'evoke').slice(0, 4).forEach(x => out.push({ t: 'cast', id: x.id, how: x.how }));
+    const acts = L.acts.map(x => { const c = C(G, x.id); const ab = (MTG.abilityList(G, c).find(a => String(a.i) === String(x.i)) || {}).a; return { x, c, ab }; }).filter(o => o.ab && o.ab.api !== 'Mana' && !o.ab.p.Planeswalker);
+    const ctx = { underFire: threatsOnStack(G, me) };
+    acts.map(o => { let s; try { s = actScore(G, me, o, ctx); } catch (e) { s = -9; } return [s, o]; }).filter(([s]) => s > -2).sort((a, b) => b[0] - a[0]).slice(0, 2).forEach(([, o]) => out.push({ t: 'act', id: o.x.id, i: o.x.i }));
+    return out.length > 1 ? out : [];
+  }
+  function blockCands(G, me, q, h) {
+    const hd = (h && h.decl) || {}; const out = [{ decl: {} }];
+    const atks = [...new Set(Object.values(q.allowed || {}).flat())].map(id => C(G, id)).filter(Boolean).sort((a, b) => pw(G, b) - pw(G, a));
+    const free = Object.keys(q.allowed || {}).filter(b => !hd[b]);
+    for (const a of atks.slice(0, 3)) {
+      if (Object.values(hd).includes(a.id) || kw(G, a, 'Menace')) continue;
+      const opts = free.filter(b => (q.allowed[b] || []).includes(a.id)).map(b => C(G, b)).filter(Boolean);
+      if (!opts.length) continue;
+      const cheap = opts.slice().sort((x, y) => value(G, x) - value(G, y))[0];
+      out.push({ decl: { ...hd, [cheap.id]: a.id } });
+      const killer = opts.filter(b => pw(G, b) >= tg(G, a)).sort((x, y) => value(G, x) - value(G, y))[0];
+      if (killer && killer !== cheap) out.push({ decl: { ...hd, [killer.id]: a.id } });
+    }
+    Object.keys(hd).slice(0, 2).forEach(b => { const d = { ...hd }; delete d[b]; out.push({ decl: d }); });
+    return out.slice(0, 6);
+  }
+  { const _ad = MTG.aiDecide; MTG.aiDecide = function (G, me) {
+    const a = _ad(G, me); const q = G.pending;
+    if (!SR.on || SR.depth || !q || !a || G.forked || !G.hist || !G.cfg || AIW.nosearch) return a;
+    try {
+      const tk = G.turn.n + ':' + me; if (SR.turnKey !== tk) { SR.turnKey = tk; SR.turnMs = 0; }
+      if (SR.turnMs > (AIW.budget || (typeof window !== 'undefined' ? 2500 : 4000))) return a;   // limite de tempo pensando por turno
+      const myTurn = MTG.isActive(G, me); let pick = a; const t0 = Date.now();
+      if (q.kind === 'priority' && myTurn && !G.stack.length && (G.turn.step === 'main1' || G.turn.step === 'main2')) {
+        const cands = a.i === 'foretell' ? [] : mainCands(G, me, a); if (cands.length) pick = searchPick(G, me, cands, a);
+      } else if (q.kind === 'attackers' && q.cands && q.cands.length) pick = searchPick(G, me, attackCands(G, me, q, a), a);
+      else if (q.kind === 'priority' && !myTurn && AIW.opp !== 0 && (G.turn.step === 'end' || (G.stack.length && !mine(G, me, G.stack[G.stack.length - 1].ctl)) || (G.combat && G.turn.step === 'blockers' && !G.stack.length))) {
+        const cands = oppTurnCands(G, me); if (cands.length) pick = searchPick(G, me, cands, a, 1);
+      }
+      else if (q.kind === 'blockers' && !myTurn && AIW.blk !== 0 && Object.keys(q.allowed || {}).length) pick = searchPick(G, me, blockCands(G, me, q, a), a, 1);
+      const dt = Date.now() - t0; SR.turnMs += dt; SR.ms += dt;
+      return pick === a ? a : { ...pick, seq: a.seq };
+    } catch (e) { if (root.__aiDebug) console.log('search', e.stack); return a; }
   }; }
 })(typeof window !== 'undefined' ? window : globalThis);

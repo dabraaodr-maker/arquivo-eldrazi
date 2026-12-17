@@ -1101,9 +1101,18 @@
     G.pending = null; G.over = true;
   }
   MTG.start = function (G) { G.gen = gameFlow(G); advance(G, undefined); return G; };
+  /* cópia independente da partida no ponto atual: mesma semente e mesmas jogadas (o motor é determinístico) */
+  MTG.fork = function (G) {
+    const R = MTG.newGame(G.cfg); R.forked = true; MTG.start(R);
+    if (G.lifeBonus) { R.lifeBonus = G.lifeBonus; for (const tid in G.lifeBonus) { const t = R.teams.find(x => x.id === tid); if (t) t.life += G.lifeBonus[tid]; } }   // vida extra dada fora do motor (bot nível Eldrazi)
+    for (const [pid, a] of (G.hist || [])) MTG.act(R, pid, a);
+    return R;
+  };
   /* aplica uma jogada; jogadas inválidas são ignoradas (todos os clientes ignoram igual) */
   MTG.act = function (G, pid, a) {
     if (!a || G.over) return false;
+    if (G.hist !== false) (G.hist || (G.hist = [])).push([pid, a]);   // histórico: MTG.fork refaz a partida (o bot simula jogadas numa cópia)
+
     if (a.t === 'm') { MTG.manual(G, pid, a); return true; }
     if (a.t === 'automode') { (G.manualPay = G.manualPay || {})[pid] = !!a.manual; return true; }   // botão Auto/Manual: só muda escolhas deste jogador
     if (a.t === 'concede') { const t = teamOf(G, pid); if (t && !t.lost) { t.lost = true; log(G, `${P(G, pid).name} desistiu`); checkWinner(G); if (G.over) G.pending = null; } return true; }

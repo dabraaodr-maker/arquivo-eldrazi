@@ -3471,13 +3471,13 @@ img.rk-gem.top { animation: rkTopGlow 2.8s ease-in-out infinite; }
 .gactsm.gman.on { background: rgba(255, 196, 90, .18); border-color: rgba(255, 196, 90, .6); color: #ffd98a; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=7b6e12647c"></script>
-<script src="game/forge.js?v=7b6e12647c"></script>
-<script src="game/tokens_pt.js?v=7b6e12647c"></script>
-<script src="game/engine.js?v=7b6e12647c"></script>
-<script src="game/effects.js?v=7b6e12647c"></script>
-<script src="game/ai.js?v=7b6e12647c"></script>
-<meta name="eldrazi-ver" content="7b6e12647c">
+<script src="config.js?v=5e4138ec3c"></script>
+<script src="game/forge.js?v=5e4138ec3c"></script>
+<script src="game/tokens_pt.js?v=5e4138ec3c"></script>
+<script src="game/engine.js?v=5e4138ec3c"></script>
+<script src="game/effects.js?v=5e4138ec3c"></script>
+<script src="game/ai.js?v=5e4138ec3c"></script>
+<meta name="eldrazi-ver" content="5e4138ec3c">
 </head>
 <body>
 <div class="app">
@@ -10951,7 +10951,7 @@ campoPickHtml = function (modal) {
   return r;
 }; }
 { const _rm = jgRematch; jgRematch = async function () { if (JG.solo && JG.game) LOB.rematchLv = JG.game.botLevel || "mestre"; return _rm.apply(this, arguments); }; }
-{ const _ng = jgNewG; jgNewG = function () { const G = _ng.apply(this, arguments); try { if (JG.solo && JG.game && JG.game.botLevel === "eldrazi") { const t = MTG.teamOf(G, BOT_ID); if (t) t.life += 10; } } catch (e) {} return G; }; }
+{ const _ng = jgNewG; jgNewG = function () { const G = _ng.apply(this, arguments); try { if (JG.solo && JG.game && JG.game.botLevel === "eldrazi") { const t = MTG.teamOf(G, BOT_ID); if (t) { t.life += 10; (G.lifeBonus = G.lifeBonus || {})[t.id] = 10; } } } catch (e) {} return G; }; }
 /* aprendiz: às vezes guarda a mágica ou não ataca (decisão fixa pela semente da partida e pelo número da escolha) */
 function lobDumb(G, who, a) {
   if (!a || !G || !G.pending || !G.cfg) return a;
@@ -10961,7 +10961,10 @@ function lobDumb(G, who, a) {
   return a;
 }
 { const _ai = MTG.aiDecide; MTG.aiDecide = function (G, who) {
-  const a = _ai.apply(this, arguments);
+  // aprendiz não planeja por simulação (é o nível fácil, e assim também não pesa no navegador)
+  const easy = !!(JG.solo && JG.game && JG.game.botLevel === "aprendiz" && MTG.aiSearch);
+  if (easy) MTG.aiSearch.depth++;
+  let a; try { a = _ai.apply(this, arguments); } finally { if (easy) MTG.aiSearch.depth--; }
   try { if (a && JG.solo && JG.game && JG.game.botLevel === "aprendiz" && who === BOT_ID && G === JG.G) return lobDumb(G, who, a); } catch (e) {}
   return a;
 }; }
