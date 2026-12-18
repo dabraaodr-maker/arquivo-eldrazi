@@ -610,11 +610,15 @@
     },
     // turno extra depois de um turno controlado: já é feito pelo ControlPlayer
     *DelayedTrigger(G, ctx, ab) { const ex = ab.svars && ab.svars[ab.p.Execute]; if (/AddTurn/.test(ex || '') && ctx._ctlTurn) return;
-      const ph = { upkeep: 'upkeep', draw: 'draw', 'end of turn': 'end', main1: 'main1', main2: 'main2', begincombat: 'begincombat', endcombat: 'endcombat', cleanup: 'cleanup' }[String(ab.p.Phase || '').toLowerCase()];
+      // "Upkeep->" = a próxima manutenção (o "->" do Forge); UpcomingTurn/NextTurn = só a partir do próximo turno
+      const ph = { upkeep: 'upkeep', draw: 'draw', 'end of turn': 'end', main1: 'main1', main2: 'main2', begincombat: 'begincombat', endcombat: 'endcombat', cleanup: 'cleanup' }[String(ab.p.Phase || '').replace(/->$/, '').toLowerCase()];
       const remObj = ab.p.RememberObjects ? cards(G, ctx, { p: { Defined: ab.p.RememberObjects } }) : null;
-      if (ab.p.Mode === 'Phase' && ph && ex) {
-        (G.delayed = G.delayed || []).push({ step: ph, minTurn: ab.p.NextTurn ? G.turn.n + 1 : G.turn.n, ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, rem: remObj || (ctx.rem || []).slice(), validPlayer: ab.p.ValidPlayer || null, text: ab.p.SpellDescription || ab.p.StackDescription || '' });
-        log(G, `${nm(ctx.src)}: ${(MTG.abPt && MTG.abPt(ctx.src, ab)) || ab.p.SpellDescription || 'efeito atrasado registrado'}`); return; }
+      // "até uma criatura alvo" sem alvo escolhido: o efeito atrasado de quem controla a lembrada não tem a quem se aplicar
+      if (ab.p.Mode === 'Phase' && ph && ex && /controlsCard\.IsTriggerRemembered/.test(ab.p.ValidPlayer || '') && !(remObj && remObj.length)) return;
+      if (ab.p.Mode === 'Phase' && ph && ex && !(/->$/.test(ab.p.Phase || '') && ab.p.DelayedTriggerDefinedPlayer)) {   // (Gideon Jura: "durante o próximo turno do oponente alvo" ainda é manual)
+        const ptD = String(MTG.ptOf(ctx.src.def, ab.p.SpellDescription || ab.p.StackDescription || '') || '').replace(/CARDNAME|NICKNAME/g, nm(ctx.src));
+        (G.delayed = G.delayed || []).push({ step: ph, minTurn: (ab.p.NextTurn || ab.p.UpcomingTurn || /->$/.test(ab.p.Phase || '')) && !(ph === 'end' || ph === 'endcombat' || ph === 'cleanup') ? G.turn.n + 1 : G.turn.n, ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, rem: remObj || (ctx.rem || []).slice(), validPlayer: ab.p.ValidPlayer || null, text: ptD });
+        log(G, `${nm(ctx.src)}: ${ptD || 'efeito atrasado registrado'}${remObj && remObj.length && /controlsCard\.IsTriggerRemembered/.test(ab.p.ValidPlayer || '') ? ' (' + remObj.map(id => nm(card(G, id))).join(', ') + ')' : ''}`); return; }
       if (ab.p.Mode === 'ChangesZone' && ex && remObj) {   // "quando aquela criatura morrer neste turno" (Sangue Escaldante)
         const Z = { Battlefield: 'bf', Graveyard: 'gy', Exile: 'exile', Hand: 'hand', Library: 'lib' };
         (G.delayedZone = G.delayedZone || []).push({ ctl: ctx.you, src: ctx.src.id, exec: ab.p.Execute, svars: ab.svars, turn: G.turn.n, thisTurn: !!ab.p.ThisTurn, rem: remObj.slice(), from: Z[ab.p.Origin] || null, to: Z[ab.p.Destination] || null, text: ab.p.SpellDescription || ab.p.StackDescription || '' });
@@ -1119,7 +1123,7 @@
       let cur = ab; let guard = 0;
       while (cur && guard++ < 20) {
         parts++;
-        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '') && !(cur.p.Mode === 'SpellCast' && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'ChangesZone' && cur.p.RememberObjects && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'Phase' && /^(Upkeep|Draw|End of Turn|Main1|Main2|BeginCombat|EndCombat|Cleanup)$/i.test(cur.p.Phase || ''))))) missing.push(`${label}: efeito ${cur.api}`);
+        if (cur.api && cur.api !== 'Charm' && (!EFFECTS[cur.api] || (cur.api === 'DelayedTrigger' && !/AddTurn/.test(def.SVar[cur.p.Execute] || '') && !(cur.p.Mode === 'SpellCast' && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'ChangesZone' && cur.p.RememberObjects && def.SVar[cur.p.Execute]) && !(cur.p.Mode === 'Phase' && (/^(Upkeep|Draw|End of Turn|Main1|Main2|BeginCombat|EndCombat|Cleanup)$/i.test(cur.p.Phase || '') || (cur.p.Phase === 'Upkeep->' && /controlsCard\.IsTriggerRemembered/.test(cur.p.ValidPlayer || ''))))))) missing.push(`${label}: efeito ${cur.api}`);
         if (cur.api === 'Charm') String(cur.p.Choices || '').split(',').forEach(k => { const l = def.SVar[k.trim()]; if (l && !seen.has(k)) { seen.add(k); chain(F.parseLine(l), label, seen); } });
         if (cur.api === 'Effect') {
           const bad = Object.keys(cur.p).filter(k => !EFFECT_OK.has(k)); if (bad.length) missing.push(`${label}: efeito especial (${bad.join(', ')})`);

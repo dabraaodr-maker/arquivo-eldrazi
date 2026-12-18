@@ -263,6 +263,13 @@
     if (prop === 'Equipped') return G.bf.some(id => card(G, id).att === c.id && hasType(G, card(G, id), 'Equipment'));
     if (prop === 'Enchanted') return G.bf.some(id => card(G, id).att === c.id && hasType(G, card(G, id), 'Aura'));
     if (prop === 'IsRemembered') return (ctx.rem || []).includes(c.id);
+    // "atacou neste combate"; com contagem (Quiteon: "ele e pelo menos duas outras criaturas atacaram" = GE3 atacantes, ele incluído)
+    if ((mm = prop.match(/^attackedThisCombat(?: (GE|LE|EQ|GT|LT|NE)(\d+))?$/))) {
+      const att = G.combat && G.combat.att ? Object.keys(G.combat.att) : [];
+      if (!att.includes(c.id)) return false;
+      if (!mm[1]) return true;
+      const n = att.filter(id => { const x = card(G, id); return x && x.zone === 'bf' && isCreature(G, x); }).length;
+      return cmp(n, mm[1] + mm[2], G, ctx); }
     if (prop === 'escaped') return !!c.escaped;
     if (prop === 'withToxic') return toxicN(G, c) > 0;
     if ((mm = prop.match(/^greatestCMC_(\w+)$/))) { const all = G.bf.map(id => card(G, id)).filter(x => hasType(G, x, mm[1])); const mx = Math.max(0, ...all.map(x => F.manaValue(x.def.cost))); return hasType(G, c, mm[1]) && F.manaValue(c.def.cost) >= mx; }
@@ -1260,7 +1267,10 @@
       if (step === 'cleanup') { yield* cleanup(G, act); clearPools(G, true); continue; }
       emit(G, { type: 'phase', step });
       if (G.delayed && G.delayed.length) {   // gatilhos atrasados (Bijuteria de Mishra: compra na manutenção do próximo turno)
-        const due = G.delayed.filter(d => d.step === step && G.turn.n >= d.minTurn && (!d.validPlayer || /^Player$/.test(d.validPlayer) || (/You/.test(d.validPlayer) && act.includes(d.ctl))));
+        // "Player.controlsCard.IsTriggerRemembered": na vez de quem controla a carta lembrada (Gideon, Forjado em Batalha +2)
+        const ctlsRem = d => (d.rem || []).some(id => { const c = card(G, id); return c && c.zone === 'bf' && act.includes(c.ctl); });
+        G.delayed = G.delayed.filter(d => !/controlsCard\.IsTriggerRemembered/.test(d.validPlayer || '') || (d.rem || []).some(id => { const c = card(G, id); return c && c.zone === 'bf'; }));   // a lembrada saiu do campo: não há mais o que aplicar
+        const due = G.delayed.filter(d => d.step === step && G.turn.n >= d.minTurn && (!d.validPlayer || /^Player$/.test(d.validPlayer) || (/controlsCard\.IsTriggerRemembered/.test(d.validPlayer) ? ctlsRem(d) : (/You/.test(d.validPlayer) && act.includes(d.ctl)))));
         G.delayed = G.delayed.filter(d => !due.includes(d));
         due.forEach(d => { const src = card(G, d.src); const ab = src && d.svars && d.svars[d.exec] ? F.parseLine(d.svars[d.exec]) : null; if (!ab) return; ab.svars = d.svars; G.trigQ.push({ src: d.src, ctl: d.ctl, kw: 'Delayed', ab, text: d.text, rem: d.rem, ev: { type: 'phase', step } }); });
       }
@@ -2064,8 +2074,12 @@
   /* texto em português da linha do oráculo que corresponde a um texto em inglês (gatilhos, perguntas) */
   MTG.ptOf = function (d, en) {
     if (!en || !d || !d.ptOracle) return en || '';
-    const nmL = String(d.name || '').toLowerCase(); const norm = x => String(x).toLowerCase().replace(/cardname|~/g, nmL).replace(/[^a-z0-9{}]+/g, ' ').trim();
-    const E = String(d.oracle || '').split('\n'), Pt = d.ptOracle.split('\n'); if (E.length !== Pt.length) return en;
+    const nmL = String(d.name || '').toLowerCase(); const nick = nmL.split(',')[0];   // NICKNAME = o nome curto (Kytheon)
+    const norm = x => String(x).toLowerCase().replace(/cardname|~/g, nmL).replace(/nickname/g, nick).replace(/[^a-z0-9{}]+/g, ' ').trim();
+    const E = String(d.oracle || '').split('\n'); let Pt = d.ptOracle.split('\n');
+    // tradução com duas habilidades de lealdade coladas na mesma linha ("…aquela criatura.0: Até…"): separa antes do custo de lealdade
+    if (E.length !== Pt.length) Pt = d.ptOracle.replace(/([.)])\s*(?=[+−-]?\d+:\s)/g, '$1\n').split('\n');
+    if (E.length !== Pt.length) return en;
     const k = norm(en).slice(0, 36); if (!k) return en;
     const i = E.findIndex(l => norm(l).includes(k) || k.includes(norm(l).slice(0, 36)));
     return i >= 0 ? Pt[i] : en;
@@ -2584,6 +2598,9 @@
         const a = yield ask(pid, { kind: 'attackers', cands, targets });
         const decl = (a && a.decl) || {};
         // "ataca em cada combate se puder" (Mestre da Ralé: os outros Goblins; Canalizadora com delírio): entra no ataque mesmo sem ser escolhida
+        // obrigada a atacar um planeswalker específico: entra no ataque, ou troca de alvo, apontando para ele
+        const aimed = cands.map(id => [id, mustAttackTarget(G, card(G, id), targets)]).filter(([id, t]) => t && !sameT(decl[id] || {}, t) && !attackTax(G, pid, { [id]: t }).tot);
+        if (aimed.length) { aimed.forEach(([id, t]) => { decl[id] = t; }); log(G, aimed.map(([id, t]) => `${nm(card(G, id))} ataca ${nm(card(G, t.c))} porque é obrigada a atacá-lo se puder`).join('; '), pid); }
         const forced = cands.filter(id => !decl[id] && mustAttack(G, card(G, id)) && !attackTax(G, pid, { [id]: targets.find(t => t.p) || targets[0] }).tot);
         if (forced.length) { const t0 = targets.find(t => t.p) || targets[0]; forced.forEach(id => { decl[id] = t0; }); log(G, `${forced.map(id => nm(card(G, id))).join(', ')} ${forced.length > 1 ? 'atacam' : 'ataca'} porque ${forced.length > 1 ? 'são obrigadas' : 'é obrigada'} a atacar se puder`, pid); }
         const ids = Object.keys(decl).filter(id => cands.includes(id));
@@ -2615,12 +2632,23 @@
     yield* priority(G);
     return true;
   }
+  /* "ataca <planeswalker> se puder" (Gideon, Forjado em Batalha +2): devolve o alvo exigido, se ainda for um defensor válido */
+  function mustAttackTarget(G, c, targets) {
+    if (!c || c.zone !== 'bf') return null;
+    for (const s of staticSources(G)) { if (s.fd) continue; for (const st of s.def.S) { const p = st.p;
+      if (p.Mode !== 'MustAttack' || p.MustAttack !== 'EffectSource') continue;
+      if (!condOk(G, s, p, s.ctl)) continue;
+      if (!matchCard(G, c, p.ValidCreature || 'Card.Self', { src: s, you: s.ctl, rem: s.rem || [] })) continue;
+      const host = s.host && card(G, s.host); const t = host && targets.find(x => x.c === host.id); if (t) return t; } }
+    return null;
+  }
+  MTG.mustAttackTarget = mustAttackTarget;
   function mustAttack(G, c) {
     if (!c || c.zone !== 'bf') return false;
     for (const s of staticSources(G)) { if (s.fd) continue; for (const st of s.def.S) { const p = st.p;
       if (p.Mode !== 'MustAttack' || p.MustAttack) continue;
       if (!condOk(G, s, p, s.ctl)) continue;
-      if (matchCard(G, c, p.ValidCreature || 'Card.Self', { src: s, you: s.ctl })) return true; } }
+      if (matchCard(G, c, p.ValidCreature || 'Card.Self', { src: s, you: s.ctl, rem: s.rem || [] })) return true; } }
     return false;
   }
   MTG.mustAttack = mustAttack;

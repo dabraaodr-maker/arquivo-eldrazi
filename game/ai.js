@@ -407,6 +407,8 @@
           if (mP) v += 1.5 + (oppAtk >= loy ? 1.5 : 0);
           if (mM) { const n = mM[1] === 'X' ? Math.max(1, loy - 1) : +mM[1]; if (n >= loy && !o.ab.p.Ultimate) v -= 4; else if (o.ab.p.Ultimate) v += 8; else v -= n * 0.5; if (['Destroy', 'ChangeZone', 'DealDamage', 'ChangeZoneAll', 'DestroyAll'].includes(o.ab.api)) v += oppPerms.length ? 3 : -6; }
           if (/0\/LOYALTY/.test(cost)) v += 0.5;
+          // virar criatura (Gideon): só vale antes do combate e se puder atacar neste turno
+          if (o.ab.api === 'Animate' && /Self/.test(o.ab.p.Defined || 'Self') && o.ab.p.Power && (step !== 'main1' || G.flags.attacked || o.c.sick)) v -= 6;
           return v; };
         const best = pwA.map(o => [sc(o), o]).sort((a, b) => b[0] - a[0])[0];
         if (best) { M.failed.add(best[1].x.id + '|' + best[1].x.i); return { t: 'act', id: best[1].x.id, i: best[1].x.i }; }
