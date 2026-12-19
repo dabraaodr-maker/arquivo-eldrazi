@@ -3500,6 +3500,28 @@ body.gfitting .gtable .gmain { opacity: 0; }
 .gtable .gmain { transition: opacity .12s; }
 /* prévia ampliada ao lado da carta (como no Arena), sem cobrir o botão de passar nem o quadro do jogador */
 #jgBigZoom.side.near { top: var(--zy, 50%); left: var(--zx, auto); right: auto; translate: none; }
+
+/* ==== 75_novidades.css ==== */
+/* ---- 75. Novidades ---- */
+.nov { max-width: 1180px; margin: 0 auto; padding: 18px 18px 60px; }
+.novhero { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; padding: 26px 28px; border-radius: 18px; background: radial-gradient(ellipse at 20% 0%, rgba(183,124,255,.28), transparent 60%), linear-gradient(160deg, rgba(40,22,52,.92), rgba(12,8,16,.92)); border: 1px solid rgba(241,215,154,.22); box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.novhero small { color: var(--gold-hi, #f1d79a); font: 700 12px var(--display, Georgia); letter-spacing: .18em; text-transform: uppercase; }
+.novhero h1 { margin: 4px 0 6px; font: 700 clamp(34px, 4.4vw, 54px)/1 var(--display, Georgia); color: #f6ead2; text-shadow: 0 3px 14px rgba(0,0,0,.7); }
+.novhero p { margin: 0; color: #d6c8da; }
+.novgo { display: flex; gap: 10px; }
+.novday { margin-top: 28px; }
+.novday h2 { margin: 0 0 12px; font: 700 14px var(--display, Georgia); letter-spacing: .16em; text-transform: uppercase; color: var(--gold, #c9a45a); border-bottom: 1px solid rgba(201,164,90,.25); padding-bottom: 6px; }
+.novgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.novcard { padding: 16px 18px; border-radius: 14px; background: rgba(18,12,24,.86); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 26px rgba(0,0,0,.35); border-top: 3px solid var(--rune, #b77cff); }
+.novcard.t-bot { border-top-color: #6fc3ff; } .novcard.t-cartas { border-top-color: #7fdc9a; } .novcard.t-ranking { border-top-color: #f1c15a; } .novcard.t-correcao { border-top-color: #ff9a6a; } .novcard.t-mesa { border-top-color: #b77cff; }
+.novtag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.07); color: #e8dcec; font-size: 12px; font-weight: 700; }
+.novcard h3 { margin: 8px 0 8px; font: 700 17px var(--display, Georgia); color: #f6ead2; }
+.novcard ul { margin: 0; padding-left: 18px; color: #d9cfdc; font-size: 14px; line-height: 1.45; }
+.novcard li + li { margin-top: 5px; }
+.novhist { margin-top: 30px; padding: 12px 16px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.06); color: #cfc3d3; }
+.novhist summary { cursor: pointer; font-weight: 700; color: var(--gold-hi, #f1d79a); }
+.novhist ul { margin: 10px 0 0; padding-left: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+.novhist time { display: inline-block; min-width: 92px; color: #9f8fa6; font-variant-numeric: tabular-nums; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=82e97cd9ca"></script>
@@ -13399,6 +13421,87 @@ const JGV = { key: null, t: 0 };
 }; }
 /* prévia FIXADA (clique na carta, que também abre o menu ao lado dela): volta para o canto da tela, longe do menu */
 { const _zp = jgZoomPin; jgZoomPin = function () { const r = _zp.apply(this, arguments); const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("near"); return r; }; }
+
+/* ==== 75_novidades.js ==== */
+/* ---- 75. Novidades ----
+   Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
+   Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
+const NOV = [
+  { d: "2026-12-19", t: "Mesa no estilo do Arena", tag: "mesa", itens: [
+    "Cartas iguais no campo viram um monte com contador (×17): fichas e terrenos não estouram mais a mesa. Clicar no monte usa a carta de cima; ao virar, atacar ou ser escolhida ela sai do monte sozinha.",
+    "A mágica que resolve não deixa mais um fantasma branco nem um retângulo cinza borrado no meio da mesa, e não aparece duplicada.",
+    "A pilha mostra a imagem certa da carta de cima (antes podia ficar a imagem de uma com o texto de outra).",
+    "Prévia ampliada aparece ao lado da carta, sem cobrir o botão Passar nem o seu painel de vida.",
+    "O leque do cemitério, do exílio e da mão inicial não treme mais ao passar o mouse.",
+    "O aviso de atacar e bloquear fica à direita, sem empurrar o campo para cima.",
+    "O aviso desfocado no meio da mesa durante a escolha de alvos saiu: as criaturas não ficam mais borradas.",
+    "A janela de habilidades do planeswalker abre de uma vez, e a mesa já começa a partida no tamanho certo."] },
+  { d: "2026-12-19", t: "Bot mais rápido para passar a vez", tag: "bot", itens: [
+    "Nos passos sem nada para fazer (manutenção, compra, fim do turno) o bot passa quase na hora.",
+    "No navegador o bot pensa no máximo cerca de 0,25 s por decisão, mesmo em computadores mais lentos."] },
+  { d: "2026-12-19", t: "Partida protegida contra recomeço", tag: "correcao", itens: [
+    "Se a partida precisar ser remontada (desfazer jogada, cartas novas carregando) e algo falhar, a mesa fica como estava em vez de voltar para a mão inicial."] },
+  { d: "2026-12-18", t: "Quiteon, Herói de Ácros / Gideon, Forjado em Batalha", tag: "cartas", itens: [
+    "Transforma só quando Quiteon e mais duas criaturas atacam.",
+    "+2: a criatura escolhida é obrigada a atacar o Gideon no próximo turno do oponente.",
+    "+1, 0 e a habilidade de indestrutível automáticos, com os textos em português."] },
+  { d: "2026-12-17", t: "Bot que planeja as jogadas", tag: "bot", itens: [
+    "O bot testa as opções numa cópia da partida antes de decidir o que conjurar, com quem atacar e como bloquear. Sem trapaça: ele não olha a sua mão.",
+    "Contra a versão anterior, o bot novo vence 62% das partidas (validado em mais de mil partidas com todos os decks do site).",
+    "Ataque em grupo, bloqueios pensando na corrida de dano e alvos sem desperdício.",
+    "O laço do Broodscale não mata mais o próprio bot quando o oponente tem Artista do Sangue."] },
+  { d: "2026-12-17", t: "Imagens e mesa sem piscar", tag: "correcao", itens: [
+    "As cartas não ficam mais só escritas por falha no carregamento das fotos.",
+    "O histórico mostra as iniciais da carta quando a foto não carrega, em vez do ícone quebrado."] },
+  { d: "2026-12-16", t: "Modo Auto/Manual", tag: "mesa", itens: [
+    "Botão ⚙ Auto / ✋ Manual na mesa: no manual você escolhe quais terrenos pagam, qual criatura virar para gerar mana e a ordem do dano quando bloqueado por várias criaturas."] },
+  { d: "2026-12-16", t: "Ranking com 11 divisões", tag: "ranking", itens: [
+    "Ícones novos: Pedra, Bronze, Prata, Ouro, Cristal, Rubi, Âmbar, Safira, Esmeralda, Ametista e Mítico.",
+    "Quanto mais alta a divisão, menos pontos por vitória (de 1,5× a 0,5×), e vencer nunca vale zero."] },
+  { d: "2026-12-16", t: "Correções de cartas e regras", tag: "correcao", itens: [
+    "Regra das lendas: as duas cópias aparecem lado a lado com lealdade e atributos para você escolher qual fica.",
+    "Guerrilheiro Goblin com reforço ganha ímpeto também.",
+    "Ruínas de Ramunap gera mana vermelha (pagando 1 de vida)."] },
+  { d: "2026-12-15", t: "Kozilek, a Grande Distorção", tag: "cartas", itens: [
+    "Descartar para anular direto da carta na mão, com o valor de mana certo."] },
+  { d: "2026-12-14", t: "Lista Goblins/RDW automática", tag: "cartas", itens: [
+    "Surto, sobrecarga, espetáculo, eco, ataque obrigatório, Esfera Amortecedora, Sangue Escaldante, Bisbilhoteiro Conspícuo e mais."] },
+  { d: "2026-12-14", t: "Mesa e ranking", tag: "mesa", itens: [
+    "Caverna das Almas: o menu explica a mana e a criatura fica impossível de anular.",
+    "Clicar numa carta fixa a prévia para ler o texto inteiro.",
+    "Ranking por divisão com tabela de pontos e limite diário do bot mais folgado."] },
+  { d: "2026-12-13", t: "Enviar e transferir decks", tag: "novo", itens: [
+    "Botão no topo do deck para escolher um jogador pelo nome e enviar ou transferir o deck."] },
+  { d: "2026-12-11", t: "Ranqueada contra o bot", tag: "ranking", itens: [
+    "Partidas ranqueadas contra o bot (valem 1/3 dos pontos), com deck sorteado, 30 de vida e mão quase perfeita.",
+    "Bloqueio das cartas banidas no Modern."] },
+];
+const NOV_TAG = { novo: ["✦", "Novidade"], mesa: ["◈", "Mesa"], bot: ["🤖", "Bot"], cartas: ["🃏", "Cartas"], ranking: ["🏆", "Ranking"], correcao: ["🔧", "Correção"] };
+const NOVS = { ver: null, hist: null };
+function novDay(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long" }); } catch (e) { return d; } }
+async function novLoad() {
+  if (NOVS.hist) return;
+  try { const v = await (await fetch("versao.json?t=" + Date.now())).json(); NOVS.ver = v.versao; NOVS.hist = v.mudancas || []; } catch (e) { NOVS.hist = []; }
+  if (VIEW === "novidades") renderPage();
+}
+function novPage() {
+  novLoad();
+  const days = []; NOV.forEach(n => { let g = days.find(x => x.d === n.d); if (!g) days.push(g = { d: n.d, list: [] }); g.list.push(n); });
+  const hist = (NOVS.hist || []).filter(m => m.msg && m.msg.length > 12);
+  return `<section class="nov">
+    <header class="novhero"><div><small>Arquivo Eldrazi${NOVS.ver ? ` · versão ${esc(NOVS.ver)}` : ""}</small><h1>Novidades</h1><p>O que entrou e o que foi corrigido no site, do mais novo para o mais antigo.</p></div>
+      <div class="novgo"><button class="btn primary" data-novgo="jogar">Jogar</button><button class="btn" data-novgo="deck">Meus decks</button></div></header>
+    ${days.map(g => `<div class="novday"><h2>${esc(novDay(g.d))}</h2><div class="novgrid">${g.list.map(n => { const [ic, lb] = NOV_TAG[n.tag] || NOV_TAG.novo; return `<article class="novcard t-${n.tag}"><span class="novtag">${ic} ${lb}</span><h3>${esc(n.t)}</h3><ul>${n.itens.map(i => `<li>${esc(i)}</li>`).join("")}</ul></article>`; }).join("")}</div></div>`).join("")}
+    ${hist.length ? `<details class="novhist"><summary>Histórico completo das versões publicadas (${hist.length})</summary><ul>${hist.map(m => `<li><time>${esc(m.data || "")}</time> ${esc(m.msg)}</li>`).join("")}</ul></details>` : ""}
+  </section>`;
+}
+PAGES.novidades = { label: "Novidades", render: novPage };
+NAV_PAGES.unshift(["novidades", "Novidades", `<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.6-.8z"/>`]);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-novgo]"); if (b) setView(b.dataset.novgo); });
+/* ao entrar no site, a primeira tela é Novidades (a escolha de tela salva vale só para navegar dentro da visita) */
+VIEW = "novidades";
+/* o aviso flutuante de novidades virou esta tela: só marca a versão como vista */
+if (typeof pfNews === "function") pfNews = async function () { try { const v = await (await fetch("versao.json?t=" + Date.now())).json(); store("eld-ver-seen", { versao: v.versao, msg: (v.mudancas[0] || {}).msg }); } catch (e) {} };
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
