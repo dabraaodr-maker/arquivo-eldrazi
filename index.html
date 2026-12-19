@@ -3579,6 +3579,29 @@ body.gholdonce .gtable::after { content: "Controle total nesta fase (Ctrl)"; pos
 .gc .gtapic { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; align-items: center; justify-content: center; }
 .gc .gtapic::before { content: "↻"; font: 700 40px/1 system-ui, sans-serif; color: rgba(255,255,255,.55); text-shadow: 0 2px 6px rgba(0,0,0,.7); }
 .gc:not(.tap) .gtapic { display: none; }
+
+/* ==== 77_arena_f2.css ==== */
+/* ---- 77. Mesa no estilo do Arena, fase 2 ---- */
+
+/* 1) fileira de paradas no quadro de cada time */
+.gf2lad { display: flex; gap: 2px; margin-top: 6px; justify-content: center; flex-wrap: nowrap; }
+.gf2st { width: 13px; height: 13px; flex: none; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: rgba(255,255,255,.55); font: 700 8px/11px system-ui, sans-serif; cursor: pointer; transition: background .15s, box-shadow .15s, color .15s; }
+.gf2st:hover { background: rgba(255,255,255,.18); color: #fff; }
+.gf2st.now { background: rgba(255,150,50,.85); border-color: #ffb36b; color: #1a0d00; box-shadow: 0 0 8px rgba(255,150,50,.7); }
+.gf2lad.opp .gf2st.now { background: rgba(80,150,255,.85); border-color: #8fc2ff; color: #06142a; box-shadow: 0 0 8px rgba(80,150,255,.7); }
+.gf2st.once { box-shadow: 0 0 0 2px #f1d79a; color: #f1d79a; }
+.gf2st.always { background: #f1d79a; border-color: #fff0c4; color: #2a1606; box-shadow: 0 0 6px rgba(241,215,154,.8); }
+.gf2st.now.once, .gf2st.now.always { box-shadow: 0 0 0 2px #fff0c4, 0 0 10px rgba(255,150,50,.8); }
+
+/* 2) montes: o número vira botão no combate */
+.gtable .gstack > .gstkn { cursor: default; }
+.gtable.gq-attackers .gstack > .gstkn, .gtable.gq-blockers .gstack > .gstkn { cursor: pointer; pointer-events: auto; }
+.gtable.gq-attackers .gstack > .gstkn:hover, .gtable.gq-blockers .gstack > .gstkn:hover { filter: brightness(1.15); box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(255,210,110,.9); }
+
+/* 3) prévia do pagamento: as fontes que vão virar acendem */
+.gtable .gc.gpaywill { box-shadow: 0 0 0 2px #ffd36b, 0 0 16px 4px rgba(255,200,90,.7) !important; }
+.gtable .gc.gpaywill::before { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; background: rgba(255,210,110,.18); pointer-events: none; }
+.gtable .gstack.gpaystk::after { content: "vira " attr(data-payn); position: absolute; z-index: 6; left: 50%; bottom: -8px; translate: -50% 0; padding: 1px 8px; border-radius: 999px; background: #ffd36b; color: #2a1606; font: 800 11px/1.4 system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=bc3606d18c"></script>
@@ -13489,6 +13512,12 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-19", t: "Paradas por fase, montes no combate e prévia do pagamento", tag: "mesa", itens: [
+    "Cada quadro de jogador ganhou uma fileira com as 10 fases do turno, a sua e a do oponente. A fase atual acende (laranja no seu turno, azul no do oponente).",
+    "Clique numa fase para o jogo parar ali na próxima vez (círculo dourado). Clique de novo e a parada fica fixa (preenchida, salva para as próximas partidas). O terceiro clique tira a parada. A parada vale mesmo com \"Até meu turno\" ligado.",
+    "Montes no combate: clique no número (×3, ×5…) para mandar o monte inteiro atacar. Clique de novo para desfazer.",
+    "No bloqueio, clique no número do monte e depois no atacante: todas bloqueiam de uma vez. Clicando na carta de cima, você escolhe uma por vez e a escolhida sai do monte.",
+    "Ao passar o mouse numa carta que dá para jogar, acendem em dourado as fontes de mana que o modo automático vai virar. Num monte de terrenos aparece \"vira N\"."] },
   { d: "2026-12-19", t: "Mesa ainda mais perto do Arena (estudo de partidas)", tag: "mesa", itens: [
     "Na sua vez, só as cartas que dá para jogar agora acendem em azul e sobem um pouco na mão. As outras ficam sem contorno.",
     "A pilha saiu do meio da mesa e fica na lateral direita, sem cobrir as criaturas. A seta › recolhe a pilha, e ela reabre sozinha quando entra algo novo. Ao escolher alvos, atacantes ou bloqueadores no campo, ela se recolhe sozinha. Com 4 ou mais itens, ou quando o alvo é uma mágica, ela abre grande no centro.",
@@ -13694,6 +13723,147 @@ function jgF1Post() {
 { const _rd = jgRedraw; jgRedraw = function () {
   const r = _rd.apply(this, arguments);
   if (VIEW === "jogar") { cancelAnimationFrame(JGF1_RAF); JGF1_RAF = requestAnimationFrame(jgF1Post); }
+  return r;
+}; }
+
+/* ==== 77_arena_f2.js ==== */
+/* ---- 77. Mesa no estilo do Arena, fase 2 ----
+   1) paradas por fase: uma fileira de fases no quadro de cada time; clicar numa fase põe uma parada para a
+      próxima vez (círculo), clicar de novo deixa a parada fixa (preenchida, fica salva) e o terceiro clique tira;
+   2) montes no combate: clicar no número (×N) do monte manda todas atacar ou escolhe todas para bloquear;
+      a carta escolhida sai do monte, então cada clique na carta de cima escolhe uma de cada vez;
+   3) prévia do pagamento: ao passar o mouse (ou arrastar) uma carta jogável da mão, acendem os terrenos e
+      fontes que o modo automático vai virar. ---- */
+
+/* ---------- 1) paradas por fase ---------- */
+const JGF2 = { stops: { me: {}, opp: {} }, used: null, pay: [] };
+try { const s = store("eldrazi-paradas"); if (s && s.me && s.opp) { JGF2.stops.me = s.me; JGF2.stops.opp = s.opp; } } catch (e) {}
+function jgF2Save() {
+  const fix = side => Object.fromEntries(Object.entries(JGF2.stops[side]).filter(([, m]) => m === "always"));
+  try { store("eldrazi-paradas", { me: fix("me"), opp: fix("opp") }); } catch (e) {}
+}
+const jgF2Step = G => G.turn.step === "firstdamage" ? "damage" : G.turn.step;
+{ const _sap = jgShouldAutoPass; jgShouldAutoPass = function (G, me) {
+  const side = MTG.isActive(G, me) ? "me" : "opp"; const st = jgF2Step(G); const key = `${G.turn.n}|${st}`;
+  // parada de "próxima vez" some depois que a fase passou
+  if (JGF2.used && JGF2.used.key !== key) { const u = JGF2.used; if (JGF2.stops[u.side][u.step] === "once") delete JGF2.stops[u.side][u.step]; JGF2.used = null; }
+  if (JGF2.stops[side][st]) { JGF2.used = { side, step: st, key }; return false; }
+  return _sap.apply(this, arguments);
+}; }
+const JGF2_ICON = { upkeep: "↻", draw: "▤", main1: "1", begincombat: "⚑", attackers: "⚔", blockers: "⛨", damage: "✷", endcombat: "⚐", main2: "2", end: "☾" };
+function jgF2Ladder(G, me, side) {
+  const turnSide = MTG.isActive(G, me) ? "me" : "opp"; const now = jgF2Step(G);
+  const who = side === "me" ? "do seu turno" : "do turno do oponente";
+  return `<div class="gf2lad ${side}" title="Paradas ${who}">${JG_PHASE_ORDER.map(s => {
+    const m = JGF2.stops[side][s]; const cur = turnSide === side && now === s;
+    const tip = `${JG_PHASE[s] || s} ${who}: ${m === "always" ? "parada fixa (clique para tirar)" : m === "once" ? "para na próxima vez (clique para deixar fixa)" : "clique para parar aqui na próxima vez"}`;
+    return `<button class="gf2st${m ? " " + m : ""}${cur ? " now" : ""}" data-jg="stop:${side}:${s}" title="${esc(tip)}" aria-label="${esc(tip)}">${JGF2_ICON[s] || "·"}</button>`;
+  }).join("")}</div>`;
+}
+{ const _pb = jgPlayerBox; jgPlayerBox = function (G, p, me, extra) {
+  const h = _pb.apply(this, arguments);
+  if (!G || G.over || !me || !MTG.teamOf(G, me)) return h;
+  const t = MTG.teamOf(G, p.id); if (!t || t.players[0] !== p.id) return h;   // uma fileira por time
+  const side = t.id === MTG.teamOf(G, me).id ? "me" : "opp";
+  return h.replace(/<\/div>\s*$/, `${jgF2Ladder(G, me, side)}</div>`);
+}; }
+{ const _bt = jgButton; jgButton = function (k, el) {
+  const m = /^stop:(me|opp):(\w+)$/.exec(k || "");
+  if (m) {
+    const [, side, s] = m; const cur = JGF2.stops[side][s];
+    if (!cur) JGF2.stops[side][s] = "once"; else if (cur === "once") JGF2.stops[side][s] = "always"; else delete JGF2.stops[side][s];
+    jgF2Save(); jgRedraw();
+    const nv = JGF2.stops[side][s]; if (typeof toast === "function") toast(`${JG_PHASE[s] || s} ${side === "me" ? "do seu turno" : "do oponente"}: ${nv === "always" ? "parada fixa" : nv === "once" ? "para na próxima vez" : "sem parada"}`);
+    return;
+  }
+  return _bt.apply(this, arguments);
+}; }
+
+/* ---------- 2) montes no combate ---------- */
+// a carta escolhida (atacante, bloqueador ou alvo) sai do monte: assim o monte mostra só as que ainda não foram escolhidas
+{ const _sk = jgStackKey; jgStackKey = function (G, c) {
+  const k = _sk.apply(this, arguments); if (!k) return k;
+  const q = G.pending; const sel = q && q.who === jgMe() && jgSelFor(G); if (!sel) return k;
+  let mark = "";
+  if (q.kind === "attackers" || q.kind === "blockers") mark = sel.decl[c.id] ? "d" + JSON.stringify(sel.decl[c.id]) : (sel.blockFrom === c.id || (sel.blockMany || []).includes(c.id)) ? "bf" : "";
+  else if (q.kind === "targets") mark = sel.picked.some(x => x.c === c.id) ? "t" : "";
+  return mark ? `${k}|${mark}` : k;
+}; }
+function jgF2StackClick(e) {
+  if (VIEW !== "jogar") return;
+  const b = e.target.closest && e.target.closest(".gstack > .gstkn"); if (!b) return;
+  const G = JG.G, me = jgMe(); const q = G && G.pending; if (!q || q.who !== me || G.over) return;
+  if (q.kind !== "attackers" && q.kind !== "blockers") return;
+  const ids = (b.parentElement.dataset.cs || "").split(" ").filter(Boolean); if (!ids.length) return;
+  const sel = jgSelFor(G); e.preventDefault(); e.stopPropagation();
+  if (q.kind === "attackers") {
+    const ok = ids.filter(id => q.cands.includes(id)); if (!ok.length) return toast("Essas criaturas não podem atacar agora");
+    const all = ok.every(id => sel.decl[id]);
+    ok.forEach(id => { if (all) delete sel.decl[id]; else if (!sel.decl[id]) sel.decl[id] = q.targets[0]; });
+  } else {
+    const ok = ids.filter(id => q.allowed[id] && !sel.decl[id]); if (!ok.length) return toast("Essas criaturas não podem bloquear");
+    sel.blockMany = ok; sel.blockFrom = ok[0];
+  }
+  jgRedraw();
+}
+document.addEventListener("click", jgF2StackClick, true);
+// bloqueio com o monte: depois de escolher o monte, o clique no atacante faz todas bloquearem esse atacante
+document.addEventListener("click", e => {
+  if (VIEW !== "jogar") return;
+  const G = JG.G, me = jgMe(); const q = G && G.pending; if (!q || q.who !== me || q.kind !== "blockers") return;
+  const sel = jgSelFor(G); if (!sel || !(sel.blockMany || []).length) return;
+  const gc = e.target.closest && e.target.closest(".gc[data-c]"); if (!gc) return;
+  const id = gc.dataset.c;
+  if (!q.attackers.includes(id)) { if (!q.allowed[id]) return; sel.blockMany = null; return; }   // clicou num bloqueador: volta ao normal
+  e.preventDefault(); e.stopPropagation();
+  const ok = sel.blockMany.filter(b => (q.allowed[b] || []).includes(id));
+  ok.forEach(b => { sel.decl[b] = id; });
+  if (ok.length < sel.blockMany.length) toast(`${sel.blockMany.length - ok.length} delas não podem bloquear esse atacante`);
+  sel.blockMany = null; sel.blockFrom = null; jgRedraw();
+}, true);
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  let h = _ch.apply(this, arguments);
+  const q = G && G.pending; if (!c || !q || q.kind !== "blockers" || q.who !== jgMe()) return h;
+  const sel = jgSelFor(G); if (sel && (sel.blockMany || []).includes(c.id) && !/\bpicked\b/.test(h.slice(0, 200))) h = h.replace('class="gc', 'class="gc picked');
+  return h;
+}; }
+
+/* ---------- 3) prévia do pagamento ---------- */
+function jgF2PayIds(G, me, id) {
+  const c = MTG.card(G, id); if (!c || !c.def || !c.def.cost) return [];
+  try {
+    const cost = c.def.cost; let total = { g: cost.g || 0, x: 0, s: (cost.s || []).slice() };
+    try { total = MTG.costMods(G, me, c, total, true) || total; } catch (e) {}
+    const plan = MTG.planPayment(G, me, total, { card: c, spell: true, src: c });
+    return plan && plan.srcs ? [...new Set(plan.srcs.map(s => s.id).filter(Boolean))] : [];
+  } catch (e) { return []; }
+}
+function jgF2PayClear() { document.querySelectorAll(".gc.gpaywill").forEach(e => e.classList.remove("gpaywill")); document.querySelectorAll(".gstack.gpaystk").forEach(e => { e.classList.remove("gpaystk"); e.removeAttribute("data-payn"); }); JGF2.pay = []; }
+function jgF2PayShow(id) {
+  const G = JG.G, me = jgMe(); jgF2PayClear();
+  if (!G || G.over || !G.pending || G.pending.who !== me) return;
+  const ids = jgF2PayIds(G, me, id); JGF2.pay = ids;
+  // fonte dentro de um monte: acende a carta de cima do monte e mostra quantas dele vão virar
+  const perStack = new Map();
+  ids.forEach(x => document.querySelectorAll(`.gtable .gc[data-c="${x}"]`).forEach(e => {
+    if (e.closest(".ghand")) return;
+    const stk = e.closest(".gstack");
+    if (stk) { perStack.set(stk, (perStack.get(stk) || 0) + 1); return; }
+    e.classList.add("gpaywill");
+  }));
+  perStack.forEach((n, stk) => { const top = stk.querySelector(":scope > .gc:not(.gstkhid)"); if (top) top.classList.add("gpaywill"); stk.classList.add("gpaystk"); stk.dataset.payn = n; });
+}
+document.addEventListener("mouseover", e => {
+  if (VIEW !== "jogar") return;
+  const gc = e.target.closest && e.target.closest(".ghand .gc.can[data-c]");
+  if (gc) { if (JGF2.payFor !== gc.dataset.c) { JGF2.payFor = gc.dataset.c; jgF2PayShow(gc.dataset.c); } return; }
+  if (JGF2.payFor && !(e.target.closest && e.target.closest(".ghand"))) { JGF2.payFor = null; jgF2PayClear(); }
+});
+document.addEventListener("dragstart", e => { const gc = e.target.closest && e.target.closest(".ghand .gc.can[data-c]"); if (gc) { JGF2.payFor = gc.dataset.c; jgF2PayShow(gc.dataset.c); } }, true);
+{ const _rd = jgRedraw; jgRedraw = function () {
+  const r = _rd.apply(this, arguments);
+  if (VIEW === "jogar") requestAnimationFrame(() => { const tbl = document.querySelector(".gtable"); if (!tbl) return; const G = JG.G, q = G && G.pending; [...tbl.classList].filter(x => x.startsWith("gq-")).forEach(x => tbl.classList.remove(x)); if (q && q.who === jgMe() && !G.over) tbl.classList.add("gq-" + q.kind); });
+  if (VIEW === "jogar" && JGF2.payFor) requestAnimationFrame(() => { const el = document.querySelector(`.ghand .gc.can[data-c="${JGF2.payFor}"]:hover`); if (el) jgF2PayShow(JGF2.payFor); else { JGF2.payFor = null; jgF2PayClear(); } });
   return r;
 }; }
 
