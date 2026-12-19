@@ -86,7 +86,7 @@
   function baseTypes(G, c) {
     const t = c.def.types; let out = { sup: t.sup.slice(), types: t.types.slice(), sub: t.sub.slice() };
     for (const e of G.fx) if (e.types && appliesTo(G, e, c)) { if (e.typesReplace) out = { sup: out.sup, types: [], sub: [] }; if (e.removeCardTypes) out = { sup: out.sup, types: [], sub: out.sub.filter(x => !F.CTYPES.includes(x)) }; e.types.forEach(x => (F.CTYPES.includes(x) ? out.types : F.SUPER.includes(x) ? out.sup : out.sub).push(x)); }
-    if (c.fd) out = { sup: [], types: ['Creature'], sub: [] };
+    if (c.fd) out = c.zone === 'bf' ? { sup: [], types: ['Creature'], sub: [] } : { sup: [], types: [], sub: [] };   // virada no campo: criatura 2/2; virada no exílio (Ugin +1, prenunciar): sem características
     if (c.bestowed && c.zone === 'bf') out = { sup: out.sup, types: ['Enchantment'], sub: ['Aura'] };
     if (!c._bt && c.zone === 'bf') {
       c._bt = true;
@@ -173,7 +173,7 @@
   function ch(G, c) {
     const d = c.def, bt = baseTypes(G, c);
     const o = { name: c.fd ? '' : c.n, sup: bt.sup, types: bt.types, sub: bt.sub, colors: colorsOf(G, c), p: null, t: null, kw: c.fd ? [] : d.K.slice(), mv: F.manaValue(d.cost), noAb: false, cantBlock: false, cantAttack: false };
-    if (c.fd) { o.p = 2; o.t = 2; }
+    if (c.fd) { if (c.zone === 'bf') { o.p = 2; o.t = 2; } }
     else if (d.P != null) { o.p = /^\d+$/.test(d.P) ? +d.P : 0; o.t = /^\d+$/.test(d.T) ? +d.T : 0; }
     if (G._chDepth > 3) return o;
     G._chDepth = (G._chDepth || 0) + 1;
@@ -2695,7 +2695,7 @@
         // ameaça: precisa de 2+ bloqueadores
         const count = {}; pairs.forEach(([b, at]) => count[at] = (count[at] || 0) + 1);
         const bad = Object.entries(count).find(([at, n]) => n < minBlockers(G, card(G, at)));
-        if (bad) { const mn = minBlockers(G, card(G, bad[0])); yield ask(pid, { kind: 'info', text: `${nm(card(G, bad[0]))} só pode ser bloqueado por ${mn} ou mais criaturas.` }); continue; }
+        if (bad) { const mn = minBlockers(G, card(G, bad[0])); yield ask(pid, { kind: 'info', text: `Bloqueio não vale: ${nm(card(G, bad[0]))} tem ameaça e só pode ser bloqueado por ${mn} ou mais criaturas. Escolha os bloqueios de novo.` }); continue; }
         const btx = blockTax(G, pid, [...new Set(pairs.map(x => x[0]))]);
         if (btx.tot) {
           if (!planPayment(G, pid, { g: btx.tot, x: 0, s: [] }, {})) { const key = JSON.stringify(pairs); if (G._taxBad !== key) { G._taxBad = key; yield ask(pid, { kind: 'info', text: `Bloquear com essas criaturas custa {${btx.tot}} (${btx.srcs.map(id => nm(card(G, id))).join(', ')}: {1} por criatura que bloqueia) e você não tem mana para pagar. Bloqueie com menos criaturas.` }); continue; }
@@ -2769,9 +2769,17 @@
       const c = card(G, id);
       castOptions(G, pid, c).forEach(o => {
         const { mana, extra } = spellCost(G, pid, c, o);
-        let total = { g: mana.g, x: 0, s: mana.s.slice() }; total = costMods(G, pid, c, total, true);
         if (!canPayExtra(G, pid, extra, c)) return;
-        if (planPayment(G, pid, total, { card: c, spell: true, src: c })) out.casts.push({ id, how: o.how, ...(o.cost ? { cost: o.cost } : {}) });
+        // mágica com alvo: sem alvo possível não dá para conjurar (Não Deste Mundo com a pilha vazia), e o custo que depende
+        // do alvo é conferido com cada alvo de verdade (antes contava o melhor caso, e a carta acendia sem mana para pagar)
+        let sp = null; try { const adv = altFaceDef(c, o); sp = adv ? (adv.A.find(a => a.kind === 'SP') || null) : spellAbility(G, c); if (sp && o.how === 'overload') sp = overloadAb(sp) || sp; } catch (e) { sp = null; }
+        let cands = null;
+        if (sp && !sp.implicit && sp.api !== 'Charm' && sp.p && sp.p.ValidTgts && String(sp.p.TargetMin || '1') !== '0') {
+          try { cands = targetCandidates(G, { G, src: c, you: pid, ab: sp, self: null, targets: [], x: 0 }, sp); } catch (e) { cands = null; }
+          if (cands && !cands.length) return;
+        }
+        const payable = tg => { const tg0 = G._costTargets; G._costTargets = tg; try { const total = costMods(G, pid, c, { g: mana.g, x: 0, s: mana.s.slice() }, true); return !!planPayment(G, pid, total, { card: c, spell: true, src: c }); } finally { G._costTargets = tg0; } };
+        if (cands ? cands.slice(0, 24).some(t => payable([t])) : payable(null)) out.casts.push({ id, how: o.how, ...(o.cost ? { cost: o.cost } : {}) });
       });
     });
     [...G.bf, ...p.hand, ...p.gy, ...p.cmd].forEach(id => {

@@ -3632,15 +3632,27 @@ body.lite .gchevs .gchev { animation: none; }
 .gc { border-radius: max(6px, 5.4%) / max(6px, 3.9%); }
 .gbz > img, .gbz > .gc { border-radius: 5.4% / 3.9%; }
 .gc > img { border-radius: inherit; }
+
+/* ==== 80_bloqueio.css ==== */
+/* ---- 80. Bloqueio com ameaça ---- */
+.gprompt.gblkbad { border-color: rgba(255,120,90,.75) !important; }
+.gblkwarn { display: block; color: #ffd2c4; font-weight: 600; margin-bottom: 4px; }
+.gblkwarn b { color: #fff; }
+.gblkneed { position: absolute; left: 4px; right: 4px; top: 38%; z-index: 4; padding: 3px 5px; border-radius: 6px; font-size: 9px; line-height: 1.15; font-weight: 800; text-align: center; letter-spacing: 0;
+  color: #fff; background: rgba(160,30,20,.92); border: 1px solid #ff9a80; box-shadow: 0 0 12px rgba(255,80,50,.6); pointer-events: none; white-space: normal; }
+
+/* ==== 81_mao_hover.css ==== */
+/* ---- 81. Carta da mão recriada sob o mouse nasce levantada (mesmo antes de o navegador recalcular o :hover) ---- */
+.ghand .gc.ghovnow { transform: translateY(calc(var(--k, 0) * var(--k, 0) * 1.4px)) rotate(calc(var(--k, 0) * 1.6deg)) translateY(-20%) scale(1.36) translateY(20%); z-index: 5; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=bc3606d18c"></script>
-<script src="game/forge.js?v=bc3606d18c"></script>
-<script src="game/tokens_pt.js?v=bc3606d18c"></script>
-<script src="game/engine.js?v=bc3606d18c"></script>
-<script src="game/effects.js?v=bc3606d18c"></script>
-<script src="game/ai.js?v=bc3606d18c"></script>
-<meta name="eldrazi-ver" content="bc3606d18c">
+<script src="config.js?v=aa397715f7"></script>
+<script src="game/forge.js?v=aa397715f7"></script>
+<script src="game/tokens_pt.js?v=aa397715f7"></script>
+<script src="game/engine.js?v=aa397715f7"></script>
+<script src="game/effects.js?v=aa397715f7"></script>
+<script src="game/ai.js?v=aa397715f7"></script>
+<meta name="eldrazi-ver" content="aa397715f7">
 </head>
 <body>
 <div class="app">
@@ -13016,6 +13028,28 @@ const jgFdMine = c => !!(c && JG.G && c.ctl === jgMe() && !JG.spec);
 }; }
 /* criatura transformada (Arcanjo Avacyn → Avacyn, a Purificadora): mostra a foto do verso */
 { const _iu = jgImgUrl; jgImgUrl = function (c, size) { if (c && c.transformed && c.frontDef && !c.tok && !c.fd) return jgNamedImg(c.n, size) + "&face=back"; return _iu.apply(this, arguments); }; }
+/* carta exilada virada para baixo (Ugin, o Inefável +1, prenunciar, esconderijo): quem é dono vê a carta de verdade
+   (foto e texto) com a marca "virada"; os outros veem o shield. Antes o dono via um quadro só de texto, como "Criatura 2/2". */
+const jgFdEx = c => !!(c && c.fd && c.zone !== "bf" && !c.fdDef);
+const jgFdExReal = c => Object.assign(Object.create(c), { fd: false });
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  if (!jgFdEx(c) || (opt && opt.hidden)) return _ch.apply(this, arguments);
+  let h = _ch.call(this, G, jgFdExReal(c), opt);
+  h = h.replace(/^<div class="gc /, `<div class="gc gfd gfdmine gfdex `);
+  const tag = `<span class="gfdtag mine gfdextag" title="Exilada virada para baixo: só você vê qual é"><i aria-hidden="true">👁</i>virada</span>`;
+  const i = h.lastIndexOf("</div>"); return i > 0 ? h.slice(0, i) + tag + h.slice(i) : h;
+}; }
+{ const _zs = jgZoomShow; jgZoomShow = function (id) {
+  const G = JG.G; const c = G && MTG.card(G, id);
+  if (!jgFdEx(c)) return _zs.apply(this, arguments);
+  const mine = c.own === jgMe() && !JG.spec; const real = jgFdExReal(c);
+  const url = mine ? (jgImgUrl(real, "large") || jgImgUrl(real, "normal")) : "";
+  const z = jgZoomEl();
+  z.innerHTML = `<div class="gbz gbzfd">${url ? `<img decoding="async" src="${esc(url)}" alt="">` : mine ? jgCardHtml(G, real, { big: true, cls: "bz" }) : `<div class="gc back big ${jgSleeveCls(c.own)}"></div>`}
+    <div class="gbzt"><b>${mine ? esc(MTG.nm(real)) : "Carta virada para baixo"}</b><small>${mine ? "exilada virada para baixo · só você vê qual é" : "exilada virada para baixo"}</small>
+      ${mine ? `<div class="gbzty">${esc(jgTypeLine(G, real, MTG.ch(G, real)))}</div><p>${esc(jgOracle(real)).replace(/\n/g, "<br>")}</p>` : `<p>Só o dono pode ver qual é esta carta.</p>`}</div></div>`;
+  z.classList.add("on"); JGZ.id = id;
+}; }
 
 /* ==== 64a_tipos_dados.js ==== */
 /* ---- 64a. Tipos de criatura da base (gerado por scripts/tipos_criatura.js): [inglês, português, criaturas] ---- */
@@ -13542,6 +13576,12 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-19", t: "Correções: exílio virado, ameaça no bloqueio, carta tremendo na mão e Não Deste Mundo", tag: "correcao", itens: [
+    "Carta exilada virada para baixo (Ugin, o Inefável +1, prenunciar) aparece para o dono com a foto e a marca 👁 virada. Antes virava um quadro só de texto escrito \"Criatura 2/2\". O oponente continua vendo só o shield.",
+    "No exílio, a carta virada não conta mais como criatura 2/2. Isso só vale para as viradas no campo de batalha (manifestar).",
+    "Bloqueio contra criatura com ameaça (Kozilek, a Grande Distorção): a tela avisa na hora que falta um bloqueador, e o atacante mostra \"ameaça · falta 1\". Antes o bloqueio com uma criatura só era recusado depois de confirmar e o atacante passava direto.",
+    "A carta da mão sob o mouse não desce e sobe mais quando a mesa se atualiza (ação do bot, mudança de fase).",
+    "Cartas com alvo só acendem na mão quando dá para conjurar de verdade: Não Deste Mundo não acende sem mana ou sem mágica para anular."] },
   { d: "2026-12-19", t: "Animações no ritmo do Arena", tag: "mesa", itens: [
     "Ao conjurar, a carta voa da mão até a pilha, e os terrenos usados soltam um cometa de mana até ela.",
     "Ao resolver, a carta dá um clarão na pilha e voa direto para o lugar dela no campo, em 0,6 s. Antes ela crescia no meio da mesa por mais de 1 s.",
@@ -14046,6 +14086,53 @@ function jgF3Chevrons(box) {
   if (html) tbl.insertAdjacentHTML("beforeend", `<div class="gchevs" aria-hidden="true">${html}</div>`);
 }
 { const _post2 = jgFxPost; jgFxPost = function (box) { _post2.apply(this, arguments); try { jgF3Chevrons(box); } catch (e) {} }; }
+
+/* ==== 80_bloqueio.js ==== */
+/* ---- 80. Bloqueio com ameaça (Kozilek, a Grande Distorção): avisa ANTES de confirmar que o atacante precisa de 2+
+   bloqueadores. Antes a tela aceitava o bloqueio com uma criatura só, o motor recusava e o atacante passava direto. ---- */
+function jgBlkShort(G, q, sel) {
+  if (!q || q.kind !== "blockers" || !sel) return [];
+  const cnt = {}; Object.values(sel.decl || {}).forEach(at => { cnt[at] = (cnt[at] || 0) + 1; });
+  return Object.entries(cnt).map(([at, n]) => { const c = MTG.card(G, at); const mn = c ? MTG.minBlockers(G, c) : 1; return { at, n, mn, c }; }).filter(x => x.c && x.n < x.mn)
+    .map(x => { const free = Object.keys(q.allowed).filter(b => !sel.decl[b] && (q.allowed[b] || []).includes(x.at)).length; return { ...x, falta: x.mn - x.n, free }; });
+}
+{ const _jp = jgPrompt; jgPrompt = function (G, me) {
+  const out = _jp.apply(this, arguments); const q = G && G.pending;
+  if (!out || !q || q.who !== me || q.kind !== "blockers") return out;
+  const bad = jgBlkShort(G, q, jgSelFor(G)); if (!bad.length) return out;
+  const msg = bad.map(x => `<b>${esc(MTG.nm(x.c))}</b> tem ameaça: precisa de ${x.mn} bloqueadores (falta ${x.falta}). ${x.free >= x.falta ? "Escolha mais uma criatura para bloquear junto." : "Você não tem outra criatura que possa bloquear junto, então esse bloqueio não vale."}`).join(" ");
+  return out.replace('<div class="gprompt">', `<div class="gprompt gblkbad"><span class="gblkwarn" role="alert">⚠ ${msg}</span>`)
+    .replace(/(data-jg="blkok"[^>]*>)🛡 Confirmar/, "$1⚠ Confirmar");
+}; }
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  const h = _ch.apply(this, arguments); const q = G && G.pending;
+  if (!c || !q || q.kind !== "blockers" || q.who !== jgMe() || !q.attackers.includes(c.id)) return h;
+  const bad = jgBlkShort(G, q, jgSelFor(G)).find(x => x.at === c.id); if (!bad) return h;
+  const tag = `<span class="gblkneed" title="Ameaça: só pode ser bloqueado por ${bad.mn} ou mais criaturas">ameaça<br>falta ${bad.falta}</span>`;
+  const i = h.lastIndexOf("</div>"); return i > 0 ? h.slice(0, i) + tag + h.slice(i) : h;
+}; }
+
+/* ==== 81_mao_hover.js ==== */
+/* ---- 81. Carta da mão sob o mouse não "treme" quando a mesa se redesenha. Cada redesenho (ação do bot, fase nova)
+   recria as cartas da mão; a carta nova nascia em repouso e subia de novo (transição de 0,15 s), e o jogador via a carta
+   descer e subir sem parar enquanto segurava o mouse nela. Agora a carta recriada sob o mouse já nasce levantada. ---- */
+const JGH = { id: null };
+document.addEventListener("mouseover", e => { const g = e.target.closest && e.target.closest(".ghand .gc[data-c]"); JGH.id = g ? g.dataset.c : null; }, true);
+document.addEventListener("mouseleave", () => { JGH.id = null; });
+function jgHovKeep(nodes) {
+  if (!JGH.id) return;
+  for (const n of nodes) {
+    if (n.nodeType !== 1) continue;
+    const list = n.matches && n.matches(".ghand .gc[data-c]") ? [n] : n.querySelectorAll ? n.querySelectorAll(".ghand .gc[data-c]") : [];
+    for (const el of list) {
+      if (el.dataset.c !== JGH.id) continue;
+      el.style.transition = "none"; el.classList.add("ghovnow");
+      void el.offsetWidth;   // aplica o estado levantado sem animar
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = ""; el.classList.remove("ghovnow"); }));
+    }
+  }
+}
+new MutationObserver(ms => { if (!JGH.id) return; for (const m of ms) if (m.addedNodes.length) jgHovKeep(m.addedNodes); }).observe(document.documentElement, { childList: true, subtree: true });
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
