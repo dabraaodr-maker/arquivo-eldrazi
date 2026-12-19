@@ -813,6 +813,7 @@
     SR.depth++; let k = 0;
     try {
       while (!R.over && R.pending && k++ < 700 && R.turn.n < T0 + (hz || 2)) {
+        if (SR.deadline && (k & 15) === 0 && Date.now() > SR.deadline) { SR.depth--; return null; }
         const q = R.pending; const w = q.who; let d;
         if (q.kind === 'priority' && (!mine(R, me, w) || R.turn.n >= T0 + 2)) d = { t: 'pass', seq: q.seq };   // no meu próximo turno só ataco (a carta comprada não entra na conta)
         else d = MTG.aiDecide(R, w);
@@ -834,7 +835,8 @@
     [h, ...cands].forEach(a => { if (!a) return; const k = keyOf(a); if (seen.has(k)) return; seen.add(k); list.push(a); });
     if (list.length < 2) return h;
     let best = h, bestV = -Infinity, hv = null;
-    const t0 = Date.now(); const cap = AIW.cap || (typeof window !== 'undefined' ? 350 : 1e9);   // no navegador: no máximo ~0,35 s por decisão
+    const t0 = Date.now(); const cap = AIW.cap || (typeof window !== 'undefined' ? 250 : 1e9);   // no navegador: no máximo ~0,25 s por decisão
+    SR.deadline = typeof window !== 'undefined' ? t0 + cap * 2 : 0;   // e nenhuma simulação passa do dobro disso (computador lento)
     for (const a of list) { if (hv != null && Date.now() - t0 > cap) break; const v = tryOpt(G, me, a, hz); if (v == null) continue; if (a === h) hv = v; if (v > bestV) { bestV = v; best = a; } }
     if (hv != null && bestV < hv + (AIW.margin != null ? AIW.margin : 1.5)) return h;   // só troca a jogada da heurística se a simulação mostrar ganho claro
     return best;
@@ -886,7 +888,7 @@
     if (!SR.on || SR.depth || !q || !a || G.forked || !G.hist || !G.cfg || AIW.nosearch) return a;
     try {
       const tk = G.turn.n + ':' + me; if (SR.turnKey !== tk) { SR.turnKey = tk; SR.turnMs = 0; }
-      if (SR.turnMs > (AIW.budget || (typeof window !== 'undefined' ? 1500 : 4000))) return a;   // limite de tempo pensando por turno
+      if (SR.turnMs > (AIW.budget || (typeof window !== 'undefined' ? 900 : 4000))) return a;   // limite de tempo pensando por turno
       const myTurn = MTG.isActive(G, me); let pick = a; const t0 = Date.now();
       if (q.kind === 'priority' && myTurn && !G.stack.length && (G.turn.step === 'main1' || G.turn.step === 'main2')) {
         const cands = a.i === 'foretell' ? [] : mainCands(G, me, a); if (cands.length) pick = searchPick(G, me, cands, a);
