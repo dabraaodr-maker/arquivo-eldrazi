@@ -3602,6 +3602,29 @@ body.gholdonce .gtable::after { content: "Controle total nesta fase (Ctrl)"; pos
 .gtable .gc.gpaywill { box-shadow: 0 0 0 2px #ffd36b, 0 0 16px 4px rgba(255,200,90,.7) !important; }
 .gtable .gc.gpaywill::before { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; background: rgba(255,210,110,.18); pointer-events: none; }
 .gtable .gstack.gpaystk::after { content: "vira " attr(data-payn); position: absolute; z-index: 6; left: 50%; bottom: -8px; translate: -50% 0; padding: 1px 8px; border-radius: 999px; background: #ffd36b; color: #2a1606; font: 800 11px/1.4 system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+
+/* ==== 78_arena_f3.css ==== */
+/* ---- 78. Mesa no estilo do Arena, fase 3 ---- */
+
+/* rastro branco do golpe */
+.gfx3-trail { position: fixed; z-index: 93; height: 10px; margin-top: -5px; transform-origin: 0 50%; pointer-events: none; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85) 70%, #fff); filter: blur(1.5px) drop-shadow(0 0 8px rgba(255,255,255,.9)); }
+
+/* cometa de mana */
+.gfx3-comet { position: fixed; z-index: 95; width: 16px; height: 16px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 25%, #ffd36b 45%, rgba(255,150,40,0) 72%); box-shadow: 0 0 14px 5px rgba(255,180,60,.75), 0 0 30px 10px rgba(255,120,30,.35); }
+
+/* chevron de combate (camada por cima da mesa) */
+.gchevs { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+.gchevs .gchev { position: absolute; height: 20px; clip-path: polygon(0 100%, 50% 0, 100% 100%, 82% 100%, 50% 38%, 18% 100%); }
+.gchevs .gchev.down { rotate: 180deg; }
+.gchevs .gchev.atk { background: linear-gradient(180deg, #ffb35c, #ff6a2a); filter: drop-shadow(0 0 6px rgba(255,120,40,.9)); animation: gchevPulse 1.1s ease-in-out infinite; }
+.gchevs .gchev.blk { background: linear-gradient(180deg, #fff0c4, #e0b44c); filter: drop-shadow(0 0 6px rgba(241,215,154,.9)); animation: gchevPulse 1.1s ease-in-out infinite; }
+@keyframes gchevPulse { 0%, 100% { opacity: .85; translate: 0 0; } 50% { opacity: 1; translate: 0 -3px; } }
+body.lite .gchevs .gchev { animation: none; }
+
+/* morte em fumaça roxa mais curta */
+.gfx-ghost.dust { animation-duration: .8s !important; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=bc3606d18c"></script>
@@ -13512,6 +13535,12 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-19", t: "Animações no ritmo do Arena", tag: "mesa", itens: [
+    "Ao conjurar, a carta voa da mão até a pilha, e os terrenos usados soltam um cometa de mana até ela.",
+    "Ao resolver, a carta dá um clarão na pilha e voa direto para o lugar dela no campo, em 0,6 s. Antes ela crescia no meio da mesa por mais de 1 s.",
+    "No combate, cada atacante levanta, voa com um rastro branco até o alvo, explode e volta. Os golpes vêm um depois do outro: primeiro os que passaram direto, depois os bloqueados, que descem até o bloqueador.",
+    "Chevron laranja em quem ataca e dourado em quem bloqueia, apontando para o lado do oponente, como no Arena. Aparece já na escolha.",
+    "A morte em fumaça roxa ficou mais curta (0,8 s)."] },
   { d: "2026-12-19", t: "Paradas por fase, montes no combate e prévia do pagamento", tag: "mesa", itens: [
     "Cada quadro de jogador ganhou uma fileira com as 10 fases do turno, a sua e a do oponente. A fase atual acende (laranja no seu turno, azul no do oponente).",
     "Clique numa fase para o jogo parar ali na próxima vez (círculo dourado). Clique de novo e a parada fica fixa (preenchida, salva para as próximas partidas). O terceiro clique tira a parada. A parada vale mesmo com \"Até meu turno\" ligado.",
@@ -13866,6 +13895,150 @@ document.addEventListener("dragstart", e => { const gc = e.target.closest && e.t
   if (VIEW === "jogar" && JGF2.payFor) requestAnimationFrame(() => { const el = document.querySelector(`.ghand .gc.can[data-c="${JGF2.payFor}"]:hover`); if (el) jgF2PayShow(JGF2.payFor); else { JGF2.payFor = null; jgF2PayClear(); } });
   return r;
 }; }
+
+/* ==== 78_arena_f3.js ==== */
+/* ---- 78. Mesa no estilo do Arena, fase 3: animações com os tempos medidos nos vídeos (mais ou menos a metade) ----
+   - conjurar: a carta voa da mão até a pilha (~0,3 s) e os terrenos usados soltam um cometa de mana até ela;
+   - resolver: a carta da pilha dá um clarão e voa até o lugar no campo, pousando com poeira (~0,6 s; antes crescia no meio da mesa por 1,15 s);
+   - golpe: cada atacante levanta, voa com rastro branco até o alvo, explode e volta girando (~0,5 s cada, um depois do outro;
+     primeiro os que não foram bloqueados, depois os bloqueados, que descem até o bloqueador);
+   - atacantes e bloqueadores ganham um chevron (laranja ataca, dourado bloqueia) apontando para o lado do oponente;
+   - morte em fumaça roxa mais curta (0,8 s). ---- */
+const JGF3 = { stk: {}, stack: [], tapped: {}, key: null };
+
+/* antes de redesenhar: onde estava cada carta da pilha e quais terrenos estavam virados */
+{ const _pre = jgFxPre; jgFxPre = function (box) {
+  _pre.apply(this, arguments);
+  JGF3.stk = {};
+  box.querySelectorAll(".gstackview .gsv[data-s] .gc[data-c]").forEach(el => { const r = el.getBoundingClientRect(); if (r.width) JGF3.stk[el.dataset.c] = { x: r.left, y: r.top, w: r.width, h: r.height }; });
+}; }
+
+/* rastro branco do golpe: uma faixa que nasce no atacante e aponta para o alvo */
+function fxF3Trail(a, b, delay) {
+  const d = document.createElement("div"); d.className = "gfx3-trail";
+  const len = Math.hypot(b.cx - a.cx, b.cy - a.cy), ang = Math.atan2(b.cy - a.cy, b.cx - a.cx) * 180 / Math.PI;
+  d.style.cssText = `left:${a.cx}px;top:${a.cy}px;width:${len}px;transform:rotate(${ang}deg) scaleX(0);opacity:0`;
+  document.body.appendChild(d);
+  const an = d.animate([{ transform: `rotate(${ang}deg) scaleX(0)`, opacity: 0 }, { transform: `rotate(${ang}deg) scaleX(.6)`, opacity: 1, offset: .3 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: .9, offset: .6 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 0 }], { duration: 420, delay, easing: "cubic-bezier(.3,0,.3,1)", fill: "both" });
+  an.onfinish = () => d.remove(); setTimeout(() => d.remove(), delay + 900);
+}
+/* cometa de mana: do terreno até a carta na pilha */
+function fxF3Comet(from, to, delay) {
+  const d = document.createElement("div"); d.className = "gfx3-comet"; d.style.cssText = `left:${from.cx}px;top:${from.cy}px`;
+  document.body.appendChild(d);
+  const a = d.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.2)", opacity: 1, offset: .15 }, { transform: `translate(calc(${to.cx - from.cx}px - 50%), calc(${to.cy - from.cy}px - 50%)) scale(.7)`, opacity: .9 }], { duration: 380, delay, easing: "cubic-bezier(.5,0,.6,1)", fill: "both" });
+  a.onfinish = () => d.remove(); setTimeout(() => d.remove(), delay + 900);
+}
+
+/* golpe no estilo do Arena */
+fxLunge = function (box, snap) {
+  const G = JG.G; const list = [];
+  Object.entries(snap.att).forEach(([aid, tg]) => {
+    const a = box.querySelector(`.gboard .gc[data-c="${aid}"]`); if (!a) return;
+    const bid = Object.keys(snap.blk || {}).find(b => (snap.blk[b] || []).includes(aid));
+    const t = bid ? box.querySelector(`.gboard .gc[data-c="${bid}"]`) : tg && tg.c ? box.querySelector(`.gboard .gc[data-c="${tg.c}"]`) : box.querySelector(`.gplayer[data-p="${(tg && tg.p) || ""}"] .gpl`) || box.querySelector(`.gplayer[data-p="${(tg && tg.p) || ""}"]`) || (tg && tg.p && MTG.teamOf(G, tg.p) && box.querySelector(`.gplayer[data-p="${MTG.teamOf(G, tg.p).players[0]}"]`));
+    if (t) list.push({ a, t, blocked: !!bid });
+  });
+  list.sort((x, y) => x.blocked - y.blocked);   // primeiro os que passam direto, depois os bloqueados
+  const D = 520, GAP = Math.max(120, Math.min(260, 1400 / Math.max(1, list.length)));
+  list.forEach(({ a, t, blocked }, i) => {
+    const ra = fxRect(a), rt = fxRect(t); const k = blocked ? .86 : .94; const dx = (rt.cx - ra.cx) * k, dy = (rt.cy - ra.cy) * k;
+    const delay = i * GAP; const lift = dy < 0 ? -10 : 10;
+    a.animate([
+      { transform: "translate(0,0) scale(1)", offset: 0 },
+      { transform: `translate(${dx * .04}px, ${lift}px) scale(1.12)`, offset: .14 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1.1)`, offset: .42, easing: "ease-out" },
+      { transform: `translate(${dx * .9}px, ${dy * .9}px) scale(1.06) rotate(${dx > 0 ? -7 : 7}deg)`, offset: .55 },
+      { transform: "translate(0,0) scale(1) rotate(0deg)", offset: 1 }
+    ], { duration: D, delay, easing: "cubic-bezier(.4,0,.3,1)", composite: "add" });
+    a.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.35) drop-shadow(0 0 10px rgba(255,255,255,.7))", offset: .3 }, { filter: "brightness(1)" }], { duration: D, delay });
+    fxF3Trail(ra, { cx: ra.cx + dx, cy: ra.cy + dy }, delay + 60);
+    t.animate([{ transform: "translate(0,0)" }, { transform: "translate(0,0)", offset: .4 }, { transform: "translate(-7px, 3px)", offset: .46 }, { transform: "translate(7px, -3px)", offset: .54 }, { transform: "translate(-3px, 2px)", offset: .62 }, { transform: "translate(0,0)" }], { duration: D, delay, composite: "add" });
+    setTimeout(() => { fxImpact(ra.cx + dx, ra.cy + dy, !blocked); }, delay + D * .42);
+    setTimeout(() => sfx(i === 0 ? "whoosh" : "hit"), delay);
+  });
+  if (list.length) setTimeout(() => sfx("hit"), D * .42);
+};
+
+/* resolver: da pilha direto para o lugar no campo */
+{ const _cl = fxCastLand; fxCastLand = function (el, s) {
+  const id = el && el.dataset && el.dataset.c; const from = id && JGF3.stk[id];
+  if (s || !from) return _cl.apply(this, arguments);
+  const r = fxRect(el); if (!r.w) return _cl.apply(this, arguments);
+  const g = document.createElement("div"); g.className = "gfx-cast"; g.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+  g.innerHTML = el.outerHTML.replace(/ tap\b/, ""); document.body.appendChild(g); el.style.visibility = "hidden";
+  const start = `translate(${from.x + from.w / 2 - r.cx}px, ${from.y + from.h / 2 - r.cy}px) scale(${from.w / r.w})`;
+  const midX = (from.x + from.w / 2 - r.cx) * .45, midY = (from.y + from.h / 2 - r.cy) * .45 - 40;
+  const a = g.animate([
+    { transform: start, filter: "brightness(1)", offset: 0 },
+    { transform: start, filter: "brightness(2.2) drop-shadow(0 0 18px #fff)", offset: .18 },
+    { transform: `translate(${midX}px, ${midY}px) scale(${Math.max(1.15, from.w / r.w * .8)})`, filter: "brightness(1.3)", offset: .55 },
+    { transform: "translateY(-8px) scale(1.05)", filter: "brightness(1.1)", offset: .85 },
+    { transform: "none", filter: "none", offset: 1 }], { duration: 620, easing: "cubic-bezier(.3,.7,.3,1)" });
+  const done = () => { if (!g.isConnected) return; g.remove(); el.style.visibility = ""; fxImpact(r.cx, r.cy); sfx("impact"); };
+  a.onfinish = done; setTimeout(done, 1000);
+}; }
+
+/* depois de redesenhar: carta nova na pilha voa da mão, cometas de mana, chevrons de combate */
+{ const _post = jgFxPost; jgFxPost = function (box) {
+  const snaps = FX.snap || {}; const G = JG.G;
+  _post.apply(this, arguments);
+  if (!G) return;
+  const key = JG.gid + "|" + G.seed; const lite = fxLite();
+  const tapped = {}; G.bf.forEach(id => { const c = MTG.card(G, id); if (c && c.tap) tapped[id] = true; });
+  if (JGF3.key !== key) { JGF3.key = key; JGF3.stack = G.stack.map(so => so.id); JGF3.tapped = tapped; return; }
+  const before = new Set(JGF3.stack);
+  const fresh = G.stack.filter(so => !before.has(so.id));
+  if (!lite && fresh.length) {
+    const top = box.querySelector(".gstackview .gsv.top .gc[data-c]");
+    fresh.forEach(so => {
+      const cid = so.card || so.src; const el = top && top.dataset.c === cid ? top : null; if (!el) return;
+      const r = fxRect(el); if (!r.w) return;
+      const s = snaps[cid];
+      if (so.kind === "spell" && s && !JGF3.stk[cid]) {
+        el.animate([{ transform: `translate(${s.x + s.w / 2 - r.cx}px, ${s.y + s.h / 2 - r.cy}px) scale(${s.w / r.w})`, opacity: .9 }, { transform: "translate(0,0) scale(1.06)", opacity: 1, offset: .8 }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
+      } else if (so.kind === "spell") {
+        const pl = box.querySelector(`.gplayer[data-p="${so.ctl}"]`); const rp = pl ? fxRect(pl) : null;
+        if (rp) el.animate([{ transform: `translate(${rp.cx - r.cx}px, ${rp.cy - r.cy}px) scale(.35)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
+      }
+      // cometas: os terrenos (e outras fontes) que viraram agora pagam a mágica
+      Object.keys(tapped).filter(id => !JGF3.tapped[id]).slice(0, 8).forEach((id, i) => {
+        const src = box.querySelector(`.gboard .gc[data-c="${id}"]`) || (box.querySelector(`.gboard .gstkhid[data-c="${id}"]`) || {}).parentElement;
+        if (!src) return; const rs = fxRect(src); if (!rs.w) return;
+        src.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.9) drop-shadow(0 0 10px #ffc861)", offset: .35 }, { filter: "brightness(1)" }], { duration: 520 });
+        fxF3Comet(rs, r, 40 + i * 45);
+      });
+    });
+  }
+  JGF3.stack = G.stack.map(so => so.id); JGF3.tapped = tapped;
+}; }
+
+/* chevron de combate: laranja em quem ataca, dourado em quem bloqueia, apontando para o oponente.
+   Fica numa camada por cima da mesa (a carta corta o que passa da borda dela). */
+function jgF3Chevrons(box) {
+  const G = JG.G; const tbl = box.querySelector(".gtable"); if (!G || !tbl) return;
+  const old = tbl.querySelector(".gchevs"); if (old) old.remove();
+  if (G.over) return;
+  const cb = G.combat || {}; const q = G.pending; const me = jgMe(); const myTeam = MTG.teamOf(G, me);
+  const sel = q && q.who === me && (q.kind === "attackers" || q.kind === "blockers") ? jgSelFor(G) : null;
+  const marks = new Map();
+  Object.keys(cb.att || {}).forEach(id => marks.set(id, "atk"));
+  Object.keys(cb.blk || {}).forEach(id => { if ((cb.blk[id] || []).length) marks.set(id, "blk"); });
+  if (sel) Object.keys(sel.decl || {}).forEach(id => marks.set(id, q.kind === "attackers" ? "atk" : "blk"));
+  if (!marks.size) return;
+  const tr = tbl.getBoundingClientRect(); const seen = new Set(); let html = "";
+  marks.forEach((kind, id) => {
+    let el = box.querySelector(`.gboard .gc[data-c="${id}"]:not(.gstkhid)`);
+    if (!el) { const h = box.querySelector(`.gboard .gstkhid[data-c="${id}"]`); el = h && h.parentElement.querySelector(":scope > .gc:not(.gstkhid)"); }
+    if (!el || seen.has(el)) return; seen.add(el);
+    const c = MTG.card(G, id); const mine = myTeam && c && MTG.teamOf(G, c.ctl) && MTG.teamOf(G, c.ctl).id === myTeam.id;
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const w = Math.max(28, r.width * .5); const x = r.left - tr.left + r.width / 2 - w / 2; const y = mine ? r.top - tr.top - 20 : r.bottom - tr.top + 2;
+    html += `<i class="gchev ${kind} ${mine ? "up" : "down"}" data-for="${id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px"></i>`;
+  });
+  if (html) tbl.insertAdjacentHTML("beforeend", `<div class="gchevs" aria-hidden="true">${html}</div>`);
+}
+{ const _post2 = jgFxPost; jgFxPost = function (box) { _post2.apply(this, arguments); try { jgF3Chevrons(box); } catch (e) {} }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
