@@ -3644,6 +3644,115 @@ body.lite .gchevs .gchev { animation: none; }
 /* ==== 81_mao_hover.css ==== */
 /* ---- 81. Carta da mão recriada sob o mouse nasce levantada (mesmo antes de o navegador recalcular o :hover) ---- */
 .ghand .gc.ghovnow { transform: translateY(calc(var(--k, 0) * var(--k, 0) * 1.4px)) rotate(calc(var(--k, 0) * 1.6deg)) translateY(-20%) scale(1.36) translateY(20%); z-index: 5; }
+
+/* ==== 82_arena_f4.css ==== */
+/* ---- 82. Fase 4: jogador no centro ---- */
+body:not(.gfull) .gtable.gf4 { position: relative; }
+.gtable.gf4 { --f4pt: clamp(58px, 8.6vh, 88px); }
+.gf4avs { position: relative; display: flex; justify-content: center; z-index: 6; pointer-events: none; grid-column: 1; }
+/* dentro do assento: o do oponente entre as costas da mão dele e o campo; o seu entre o campo e a mão */
+.gtable.gf4 .gseat.top .gseatbody > .gf4avs { grid-row: 1; padding: 2px 0 26px; }
+.gtable.gf4 .gseat.top .gseatbody > .gboard { grid-row: 2; }
+.gtable.gf4 .gseat.top .gseatbody > .gpiles { grid-row: 1 / span 2; }
+.gtable.gf4 .gseatbody > .gf4avs.bottom { grid-row: 2; padding: 6px 0 24px; }
+.gtable.gf4 .gseatbody > .gf4avs.bottom ~ .gboard { grid-row: 1; }
+.gtable.gf4 .gseatbody > .gf4avs.bottom ~ .gpiles { grid-row: 1 / span 2; }
+/* o retrato é o próprio quadro do jogador (data-p): é nele que se mira */
+.gtable .gf4avs .gplayer.gf4av { position: relative; display: block; width: var(--f4pt); height: var(--f4pt); padding: 0; margin: 0; gap: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #2a1d36, #0b0710 72%) !important; border: 0; backdrop-filter: none; pointer-events: auto; overflow: visible;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.16), 0 6px 22px rgba(0,0,0,.65); transition: box-shadow .2s; }
+.gtable .gf4avs .gplayer.gf4av::before { display: none; }
+.gtable .gf4avs .gplayer.gf4av.active { box-shadow: 0 0 0 2px rgba(255,170,80,.9), 0 0 22px rgba(255,140,40,.55), 0 6px 22px rgba(0,0,0,.65); }
+.gtable .gf4avs .gplayer.gf4av.waiting { box-shadow: 0 0 0 2px rgba(120,190,255,.95), 0 0 22px rgba(80,160,255,.55), 0 6px 22px rgba(0,0,0,.65); }
+.gtable .gf4avs .gplayer.gf4av.cand, body.gtgt .gtable .gf4avs .gplayer.gf4av.cand { box-shadow: 0 0 0 3px #5cc0ff, 0 0 30px 8px rgba(64,170,255,.85) !important; cursor: crosshair; }
+.gtable .gf4avs .gplayer.gf4av.picked { box-shadow: 0 0 0 3px #e6f6ff, 0 0 34px 10px rgba(120,200,255,.95) !important; }
+.gtable .gf4avs .gplayer.gf4av.atktg { box-shadow: 0 0 0 2px rgba(255,120,130,.7), 0 0 16px rgba(255,60,80,.45) !important; }
+.gtable .gf4avs .gplayer.gf4av.atktg.atkon { box-shadow: 0 0 0 3px #ff6b78, 0 0 30px 8px rgba(255,60,80,.8) !important; cursor: crosshair; }
+.gf4pt { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.gf4pt .pf-ava { position: static; width: 100%; height: 100%; padding: 3px; box-sizing: border-box; }
+.gf4pt .gcrest { position: static; width: 74%; height: 74%; }
+.gf4pt .gpav { position: static; width: 100%; height: 100%; display: grid; place-items: center; font: 800 calc(var(--f4pt) * .42)/1 system-ui, sans-serif; color: #e9defa; background: none; }
+/* vida: plaqueta grande colada embaixo do retrato */
+.gtable .gf4av .gpl { position: absolute; left: 50%; top: calc(100% - 12px); transform: translateX(-50%); z-index: 3; margin: 0; padding: 1px 14px 2px; min-width: 52px; justify-content: center; gap: 0;
+  border-radius: 999px; background: linear-gradient(180deg, #2b1630, #120a16); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 4px 12px rgba(0,0,0,.7);
+  font: 800 clamp(18px, 2.7vh, 26px)/1.15 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.gtable .gf4av .gpl .gorbw, .gtable .gf4av .gpl .gph { display: none; }
+.gtable .gf4av .gpl.low { border-color: #ffb347; color: #ffd9a6; }
+.gtable .gf4av .gpl.crit { border-color: #c07bff; color: #f0dcff; box-shadow: 0 0 14px rgba(155,79,209,.8); }
+.gtable .gf4av .gpl .gpois { font-size: 12px; margin-left: 6px; }
+/* nome curto em cima do retrato */
+.gf4nm { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 11px/1.2 system-ui, sans-serif; color: rgba(255,255,255,.82); text-shadow: 0 1px 3px #000; pointer-events: none; }
+.gf4avs.top .gf4nm { bottom: auto; top: calc(100% + 18px); }
+.gf4avs.bottom .gf4nm { display: none; }
+.gtable.gf4:not(.hg) .gf4avs.top .gf4nm { display: none; }
+/* mana na reserva girando em volta do retrato */
+.gtable .gf4av .gorbit { right: auto; top: 50%; left: 50%; width: calc(var(--f4pt) + 26px); height: calc(var(--f4pt) + 26px); margin: calc((var(--f4pt) + 26px) / -2) 0 0 calc((var(--f4pt) + 26px) / -2); }
+.gtable .gf4av .gorbit i { transform: rotate(calc(var(--k) * 360deg / var(--n))) translateX(calc(var(--f4pt) / 2 + 12px)); }
+.gtable .gf4av .gpz { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); margin: 0; }
+/* paradas por fase dos dois lados do retrato, como no Arena: o começo do turno à esquerda, do combate em diante à direita */
+.gtable .gf4av .gf2lad { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: 0; display: block; overflow: visible !important; max-width: none !important; }
+.gtable .gf4av .gf2lad .gf2st { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; transform: translateX(var(--x)); }
+.gf2lad .gf2st:nth-child(1) { --i: 0; } .gf2lad .gf2st:nth-child(2) { --i: 1; } .gf2lad .gf2st:nth-child(3) { --i: 2; } .gf2lad .gf2st:nth-child(4) { --i: 3; } .gf2lad .gf2st:nth-child(5) { --i: 4; }
+.gf2lad .gf2st:nth-child(6) { --i: 5; } .gf2lad .gf2st:nth-child(7) { --i: 6; } .gf2lad .gf2st:nth-child(8) { --i: 7; } .gf2lad .gf2st:nth-child(9) { --i: 8; } .gf2lad .gf2st:nth-child(10) { --i: 9; }
+.gtable .gf4av .gf2lad .gf2st:nth-child(-n+5) { --x: calc(-1 * (var(--f4pt) / 2 + 14px + (4 - var(--i)) * 17px)); }
+.gtable .gf4av .gf2lad .gf2st:nth-child(n+6) { --x: calc(var(--f4pt) / 2 + 14px + (var(--i) - 5) * 17px); }
+.gtable .gf4av .gpst { display: none; }
+/* 2 cabeças: um retrato em cada assento, um pouco menores */
+.gtable.gf4.hg { --f4pt: clamp(50px, 7.2vh, 74px); }
+/* cartão do canto: nome, deck, título, ranque, botões (no lugar do quadro antigo) */
+.gtable .gf4info { position: relative; display: flex; flex-direction: column; gap: 3px; align-self: start; width: clamp(150px, 11.5vw, 190px); box-sizing: border-box; padding: 8px 10px; border-radius: 12px;
+  background: rgba(8,6,12,.62); backdrop-filter: blur(3px); border: 1px solid rgba(255,255,255,.08); font-size: 12px; }
+.gtable .gf4info .gpn { font: 700 13px/1.2 system-ui, sans-serif; color: #fff; }
+.gtable .gf4info .gpn small { color: #7fb8ff; font-weight: 700; text-transform: uppercase; font-size: 10px; margin-left: 2px; }
+.gtable .gf4info .gptitle { font: italic 11.5px/1.2 Georgia, serif; color: #d9c7a2; }
+.gtable .gf4info .gpdeck { font-size: 11px; color: rgba(255,255,255,.62); }
+.gtable .gf4info .gtools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 4px; }
+.gtable .gf4info .gcrest, .gtable .gf4info .gpav, .gtable .gf4info .pf-ava { display: none; }
+.gtable .gf4info .rk-chip { margin: 2px 0 0; font-size: 10.5px; }
+.gside.top .gf4info { opacity: .9; }
+body.lite .gtable .gf4av { transition: none; }
+/* corredor para o retrato: o campo de cada lado se afasta da borda (mão embaixo, costas da mão do oponente em cima) */
+/* os anéis decorativos do tapete ficavam atrás dos terrenos; agora cairiam em cima do retrato */
+.gtable.gf4 .gmat i { display: none; }
+/* bolinhas das paradas com fundo escuro (no alto da mesa ficam sobre a pedra clara) */
+.gtable .gf4av .gf2lad .gf2st:not(.now):not(.once):not(.always) { background: rgba(12,8,16,.82); border-color: rgba(255,255,255,.28); color: rgba(255,255,255,.7); }
+.gtable .gf4av .gf2lad .gf2st:not(.now):not(.once):not(.always):hover { background: rgba(60,44,72,.95); color: #fff; }
+.gf4avs.top .gf4nm { top: calc(100% + 20px); padding: 1px 8px; border-radius: 999px; background: rgba(10,6,14,.7); }
+/* cena em tela cheia: a moldura de pedra (que vem desenhada na imagem do campo) fica de fora da tela e o chão do
+   campo ocupa a mesa toda; um vinco escuro nas bordas dá profundidade */
+body.gfull[data-campo] .gtable.gf4 { background-size: 172% 178% !important; background-position: 50% 54% !important; }
+body.gfull[data-campo] .gtable.gf4::before { background: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%), radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,.12), transparent 70%); }
+
+/* ==== 83_arena_setas.css ==== */
+/* ---- 83. Setas de combate no estilo do Arena ---- */
+.garrows path.f4, #jgAtkArrows path.f4 { fill: none; stroke-dasharray: none !important; animation: none !important; stroke-linecap: round; filter: none; }
+.garrows path.f4glow, #jgAtkArrows path.f4glow { stroke: rgba(255,60,80,.28); stroke-width: 9; filter: blur(3px); }
+.garrows path.f4att, #jgAtkArrows path.f4att { stroke-width: 3; filter: drop-shadow(0 0 4px rgba(255,70,90,.9)); }
+.garrows path.f4blk, #jgAtkArrows path.f4blk { stroke: #f1d79a; stroke-width: 2.5; filter: drop-shadow(0 0 5px rgba(241,215,154,.85)); }
+#jgAtkArrows path.f4.live { stroke-width: 3.5; }
+.garrows marker circle, .garrows marker path, #jgAtkArrows marker circle, #jgAtkArrows marker path { animation: none !important; }
+.garrows.gf4arr { z-index: 25; }
+/* no Arena não há etiqueta "→ alvo" na carta: a mira no alvo já mostra */
+.gtable.gf4 .gatkto { display: none; }
+/* faixa vermelha no meio do campo enquanto há atacantes */
+.gtable.gcombat .gmid { position: relative; }
+.gtable.gcombat .gmid::before { content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 64px; transform: translateY(-50%); pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,40,60,.34), rgba(255,40,60,.12) 55%, transparent 75%); animation: gf4band 1.8s ease-in-out infinite; }
+.gtable.gcombat .gmid::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; transform: translateY(-50%); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,90,105,.85), transparent); box-shadow: 0 0 12px rgba(255,60,80,.8); }
+@keyframes gf4band { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+body.lite .gtable.gcombat .gmid::before { animation: none; }
+
+/* ==== 84_montes.css ==== */
+/* ---- 84. Montes com cartas de verdade ---- */
+.gtable .gstack.gf4stk { margin-right: calc(var(--l) * 7px); margin-top: calc(var(--l) * 9px); overflow: visible; max-height: none; padding: 0; background: none; border: 0; box-shadow: none; }
+.gtable .gstack.gf4stk .gstkl { transform: translate(calc(var(--i) * 7px), calc(var(--i) * -9px)); border-radius: 5.4% / 3.9%; }
+.gtable .gstack.gf4stk .gstkl.gf4real { background: #1a1218 center / cover no-repeat; border: 1px solid rgba(0,0,0,.65); box-shadow: 0 2px 6px rgba(0,0,0,.55); filter: brightness(.86); }
+.gtable .gstack.gf4stk.tapl .gstkl, .gtable .gstack.gf4stk:has(> .gc.tap) .gstkl { transform: translate(calc(var(--i) * 7px), calc(var(--i) * -9px)) rotate(14deg); }
+.gtable .gstack.gf4stk.tapl .gstkl.gf4real, .gtable .gstack.gf4stk:has(> .gc.tap) .gstkl.gf4real { filter: grayscale(.55) brightness(.7); }
+/* o selo ×N fica no canto da carta de cima de tudo (a mais deslocada), como no Arena */
+.gtable .gstack.gf4stk > .gstkn { top: calc(var(--l) * -9px + 4px); right: calc(var(--l) * -7px + 3px); }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=aa397715f7"></script>
@@ -13576,6 +13685,14 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-19", t: "Mesa no estilo do Arena (fase 4): jogador no centro, cena em tela cheia, setas e montes novos", tag: "mesa", itens: [
+    "Seu retrato fica no centro, embaixo, entre o campo e a mão. O do oponente fica no centro, em cima, logo abaixo das costas da mão dele. A vida aparece grande logo abaixo de cada retrato.",
+    "Para mirar ataque ou mágica no jogador, clique no retrato dele.",
+    "As paradas por fase ficam dos dois lados do retrato: o começo do turno à esquerda, do combate em diante à direita.",
+    "Nome, deck, título, ranque e os botões (registro, campo, sair…) ficam num cartão discreto no canto.",
+    "O campo ocupa a tela toda: a moldura de pedra sai e o chão do campo escolhido preenche a mesa.",
+    "Setas de ataque viraram uma linha fina e contínua com uma mira vermelha em cima do alvo. O bloqueio é uma linha dourada, e uma faixa vermelha brilha no meio do campo durante o combate.",
+    "Montes de cartas iguais mostram as cartas de verdade deslocadas, então 2 terrenos parecem 2 cartas, e não mais placas escuras."] },
   { d: "2026-12-19", t: "Correções: exílio virado, ameaça no bloqueio, carta tremendo na mão e Não Deste Mundo", tag: "correcao", itens: [
     "Carta exilada virada para baixo (Ugin, o Inefável +1, prenunciar) aparece para o dono com a foto e a marca 👁 virada. Antes virava um quadro só de texto escrito \"Criatura 2/2\". O oponente continua vendo só o shield.",
     "No exílio, a carta virada não conta mais como criatura 2/2. Isso só vale para as viradas no campo de batalha (manifestar).",
@@ -14133,6 +14250,128 @@ function jgHovKeep(nodes) {
   }
 }
 new MutationObserver(ms => { if (!JGH.id) return; for (const m of ms) if (m.addedNodes.length) jgHovKeep(m.addedNodes); }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* ==== 82_arena_f4.js ==== */
+/* ---- 82. Fase 4 do Arena: jogador no centro.
+   O retrato de cada jogador sai do quadro lateral e vai para o eixo do meio da mesa (você embaixo, acima da mão; o oponente
+   em cima, abaixo das costas da mão dele), com a vida grande colada embaixo do retrato e a fileira de paradas em volta.
+   É nele que se mira ataque e mágica (o retrato continua sendo o ".gplayer[data-p]" que a mesa toda já usa).
+   O que não é retrato (nome completo, deck, título, ranque, botões, companheiro, emblemas) fica num cartão discreto
+   no canto, no lugar do quadro antigo. ---- */
+const JGF4 = { on: true };
+function jgF4Pt() { return Math.min(88, Math.max(58, innerHeight * 0.086)); }
+function jgF4On() { return JGF4.on && !document.body.classList.contains("lite-f4off"); }
+function jgF4Split(html) {
+  if (!jgF4On() || html.indexOf('class="gtable') < 0) return html;
+  const tp = document.createElement("template"); tp.innerHTML = html;
+  const tbl = tp.content.querySelector(".gtable"); if (!tbl) return html;
+  const lay = { top: [], bottom: [] };
+  tbl.querySelectorAll(".gseat > .gplayer[data-p]").forEach(pl => {
+    const seat = pl.parentElement; const side = seat.closest(".gside.top") ? "top" : "bottom";
+    const info = document.createElement("div"); info.className = "gf4info" + (seat.classList.contains("me") ? " me" : "");
+    info.dataset.of = pl.dataset.p;
+    // retrato: a foto do perfil se houver; senão o brasão do deck; senão a inicial
+    const ava = pl.querySelector(":scope > .pf-ava") || pl.querySelector(":scope > .gcrest") || pl.querySelector(":scope > .gpav");
+    const name = pl.querySelector(":scope > .gpn");
+    const keep = new Set([ava, pl.querySelector(":scope > .gpl"), pl.querySelector(":scope > .gorbit"), pl.querySelector(":scope > .gpz"), pl.querySelector(":scope > .gf2lad"), pl.querySelector(":scope > .gpst")]);
+    [...pl.children].forEach(ch => { if (!keep.has(ch)) info.appendChild(ch); });
+    // no retrato: plaquinha curta com o nome (o nome completo fica no cartão)
+    if (name) { const tag = document.createElement("div"); tag.className = "gf4nm"; tag.textContent = (name.childNodes[0] && name.childNodes[0].textContent || name.textContent).trim(); pl.appendChild(tag); }
+    if (ava) { const fr = document.createElement("div"); fr.className = "gf4pt"; ava.replaceWith(fr); fr.appendChild(ava); }
+    else { const fr = document.createElement("div"); fr.className = "gf4pt"; fr.innerHTML = `<div class="gpav">${esc(((name && name.textContent) || "?").trim().slice(0, 1).toUpperCase())}</div>`; pl.prepend(fr); }
+    const lad = pl.querySelector(":scope > .gf2lad"); if (lad) pl.appendChild(lad);
+    pl.classList.add("gf4av", side === "top" ? "opp" : "mine");
+    pl.setAttribute("title", side === "top" ? "Oponente: clique para mirar nele" : "Você");
+    seat.insertBefore(info, pl); lay[side].push(pl);
+    const body = seat.querySelector(":scope > .gseatmain > .gseatbody"); const box = document.createElement("div"); box.className = `gf4avs ${side}`; box.appendChild(pl);
+    if (body) body.prepend(box); else seat.appendChild(box);
+  });
+  if (!lay.top.length && !lay.bottom.length) return html;
+  tbl.classList.add("gf4");
+  return tp.innerHTML;
+}
+{ const _th = jgTableHtml; jgTableHtml = function () { return jgF4Split(_th.apply(this, arguments)); }; }
+
+
+/* ==== 83_arena_setas.js ==== */
+/* ---- 83. Fase 4 do Arena: setas de combate.
+   Ataque: linha fina e contínua que vai clareando até o alvo, com uma mira vermelha em cima do alvo (jogador ou
+   planeswalker). Bloqueio: linha dourada fina do bloqueador até o atacante. Enquanto há atacantes, uma faixa vermelha
+   brilha no meio do campo. (Antes: arcos grossos tracejados que se cruzavam, com ponta de seta.) ---- */
+function jgF4ArcPath([x1, y1], [x2, y2], k) {
+  const d = Math.hypot(x2 - x1, y2 - y1) || 1; const bend = Math.min(120, 24 + d * (k || .18));
+  const sx = x2 >= x1 ? 1 : -1; const mx = (x1 + x2) / 2 + sx * bend * .25, my = (y1 + y2) / 2 - bend * (y2 < y1 ? 1 : -.35);
+  return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+}
+const JGF4_RET = `<marker id="gf4Ret" viewBox="-12 -12 24 24" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="0" refX="0" refY="0">
+  <circle r="9" fill="rgba(255,40,60,.18)" stroke="#ff4d5e" stroke-width="2"/><circle r="3" fill="#ff8a95"/>
+  <path d="M0,-12 V-6 M0,6 V12 M-12,0 H-6 M6,0 H12" stroke="#ffd0d5" stroke-width="2" stroke-linecap="round"/></marker>
+  <marker id="gf4Dot" viewBox="-6 -6 12 12" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="0"><circle r="4" fill="#ffe39a" stroke="#fff6d8" stroke-width="1.5"/></marker>`;
+function jgF4Lines(lines, uid) {
+  // cada linha: [tipo, [x1,y1], [x2,y2], classeExtra]; o degradê vai do atacante (fraco) ao alvo (forte)
+  const defs = lines.map(([k, a, b], i) => k === "blk" ? "" : `<linearGradient id="gf4g${uid}${i}" gradientUnits="userSpaceOnUse" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"><stop offset="0" stop-color="#ff4d5e" stop-opacity=".25"/><stop offset=".55" stop-color="#ff5a6a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd0d5"/></linearGradient>`).join("");
+  const paths = lines.map(([k, a, b, x], i) => k === "blk"
+    ? `<path class="f4 f4blk ${x || ""}" d="${jgF4ArcPath(a, b, .1)}" marker-end="url(#gf4Dot)"/>`
+    : `<path class="f4 f4glow ${x || ""}" d="${jgF4ArcPath(a, b)}"/><path class="f4 f4att ${x || ""}" d="${jgF4ArcPath(a, b)}" stroke="url(#gf4g${uid}${i})" marker-end="url(#gf4Ret)"/>`).join("");
+  return `<defs>${JGF4_RET}${defs}</defs>${paths}`;
+}
+/* combate declarado (vale para os dois lados): atacante → alvo, bloqueador → atacante */
+jgArrows = function (box) {
+  const G = JG.G; const tbl = box.querySelector(".gtable"); if (!G || !tbl) return;
+  const old = tbl.querySelector(".garrows"); if (old) old.remove();
+  if (!G.combat || !Object.keys(G.combat.att).length) return;
+  const T = tbl.getBoundingClientRect(); const ctr = (el, top) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - T.left, (top ? r.top + Math.min(14, r.height / 4) : r.top + r.height / 2) - T.top]; };
+  const lines = [];
+  Object.entries(G.combat.att).forEach(([aid, tg]) => {
+    const a = tbl.querySelector(`.gboard .gc[data-c="${aid}"]`); if (!a) return;
+    const blocked = Object.values(G.combat.blk).some(l => l.includes(aid));
+    const tEl = tg && tg.c ? tbl.querySelector(`.gboard .gc[data-c="${tg.c}"]`) : tbl.querySelector(`.gplayer[data-p="${(tg && tg.p) || ""}"]`) || (tg && tg.p && tbl.querySelector(`.gplayer[data-p="${MTG.teamOf(G, tg.p).players[0]}"]`));
+    if (tEl && !blocked) lines.push(["att", ctr(a, true), ctr(tEl)]);
+  });
+  Object.entries(G.combat.blk).forEach(([bid, list]) => { const b = tbl.querySelector(`.gboard .gc[data-c="${bid}"]`); (list || []).forEach(aid => { const a = tbl.querySelector(`.gboard .gc[data-c="${aid}"]`); if (b && a) lines.push(["blk", ctr(b), ctr(a)]); }); });
+  if (!lines.length) return;
+  tbl.insertAdjacentHTML("beforeend", `<svg class="garrows gf4arr" width="${T.width}" height="${T.height}" viewBox="0 0 ${T.width} ${T.height}">${jgF4Lines(lines, "c")}</svg>`);
+};
+/* escolhendo atacantes: a linha sai da criatura e segue o mouse até o alvo */
+atkDraw = function () {
+  const q = atkQ(); const s = document.getElementById("jgAtkArrows"); if (!s) return;
+  if (!q) { s.innerHTML = ""; return; }
+  const G = JG.G; const sel = jgSelFor(G); const tbl = document.querySelector(".gtable"); if (!tbl) return;
+  const elOf = t => t.p ? tbl.querySelector(`.gplayer[data-p="${t.p}"]`) : tbl.querySelector(`.gboard .gc[data-c="${t.c}"]`);
+  const lines = [];
+  Object.entries(sel.decl).forEach(([id, t]) => {
+    const a = tbl.querySelector(`.gboard .gc[data-c="${id}"]`); if (!a) return; const r1 = a.getBoundingClientRect(); const p1 = [r1.left + r1.width / 2, r1.top + 12];
+    if (id === JG.atkFocus && q.targets.length > 1 && (ATK.x || ATK.y)) { lines.push(["att", p1, [ATK.x, ATK.y], "live"]); return; }
+    const b = elOf(t); if (b) { const r2 = b.getBoundingClientRect(); lines.push(["att", p1, [r2.left + r2.width / 2, r2.top + r2.height / 2], ""]); }
+  });
+  s.innerHTML = jgF4Lines(lines, "d");
+};
+/* faixa vermelha do combate e alvo do ataque marcado */
+{ const _th = jgTableHtml; jgTableHtml = function () {
+  let h = _th.apply(this, arguments); const G = JG.G; if (!G) return h;
+  const q = G.pending; const me = jgMe();
+  const fighting = (G.combat && Object.keys(G.combat.att || {}).length) || (q && q.kind === "attackers" && q.who === me && Object.keys((jgSelFor(G) || {}).decl || {}).length);
+  return fighting ? h.replace(/(<div[^>]*? class=")gtable\b/, "$1gtable gcombat") : h;
+}; }
+
+/* ==== 84_montes.js ==== */
+/* ---- 84. Fase 4 do Arena: montes com cartas de verdade.
+   Cartas iguais no campo continuam num monte só, mas as de baixo aparecem como a própria carta, deslocadas para cima
+   e para a direita: dá para ver a borda (e o nome) de cada uma, e 2 terrenos parecem 2 cartas. Antes eram placas
+   escuras vazias atrás da carta de cima. ---- */
+jgStackUnits = function (G, list, unit, attrs, attachedTo) {
+  const groups = []; const at = new Map();
+  list.forEach(c => { const k = jgStackKey(G, c, attrs, attachedTo); if (k && at.has(k)) { at.get(k).push(c); return; } const g = [c]; groups.push(g); if (k) at.set(k, g); });
+  return groups.map(g => {
+    if (g.length < 2) return unit(g[0]);
+    const top = g[g.length - 1]; const layers = Math.min(g.length - 1, 4);
+    const url = jgImgUrl(top, "normal");
+    const lay = i => url ? `<div class="gstkl gf4real" style="--i:${i};background-image:url('${esc(url)}')"></div>` : `<div class="gstkl" style="--i:${i}"></div>`;
+    // as outras cartas do monte ficam invisíveis no mesmo lugar (as setas do combate e as animações acham cada uma)
+    const hid = g.slice(0, -1).map(c => `<i class="gc gstkhid" data-c="${c.id}"></i>`).join("");
+    return `<div class="gstack gf4stk${top.tap ? " tapl" : ""}" style="--l:${layers}" data-cs="${g.map(c => c.id).join(" ")}">${Array.from({ length: layers }, (_, i) => lay(layers - i)).join("")}${hid}${unit(top)}<span class="gstkn" title="${g.length} cartas iguais">×${g.length}</span></div>`;
+  }).join("");
+};
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
