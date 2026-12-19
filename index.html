@@ -3773,6 +3773,35 @@ body.lite .gtable.gcombat .gmid::before { animation: none; }
 body.gfull #jgTgArrow .tga, body.gfull #jgTgArrow path:not(marker path), body.gfull #jgStackArrows path:not(marker path) { stroke-dasharray: none !important; animation: none !important; }
 body.gfull #jgTgArrow .tga.live { stroke-width: 3.5; filter: drop-shadow(0 0 4px #3ea6ff) drop-shadow(0 0 10px rgba(62,166,255,.6)); }
 body.gfull #jgTgArrow .tga.fix, body.gfull #jgStackArrows path:not(marker path) { stroke-width: 3; filter: drop-shadow(0 0 5px rgba(62,166,255,.9)); }
+
+/* ==== 86_carta_campo.css ==== */
+/* ---- 86. Criatura no campo no formato do Arena ---- */
+.gtable .gc.gf4bf { --fc: #9a92a6; background: #120c14; box-shadow: 0 0 0 1.5px var(--fc), 0 3px 10px rgba(0,0,0,.6); border-radius: 7% / 5%; }
+.gtable .gc.gf4bf.col-W { --fc: #efe3b8; } .gtable .gc.gf4bf.col-U { --fc: #4f9fe8; } .gtable .gc.gf4bf.col-B { --fc: #8a7a96; }
+.gtable .gc.gf4bf.col-R { --fc: #e5533d; } .gtable .gc.gf4bf.col-G { --fc: #4fb36a; } .gtable .gc.gf4bf.col-M { --fc: #e3b64e; } .gtable .gc.gf4bf.col-C { --fc: #b9b3c4; }
+.gtable .gc.gf4bf > img.gf4art { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; border-radius: inherit; }
+/* sem o recorte: a carta inteira ampliada na região da arte */
+.gtable .gc.gf4bf > img.gf4crop { width: 100%; height: 100%; object-fit: cover; transform: scale(2.3); transform-origin: 50% 20%; }
+.gtable .gc.gf4bf > .gframe { display: none; }
+/* faixa do nome em cima */
+.gf4nb { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: 2px 4px 3px; border-radius: 7% 7% 0 0 / 5% 5% 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 clamp(8px, 1.05vh, 10.5px)/1.2 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(180deg, rgba(10,6,12,.92), rgba(10,6,12,.72) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--fc) 60%, transparent); }
+/* força/resistência numa caixa embaixo à direita */
+.gtable .gc.gf4bf .gpt { right: 3px; bottom: 3px; padding: 1px 5px; border-radius: 5px; background: linear-gradient(180deg, #2a2030, #0e0a10); border: 1px solid var(--fc); font-size: clamp(10px, 1.35vh, 13px); box-shadow: 0 2px 5px rgba(0,0,0,.7); }
+/* ícones das habilidades embaixo à esquerda */
+.gf4kw { position: absolute; left: 3px; bottom: 3px; z-index: 3; display: flex; gap: 2px; }
+.gf4kw i { display: grid; place-items: center; width: clamp(13px, 1.7vh, 17px); height: clamp(13px, 1.7vh, 17px); border-radius: 50%; background: rgba(10,6,12,.85); border: 1px solid var(--fc); }
+.gf4kw svg { width: 72%; height: 72%; fill: #f2ecf6; }
+/* virada: a moldura apaga junto */
+.gtable .gc.gf4bf.tap { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fc) 45%, #444), 0 3px 10px rgba(0,0,0,.6); }
+
+/* ==== 87_previa_mao.css ==== */
+/* ---- 87. Prévia da carta da mão em cima dela ---- */
+#jgBigZoom.side.near.ovhand .gbz { box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(127,208,255,.35); }
+#jgBigZoom.side.near.ovhand { animation: gf4zin .14s ease-out; }
+@keyframes gf4zin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+body.lite #jgBigZoom.side.near.ovhand { animation: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=aa397715f7"></script>
@@ -13705,6 +13734,10 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-19", t: "Criaturas no campo no formato do Arena e prévia da mão em cima da carta", tag: "mesa", itens: [
+    "No campo, cada criatura mostra o recorte da arte ocupando a carta toda, o nome numa faixa em cima, a moldura na cor dela, a força/resistência numa caixa embaixo à direita e ícones das habilidades embaixo à esquerda (voar, atropelar, toque mortífero, vínculo com a vida, ímpeto, vigilância, ameaça…). Dá para ler de longe.",
+    "Terrenos, planeswalkers e as cartas da mão continuam com a carta inteira, e a prévia ampliada sempre mostra a carta completa.",
+    "Ao passar o mouse numa carta da mão, a prévia ampliada aparece centrada logo acima dela, como no Arena. No campo, ela continua ao lado."] },
   { d: "2026-12-19", t: "Pedido e botões no estilo do Arena", tag: "mesa", itens: [
     "Ao escolher atacantes, bloqueadores ou o alvo de uma mágica, o pedido aparece como um texto curto no meio do campo (\"Escolha os atacantes\"), e não mais numa caixa grande por cima das cartas.",
     "Os botões ficam no lugar do Passar: \"Sem ataques\" / \"Todas atacam\", que vira \"1 atacante\" quando você escolhe; \"Sem bloqueios\", que vira \"2 bloqueadores\"; Confirmar / Cancelar no alvo.",
@@ -14443,6 +14476,73 @@ function jgF4BarHtml(G, me) {
   const ask = jgF4AskHtml(G, jgMe()); if (!ask) return h;
   return h.replace('<div class="gmid">', `<div class="gmid">${ask}`);
 }; }
+
+/* ==== 86_carta_campo.js ==== */
+/* ---- 86. Fase 4 do Arena: criatura no campo no formato do Arena.
+   No campo, a criatura mostra o recorte da arte ocupando a carta toda, o nome numa faixa em cima, a moldura na cor
+   dela, a força/resistência numa caixa embaixo à direita e ícones das habilidades (voar, atropelar…) embaixo à
+   esquerda: dá para ler de longe. Antes era a imagem inteira da carta em miniatura (texto ilegível, arte pequena).
+   A carta ampliada (passar o mouse) continua mostrando a carta inteira. ---- */
+const JGF4_KW = {
+  Flying: ["Voar", '<path d="M2 13c3-1 5-3 6-6 1 3 3 4 6 4-2 1-3 3-3 5-2-2-5-3-9-3z"/>'],
+  Trample: ["Atropelar", '<path d="M3 13h7v3l5-5-5-5v3H3z"/>'],
+  Deathtouch: ["Toque mortífero", '<path d="M9 2a6 6 0 0 0-6 6c0 2 1 3 2 4v3h8v-3c1-1 2-2 2-4a6 6 0 0 0-6-6zm-2.5 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>'],
+  Lifelink: ["Vínculo com a vida", '<path d="M9 16S2 11.5 2 7a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 4.5-7 9-7 9z"/>'],
+  Haste: ["Ímpeto", '<path d="M10 1L4 10h4l-1 7 6-9H9z"/>'],
+  Vigilance: ["Vigilância", '<path d="M9 4C5 4 2 9 2 9s3 5 7 5 7-5 7-5-3-5-7-5zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>'],
+  "First Strike": ["Iniciativa", '<path d="M13 2l3 3-8 8-2-2zM5 12l1 1-3 3-1-1z"/>'],
+  "Double Strike": ["Golpe duplo", '<path d="M12 1l3 3-7 7-2-2zM4 9l1 1-3 3-1-1zM14 7l3 3-7 7-2-2z"/>'],
+  Menace: ["Ameaça", '<path d="M2 3c2 3 3 5 3 8l4 5 4-5c0-3 1-5 3-8-2 1-4 3-5 5H7C6 6 4 4 2 3z"/>'],
+  Reach: ["Alcance", '<path d="M9 1l5 6h-3v9H7V7H4z"/>'],
+  Hexproof: ["Resistência a magia", '<path d="M9 1l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V4z"/>'],
+  Indestructible: ["Indestrutível", '<path d="M9 1l6 4v8l-6 4-6-4V5z"/>'],
+  Ward: ["Proteção (Ward)", '<path d="M9 1l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V4zm0 4v8c2-1 4-3 4-5V6z"/>'],
+  Annihilator: ["Aniquilador", '<path d="M9 2a7 7 0 1 0 7 7h-3a4 4 0 1 1-4-4z"/>'],
+  Defender: ["Defensor", '<path d="M3 3h12v6c0 4-3 6-6 8-3-2-6-4-6-8z"/>'],
+  Flash: ["Lampejo", '<path d="M9 1l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z"/>'],
+};
+function jgF4ArtOf(c) {
+  if (!c || c.fd) return null;
+  if (c.tok) return null;   // ficha: recorta da imagem dela
+  const seat = JG.game && JG.game.seats && JG.game.seats.find(x => x.uid === c.own); const sart = seat && seat.deck && seat.deck.art && seat.deck.art[c.n];
+  const rec = (sart && !sart.pt && sart.art ? sart : null) || IMG_MAP[c.n];
+  if (rec && rec.art && !/errors\.scryfall|soon\.jpg/.test(rec.art)) return rec.art;
+  return null;
+}
+function jgF4BfOn(G, c, opt) { return jgF4On() && c && c.zone === "bf" && !c.fd && !(opt && (opt.hidden || opt.big)) && MTG.isCreature(G, c) && !/\b(pilecard|bz)\b/.test((opt && opt.cls) || ""); }
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  const h = _ch.apply(this, arguments);
+  if (!jgF4BfOn(G, c, opt)) return h;
+  const o = MTG.ch(G, c); const cols = (o.colors || []).filter(x => "WUBRG".includes(x));
+  const col = cols.length > 1 ? "M" : cols[0] || "C";
+  const art = jgF4ArtOf(c);
+  let out = h.replace(/class="gc /, `class="gc gf4bf col-${col} `);
+  // a imagem do campo vira o recorte da arte (ou a carta inteira ampliada na região da arte, para fichas e cartas sem recorte)
+  out = art ? out.replace(/<img decoding="async" src="[^"]*"/, `<img decoding="async" class="gf4art" src="${esc(art)}"`).replace(/<img decoding="async" src="/, '<img decoding="async" class="gf4art" src="')
+            : out.replace(/<img decoding="async" src="([^"]*)"/, (m, u) => `<img decoding="async" class="gf4crop" src="${u.replace(/version=small/, "version=normal")}"`);
+  const kw = (o.kw || []).map(k => String(k).split(/[: ]\d/)[0].trim()).filter((k, i, a) => JGF4_KW[k] && a.indexOf(k) === i).slice(0, 4);
+  const icons = kw.length ? `<span class="gf4kw">${kw.map(k => `<i title="${esc(JGF4_KW[k][0])}"><svg viewBox="0 0 18 18">${JGF4_KW[k][1]}</svg></i>`).join("")}</span>` : "";
+  const nb = `<span class="gf4nb" title="${esc(MTG.nm(c))}">${esc(MTG.nm(c))}</span>`;
+  const i = out.lastIndexOf("</div>"); return i > 0 ? out.slice(0, i) + nb + icons + out.slice(i) : out;
+}; }
+
+/* ==== 87_previa_mao.js ==== */
+/* ---- 87. Fase 4 do Arena: a prévia ampliada da carta da mão aparece em cima dela (centrada na carta, logo acima
+   da mão), em vez de ao lado. Se não couber em cima, continua ao lado como antes. ---- */
+{ const _zs = jgZoomShow; jgZoomShow = function (id) {
+  const r = _zs.apply(this, arguments);
+  if (!jgF4On()) return r;
+  const z = document.getElementById("jgBigZoom"); if (!z || !z.classList.contains("on") || JGZ.pin || document.querySelector(".gmenu")) return r;
+  const el = [...document.querySelectorAll(`.ghand .gc[data-c="${CSS.escape(String(id))}"]`)].find(e => e.matches(":hover"));
+  const box = z.firstElementChild; if (!el || !box) { z.classList.remove("ovhand"); return r; }
+  const c = el.getBoundingClientRect(); const b = box.getBoundingClientRect(); const w = b.width || 300, h = b.height || 520;
+  const y = c.top - h - 10; if (y < 8) { z.classList.remove("ovhand"); return r; }   // sem espaço em cima: fica ao lado
+  const x = Math.max(8, Math.min(innerWidth - w - 8, c.left + c.width / 2 - w / 2));
+  z.classList.add("near", "ovhand"); z.style.setProperty("--zx", Math.round(x) + "px"); z.style.setProperty("--zy", Math.round(y) + "px");
+  return r;
+}; }
+{ const _zh = jgZoomHide; jgZoomHide = function () { const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("ovhand"); return _zh.apply(this, arguments); }; }
+{ const _zp = jgZoomPin; jgZoomPin = function () { const r = _zp.apply(this, arguments); const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("ovhand"); return r; }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
