@@ -3522,6 +3522,63 @@ body.gfitting .gtable .gmain { opacity: 0; }
 .novhist summary { cursor: pointer; font-weight: 700; color: var(--gold-hi, #f1d79a); }
 .novhist ul { margin: 10px 0 0; padding-left: 0; list-style: none; font-size: 13px; line-height: 1.5; }
 .novhist time { display: inline-block; min-width: 92px; color: #9f8fa6; font-variant-numeric: tabular-nums; }
+
+/* ==== 76_arena_f1.css ==== */
+/* ---- 76. Mesa no estilo do Arena, fase 1 ---- */
+
+/* 1) mão: só as jogáveis acendem e sobem um pouco (antes toda a mão ganhava contorno branco na sua vez) */
+.ghand.vez .gc { box-shadow: none; }
+.ghand.vez .gc.can { box-shadow: 0 0 0 2px #6fd6ff, 0 0 18px 3px rgba(64,180,255,.6); translate: 0 -12px; }
+.ghand.vez .gc.can:hover { box-shadow: 0 0 0 3px #9be4ff, 0 0 26px 6px rgba(64,180,255,.75); }
+
+/* 2) pilha na lateral direita */
+.gtable .gstackview.side, .gtable .gstackview.mini { left: auto; right: clamp(210px, 17vw, 272px); top: 47%; transform: translateY(-50%); width: clamp(176px, 14.8vw, 236px); max-width: none; max-height: 78vh; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; pointer-events: none; z-index: 30; }
+.gtable.logopen .gstackview.side, .gtable.logopen .gstackview.mini { right: 540px; left: auto; }
+.gstackview.side > h4, .gstackview.mini > h4 { order: -2; position: static; translate: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 6px 4px 12px; border-radius: 999px; background: rgba(10,6,14,.88); border: 1px solid rgba(183,124,255,.45); font-size: 12px; white-space: nowrap; pointer-events: auto; }
+.gstkhide { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; font: 700 16px/20px system-ui, sans-serif; cursor: pointer; padding: 0; }
+.gstkhide:hover { background: rgba(255,255,255,.2); }
+.gstackview.side .gsv, .gstackview.mini .gsv { position: relative; margin: 0; padding: 0; transform: none; filter: none; pointer-events: auto; display: flex; flex-direction: column; align-items: center; background: none; border: 0; animation: none; z-index: auto; }
+.gstackview.side .gsv.top { animation: gf1In .28s ease-out; }
+.gstackview.side .gsv.top > .gc { width: clamp(112px, 19vh, 180px); height: calc(clamp(112px, 19vh, 180px) * 1.395); border-radius: 10px; }
+.gstackview.side .gsv.top .gsvt { display: grid; gap: 2px; width: 100%; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(12,6,18,.92); border: 1px solid rgba(183,124,255,.35); font-size: 12px; max-height: 22vh; overflow: auto; }
+.gstackview.side .gsv.top .gsvt p { margin: 6px 0 0; }
+/* itens de baixo da pilha: linha compacta com miniatura e nome, acima da carta do topo */
+.gstackview.side .gsv:not(.top) { flex-direction: row; gap: 8px; order: -1; padding: 4px 8px; border-radius: 10px; background: rgba(12,6,18,.85); border: 1px solid rgba(255,255,255,.12); }
+.gstackview.side .gsv:not(.top) > .gc { width: 34px; height: 47px; flex: none; border-radius: 4px; }
+.gstackview.side .gsv:not(.top) .gsvt { display: grid; gap: 1px; font-size: 11px; line-height: 1.25; text-align: left; min-width: 0; }
+.gstackview.side .gsv:not(.top) .gsvt em { display: none; }
+/* cor de quem controla: azul é seu, vermelho é do oponente (como o Arena puxa cada item para o lado do dono) */
+.gstackview.side .gsv.top.ctl-me > .gc { box-shadow: 0 0 0 2px #6fd6ff, 0 0 22px 4px rgba(64,180,255,.55), 0 16px 30px rgba(0,0,0,.6); }
+.gstackview.side .gsv.top.ctl-opp > .gc { box-shadow: 0 0 0 2px #ff7a6a, 0 0 22px 4px rgba(255,90,70,.5), 0 16px 30px rgba(0,0,0,.6); }
+.gstackview .gsv.ctl-me:not(.top) { border-left: 3px solid #6fd6ff; }
+.gstackview .gsv.ctl-opp:not(.top) { border-left: 3px solid #ff7a6a; }
+.gstackview.fan .gsv.ctl-opp.top > .gc { filter: drop-shadow(0 16px 30px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(255,90,70,.5)); }
+/* recolhida: só a pílula com o número, para não cobrir o campo durante a escolha de alvos, atacantes ou bloqueadores */
+.gstackview.mini .gsv { display: none; }
+.gstackview.mini { width: auto; align-items: flex-end; }
+@keyframes gf1In { from { opacity: 0; transform: translateX(40px) scale(.92); } to { opacity: 1; transform: none; } }
+
+/* 3) atalhos: aviso do controle total e janela de ajuda */
+body.gholdonce .gtable::after { content: "Controle total nesta fase (Ctrl)"; position: absolute; right: 24px; bottom: 168px; z-index: 40; padding: 4px 12px; border-radius: 999px; background: rgba(255,140,40,.92); color: #1a0d00; font: 700 12px/1.4 system-ui, sans-serif; pointer-events: none; }
+.gf1help { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+.gf1box { min-width: 420px; max-width: 560px; padding: 18px 22px; border-radius: 14px; background: #150c18; border: 1px solid rgba(183,124,255,.45); box-shadow: 0 20px 60px rgba(0,0,0,.6); color: #eee; }
+.gf1box h3 { margin: 0 0 10px; font-size: 18px; }
+.gf1box table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; }
+.gf1box td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+.gf1box td:first-child { width: 140px; white-space: nowrap; }
+.gf1box kbd { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); font: 600 12px/1.4 ui-monospace, monospace; }
+
+/* 4) planeswalker que já ativou lealdade neste turno */
+.gc.pwused .b-loy { filter: grayscale(1) brightness(.6); opacity: .85; }
+
+/* 5) carta virada no estilo do Arena: inclinada ~14°, mais escura e com a seta circular por cima */
+.gtable .gc.tap, .gtable .gboard .gc.tap { transform: rotate(14deg); margin: 0 6px; filter: grayscale(.55) brightness(.78); }
+.gtable .gboard .gc.attacking.tap.up, .gtable .gboard .gc.gblocking.tap.up { transform: translateY(-26px) rotate(14deg); }
+.gtable .gboard .gc.attacking.tap.down, .gtable .gboard .gc.gblocking.tap.down { transform: translateY(26px) rotate(14deg); }
+.gtable .gstack.tapl .gstkl, .gtable .gstack:has(> .gc.tap) .gstkl { transform: translate(calc(var(--i) * 5px), calc(var(--i) * 2px)) rotate(14deg); }
+.gc .gtapic { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.gc .gtapic::before { content: "↻"; font: 700 40px/1 system-ui, sans-serif; color: rgba(255,255,255,.55); text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+.gc:not(.tap) .gtapic { display: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=bc3606d18c"></script>
@@ -7859,8 +7916,8 @@ function jgFxPost(box) {
       if (FX.zones[id] === "bf") return;
       const el = box.querySelector(`.gboard .gc[data-c="${id}"]`); if (!el || lite) return;
       const s = FX.snap[id]; const r = el.getBoundingClientRect();
-      if (s && r.width) { el.animate([{ transform: `translate(${s.x - r.left}px, ${s.y - r.top}px) scale(${s.w / r.width})`, opacity: .9 }, { transform: el.classList.contains("tap") ? "rotate(90deg)" : "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" }); }
-      else el.animate([{ transform: "scale(.4) translateY(-20px)", opacity: 0, filter: "brightness(2)" }, { transform: el.classList.contains("tap") ? "rotate(90deg)" : "none", opacity: 1, filter: "none" }], { duration: 380, easing: "ease-out" });
+      if (s && r.width) { el.animate([{ transform: `translate(${s.x - r.left}px, ${s.y - r.top}px) scale(${s.w / r.width})`, opacity: .9 }, { transform: (getComputedStyle(el).transform || "none"), opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" }); }
+      else el.animate([{ transform: "scale(.4) translateY(-20px)", opacity: 0, filter: "brightness(2)" }, { transform: (getComputedStyle(el).transform || "none"), opacity: 1, filter: "none" }], { duration: 380, easing: "ease-out" });
       el.classList.add("gfx-landed"); setTimeout(() => el.classList.remove("gfx-landed"), 700);
     });
     // cartas que saíram do campo: cinzas (cemitério), brilho azul (exílio), volta (mão/grimório)
@@ -13432,6 +13489,13 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-19", t: "Mesa ainda mais perto do Arena (estudo de partidas)", tag: "mesa", itens: [
+    "Na sua vez, só as cartas que dá para jogar agora acendem em azul e sobem um pouco na mão. As outras ficam sem contorno.",
+    "A pilha saiu do meio da mesa e fica na lateral direita, sem cobrir as criaturas. A seta › recolhe a pilha, e ela reabre sozinha quando entra algo novo. Ao escolher alvos, atacantes ou bloqueadores no campo, ela se recolhe sozinha. Com 4 ou mais itens, ou quando o alvo é uma mágica, ela abre grande no centro.",
+    "A cor do brilho na pilha mostra de quem é a mágica: azul é sua, vermelho é do oponente.",
+    "Carta virada agora fica como no Arena: inclinada, mais escura e com a seta circular por cima. Não gira mais de lado e ocupa menos espaço.",
+    "O planeswalker que já usou a habilidade de lealdade no turno fica com a lealdade cinza.",
+    "Atalhos novos: Shift+Enter passa até o seu turno, Ctrl dá controle total só nesta fase, Ctrl+Shift liga ou desliga \"Parar sempre\", Z desfaz a sua última jogada e ? mostra a lista de atalhos."] },
   { d: "2026-12-19", t: "Mesa no estilo do Arena", tag: "mesa", itens: [
     "Cartas iguais no campo viram um monte com contador (×17): fichas e terrenos não estouram mais a mesa. Clicar no monte usa a carta de cima; ao virar, atacar ou ser escolhida ela sai do monte sozinha.",
     "A mágica que resolve não deixa mais um fantasma branco nem um retângulo cinza borrado no meio da mesa, e não aparece duplicada.",
@@ -13508,6 +13572,130 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 VIEW = "novidades";
 /* o aviso flutuante de novidades virou esta tela: só marca a versão como vista */
 if (typeof pfNews === "function") pfNews = async function () { try { const v = await (await fetch("versao.json?t=" + Date.now())).json(); store("eld-ver-seen", { versao: v.versao, msg: (v.mudancas[0] || {}).msg }); } catch (e) {} };
+
+/* ==== 76_arena_f1.js ==== */
+/* ---- 76. Mesa no estilo do Arena, fase 1 (a partir do relatório de vídeos de partidas do MTG Arena) ----
+   1) mão: só as cartas que dá para jogar agora acendem (contorno ciano) e sobem um pouco;
+   2) pilha na lateral direita, com botão para recolher; vista ampliada no centro com 4 ou mais itens ou quando
+      é preciso mirar algo na pilha; recolhe sozinha quando a escolha de alvos é no campo;
+   3) atalhos: Shift+Enter passa até o seu turno, Ctrl dá controle total só nesta fase, Ctrl+Shift liga/desliga
+      "Parar sempre", Z desfaz a última jogada, ? mostra os atalhos;
+   4) planeswalker que já usou a habilidade de lealdade no turno fica com a lealdade cinza;
+   5) carta virada como no Arena: inclinada, cinza e com a seta circular (não gira mais 90°). ---- */
+
+/* ---------- 2) pilha na direita ---------- */
+const JGF1 = { stackHide: false, stackLen: 0, holdOnce: null, ctlDown: false, ctlOther: false, help: false };
+function jgF1StackMode(G, me) {
+  const q = G.pending; const n = G.stack.length;
+  const mine = q && q.who === me && !G.over;
+  const targetsStack = mine && q.kind === "targets" && q.cands.some(x => x.s);
+  const pickingBoard = mine && (q.kind === "targets" && !targetsStack || q.kind === "attackers" || q.kind === "blockers");
+  if (targetsStack || n >= 4) return "fan";
+  if (pickingBoard || JGF1.stackHide) return "mini";
+  return "side";
+}
+{ const _sv = jgStackView; jgStackView = function (G, me) {
+  const n = G.stack.length;
+  if (n > JGF1.stackLen) JGF1.stackHide = false;   // coisa nova na pilha: sempre aparece
+  JGF1.stackLen = n; if (!n) { JGF1.stackHide = false; return ""; }
+  let h = _sv.apply(this, arguments); if (!h) return h;
+  const mode = jgF1StackMode(G, me); const rev = G.stack.slice().reverse(); let i = 0;
+  const myTeam = MTG.teamOf(G, me);
+  h = h.replace(/class="gsv(?![a-z-])/g, () => { const so = rev[i++]; const mineSo = so && MTG.teamOf(G, so.ctl) === myTeam; return `class="gsv ${mineSo ? "ctl-me" : "ctl-opp"}`; });
+  h = h.replace(/class="gstackview( fan)?"/, `class="gstackview ${mode}"`);
+  const btn = mode === "fan" ? "" : `<button class="gstkhide" data-jg="stackhide" title="${mode === "mini" ? "Mostrar a pilha" : "Recolher a pilha"}">${mode === "mini" ? "‹" : "›"}</button>`;
+  h = h.replace("</h4>", `${btn}</h4>`);
+  if (mode !== "fan") h = h.replace(/<h4>Pilha[^<]*/, `<h4>Pilha${n > 1 ? ` (${n})` : ""}`);
+  return h;
+}; }
+
+/* ---------- 3) atalhos ---------- */
+function jgF1StepKey(G) { return G ? `${G.turn.n}|${G.turn.step}` : ""; }
+{ const _sap = jgShouldAutoPass; jgShouldAutoPass = function (G, me) {
+  if (JGF1.holdOnce) { if (JGF1.holdOnce === jgF1StepKey(G)) return false; JGF1.holdOnce = null; jgF1Body(); }
+  return _sap.apply(this, arguments);
+}; }
+function jgF1Body() {
+  document.body.classList.toggle("gholdonce", !!(JGF1.holdOnce && JG.G && JGF1.holdOnce === jgF1StepKey(JG.G)));
+  document.body.classList.toggle("gholdall", !!JG.hold);
+}
+{ const _bt = jgButton; jgButton = function (k, el) {
+  if (k === "stackhide") { JGF1.stackHide = !JGF1.stackHide; return jgRedraw(); }
+  if (k === "f1help") { JGF1.help = !JGF1.help; return jgRedraw(); }
+  return _bt.apply(this, arguments);
+}; }
+const JGF1_KEYS = [
+  ["Espaço ou Enter", "Passar a prioridade (Resolver / Passar)"],
+  ["Shift + Enter", "Passar até o seu próximo turno (para se o oponente fizer algo que você possa responder)"],
+  ["Ctrl", "Controle total só nesta fase: não passa sozinho até a fase mudar"],
+  ["Ctrl + Shift", "Ligar ou desligar \"Parar sempre\""],
+  ["Z", "Desfazer a sua última jogada"],
+  ["Esc", "Fechar menus e janelas"],
+  ["?", "Mostrar ou esconder esta lista"]];
+function jgF1HelpHtml() {
+  if (!JGF1.help) return "";
+  return `<div class="gmodal gf1help" data-jg="f1help"><div class="gf1box" data-stop="1"><h3>Atalhos da mesa</h3>
+    <table>${JGF1_KEYS.map(([k, v]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(v)}</td></tr>`).join("")}</table>
+    <button class="btn act-ok" data-jg="f1help">Fechar</button></div></div>`;
+}
+function jgF1Toast(t) { if (typeof toast === "function") toast(t); }
+document.addEventListener("keydown", e => {
+  if (VIEW !== "jogar" || !JG.G) return;
+  if (e.target.matches && e.target.matches("input,select,textarea,[contenteditable]")) return;
+  if (e.key === "Control") { JGF1.ctlDown = true; JGF1.ctlOther = false; return; }
+  if (JGF1.ctlDown) JGF1.ctlOther = true;
+  if (e.key === "Enter" && e.shiftKey && !e.ctrlKey && !e.altKey) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!JG.untilTurn) jgButton("untilturn"); jgF1Toast("Passando até o seu turno");
+    return;
+  }
+  if ((e.key === "z" || e.key === "Z") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const b = document.querySelector('.gtable [data-jg="undo"]');
+    if (b) { e.preventDefault(); jgButton("undo"); }
+    return;
+  }
+  if (e.key === "?" || e.key === "F1") { e.preventDefault(); JGF1.help = !JGF1.help; jgRedraw(); return; }
+  if (e.key === "Escape" && JGF1.help) { JGF1.help = false; jgRedraw(); }
+}, true);
+document.addEventListener("keyup", e => {
+  if (e.key !== "Control") return;
+  const alone = JGF1.ctlDown && !JGF1.ctlOther; JGF1.ctlDown = false;
+  if (!alone || VIEW !== "jogar" || !JG.G || JG.G.over) return;
+  if (e.target.matches && e.target.matches("input,select,textarea,[contenteditable]")) return;
+  if (e.shiftKey) {
+    JG.hold = !JG.hold; jgF1Toast(JG.hold ? "Parar sempre: ligado" : "Parar sempre: desligado");
+  } else {
+    const k = jgF1StepKey(JG.G); JGF1.holdOnce = JGF1.holdOnce === k ? null : k;
+    jgF1Toast(JGF1.holdOnce ? "Controle total nesta fase" : "Controle total desligado");
+  }
+  jgF1Body(); jgRedraw(); jgAuto();
+}, true);
+window.addEventListener("blur", () => { JGF1.ctlDown = false; });
+
+/* ---------- 4) planeswalker usado e 5) carta virada ---------- */
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  let h = _ch.apply(this, arguments);
+  if (!c || c.zone !== "bf" || (opt && opt.hidden)) return h;
+  const extra = [];
+  if (c.ctr && c.ctr.LOYALTY != null && MTG.hasType(G, c, "Planeswalker")) { const p = MTG.P(G, c.ctl); if (p && p.pwUsed && p.pwUsed[c.id]) extra.push("pwused"); }
+  if (extra.length) h = h.replace('class="gc', `class="gc ${extra.join(" ")}`);
+  if (c.tap) h = h.replace(/(<div class="gc[^"]*"[^>]*>)/, `$1<i class="gtapic" aria-hidden="true"></i>`);
+  return h;
+}; }
+
+/* ajuda e marcação do controle total entram depois de cada redesenhada (o desenho da mesa acontece no próximo quadro) */
+let JGF1_RAF = 0;
+function jgF1Post() {
+  jgF1Body();
+  const tbl = document.querySelector(".gtable"); if (!tbl) return;
+  const old = tbl.querySelector(".gf1help"); if (old) old.remove();
+  if (JGF1.help) tbl.insertAdjacentHTML("beforeend", jgF1HelpHtml());
+}
+{ const _rd = jgRedraw; jgRedraw = function () {
+  const r = _rd.apply(this, arguments);
+  if (VIEW === "jogar") { cancelAnimationFrame(JGF1_RAF); JGF1_RAF = requestAnimationFrame(jgF1Post); }
+  return r;
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
