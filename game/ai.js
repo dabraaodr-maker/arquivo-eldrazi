@@ -883,6 +883,13 @@
     Object.keys(hd).slice(0, 2).forEach(b => { const d = { ...hd }; delete d[b]; out.push({ decl: d }); });
     return out.slice(0, 6);
   }
+  MTG.aiWantsSearch = function (G, me) {
+    const q = G.pending; if (!q || q.kind !== 'priority' || G.stack.length) return false;
+    const myTurn = MTG.isActive(G, me); const st = G.turn.step;
+    if (!(myTurn && (st === 'main1' || st === 'main2')) && !(!myTurn && st === 'end')) return false;
+    let L; try { L = MTG.legal(G, me); } catch (e) { return false; }
+    return L.casts.length > 0 || L.acts.some(x => { const c = C(G, x.id); const ab = c && (MTG.abilityList(G, c).find(a => String(a.i) === String(x.i)) || {}).a; return ab && ab.api !== 'Mana'; });
+  };
   { const _ad = MTG.aiDecide; MTG.aiDecide = function (G, me) {
     const a = _ad(G, me); const q = G.pending;
     if (!SR.on || SR.depth || !q || !a || G.forked || !G.hist || !G.cfg || AIW.nosearch) return a;
@@ -890,6 +897,9 @@
       const tk = G.turn.n + ':' + me; if (SR.turnKey !== tk) { SR.turnKey = tk; SR.turnMs = 0; }
       if (SR.turnMs > (AIW.budget || (typeof window !== 'undefined' ? 900 : 4000))) return a;   // limite de tempo pensando por turno
       const myTurn = MTG.isActive(G, me); let pick = a; const t0 = Date.now();
+      // sem jogada pela heurística: passa na hora, a não ser nos dois momentos em que a simulação costuma achar jogada
+      // (fase principal do próprio turno e fim do turno do oponente, com algo para conjurar/ativar)
+      if (q.kind === 'priority' && a.t === 'pass' && !MTG.aiWantsSearch(G, me)) return a;
       if (q.kind === 'priority' && myTurn && !G.stack.length && (G.turn.step === 'main1' || G.turn.step === 'main2')) {
         const cands = a.i === 'foretell' ? [] : mainCands(G, me, a); if (cands.length) pick = searchPick(G, me, cands, a);
       } else if (q.kind === 'attackers' && q.cands && q.cands.length) pick = searchPick(G, me, attackCands(G, me, q, a), a);

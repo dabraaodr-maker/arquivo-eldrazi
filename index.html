@@ -3524,13 +3524,13 @@ body.gfitting .gtable .gmain { opacity: 0; }
 .novhist time { display: inline-block; min-width: 92px; color: #9f8fa6; font-variant-numeric: tabular-nums; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=82e97cd9ca"></script>
-<script src="game/forge.js?v=82e97cd9ca"></script>
-<script src="game/tokens_pt.js?v=82e97cd9ca"></script>
-<script src="game/engine.js?v=82e97cd9ca"></script>
-<script src="game/effects.js?v=82e97cd9ca"></script>
-<script src="game/ai.js?v=82e97cd9ca"></script>
-<meta name="eldrazi-ver" content="82e97cd9ca">
+<script src="config.js?v=bc3606d18c"></script>
+<script src="game/forge.js?v=bc3606d18c"></script>
+<script src="game/tokens_pt.js?v=bc3606d18c"></script>
+<script src="game/engine.js?v=bc3606d18c"></script>
+<script src="game/effects.js?v=bc3606d18c"></script>
+<script src="game/ai.js?v=bc3606d18c"></script>
+<meta name="eldrazi-ver" content="bc3606d18c">
 </head>
 <body>
 <div class="app">
@@ -7976,6 +7976,11 @@ function botTick() {
   const idleStep = q.kind === "priority" && !G.stack.length && !(G.turn.step === "main1" || G.turn.step === "main2") && (() => { try { const L = MTG.legal(G, who); return !(L.casts.length + L.acts.length); } catch (e) { return false; } })();
   const quick = q.kind === "priority" && (idleStep || (afterPass && !G.stack.length && !(MTG.isActive(G, who) && (G.turn.step === "main1" || G.turn.step === "main2"))));
   const wait1 = lite ? 40 : quick ? 70 : afterPass ? 160 : 420;
+  // nada para fazer (a heurística passa, e aí não há simulação): passa a vez na hora, como antes
+  if (q.kind === "priority" && !slaved) {
+    let h = null; try { if (MTG.aiSearch) MTG.aiSearch.depth++; h = MTG.aiDecide(G, BOT_ID); } catch (e) { h = null; } finally { if (MTG.aiSearch) MTG.aiSearch.depth--; }
+    if (h && h.t === "pass" && !(MTG.aiWantsSearch && MTG.aiWantsSearch(G, BOT_ID) && !(JG.game && JG.game.botLevel === "aprendiz"))) { JG._botT = setTimeout(() => { JG._botT = null; if (same()) botPush(who, h); else botTick(); }, lite ? 30 : 90); return; }
+  }
   JG._botT = setTimeout(() => {
     if (!same()) { JG._botT = null; return botTick(); }
     const t0 = performance.now();
@@ -8723,7 +8728,7 @@ function turnBanner(G, me) {
 if (typeof botTick === "function") { const _bt = botTick; botTick = function () {
   const G = JG.G;
   if (JG.solo && G && !G.over && G.pending && G.pending.who === BOT_ID && MTG.isActive(G, BOT_ID) && JG._botTurnN !== G.turn.n && !JG._botT) {
-    JG._botTurnN = G.turn.n; JG._botT = setTimeout(() => { JG._botT = null; botTick(); }, document.body.classList.contains("lite") ? 150 : 1300); return;
+    JG._botTurnN = G.turn.n; JG._botT = setTimeout(() => { JG._botT = null; botTick(); }, document.body.classList.contains("lite") ? 80 : 450); return;   // deixa a faixa "Turno de Bot" aparecer (era 1,3 s parado a cada turno)
   }
   return _bt();
 }; }
@@ -13437,6 +13442,7 @@ const NOV = [
     "O aviso desfocado no meio da mesa durante a escolha de alvos saiu: as criaturas não ficam mais borradas.",
     "A janela de habilidades do planeswalker abre de uma vez, e a mesa já começa a partida no tamanho certo."] },
   { d: "2026-12-19", t: "Bot mais rápido para passar a vez", tag: "bot", itens: [
+    "Sem jogada para fazer, o bot passa a vez na hora, como antes. A pausa de 1,3 s no começo de cada turno dele caiu para menos de meio segundo.",
     "Nos passos sem nada para fazer (manutenção, compra, fim do turno) o bot passa quase na hora.",
     "No navegador o bot pensa no máximo cerca de 0,25 s por decisão, mesmo em computadores mais lentos."] },
   { d: "2026-12-19", t: "Partida protegida contra recomeço", tag: "correcao", itens: [
