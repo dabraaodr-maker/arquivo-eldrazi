@@ -78,7 +78,10 @@
   /* histórico de jogadas (para a coluna de miniaturas na mesa): quem, qual carta, em quê */
   function play(G, rec) { const r = { n: G.turn.n, ...rec }; (G.plays || (G.plays = [])).push(r); if (G.plays.length > 300) G.plays.shift(); return r; }
   MTG.play = play;
-  function log(G, txt, who) { G.log.push({ n: G.turn.n, s: G.turn.step, t: txt, who: who || null }); if (G.log.length > 600) G.log.shift(); }
+  // "1 carta(s)" → "1 carta"; "3 carta(s) revelada(s)" → "3 cartas reveladas"
+  function pl(t) { return typeof t !== 'string' || t.indexOf('(s)') < 0 ? t : t.replace(/\b(\d+)((?:\s+[A-Za-zÀ-ÿ]+\(s\))+)/g, (m, n, ws) => n + ws.replace(/\(s\)/g, +n === 1 ? '' : 's')); }
+  MTG.pl = pl;
+  function log(G, txt, who) { G.log.push({ n: G.turn.n, s: G.turn.step, t: pl(txt), who: who || null }); if (G.log.length > 600) G.log.shift(); }
   MTG.nm = nm;
 
   /* ---------- características (camadas simplificadas) ---------- */
@@ -1094,7 +1097,7 @@
   }
 
   /* ---------- perguntas ---------- */
-  function ask(who, req) { return { __ask: true, who, req }; }
+  function ask(who, req) { if (req && typeof req.text === 'string') req.text = pl(req.text); return { __ask: true, who, req }; }
   MTG.ask = ask;
   function advance(G, answer) {
     let r;
@@ -1195,7 +1198,7 @@
       }
       const toBottom = Math.min(p.hand.length, Math.max(0, p.mull - (free ? 1 : 0)));   // nunca pede mais cartas do que há na mão
       if (toBottom > 0) {
-        const a = yield* askCards(pid, { text: `Escolha ${toBottom} carta(s) para o fundo do grimório`, from: p.hand.slice(), min: toBottom, max: toBottom, hiddenFromOthers: true });
+        const a = yield* askCards(pid, { text: `Escolha ${toBottom} ${toBottom > 1 ? 'cartas' : 'carta'} para o fundo do grimório`, from: p.hand.slice(), min: toBottom, max: toBottom, hiddenFromOthers: true });
         a.forEach(id => moveCard(G, card(G, id), 'lib', { pos: 'bottom' }));
       }
       log(G, `${p.name} ficou com ${p.hand.length} cartas`, pid);
@@ -2051,6 +2054,13 @@
     return ': ' + String(pt).replace(/CARDNAME/g, ctx.src ? nm(ctx.src) : '');
   }
   MTG.linked = linked;
+  // texto de uma habilidade/modo em português (o trecho correspondente do texto oficial em pt); '' quando não acha
+  MTG.abPt = function (card, l) {
+    const en = String((l && l.p && (l.p.SpellDescription || l.p.StackDescription)) || '').replace(/CARDNAME/g, card ? nm(card) : ''); const d = card && card.def;
+    if (!en || !d || !d.ptOracle || !MTG.ptOf) return '';
+    let pt = ''; try { pt = MTG.ptOf(d, en); } catch (e) { pt = ''; }
+    return pt && pt !== en ? String(pt).replace(/CARDNAME/g, nm(card)).replace(/^\s*[•·]\s*/, '') : '';
+  };
 
   /* ---------- conjurar ---------- */
   function advDef(c) {
@@ -2230,7 +2240,7 @@
       if (ent) { const ans = yield ask(pid, { kind: 'yesno', text: `${nm(c)}: pagar entrelaçar (${ent}) e escolher todos os modos?`, card: c.id }); if (ans && ans.v) { entwined = true; kickCost = F.parseCost(ent).mana; } }
       let modes = choices;
       if (!entwined) {
-        const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha ${n === minN ? n : minN + ' a ' + n} modo(s)`, options: choices.map(k => ({ k, d: (F.parseLine(c.def.SVar[k] || '').p.SpellDescription || k) })), min: minN, max: n, card: c.id, cancel: true });
+        const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha ${n === minN ? n : minN + ' a ' + n} modo${n > 1 ? 's' : ''}`, options: choices.map(k => { const l = F.parseLine(c.def.SVar[k] || ''); return { k, d: (MTG.abPt ? MTG.abPt(c, l) : '') || l.p.SpellDescription || k }; }), min: minN, max: n, card: c.id, cancel: true });
         if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada');
         modes = ((ans && ans.v) || []).filter(k => choices.includes(k)).slice(0, n);
         if (modes.length < minN) throw cancel('Modos insuficientes');
@@ -2414,7 +2424,7 @@
       if (xc) { const have = c.ctr[xc.v || 'P1P1'] || 0; const ans = yield ask(pid, { kind: 'number', text: `${nm(c)}: escolha X (remove X marcador(es)${xc.v === 'LOYALTY' ? ' de lealdade' : ''})`, min: 0, max: have, card: c.id, loyX: true, abi: String(i), cancel: true }); if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); so.x = ctx.x = Math.max(0, Math.min(have, +((ans && ans.v) || 0))); } }
     if (a.api === 'Charm') {
       const choices = String(a.p.Choices || '').split(','); const n = num(G, a.p.CharmNum || 1, ctx);
-      const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha ${n} modo(s)`, options: choices.map(k => ({ k, d: F.parseLine(c.def.SVar[k] || '').p.SpellDescription || k })), min: n, max: n, card: c.id, cancel: true });
+      const ans = yield ask(pid, { kind: 'modes', text: `${nm(c)}: escolha ${n} modo${n > 1 ? 's' : ''}`, options: choices.map(k => { const l = F.parseLine(c.def.SVar[k] || ''); return { k, d: (MTG.abPt ? MTG.abPt(c, l) : '') || l.p.SpellDescription || k }; }), min: n, max: n, card: c.id, cancel: true });
       if (ans && ans.t === 'cancel') throw cancel('Jogada cancelada'); so.modes = (ans.v || []).slice(0, n);
       for (const k of so.modes) { const l = linked(a, k); if (l) { const ok = yield* chooseTargetsChain(G, ctx, l, so, false); if (!ok) throw cancel('Sem alvos válidos'); } }
     } else { const ok = yield* chooseTargetsChain(G, ctx, a, so, false); if (!ok) throw cancel('Sem alvos válidos'); }

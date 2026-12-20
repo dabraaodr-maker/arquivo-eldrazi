@@ -3804,13 +3804,13 @@ body.gfull #jgTgArrow .tga.fix, body.gfull #jgStackArrows path:not(marker path) 
 body.lite #jgBigZoom.side.near.ovhand { animation: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=aa397715f7"></script>
-<script src="game/forge.js?v=aa397715f7"></script>
-<script src="game/tokens_pt.js?v=aa397715f7"></script>
-<script src="game/engine.js?v=aa397715f7"></script>
-<script src="game/effects.js?v=aa397715f7"></script>
-<script src="game/ai.js?v=aa397715f7"></script>
-<meta name="eldrazi-ver" content="aa397715f7">
+<script src="config.js?v=b1bd9f2242"></script>
+<script src="game/forge.js?v=b1bd9f2242"></script>
+<script src="game/tokens_pt.js?v=b1bd9f2242"></script>
+<script src="game/engine.js?v=b1bd9f2242"></script>
+<script src="game/effects.js?v=b1bd9f2242"></script>
+<script src="game/ai.js?v=b1bd9f2242"></script>
+<meta name="eldrazi-ver" content="b1bd9f2242">
 </head>
 <body>
 <div class="app">
@@ -11758,7 +11758,7 @@ jgLogHtml = function (G, me) {
     const hand = MTG.P(G, me).hand.map(id => MTG.card(G, id)); const n = hand.length; const bottom = Math.max(0, q.n - (q.free ? 1 : 0));
     return `<div class="gmodal gmull"><div class="gmullbox"><div class="gmullhead"><h3>Sua mão inicial</h3><span class="gmullcnt">${q.n ? `Mão ${q.n + 1} · ${q.n} mulligan${q.n > 1 ? "s" : ""}` : "Primeira mão"}</span></div>
       <div class="gmullfan" style="--n:${n}">${hand.map((c, i) => `<div class="gmullc" style="--i:${i - (n - 1) / 2};--d:${i * 70}ms">${jgCardHtml(G, c, { big: true })}</div>`).join("")}</div>
-      <p class="gmullhint">${q.free && q.n === 0 ? "Em partidas com mais de 2 jogadores, o primeiro mulligan é grátis." : bottom ? `Ao manter, você põe ${bottom} carta(s) no fundo do grimório.` : "Mulligan London: compra 7 de novo e depois põe cartas no fundo."}</p>
+      <p class="gmullhint">${q.free && q.n === 0 ? "Em partidas com mais de 2 jogadores, o primeiro mulligan é grátis." : bottom ? `Ao manter, você põe ${bottom} ${bottom > 1 ? "cartas" : "carta"} no fundo do grimório.` : "Mulligan London: compra 7 de novo e depois põe cartas no fundo."}</p>
       <div class="gmullbtns"><button class="gmetal keep" data-jg="keep">Manter</button><button class="gmetal" data-jg="mull">Mulligan</button></div></div></div>`;
   }
   return _md.apply(this, arguments);
@@ -13734,6 +13734,12 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-20", t: "Correções vistas no vídeo da partida: seta de alvo, modos em português e faixa de turno", tag: "correcao", itens: [
+    "A seta de alvo não sai mais do canto da tela nem da coluna do histórico: ela parte da carta (no campo, na mão ou na pilha). Com a pilha recolhida, sai da barra \"Pilha\".",
+    "Os modos do Comando de Kozilek e de outras cartas \"Escolha dois —\" aparecem em português.",
+    "Textos com \"(s)\" ficaram com o plural certo: \"1 carta\", \"3 cartas\", \"escolha 2 modos\".",
+    "A faixa \"Seu turno\" do primeiro turno de uma partida nova não mostra mais os números da partida anterior.",
+    "A faixa \"Turno de …\" não aparece mais por cima da tela de vitória ou derrota."] },
   { d: "2026-12-19", t: "Criaturas no campo no formato do Arena e prévia da mão em cima da carta", tag: "mesa", itens: [
     "No campo, cada criatura mostra o recorte da arte ocupando a carta toda, o nome numa faixa em cima, a moldura na cor dela, a força/resistência numa caixa embaixo à direita e ícones das habilidades embaixo à esquerda (voar, atropelar, toque mortífero, vínculo com a vida, ímpeto, vigilância, ameaça…). Dá para ler de longe.",
     "Terrenos, planeswalkers e as cartas da mão continuam com a carta inteira, e a prévia ampliada sempre mostra a carta completa.",
@@ -14543,6 +14549,46 @@ function jgF4BfOn(G, c, opt) { return jgF4On() && c && c.zone === "bf" && !c.fd 
 }; }
 { const _zh = jgZoomHide; jgZoomHide = function () { const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("ovhand"); return _zh.apply(this, arguments); }; }
 { const _zp = jgZoomPin; jgZoomPin = function () { const r = _zp.apply(this, arguments); const z = document.getElementById("jgBigZoom"); if (z) z.classList.remove("ovhand"); return r; }; }
+
+/* ==== 88_correcoes.js ==== */
+/* ---- 88. Correções vistas no vídeo da partida de 19/12 ----
+   1) Seta de alvo saía do canto da tela / da coluna do histórico: com a pilha recolhida (escolhendo alvo no campo) a carta
+      de origem fica escondida e a posição dela é (0,0). Agora a seta só sai de algo visível: a carta no campo, na mão ou na
+      pilha; se a carta está na pilha recolhida, sai da barra "Pilha"; senão, do seu retrato. Nunca do histórico.
+   3) Faixa de turno com os números da partida anterior: no primeiro turno de uma partida nova a faixa reaparecia com o
+      texto velho ("seu 7º turno · turno 13"). Agora a faixa é escrita de novo sempre que aparece.
+   4) Faixa "Turno de …" por cima da tela de vitória: com a partida encerrada a faixa some na hora. ---- */
+function jgVisEl(el) {
+  if (!el || el.closest(".ghist")) return false;
+  const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+  return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+}
+tgaSrcEl = function () {
+  const G = JG.G, q = G.pending; const id = q.src;
+  const tbl = document.querySelector(".gtable"); if (!tbl) return null;
+  if (id) {
+    for (const s of [".gboard", ".ghand", ".gstackview", ".gpilesx"]) { const el = [...tbl.querySelectorAll(`${s} .gc[data-c="${CSS.escape(String(id))}"]`)].find(jgVisEl); if (el) return el; }
+    const onStack = G.stack.some(x => x.card === id || x.src === id);
+    const bar = onStack && tbl.querySelector(".gstackview > h4"); if (jgVisEl(bar)) return bar;
+  }
+  return tbl.querySelector(`.gplayer[data-p="${jgMe()}"]`);
+};
+turnBanner = function (G, me) {
+  const b0 = document.getElementById("gTurnBanner");
+  if (!G || G.over) { if (b0) { b0.classList.remove("on", "sweep"); clearTimeout(JG._bnT); } return; }
+  if (!G.turn.n) return;
+  const fresh = JG._bnGid !== JG.gid; if (fresh) { JG._bnGid = JG.gid; JG._bnN = null; if (G.turn.n > 1) { JG._bnN = G.turn.n; return; } }   // voltou para uma partida já em andamento: não anuncia
+  if (JG._bnN === G.turn.n) return; JG._bnN = G.turn.n;
+  const t = turnInfo(G, me);
+  let b = b0; if (!b) { b = document.createElement("div"); b.id = "gTurnBanner"; document.body.appendChild(b); }
+  b.className = t.mine ? "me" : "opp";
+  b.innerHTML = `<b>${t.mine ? "Seu turno" : `Turno de ${esc(t.name)}`}</b><small>${t.mine ? `seu ${t.k}º turno` : `${t.k}º turno dele`} · turno ${G.turn.n} da partida</small>`;
+  void b.offsetWidth; b.classList.add("on", "sweep"); clearTimeout(JG._bnT); JG._bnT = setTimeout(() => b.classList.remove("on"), 1500);
+  try { sfx("gong"); } catch (e) {}
+};
+/* 2) textos com "(s)": "1 carta(s)" vira "1 carta" e "3 carta(s)" vira "3 cartas" em toda a mesa (títulos, janelas, contadores) */
+{ const _th = jgTableHtml; jgTableHtml = function () { const h = _th.apply(this, arguments); return MTG.pl ? MTG.pl(h) : h; }; }
+{ const _hint = tgaHint; tgaHint = function () { _hint.apply(this, arguments); const s = document.querySelector(".gtable .gtghint small"); if (s && MTG.pl && s.textContent.includes("(s)")) s.textContent = MTG.pl(s.textContent); }; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
