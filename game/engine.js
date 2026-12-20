@@ -1765,8 +1765,10 @@
   function* confirmSacPay(G, pid, plan, cost, ctx) {
     yield* manualPay(G, pid, plan, cost, ctx);
     const sacs = (plan.srcs || []).filter(x => x.sac); if (!sacs.length) return;
-    const names = sacs.map(x => nm(card(G, x.id))).join(', ');
-    const a = yield ask(pid, { kind: 'yesno', text: `Para pagar, sacrificar ${names}?`, card: sacs[0].id });
+    // "Sacrificar 5× Prole Eldrazi para pagar {6}?" — agrupa por nome; a tela acende as permanentes (sacIds)
+    const cnt = new Map(); sacs.forEach(x => { const n = nm(card(G, x.id)); cnt.set(n, (cnt.get(n) || 0) + 1); });
+    const names = [...cnt].map(([n, k]) => k > 1 ? `${k}× ${n}` : n).join(', ');
+    const a = yield ask(pid, { kind: 'yesno', text: `Sacrificar ${names} para pagar ${manaTxt(cost)}?`, card: sacs[0].id, sacIds: sacs.map(x => x.id) });
     if (!a || !a.v) throw cancel('Pagamento cancelado');
   }
   function executePayment(G, pid, plan, spellCtx) {

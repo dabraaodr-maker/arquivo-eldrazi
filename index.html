@@ -3886,15 +3886,78 @@ body.lite #jgBigZoom.side.near.ovhand { animation: none; }
 .gtable .ghist:hover > div, .gtable .ghist > .ghe.on, .gtable .ghist > .ghe.pin { opacity: 1; }
 /* o assento continua com a coluna do cartão vazia, para o campo ficar alinhado com o do oponente */
 .gtable.gf4 .gseat.me > .gseatmain { grid-column: 2; }
+
+/* ==== 92_espaco.css ==== */
+/* ---- 92. Mais espaço para as cartas do campo (telas baixas, como 1920×930):
+   corta as folgas verticais que não mostram nada, para o zoom da mesa subir e as cartas crescerem ---- */
+/* folga de 28px reservada ao avanço do ataque: 10px bastam (o avanço passa por cima do meio) */
+.gtable.gf4 .gseat.top .gseatbody { padding-bottom: 10px; }
+.gtable.gf4 .gseat.me .gseatbody { padding-top: 10px; }
+/* fileira de terrenos sem o enchimento da antiga faixa cinza */
+.gtable.gf4 .gboard .grow.lands { padding-top: 0; padding-bottom: 0; min-height: 0; }
+.gtable.gf4 .gboard .grow:not(.lands) { padding-top: 0; padding-bottom: 0; }
+/* mão do oponente menor no topo (como no Arena, só uma beirada) */
+.gtable.gf4 .gohand { min-height: 48px; padding-bottom: 0; }
+.gtable.gf4 .gohand .gc { width: 44px; height: 62px; }
+/* sua mão mostra a parte de cima das cartas; o resto fica abaixo da borda (passar o mouse mostra a carta inteira) */
+.gtable.gf4 .gmain > .ghand { margin-bottom: -30px; }
+
+/* ==== 93_escolhas2.css ==== */
+/* ---- 93. Sacrifício aceso, véu dos modos, janelas que cabem na tela, custo do X, prévia da mão lado a lado ---- */
+/* sacrifício para pagar: contorno vermelho e um selo "sacrificar" */
+.gtable .gboard .gc.gf5sac { box-shadow: 0 0 0 2px #ff6b5a, 0 0 16px rgba(255,90,70,.75) !important; }
+.gtable .gboard .gc.gf5sac.gf5sac::after { content: "sacrificar " attr(data-sac); position: absolute; inset: auto; width: auto; height: auto; animation: none; border: 0; left: 50%; bottom: 4px; translate: -50% 0; z-index: 6; padding: 1px 6px; border-radius: 999px;
+  background: rgba(150,25,18,.92); color: #fff; font: 700 9.5px/1.4 system-ui, sans-serif; letter-spacing: .03em; pointer-events: none; }
+/* véu atrás dos painéis de modo */
+.gtable .gmain > .gf5veil { position: absolute; inset: 0; z-index: 24; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(4,2,8,.78), rgba(4,2,8,.5)); pointer-events: none; animation: gf5veilin .15s ease-out; }
+@keyframes gf5veilin { from { opacity: 0; } to { opacity: 1; } }
+.gtable .gmid:has(.gf5ask.k5-modes) { z-index: 26; }
+/* custo total no seletor de X */
+.gf5cost { display: grid; justify-items: center; line-height: 1; padding: 0 6px; color: rgba(255,255,255,.8); font: 600 11px/1.1 system-ui, sans-serif; }
+.gf5cost b { font: 800 18px/1 system-ui, sans-serif; color: #fff; }
+.gf5cost small { font-size: 10px; opacity: .7; }
+/* janelas de escolha: as cartas seguem a escala calculada para caber na tela */
+.gmodal[style*="--gms"] .gmcards:not(.small) .gc { width: calc(172px * var(--gms)) !important; height: calc(240px * var(--gms)) !important; }
+.gmodal[style*="--gms"] .gmcards { gap: calc(12px * var(--gms)); margin: calc(12px * var(--gms)) 0; }
+.gmodal[style*="--gms"] .gf5zone { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+.gmodal[style*="--gms"] .gmhead h3 { font-size: clamp(24px, 3.6vh, 40px); }
+/* prévia da carta da mão: imagem e texto lado a lado, mais baixa */
+#jgBigZoom.side.near.ovhand .gbz { flex-direction: row; align-items: flex-start; width: min(560px, 46vw); }
+#jgBigZoom.side.near.ovhand .gbz > img, #jgBigZoom.side.near.ovhand .gbz > .gc { width: 230px !important; flex: none; max-height: 44vh; }
+#jgBigZoom.side.near.ovhand .gbzt { flex: 1; max-height: 44vh; }
+
+/* ==== 94_acabamento2.css ==== */
+/* ---- 94. Grimório no canto, cartão de fase só com o turno, histórico menor e recolhível, titãs mais rápidos ---- */
+/* seu grimório no canto de baixo, depois do cemitério e do exílio */
+.gtable.gf4 .gseatbody > .gpiles.gph { visibility: hidden; pointer-events: none; }
+/* coluna do grimório com a mesma largura da coluna do cartão (172px): o campo e os retratos ficam no centro da tela,
+   alinhados com o pedido e a faixa de combate (antes ficavam ~40px para a direita) */
+.gtable.gf4 .gseatbody > .gpiles { width: 172px; min-width: 172px; box-sizing: border-box; display: flex; justify-content: flex-end; align-items: flex-start; }
+.gtable.gf4 .gmyx .gpile.glibc { margin-left: 6px; }
+/* cartão de fase: só "Seu 6º turno" e as bolinhas (a fase já aparece no anel do Passar e em volta do retrato) */
+.gtable .gphase b, .gtable .gphase em { display: none; }
+.gtable .gphase { min-width: 0; padding: 4px 8px; }
+.gtable .gphase small { font-size: 9.5px; opacity: .85; }
+/* histórico: miniaturas um pouco menores e botão para recolher */
+.gtable .ghist .ghe { transform: scale(.86); transform-origin: 50% 50%; margin: -3px 0; }
+.gtable .ghist .ghtog { position: relative; z-index: 2; width: 26px; height: 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(10,7,14,.7); color: #fff; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; flex: none; }
+.gtable .ghist .ghtog:hover { background: rgba(40,30,52,.9); }
+.gtable .ghist.min > :not(.ghtog) { display: none; }
+.gtable .ghist.min { width: 34px !important; }
+/* titãs mais rápidos */
+.gti.gti-fast { transition-duration: .3s; }
+.gti.gti-fast.on .gti-rift { animation-duration: .6s; animation-delay: .05s; }
+.gti.gti-fast.on .gti-card { animation-duration: .5s; animation-delay: .3s; }
+.gti.gti-fast.on .gti-name { animation-duration: .35s; animation-delay: .7s; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=b1bd9f2242"></script>
-<script src="game/forge.js?v=b1bd9f2242"></script>
-<script src="game/tokens_pt.js?v=b1bd9f2242"></script>
-<script src="game/engine.js?v=b1bd9f2242"></script>
-<script src="game/effects.js?v=b1bd9f2242"></script>
-<script src="game/ai.js?v=b1bd9f2242"></script>
-<meta name="eldrazi-ver" content="b1bd9f2242">
+<script src="config.js?v=945c954046"></script>
+<script src="game/forge.js?v=945c954046"></script>
+<script src="game/tokens_pt.js?v=945c954046"></script>
+<script src="game/engine.js?v=945c954046"></script>
+<script src="game/effects.js?v=945c954046"></script>
+<script src="game/ai.js?v=945c954046"></script>
+<meta name="eldrazi-ver" content="945c954046">
 </head>
 <body>
 <div class="app">
@@ -13824,6 +13887,18 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-20", t: "Mesa ajustada pelo vídeo de 20/12: cartas maiores, sacrifício aceso, vidência que cabe na tela", tag: "mesa", itens: [
+    "Cartas do campo maiores em telas baixas: em 1920×930 a mesa passou de 76% para 83% do tamanho, e as criaturas de 77 para 85 px de largura. Cortei folgas vazias: o espaço reservado ao avanço do ataque, o enchimento da antiga faixa dos terrenos e a mão do oponente no topo, agora menor.",
+    "Pagar sacrificando: a pergunta ficou curta (\"Sacrificar 5× Cria Eldrazi para pagar {C}{C}{C}{C}{C}?\") e as fichas que vão ser sacrificadas acendem em vermelho no campo, com o selo \"sacrificar 5\".",
+    "Os painéis de modo (Comando de Kozilek, Lamento Distorcedor) têm um véu escuro por trás e não se misturam mais com as cartas do campo.",
+    "Janelas de escolha com muitas cartas (Vidência 9, Vidência 21) encolhem as cartas até tudo caber na tela, com o Confirmar visível, sem rolar.",
+    "O seletor de X mostra quanto você vai pagar (\"paga 5: X + 2\").",
+    "A prévia da carta da mão mostra a imagem e o texto lado a lado, sem cobrir o campo de cima a baixo.",
+    "Seu grimório desceu para o canto de baixo, ao lado do cemitério e do exílio, como no Arena.",
+    "O cartão da fase mostra só o turno (a fase já aparece no anel do Passar e em volta do retrato).",
+    "O histórico tem miniaturas um pouco menores e um botão ‹ para recolher a coluna.",
+    "A cena dos titãs (Ulamog, Kozilek, Emrakul) dura 1,6 s em vez de 2,7 s. O clique continua pulando.",
+    "O campo e os retratos ficam exatamente no centro da tela, alinhados com o pedido e a faixa de combate (antes ficavam uns 40 px para a direita)."] },
   { d: "2026-12-20", t: "Acabamento da mesa: cartão no canto, faixa de turno mais discreta e histórico mais leve", tag: "mesa", itens: [
     "Seu cartão (nome, deck, botões) foi para o canto de baixo à esquerda, como o do oponente no canto de cima. Cemitério e exílio ficam logo à direita dele.",
     "O cartão da fase (\"Principal\", \"Combate\"…) ficou menor.",
@@ -14456,7 +14531,12 @@ function jgF4Split(html) {
     pl.setAttribute("title", side === "top" ? "Oponente: clique para mirar nele" : "Você");
     // o seu cartão vai para o canto de baixo à esquerda da mesa (como o do oponente no canto de cima); o resto fica no assento
     const gm = seat.classList.contains("me") && tbl.querySelector(".gmain");
-    if (gm) { info.classList.add("corner"); gm.appendChild(info); } else seat.insertBefore(info, pl);
+    if (gm) { info.classList.add("corner"); gm.appendChild(info);
+      // seu grimório também desce para o canto de baixo (ao lado do cemitério e do exílio), como no Arena
+      const lib = seat.querySelector(":scope > .gseatmain > .gseatbody > .gpiles"); const row = gm.querySelector(".gmyx > .gpilesx");
+      if (lib && row) { const ph = document.createElement("div"); ph.className = "gpiles gph"; ph.setAttribute("aria-hidden", "true"); lib.replaceWith(ph);   // segura a coluna: o campo não anda para o lado
+        [...lib.children].forEach(p => { p.classList.add("glibc"); row.appendChild(p); }); }
+    } else seat.insertBefore(info, pl);
     lay[side].push(pl);
     const body = seat.querySelector(":scope > .gseatmain > .gseatbody"); const box = document.createElement("div"); box.className = `gf4avs ${side}`; box.appendChild(pl);
     if (body) body.prepend(box); else seat.appendChild(box);
@@ -14787,6 +14867,89 @@ document.addEventListener("keydown", e => {
     ${zone("bot", "Fundo do grimório", "clique para deixar no topo", bot, false)}
     <div class="gmbtns">${top.length ? `<button class="btn" data-jg="order0">Tudo para o fundo</button>` : ""}<button class="btn act-ok" data-jg="orderok">Confirmar (${top.length} no topo, ${bot.length} no fundo)</button></div></div></div>`;
 }; }
+
+/* ==== 93_escolhas2.js ==== */
+/* ---- 93. Ajustes vistos no vídeo de 20/12 (comparado com o Arena):
+   - pagar sacrificando: as permanentes que vão ser sacrificadas acendem em vermelho no campo;
+   - modos: véu escuro atrás dos painéis (antes os painéis ficavam por cima das cartas, sem fundo);
+   - janelas de escolha com muitas cartas (Vidência 9, Vidência 21): as cartas encolhem até tudo caber, sem rolar;
+   - valor de X: mostra o custo total ("paga 5: X + 2");
+   - prévia da carta da mão: imagem e texto lado a lado (antes era uma coluna da altura da tela). ---- */
+/* sacrifício para pagar: marca as cartas no campo */
+function jg93Sac(G, me) { const q = G && G.pending; return q && !G.over && q.who === me && q.kind === "yesno" && Array.isArray(q.sacIds) ? q.sacIds : null; }
+{ const _ch = jgCardHtml; jgCardHtml = function (G, c, opt) {
+  const h = _ch.apply(this, arguments);
+  // cartas iguais ficam num monte (só a de cima aparece): marca o monte com quantas dele vão ser sacrificadas
+  try { const ids = c && c.zone === "bf" && jg93Sac(G, jgMe()); if (ids) { const key = x => `${x.n}|${x.ctl}|${x.tap ? 1 : 0}|${x.tok ? 1 : 0}`;
+    const k = ids.map(id => MTG.card(G, id)).filter(x => x && key(x) === key(c)).length;
+    if (k) return h.replace(/class="gc /, `data-sac="${k > 1 ? k : ""}" class="gc gf5sac `); } } catch (e) {}
+  return h;
+}; }
+/* custo total do X */
+function jg93XCost(G, q, x) {
+  const c = q && q.card && MTG.card(G, q.card); const cost = c && c.def && c.def.cost; if (!cost || !cost.x || !MTG.forge || !MTG.forge.manaValue) return null;
+  const base = MTG.forge.manaValue(cost); return { base, nx: cost.x, total: base + cost.x * x };
+}
+{ const _th = jgTableHtml; jgTableHtml = function () {
+  let h = _th.apply(this, arguments); const G = JG.G; if (!G) return h; const me = jgMe(); const q = G.pending;
+  // véu atrás dos painéis de modo
+  if (typeof jg5Kind === "function" && jg5Kind(G, me) === "modes") h = h.replace('<div class="gmid">', '<div class="gf5veil" aria-hidden="true"></div><div class="gmid">');
+  // custo total no seletor de X
+  if (typeof jg5Kind === "function" && jg5Kind(G, me) === "number") { const sel = jgSelFor(G), xc = jg93XCost(G, q, sel.num);
+    if (xc) h = h.replace('<button class="gf5max"', `<span class="gf5cost" title="Custo total com esse X">paga <b>${xc.total}</b><small>${xc.nx > 1 ? xc.nx + "X" : "X"} + ${xc.base}</small></span><button class="gf5max"`); }
+  // tamanho das cartas nas janelas de escolha (encolhe até caber)
+  if (JG._gms && JG._gms.s < 1 && /<div class="gmodal/.test(h)) h = h.replace('<div class="gmodal', `<div style="--gms:${JG._gms.s.toFixed(3)}" class="gmodal`);
+  return h;
+}; }
+function jg93Fit() {
+  const G = JG.G; const q = G && G.pending; const box = document.querySelector(".gtable .gmodal .gmbox, .gmodal .gmbox");
+  if (!box || !q) { return; }
+  const n = box.querySelectorAll(".gmcards:not(.small) .gc").length;
+  const key = `${q.seq}|${q.kind}|${innerWidth}x${innerHeight}|${n}`;
+  if (!JG._gms || JG._gms.key !== key) JG._gms = { key, s: 1, k: 0 };
+  const g = JG._gms; if (g.k > 6) return;
+  const avail = innerHeight - 16; const need = box.scrollHeight;
+  if (need <= avail + 2) return;
+  const area = [...box.querySelectorAll(".gmcards:not(.small)")].reduce((a, e) => a + e.getBoundingClientRect().height, 0);
+  if (!area) return;
+  const s = Math.max(0.42, Math.min(g.s, g.s * Math.max(0.3, (area - (need - avail) - 8) / area)));
+  if (Math.abs(s - g.s) < 0.01) { g.s = Math.max(0.42, g.s - 0.04); } else g.s = s;
+  g.k++; jgRedraw();
+}
+{ const _jr = jgRedraw; jgRedraw = function () {
+  const r = _jr.apply(this, arguments);
+  try {
+    const G = JG.G; if (VIEW !== "jogar" || !G) return r;
+    requestAnimationFrame(() => { try { jg93Fit(); } catch (e) {} });
+  } catch (e) {}
+  return r;
+}; }
+
+/* ==== 94_acabamento2.js ==== */
+/* ---- 94. Acabamento 2: histórico que recolhe, cena dos titãs mais curta.
+   (O grimório no canto de baixo e o cartão de fase só com o turno estão em 82_arena_f4 e 94_acabamento2.css.) ---- */
+const JG94 = { histMin: (() => { try { return localStorage.getItem("eld-histmin") === "1"; } catch (e) { return false; } })() };
+{ const _th = jgTableHtml; jgTableHtml = function () {
+  let h = _th.apply(this, arguments); if (!JG.G) return h;
+  const btn = `<button class="ghtog" data-jg94="hist" title="${JG94.histMin ? "Mostrar o histórico" : "Recolher o histórico"}" aria-label="${JG94.histMin ? "Mostrar o histórico" : "Recolher o histórico"}">${JG94.histMin ? "›" : "‹"}</button>`;
+  return h.replace(/<div class="ghist( empty)?">/, (m, e) => `<div class="ghist${e || ""}${JG94.histMin ? " min" : ""}">${btn}`);
+}; }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-jg94="hist"]'); if (!b) return;
+  e.stopPropagation(); JG94.histMin = !JG94.histMin; try { localStorage.setItem("eld-histmin", JG94.histMin ? "1" : "0"); } catch (er) {} jgRedraw();
+}, true);
+/* cena dos titãs: ~1,6 s em vez de 2,7 s (clique continua pulando) */
+fxTitan = function (c, el) {
+  const url = jgImgUrl(c, "large") || jgImgUrl(c, "normal");
+  const d = document.createElement("div"); d.id = "gTitan"; d.className = "gti gti-fast";
+  d.innerHTML = `<div class="gti-rift"></div><div class="gti-card">${url ? `<img decoding="async" src="${esc(url)}" alt="">` : (el ? el.outerHTML : "")}</div><b class="gti-name">${esc(MTG.nm(c))}</b><small>clique para pular</small>`;
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on")); try { sfx("titan"); } catch (e) {}
+  if (el) el.style.visibility = "hidden";
+  const tbl = document.querySelector(".gtable");
+  setTimeout(() => { if (tbl) { tbl.classList.add("gshake"); setTimeout(() => tbl.classList.remove("gshake"), 500); } try { sfx("impact"); } catch (e) {} }, 800);
+  let fin = false; const end = () => { if (fin) return; fin = true; d.classList.add("out"); if (el) { el.style.visibility = ""; const r = fxRect(el); fxImpact(r.cx, r.cy, true); } setTimeout(() => d.remove(), 300); };
+  d.addEventListener("click", end); setTimeout(end, 1600);
+};
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
