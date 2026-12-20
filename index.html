@@ -3802,6 +3802,12 @@ body.gfull #jgTgArrow .tga.fix, body.gfull #jgStackArrows path:not(marker path) 
 #jgBigZoom.side.near.ovhand { animation: gf4zin .14s ease-out; }
 @keyframes gf4zin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 body.lite #jgBigZoom.side.near.ovhand { animation: none; }
+
+/* ==== 89_campo_arena.css ==== */
+/* ---- 89. Campo no estilo do Arena: sem as faixas cinza atrás das fileiras; artefatos/encantamentos soltos ao lado dos terrenos ---- */
+.gboard .grow.lands, body[data-campo] .gboard .grow.lands { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0; }
+.gboard .grow, .gboard .gbmid { background: none !important; box-shadow: none !important; }
+.gboard .grow.lands .glsep { flex: none; width: 18px; align-self: stretch; pointer-events: none; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=b1bd9f2242"></script>
@@ -7308,13 +7314,14 @@ function jgBoard(G, pid, me) {
   };
   const free = others.filter(c => !isAttached(c));
   const landsFree = lands.filter(c => !isAttached(c));
-  // no centro: criaturas (e planeswalkers/batalhas) e a mana; à esquerda: artefatos soltos e encantamentos que não são criatura
+  // no centro: criaturas e a mana; artefatos soltos e encantamentos que não são criatura vão na fileira da mana
   const isSide = c => !MTG.isCreature(G, c) && !MTG.hasType(G, c, "Planeswalker") && !MTG.hasType(G, c, "Battle") && (MTG.hasType(G, c, "Artifact") || MTG.hasType(G, c, "Enchantment"));
   const isPw = c => !MTG.isCreature(G, c) && (MTG.hasType(G, c, "Planeswalker") || MTG.hasType(G, c, "Battle"));   // planeswalkers e batalhas: canto direito da mesa
   const side = free.filter(isSide), pws = free.filter(isPw), mid = free.filter(c => !isSide(c) && !isPw(c));
-  const rowC = `<div class="grow">${jgStackUnits(G, mid, unit, attrs, attachedTo)}</div>`, rowL = `<div class="grow lands">${jgStackUnits(G, landsFree, unit, attrs, attachedTo)}</div>`;
+  // artefatos e encantamentos soltos ficam na fileira dos terrenos, à direita deles (como no Arena), e não isolados num canto
+  const rowC = `<div class="grow">${jgStackUnits(G, mid, unit, attrs, attachedTo)}</div>`, rowL = `<div class="grow lands">${jgStackUnits(G, landsFree, unit, attrs, attachedTo)}${side.length ? `${landsFree.length ? '<i class="glsep" aria-hidden="true"></i>' : ""}${jgStackUnits(G, side, unit, attrs, attachedTo)}` : ""}</div>`;
   const far = MTG.teamOf(G, pid) !== MTG.teamOf(G, me);   // lado de cima: terrenos atrás, criaturas na frente (perto do centro)
-  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}${side.length || pws.length ? " hasside" : ""}"><div class="gbside">${side.map(unit).join("")}</div><div class="gbmid">${far ? rowL + rowC : rowC + rowL}</div><div class="gbsp gbpw">${pws.map(unit).join("")}</div></div>`;
+  return `<div class="gboard${pid === me ? " mine" : ""}${far ? " far" : ""}${pws.length ? " hasside" : ""}"><div class="gbside"></div><div class="gbmid">${far ? rowL + rowC : rowC + rowL}</div><div class="gbsp gbpw">${pws.map(unit).join("")}</div></div>`;
 }
 /* Pilhas como no Arena: permanentes idênticos (mesmo nome, mesmo estado — virado, marcadores, dano, P/R, atacando,
    selecionado) viram um monte com contador "×N". Clicar no monte usa a carta de cima; quando ela muda de estado
@@ -9401,7 +9408,7 @@ async function closeMyRooms(except) {
 /* Mesa que se adapta à tela de cada jogador.
    A área de jogo (.gmain) é reduzida com zoom até que o campo dos dois lados caiba inteiro na altura da janela
    (as cartas atacando/bloqueando, a mão e os botões ficam sempre visíveis e clicáveis). As linhas do campo
-   recebem a altura proporcional ao que cada lado tem em jogo. Nada muda em telas grandes (zoom máximo 1). */
+   recebem a altura proporcional ao que cada lado tem em jogo. Em telas grandes a mesa cresce até 1,4× (jgsMax). */
 const JGS = { z: 1, rows: null, n: 0, last: "", rowZ: {} };
 const JGS_MIN = 0.45;
 { const _th3 = jgTableHtml; jgTableHtml = function () {
@@ -9413,9 +9420,14 @@ const JGS_MIN = 0.45;
   return h;
 }; }
 function jgsContent(side) {   // altura do que há no lado (px da própria mesa)
-  let h = 0; for (const c of side.children) { if (getComputedStyle(c).position === "absolute") continue; h = Math.max(h, c.offsetHeight, c.scrollHeight); }
+  /* mede a altura de verdade do conteúdo: o quadro do lado estica para ocupar a fileira da mesa, então a altura dele
+     "esticado" nunca deixava o zoom crescer de volta (a mesa ficava pequena, com espaço vazio, depois de encolher uma vez) */
+  let h = 0; for (const c of side.children) { if (getComputedStyle(c).position === "absolute") continue;
+    const s = c.style, o = [s.height, s.alignSelf, s.minHeight]; s.height = "auto"; s.alignSelf = "start"; s.minHeight = "0";
+    h = Math.max(h, c.offsetHeight); s.height = o[0]; s.alignSelf = o[1]; s.minHeight = o[2]; }
   return h;
 }
+function jgsMax() { return Math.max(1, Math.min(1.4, innerWidth / 1300, innerHeight / 760)); }   // telas grandes: a mesa pode crescer até 1,4×
 /* fileiras do campo largas demais (muitas criaturas, viradas para atacar ocupam mais espaço): encolhem para caber
    entre o quadro do jogador e o grimório/fase, em vez de passar por cima deles ou jogar cartas para fora da mesa.
    O tamanho de cada fileira entra já no desenho seguinte (para as setas do combate apontarem para o lugar certo). */
@@ -9443,7 +9455,7 @@ function jgsRows(m) {
     let k = z1 >= MINS ? 1 : Math.min(5, Math.ceil(MINS / (z1 * 0.92)));  // linhas necessárias para as cartas não ficarem pequenas demais
     const ck = cur.k || 1;
     if (ck > k && z1 * k * (k > 1 ? 0.92 : 1) < MINS + 0.1) k = ck;        // folga: só volta a juntar linhas com sobra
-    const eff = Math.min(1, k === 1 ? z1 : z1 * k * 0.92);                  // tamanho final das cartas (fração do cheio)
+    const eff = Math.min(Math.max(1, Gz), k === 1 ? z1 : z1 * k * 0.92);    // tamanho final das cartas (fração do cheio; acima de 1 quando a mesa cresce)
     let z = Math.min(1, eff / Gz);
     if (Math.abs(z - (cur.z || 1)) < 0.02 && k === ck) z = cur.z || 1;
     // margens em % da largura da fileira (não dependem do zoom: em px, um zoom diferente no desenho seguinte espremia a fileira
@@ -9463,7 +9475,7 @@ function jgsFit() {
   const cT = jgsContent(top) + 4, cB = jgsContent(bot) + 4;
   const H = m.clientHeight; const fixed = H - top.clientHeight - bot.clientHeight;   // mão, faixa do meio, espaçamentos
   const need = fixed + cT + cB + 6;
-  let z = Math.max(JGS_MIN, Math.min(1, JGS.z * H / need));
+  let z = Math.max(JGS_MIN, Math.min(jgsMax(), JGS.z * H / need));
   const rows = `minmax(0, ${Math.max(1, Math.round(cT))}fr) auto minmax(0, ${Math.max(1, Math.round(cB))}fr) auto auto`;
   const changed = Math.abs(z - JGS.z) > 0.012 || rows !== JGS.rows;
   if (Math.abs(z - JGS.z) <= 0.012) z = JGS.z;
@@ -13734,6 +13746,10 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-20", t: "Campo maior e mais limpo, como no Arena", tag: "mesa", itens: [
+    "Em telas grandes a mesa agora cresce além do tamanho normal (até 1,4×): em 2560×1440 as cartas do campo ficam bem maiores. Antes ela parava no tamanho normal e sobrava espaço vazio.",
+    "Saíram as faixas cinza atrás das fileiras de terrenos: as cartas ficam direto sobre o cenário.",
+    "Artefatos e encantamentos que não são criatura (Cast Out, Mind Stone…) ficam na fileira dos terrenos, à direita deles, e não mais isolados no canto esquerdo da mesa."] },
   { d: "2026-12-20", t: "Correções vistas no vídeo da partida: seta de alvo, modos em português e faixa de turno", tag: "correcao", itens: [
     "A seta de alvo não sai mais do canto da tela nem da coluna do histórico: ela parte da carta (no campo, na mão ou na pilha). Com a pilha recolhida, sai da barra \"Pilha\".",
     "Os modos do Comando de Kozilek e de outras cartas \"Escolha dois —\" aparecem em português.",
