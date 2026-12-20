@@ -3855,6 +3855,37 @@ body.lite #jgBigZoom.side.near.ovhand { animation: none; }
 .gf5ord { cursor: pointer; transition: transform .12s; }
 .gf5ord:hover { transform: translateY(-4px); }
 @media (max-height: 820px) { .gf5scry .gmcards .gc.big { width: 120px; height: 168px; } }
+
+/* ==== 91_acabamento.css ==== */
+/* ---- 91. Acabamento: cartão do jogador no canto, fase menor, faixa de turno menor e mais rápida,
+   ícone de virada discreto, fenda com bordas suaves e histórico mais leve ---- */
+/* seu cartão no canto de baixo à esquerda; cemitério e exílio logo à direita dele */
+.gtable.gf4 .gmain { --f4iw: clamp(150px, 11.5vw, 190px); }
+.gtable.gf4 .gmain > .gf4info.corner { position: absolute; left: 0; bottom: 8px; z-index: 6; width: var(--f4iw); align-self: auto; margin: 0; }
+.gtable.gf4 .gmain:has(> .gf4info.corner) > .gmyx { left: calc(var(--f4iw) + 12px) !important; }
+/* cartão da fase menor */
+.gtable .gphase { min-width: 74px; padding: 5px 8px 6px; border-radius: 11px; gap: 1px; }
+.gtable .gphase small { font-size: 9px; }
+.gtable .gphase b { font-size: 13px; }
+.gtable .gphase em { font-size: 9.5px; }
+/* faixa de turno: menor e mais rápida */
+#gTurnBanner { padding: 8px 46px 10px; transition-duration: .18s !important; }
+#gTurnBanner b { font-size: clamp(22px, 2.6vw, 34px) !important; }
+#gTurnBanner small { font-size: 11.5px; }
+#gTurnBanner.sweep { padding: 9px 0 11px; animation-duration: 1.15s !important; }
+#gTurnBanner.sweep b, #gTurnBanner.sweep small { animation-duration: 1.15s !important; }
+/* virada: um selo pequeno no canto da carta, e não um ↻ grande no meio da arte */
+.gc .gtapic { inset: auto; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: rgba(8,6,12,.72); box-shadow: 0 0 0 1px rgba(255,255,255,.22); }
+.gc .gtapic::before { font-size: 12px; color: rgba(255,255,255,.85); text-shadow: none; }
+/* fenda (abertura da partida e derrota): bordas esfumadas em vez do retângulo da imagem */
+.gti-rift, .gend.lose .gendart { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, rgba(0,0,0,.6) 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, rgba(0,0,0,.6) 70%, transparent 100%); }
+/* histórico mais leve: as jogadas mais antigas ficam mais apagadas; o mouse traz de volta */
+.gtable .ghist .ghe { transition: opacity .15s; }
+.gtable .ghist > div:nth-of-type(n+6) { opacity: .5; }   /* as mais novas ficam em cima */
+.gtable .ghist > div { transition: opacity .15s; }
+.gtable .ghist:hover > div, .gtable .ghist > .ghe.on, .gtable .ghist > .ghe.pin { opacity: 1; }
+/* o assento continua com a coluna do cartão vazia, para o campo ficar alinhado com o do oponente */
+.gtable.gf4 .gseat.me > .gseatmain { grid-column: 2; }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=b1bd9f2242"></script>
@@ -13793,6 +13824,14 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-20", t: "Acabamento da mesa: cartão no canto, faixa de turno mais discreta e histórico mais leve", tag: "mesa", itens: [
+    "Seu cartão (nome, deck, botões) foi para o canto de baixo à esquerda, como o do oponente no canto de cima. Cemitério e exílio ficam logo à direita dele.",
+    "O cartão da fase (\"Principal\", \"Combate\"…) ficou menor.",
+    "A faixa \"Seu turno\" ficou menor e passa mais rápido.",
+    "Criatura virada mostra um selo pequeno no canto, e não mais um ↻ grande por cima da arte.",
+    "A fenda da abertura da partida e da tela de derrota tem as bordas esfumadas, sem o retângulo da imagem.",
+    "No histórico, as 5 jogadas mais recentes ficam em destaque e as mais antigas, apagadas. Passe o mouse para ver todas.",
+    "A música ambiente continua no botão 🔊 da partida (Música), com volume próprio."] },
   { d: "2026-12-20", t: "Escolhas no estilo do Arena: valor de X, modos, vidência e sim/não", tag: "mesa", itens: [
     "O valor de X agora tem botões − e + (e \"Máx\"), sem precisar digitar. O valor aparece grande no meio do campo e na pílula \"X = 3\" no lugar do Passar. As setas do teclado também mudam o valor.",
     "Os modos (Comando de Kozilek e outras cartas \"Escolha dois —\") aparecem como painéis grandes no meio do campo: clique para marcar, clique de novo para desmarcar. O botão só libera quando a quantidade está certa.",
@@ -14415,7 +14454,10 @@ function jgF4Split(html) {
     const lad = pl.querySelector(":scope > .gf2lad"); if (lad) pl.appendChild(lad);
     pl.classList.add("gf4av", side === "top" ? "opp" : "mine");
     pl.setAttribute("title", side === "top" ? "Oponente: clique para mirar nele" : "Você");
-    seat.insertBefore(info, pl); lay[side].push(pl);
+    // o seu cartão vai para o canto de baixo à esquerda da mesa (como o do oponente no canto de cima); o resto fica no assento
+    const gm = seat.classList.contains("me") && tbl.querySelector(".gmain");
+    if (gm) { info.classList.add("corner"); gm.appendChild(info); } else seat.insertBefore(info, pl);
+    lay[side].push(pl);
     const body = seat.querySelector(":scope > .gseatmain > .gseatbody"); const box = document.createElement("div"); box.className = `gf4avs ${side}`; box.appendChild(pl);
     if (body) body.prepend(box); else seat.appendChild(box);
   });
@@ -14652,7 +14694,7 @@ turnBanner = function (G, me) {
   let b = b0; if (!b) { b = document.createElement("div"); b.id = "gTurnBanner"; document.body.appendChild(b); }
   b.className = t.mine ? "me" : "opp";
   b.innerHTML = `<b>${t.mine ? "Seu turno" : `Turno de ${esc(t.name)}`}</b><small>${t.mine ? `seu ${t.k}º turno` : `${t.k}º turno dele`} · turno ${G.turn.n} da partida</small>`;
-  void b.offsetWidth; b.classList.add("on", "sweep"); clearTimeout(JG._bnT); JG._bnT = setTimeout(() => b.classList.remove("on"), 1500);
+  void b.offsetWidth; b.classList.add("on", "sweep"); clearTimeout(JG._bnT); JG._bnT = setTimeout(() => b.classList.remove("on"), 1050);
   try { sfx("gong"); } catch (e) {}
 };
 /* 2) textos com "(s)": "1 carta(s)" vira "1 carta" e "3 carta(s)" vira "3 cartas" em toda a mesa (títulos, janelas, contadores) */
