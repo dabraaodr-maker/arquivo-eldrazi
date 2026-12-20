@@ -3808,6 +3808,53 @@ body.lite #jgBigZoom.side.near.ovhand { animation: none; }
 .gboard .grow.lands, body[data-campo] .gboard .grow.lands { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0; }
 .gboard .grow, .gboard .gbmid { background: none !important; box-shadow: none !important; }
 .gboard .grow.lands .glsep { flex: none; width: 18px; align-self: stretch; pointer-events: none; }
+
+/* ==== 90_escolhas.css ==== */
+/* ---- 90. Escolhas (X, modos, sim/não, aviso, cor, texto) no meio do campo, sem cobrir o retrato ---- */
+.gtable .gmid { position: relative; }
+.gf5ask { white-space: normal; max-width: min(860px, 92%); width: max-content; gap: 6px; }
+.gf5ask b { max-width: 720px; }
+.gf5ask.k5-info b, .gf5ask.k5-yesno b { font-size: clamp(16px, 2.2vh, 22px); line-height: 1.3; white-space: pre-line; }
+.gf5ask .gf5num, .gf5ask .gf5modes, .gf5ask .gf5colors, .gf5ask .gf5text { pointer-events: auto; margin-top: 4px; }
+/* valor de X: − valor + Máx */
+.gf5num { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 999px; background: rgba(10,7,14,.78); box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset, 0 8px 22px rgba(0,0,0,.5); }
+.gf5step { width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer; font: 800 24px/1 system-ui, sans-serif; color: #fff; background: linear-gradient(180deg, #5a4a66, #2f2438); box-shadow: 0 0 0 2px rgba(255,255,255,.16) inset; }
+.gf5step:hover:not(:disabled), .gf5max:hover:not(:disabled) { filter: brightness(1.25); }
+.gf5step:disabled, .gf5max:disabled { opacity: .35; cursor: default; }
+.gf5val { min-width: 54px; text-align: center; font: 800 34px/1 Georgia, "Times New Roman", serif !important; color: #ffe7a8 !important; text-shadow: 0 2px 8px #000; }
+.gf5max { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; font: 700 13px/1 system-ui, sans-serif; color: #241503; background: linear-gradient(180deg, #f3c862, #b8861e); }
+/* modos: painéis grandes lado a lado */
+.gf5modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; }
+.gf5mode { position: relative; width: 190px; min-height: 92px; padding: 26px 12px 12px; border-radius: 12px; cursor: pointer; text-align: left;
+  font: 600 13px/1.35 system-ui, sans-serif; color: #f2ecf6; background: linear-gradient(180deg, rgba(48,38,58,.95), rgba(22,16,28,.95));
+  border: 1px solid rgba(255,255,255,.16); box-shadow: 0 8px 22px rgba(0,0,0,.55); transition: transform .12s, box-shadow .12s, border-color .12s; }
+.gf5mode:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.35); }
+.gf5mode i { position: absolute; left: 10px; top: 6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 system-ui, sans-serif; font-style: normal; background: rgba(255,255,255,.12); color: #fff; }
+.gf5mode.on { border-color: #f3c862; box-shadow: 0 0 0 2px #f3c862, 0 0 22px rgba(243,200,98,.45), 0 8px 22px rgba(0,0,0,.55); background: linear-gradient(180deg, rgba(78,60,30,.96), rgba(34,24,12,.96)); }
+.gf5mode.on i { background: #f3c862; color: #241503; }
+/* cor e texto */
+.gf5colors { display: flex; gap: 10px; }
+.gf5color { width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(10,7,14,.8); box-shadow: 0 0 0 2px rgba(255,255,255,.18) inset, 0 6px 16px rgba(0,0,0,.5); display: grid; place-items: center; }
+.gf5color:hover { transform: scale(1.08); }
+.gf5color .pip { transform: scale(1.5); }
+.gf5text input { min-width: 260px; text-align: center; }
+/* a pílula principal das escolhas */
+.gf5bar .gpassbig.go { background: linear-gradient(180deg, #f3c862, #b8861e); color: #241503; box-shadow: 0 0 0 2px rgba(255,255,255,.25) inset, 0 6px 18px rgba(184,134,30,.45), 0 0 22px rgba(241,215,154,.4); }
+.gf5bar .gpassbig:disabled { opacity: .7; cursor: default; }
+/* vidência em duas fileiras */
+.gf5scry .gmbox { gap: 10px; }
+.gf5scry .gmhead h3 { font-size: clamp(28px, 4.4vh, 44px); }
+.gf5zone { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.04); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; min-height: 120px; }
+.gf5zone.top { box-shadow: 0 0 0 1px rgba(243,200,98,.35) inset; background: linear-gradient(90deg, rgba(243,200,98,.10), rgba(255,255,255,.02)); }
+.gf5zl { display: grid; gap: 4px; text-align: left; }
+.gf5zl b { font: 800 15px/1.1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.gf5zone.top .gf5zl b { color: #f3c862; }
+.gf5zl small { font: 500 12px/1.3 system-ui, sans-serif; color: rgba(255,255,255,.65); }
+.gf5zone .gmcards { justify-content: flex-start; margin: 0; min-height: 0; }
+.gf5empty { margin: 0; font: 500 13px/1.3 system-ui, sans-serif; color: rgba(255,255,255,.5); }
+.gf5ord { cursor: pointer; transition: transform .12s; }
+.gf5ord:hover { transform: translateY(-4px); }
+@media (max-height: 820px) { .gf5scry .gmcards .gc.big { width: 120px; height: 168px; } }
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
 <script src="config.js?v=b1bd9f2242"></script>
@@ -13746,6 +13793,12 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-20", t: "Escolhas no estilo do Arena: valor de X, modos, vidência e sim/não", tag: "mesa", itens: [
+    "O valor de X agora tem botões − e + (e \"Máx\"), sem precisar digitar. O valor aparece grande no meio do campo e na pílula \"X = 3\" no lugar do Passar. As setas do teclado também mudam o valor.",
+    "Os modos (Comando de Kozilek e outras cartas \"Escolha dois —\") aparecem como painéis grandes no meio do campo: clique para marcar, clique de novo para desmarcar. O botão só libera quando a quantidade está certa.",
+    "Vidência em duas fileiras: Topo do grimório (numeradas na ordem em que você vai comprar) e Fundo. Clique numa carta para passá-la de uma fileira para a outra.",
+    "Perguntas de sim/não e avisos aparecem no meio do campo, com as pílulas \"Sim\" / \"Não\" e \"Entendi\" no lugar do Passar.",
+    "Nenhuma dessas escolhas cobre mais o seu retrato e a sua vida."] },
   { d: "2026-12-20", t: "Campo maior e mais limpo, como no Arena", tag: "mesa", itens: [
     "Em telas grandes a mesa agora cresce além do tamanho normal (até 1,4×): em 2560×1440 as cartas do campo ficam bem maiores. Antes ela parava no tamanho normal e sobrava espaço vazio.",
     "Saíram as faixas cinza atrás das fileiras de terrenos: as cartas ficam direto sobre o cenário.",
@@ -14605,6 +14658,93 @@ turnBanner = function (G, me) {
 /* 2) textos com "(s)": "1 carta(s)" vira "1 carta" e "3 carta(s)" vira "3 cartas" em toda a mesa (títulos, janelas, contadores) */
 { const _th = jgTableHtml; jgTableHtml = function () { const h = _th.apply(this, arguments); return MTG.pl ? MTG.pl(h) : h; }; }
 { const _hint = tgaHint; tgaHint = function () { _hint.apply(this, arguments); const s = document.querySelector(".gtable .gtghint small"); if (s && MTG.pl && s.textContent.includes("(s)")) s.textContent = MTG.pl(s.textContent); }; }
+
+/* ==== 90_escolhas.js ==== */
+/* ---- 90. Escolhas no estilo do Arena: valor de X, modos, sim/não, aviso, cor e texto.
+   Antes eram caixas escuras no canto de baixo que cobriam o retrato e a vida do jogador. Agora:
+   - o pedido aparece como texto curto no meio do campo (igual ao dos alvos);
+   - os botões viram pílulas no lugar do Passar ("X = 3", "Sim" / "Não", "Entendi", "Confirmar");
+   - o valor de X tem − / + e "Máx" (sem digitar);
+   - os modos (Comando de Kozilek e outras cartas "Escolha dois —") viram painéis grandes no meio do campo, clique para marcar. ---- */
+const JG5_KINDS = ["number", "modes", "yesno", "info", "color", "text"];
+function jg5Kind(G, me) {
+  const q = G && G.pending; if (!(q && !G.over && q.who === me && JG5_KINDS.includes(q.kind) && !document.body.classList.contains("lite-f4off"))) return null;
+  if (q.kind === "modes") { if (q.max == null) q.max = (q.options || []).length || 1; if (q.min == null) q.min = Math.min(1, q.max); }
+  if (q.kind === "number" && q.max == null) q.max = 99;
+  return q.kind;
+}
+function jg5Src(G, q) { const c = q && (q.card || q.src) && MTG.card(G, q.card || q.src); return c ? MTG.nm(c) : ""; }
+/* separa "Comando de Kozilek: escolha 2 modos" em título curto ("Escolha 2 modos") e a carta de origem */
+function jg5Split(G, q) {
+  const t = String(q.text || ""); const m = t.match(/^(.{2,60}?):\s+(.+)$/s);
+  if (m && !/^(Bloqueio|Ataque)/.test(m[1])) return { big: m[2].charAt(0).toUpperCase() + m[2].slice(1), from: m[1] };
+  return { big: t, from: "" };
+}
+function jg5AskHtml(G, me) {
+  const k = jg5Kind(G, me); if (!k) return "";
+  const q = G.pending, sel = jgSelFor(G); const sp = jg5Split(G, q); let small = sp.from, panel = "";
+  if (k === "number") { small = `${sp.from ? sp.from + " · " : ""}de ${q.min || 0} a ${q.max}`; panel = `<div class="gf5num" data-stop="1"><button class="gf5step" data-jg5="numdn" ${sel.num <= (q.min || 0) ? "disabled" : ""} aria-label="Diminuir">−</button><b class="gf5val">${sel.num}</b><button class="gf5step" data-jg5="numup" ${sel.num >= q.max ? "disabled" : ""} aria-label="Aumentar">+</button><button class="gf5max" data-jg5="nummax" ${sel.num >= q.max ? "disabled" : ""}>Máx</button></div>`; }
+  if (k === "modes") {
+    const n = sel.modes.length; small = `${sp.from ? sp.from + " · " : ""}${n} de ${q.min === q.max ? q.max : q.min + " a " + q.max} · clique para marcar`;
+    panel = `<div class="gf5modes" data-stop="1">${q.options.map((o, i) => { const on = sel.modes.includes(o.k); return `<button class="gf5mode${on ? " on" : ""}" data-jg5="mode" data-k="${esc(o.k)}" aria-pressed="${on}"><i>${on ? "✓" : i + 1}</i><span>${esc(o.d)}</span></button>`; }).join("")}</div>`;
+  }
+  if (k === "color") panel = `<div class="gf5colors" data-stop="1">${q.options.map(c => `<button class="gf5color" data-jg="color" data-v="${c}" title="${esc(({ W: "Branco", U: "Azul", B: "Preto", R: "Vermelho", G: "Verde", C: "Incolor" })[c] || c)}"><span class="pip ${c}">${c}</span></button>`).join("")}</div>`;
+  if (k === "text") panel = `<div class="gf5text" data-stop="1"><input id="jgText" class="gnum wide" placeholder="ex.: Eldrazi" autocomplete="off"></div>`;
+  if (k === "info" || k === "yesno") small = "";
+  return `<div class="gf4ask gf5ask k5-${k}" role="status" aria-live="polite"><b>${esc(k === "info" || k === "yesno" ? q.text : sp.big)}</b>${small ? `<small>${esc(small)}</small>` : ""}${panel}</div>`;
+}
+function jg5BarHtml(G, me) {
+  const k = jg5Kind(G, me); if (!k) return null; const q = G.pending, sel = jgSelFor(G);
+  const can = q.cancel ? `<button class="gactsm" data-jg="cancel">Cancelar</button>` : "";
+  const bar = (big, row) => `<div class="gact on gtgact gf4bar gf5bar k5-${k}">${big}<div class="gactrow">${row || ""}</div></div>`;
+  if (k === "number") return bar(`<input type="hidden" id="jgNum" value="${sel.num}"><button class="gpassbig go" data-jg="numok" title="Confirmar o valor">X = ${sel.num}</button>`, can);
+  if (k === "modes") { const n = sel.modes.length, bad = n < q.min || n > q.max; return bar(`<button class="gpassbig${bad ? "" : " go"}" data-jg="modeok" ${bad ? "disabled" : ""}>${bad ? `Escolha ${q.min === q.max ? q.max : q.min + " a " + q.max}` : "Confirmar"}</button>`, can); }
+  if (k === "yesno") return bar(`<button class="gpassbig go" data-jg="yes">Sim</button>`, `<button class="gactsm" data-jg="no">Não</button>`);
+  if (k === "info") return bar(`<button class="gpassbig go" data-jg="ok">Entendi</button>`);
+  if (k === "text") return bar(`<button class="gpassbig go" data-jg="textok">OK</button>`);
+  if (k === "color") return bar(`<button class="gpassbig" disabled>Escolha a cor</button>`, can);
+  return null;
+}
+{ const _jp = jgPrompt; jgPrompt = function (G, me) {
+  const out = _jp.apply(this, arguments);
+  return jg5Kind(G, me) ? (jg5BarHtml(G, me) || out) : out;
+}; }
+{ const _th = jgTableHtml; jgTableHtml = function () {
+  const h = _th.apply(this, arguments); const G = JG.G; if (!G) return h;
+  const ask = jg5AskHtml(G, jgMe()); if (!ask) return h;
+  return h.replace('<div class="gmid">', `<div class="gmid">${ask}`);
+}; }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-jg5]"); if (!b || VIEW !== "jogar" || !JG.G || b.disabled) return;
+  const G = JG.G, q = G.pending; if (!q || q.who !== jgMe()) return; const sel = jgSelFor(G);
+  const k = b.dataset.jg5;
+  if (k === "numdn") sel.num = Math.max(q.min || 0, sel.num - 1);
+  else if (k === "numup") sel.num = Math.min(q.max, sel.num + 1);
+  else if (k === "nummax") sel.num = q.max;
+  else if (k === "mode") { const m = b.dataset.k; if (sel.modes.includes(m)) sel.modes = sel.modes.filter(x => x !== m); else sel.modes = q.max === 1 ? [m] : sel.modes.length >= q.max ? sel.modes : [...sel.modes, m]; }
+  else return;
+  e.stopPropagation(); try { sfx("click"); } catch (er) {} jgRedraw();
+}, true);
+/* teclado: setas mudam o X, Enter confirma */
+document.addEventListener("keydown", e => {
+  if (VIEW !== "jogar" || !JG.G || jg5Kind(JG.G, jgMe()) !== "number" || /INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+  const map = { ArrowUp: "numup", ArrowRight: "numup", ArrowDown: "numdn", ArrowLeft: "numdn" }; const k = map[e.key];
+  if (k) { e.preventDefault(); const b = document.querySelector(`[data-jg5="${k}"]`); if (b && !b.disabled) b.click(); }
+  else if (e.key === "Enter") { e.preventDefault(); jgButton("numok"); }
+});
+/* vidência: duas fileiras, TOPO (na ordem de compra, numeradas) e FUNDO; clicar numa carta passa de uma para a outra */
+{ const _jm = jgModal; jgModal = function (G, me) {
+  const q = G && G.pending;
+  if (!(q && q.who === me && q.kind === "order" && q.partial && !G.over) || JG.modalMin === q.seq || document.body.classList.contains("lite-f4off")) return _jm.apply(this, arguments);
+  const sel = jgSelFor(G); const top = sel.picked.filter(id => q.from.includes(id)), bot = q.from.filter(id => !top.includes(id));
+  const m = String(q.text || "").match(/^(Vid[êe]ncia \d+)/i); const title = m ? m[1] : (jg5Split(G, q).from || "Vidência");
+  const card = (id, i) => `<div class="gord gf5ord${i >= 0 ? " on" : ""}" data-ord="${id}" title="${i >= 0 ? "Clique para mandar para o fundo" : "Clique para deixar no topo"}">${jgCardHtml(G, MTG.card(G, id), { big: true, cls: i >= 0 ? "picked" : "cand" })}${i >= 0 ? `<b class="gordn">${i + 1}</b>` : ""}</div>`;
+  const zone = (cls, lbl, hint, ids, onTop) => `<div class="gf5zone ${cls}"><div class="gf5zl"><b>${lbl}</b><small>${hint}</small></div><div class="gmcards">${ids.length ? ids.map((id, i) => card(id, onTop ? i : -1)).join("") : `<p class="gf5empty">${onTop ? "nenhuma — clique numa carta de baixo para deixá-la no topo" : "nenhuma"}</p>`}</div></div>`;
+  return `<div class="gmodal gf5scry"><div class="gmbox"><div class="gmhead"><h3>${esc(title)}</h3><button class="btn small" data-jg="modalmin" title="Esconder para olhar a mesa e a mão">Ver a mesa ▾</button></div>
+    ${zone("top", "Topo do grimório", top.length > 1 ? "a nº 1 é a próxima que você compra" : "clique para mandar para o fundo", top, true)}
+    ${zone("bot", "Fundo do grimório", "clique para deixar no topo", bot, false)}
+    <div class="gmbtns">${top.length ? `<button class="btn" data-jg="order0">Tudo para o fundo</button>` : ""}<button class="btn act-ok" data-jg="orderok">Confirmar (${top.length} no topo, ${bot.length} no fundo)</button></div></div></div>`;
+}; }
 
 Promise.resolve(CARDS_DATA).then(data => {
   CARDS = data;
