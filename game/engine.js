@@ -1768,7 +1768,22 @@
     // "Sacrificar 5× Prole Eldrazi para pagar {6}?" — agrupa por nome; a tela acende as permanentes (sacIds)
     const cnt = new Map(); sacs.forEach(x => { const n = nm(card(G, x.id)); cnt.set(n, (cnt.get(n) || 0) + 1); });
     const names = [...cnt].map(([n, k]) => k > 1 ? `${k}× ${n}` : n).join(', ');
-    const a = yield ask(pid, { kind: 'yesno', text: `Sacrificar ${names} para pagar ${manaTxt(cost)}?`, card: sacs[0].id, sacIds: sacs.map(x => x.id) });
+    // permanentes iguais às do plano que também pagariam (outras Crias, outros Tesouros): dá para escolher quais vão
+    const usedIds = new Set((plan.srcs || []).map(x => x.id));
+    const okSrc = new Set(manaSources(G, pid, ctx || {}, true).map(x => x.id));
+    const alt = {}; for (const [n] of cnt) alt[n] = G.bf.map(x => card(G, x)).filter(c => c && c.ctl === pid && nm(c) === n && okSrc.has(c.id) && (!usedIds.has(c.id) || sacs.some(x => x.id === c.id))).map(c => c.id);
+    const canPick = [...cnt].some(([n, k]) => (alt[n] || []).length > k);
+    const a = yield ask(pid, { kind: 'yesno', text: `Sacrificar ${names} para pagar ${manaTxt(cost)}?`, card: sacs[0].id, sacIds: sacs.map(x => x.id), pick: canPick });
+    if (a && a.v === 'pick' && canPick) {
+      // o jogador escolhe, nome por nome, quais permanentes sacrificar; as escolhidas entram no lugar das do plano
+      for (const [n, k] of cnt) {
+        const from = alt[n] || []; if (from.length <= k) continue;
+        const ids = yield* askCards(pid, { text: `Escolha ${k > 1 ? k + ' ' : ''}${n} para sacrificar`, from, min: k, max: k, sacPick: true });
+        const mine = sacs.filter(x => nm(card(G, x.id)) === n); const chosen = (ids || []).filter(id => from.includes(id)).slice(0, k);
+        if (chosen.length === k) mine.forEach((x, j) => { x.id = chosen[j]; });
+      }
+      return;
+    }
     if (!a || !a.v) throw cancel('Pagamento cancelado');
   }
   function executePayment(G, pid, plan, spellCtx) {

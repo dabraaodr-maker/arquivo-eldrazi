@@ -3949,15 +3949,39 @@ body.lite #jgBigZoom.side.near.ovhand { animation: none; }
 .gti.gti-fast.on .gti-rift { animation-duration: .6s; animation-delay: .05s; }
 .gti.gti-fast.on .gti-card { animation-duration: .5s; animation-delay: .3s; }
 .gti.gti-fast.on .gti-name { animation-duration: .35s; animation-delay: .7s; }
+/* <m95css> */
+/* ---- 95. Faixa de turno em pílula, "Escolher quais" no sacrifício, arrastar na vidência, pedido acima das setas ---- */
+#gTurnBanner.pill { left: 50%; right: auto; top: 50%; width: auto; min-width: 0; padding: 8px 26px 9px; border-radius: 999px; gap: 1px;
+  transform: translate(-50%, -50%) scale(.9); opacity: 0; transition: opacity .16s ease, transform .16s ease; animation: none;
+  box-shadow: 0 0 0 1px rgba(241,215,154,.55), 0 10px 30px rgba(0,0,0,.55); }
+#gTurnBanner.pill.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#gTurnBanner.pill.me { background: linear-gradient(180deg, rgba(24,44,86,.94), rgba(14,26,54,.94)); }
+#gTurnBanner.pill.opp { background: linear-gradient(180deg, rgba(86,20,32,.94), rgba(54,12,22,.94)); }
+#gTurnBanner.pill b { font-size: 22px !important; animation: none !important; }
+#gTurnBanner.pill small { font-size: 10.5px; animation: none !important; opacity: .75; }
+#gTurnBanner.pill::before, #gTurnBanner.pill::after { display: none; }
+/* sacrifício: botão Escolher quais */
+.gf5bar .gactsm.gf5pick { border-color: rgba(255,120,100,.6); }
+/* vidência: arrastar */
+.gf5scry .gf5ord { touch-action: none; user-select: none; }
+.gf5scry .gf5ord img { -webkit-user-drag: none; pointer-events: none; }
+.gf5scry .gf5ord.gf5dragsrc { opacity: .3; }
+.gf5scry .gf5zone.gf5over { box-shadow: 0 0 0 2px #f3c862 inset, 0 0 24px rgba(243,200,98,.25) inset; }
+#gf5ghost { transform: rotate(-3deg) scale(1.04); box-shadow: 0 18px 40px rgba(0,0,0,.6); opacity: .95; }
+#gf5caret { position: fixed; z-index: 99998; width: 4px; border-radius: 2px; background: #f3c862; box-shadow: 0 0 12px #f3c862; pointer-events: none; }
+body.gf5dragging, body.gf5dragging * { cursor: grabbing !important; }
+/* texto do pedido na camada acima das setas de ataque/alvo (z 54) e abaixo da faixa de turno (z 58) */
+#gf5askTop { position: fixed; z-index: 56; pointer-events: none; margin: 0; box-sizing: border-box; animation: none !important; }
+/* </m95css> */
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=945c954046"></script>
-<script src="game/forge.js?v=945c954046"></script>
-<script src="game/tokens_pt.js?v=945c954046"></script>
-<script src="game/engine.js?v=945c954046"></script>
-<script src="game/effects.js?v=945c954046"></script>
-<script src="game/ai.js?v=945c954046"></script>
-<meta name="eldrazi-ver" content="945c954046">
+<script src="config.js?v=3fddd1f387"></script>
+<script src="game/forge.js?v=3fddd1f387"></script>
+<script src="game/tokens_pt.js?v=3fddd1f387"></script>
+<script src="game/engine.js?v=3fddd1f387"></script>
+<script src="game/effects.js?v=3fddd1f387"></script>
+<script src="game/ai.js?v=3fddd1f387"></script>
+<meta name="eldrazi-ver" content="3fddd1f387">
 </head>
 <body>
 <div class="app">
@@ -13887,6 +13911,11 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-21", t: "Escolher quais fichas sacrificar, vidência com arrastar, faixa de turno curta e pedido acima das setas", tag: "mesa", itens: [
+    "Pagar sacrificando: além de Sim e Não, agora tem \"Escolher quais\". Ele abre as permanentes que podem pagar (todas as Crias, todos os Tesouros) e você escolhe quais vão para o cemitério.",
+    "Vidência: dá para arrastar as cartas. Solte no Topo, na posição que quiser (a numeração acompanha), ou no Fundo. O clique continua funcionando.",
+    "A faixa de turno virou uma pílula curta no meio da tela (\"Seu turno\" / \"Turno de Bot\") que some em cerca de 1 s, em vez da faixa que atravessava a tela.",
+    "O texto do pedido (\"Escolha os atacantes\", \"Escolha o alvo\") fica por cima das setas e dos chevrons de ataque, em vez de embaixo delas."] },
   { d: "2026-12-20", t: "Mesa ajustada pelo vídeo de 20/12: cartas maiores, sacrifício aceso, vidência que cabe na tela", tag: "mesa", itens: [
     "Cartas do campo maiores em telas baixas: em 1920×930 a mesa passou de 76% para 83% do tamanho, e as criaturas de 77 para 85 px de largura. Cortei folgas vazias: o espaço reservado ao avanço do ataque, o enchimento da antiga faixa dos terrenos e a mão do oponente no topo, agora menor.",
     "Pagar sacrificando: a pergunta ficou curta (\"Sacrificar 5× Cria Eldrazi para pagar {C}{C}{C}{C}{C}?\") e as fichas que vão ser sacrificadas acendem em vermelho no campo, com o selo \"sacrificar 5\".",
@@ -14967,6 +14996,104 @@ Promise.resolve(CARDS_DATA).then(data => {
 }).catch(err => { document.getElementById("count").textContent = "Não consegui carregar a base de cartas. Recarregue a página."; if (window.__showErr) window.__showErr((err && (err.stack || err.message)) || String(err)); });
 
 window.__eld = function (code) { return eval(code); };
+/* <m95js> */
+/* ---- 95. Pontos que faltavam do vídeo de 20/12:
+   1) faixa de turno curta: uma pílula no meio da tela ("Seu turno"), em vez da faixa que atravessava a tela;
+   2) pagar sacrificando: botão "Escolher quais" — você escolhe quais fichas (Crias, Tesouros…) vão para o cemitério;
+   3) vidência: arrastar as cartas para reordenar o topo ou mandar para o fundo (o clique continua funcionando);
+   4) o texto do pedido ("Escolha os atacantes") fica por cima das setas de ataque. ---- */
+turnBanner = function (G, me) {
+  const b0 = document.getElementById("gTurnBanner");
+  if (!G || G.over) { if (b0) { b0.classList.remove("on", "sweep", "pill"); clearTimeout(JG._bnT); } return; }
+  if (!G.turn.n) return;
+  const fresh = JG._bnGid !== JG.gid; if (fresh) { JG._bnGid = JG.gid; JG._bnN = null; if (G.turn.n > 1) { JG._bnN = G.turn.n; return; } }
+  if (JG._bnN === G.turn.n) return; JG._bnN = G.turn.n;
+  const t = turnInfo(G, me);
+  let b = b0; if (!b) { b = document.createElement("div"); b.id = "gTurnBanner"; document.body.appendChild(b); }
+  b.className = (t.mine ? "me" : "opp") + " pill";
+  b.innerHTML = `<b>${t.mine ? "Seu turno" : `Turno de ${esc(t.name)}`}</b><small>turno ${G.turn.n}</small>`;
+  void b.offsetWidth; b.classList.add("on"); clearTimeout(JG._bnT); JG._bnT = setTimeout(() => b.classList.remove("on"), 1100);
+  try { sfx("gong"); } catch (e) {}
+};
+/* 2) sacrifício: escolher quais */
+{ const _jp = jgPrompt; jgPrompt = function (G, me) {
+  const out = _jp.apply(this, arguments); const q = G && G.pending;
+  if (q && q.who === me && !G.over && q.kind === "yesno" && q.pick && typeof out === "string" && out.includes("gf5bar"))
+    return out.replace('<div class="gactrow">', '<div class="gactrow"><button class="gactsm gf5pick" data-jg95="pick" title="Escolher quais permanentes sacrificar">Escolher quais</button>');
+  return out;
+}; }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-jg95="pick"]'); if (!b || VIEW !== "jogar" || !JG.G) return;
+  const q = JG.G.pending; if (!q || q.who !== jgMe() || q.kind !== "yesno" || !q.pick) return;
+  e.stopPropagation(); jgSend({ v: "pick" });
+}, true);
+/* 3) vidência: arrastar */
+const JG95 = { d: null, sup: 0 };
+function jg95Drop(id, x, y) {
+  const top = document.querySelector(".gf5scry .gf5zone.top"), bot = document.querySelector(".gf5scry .gf5zone.bot");
+  const inR = el => { if (!el) return false; const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+  if (inR(top)) {
+    let idx = 0; for (const c of top.querySelectorAll(".gf5ord")) { if (c.dataset.ord === id) continue; const r = c.getBoundingClientRect(); if (y > r.bottom || (y >= r.top && x > r.left + r.width / 2)) idx++; }
+    return { zone: "top", idx };
+  }
+  if (inR(bot)) return { zone: "bot" };
+  return null;
+}
+function jg95Mark(z) {
+  document.querySelectorAll(".gf5scry .gf5zone").forEach(el => el.classList.toggle("gf5over", !!z && el.classList.contains(z.zone)));
+  let car = document.getElementById("gf5caret");
+  if (!z || z.zone !== "top") { if (car) car.remove(); return; }
+  const top = document.querySelector(".gf5scry .gf5zone.top"); const cs = [...top.querySelectorAll(".gf5ord")].filter(c => !c.classList.contains("gf5dragsrc"));
+  let rx, ry, rh; if (!cs.length) { const r = top.querySelector(".gmcards").getBoundingClientRect(); rx = r.left + 4; ry = r.top; rh = Math.max(60, r.height); }
+  else { const c = cs[Math.min(z.idx, cs.length - 1)].getBoundingClientRect(); rx = z.idx >= cs.length ? c.right + 6 : c.left - 6; ry = c.top; rh = c.height; }
+  if (!car) { car = document.createElement("i"); car.id = "gf5caret"; document.body.appendChild(car); }
+  Object.assign(car.style, { left: rx - 2 + "px", top: ry + "px", height: rh + "px" });
+}
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest && e.target.closest(".gf5scry .gf5ord"); if (!el || e.button !== 0) return;
+  JG95.d = { id: el.dataset.ord, x: e.clientX, y: e.clientY, el, moved: false }; e.preventDefault();
+}, true);
+document.addEventListener("pointermove", e => {
+  const d = JG95.d; if (!d) return;
+  if (!d.moved) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+    d.moved = true; const r = d.el.getBoundingClientRect(); const g = d.el.cloneNode(true); g.id = "gf5ghost"; g.removeAttribute("data-ord");
+    Object.assign(g.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, pointerEvents: "none", zIndex: 99999 });
+    document.body.appendChild(g); d.g = g; d.ox = d.x - r.left; d.oy = d.y - r.top; d.el.classList.add("gf5dragsrc"); document.body.classList.add("gf5dragging"); }
+  d.g.style.left = e.clientX - d.ox + "px"; d.g.style.top = e.clientY - d.oy + "px";
+  jg95Mark(jg95Drop(d.id, e.clientX, e.clientY));
+}, true);
+function jg95End(e, apply) {
+  const d = JG95.d; JG95.d = null; if (!d || !d.moved) return;
+  if (d.g) d.g.remove(); jg95Mark(null); document.body.classList.remove("gf5dragging"); JG95.sup = Date.now();
+  const G = JG.G, q = G && G.pending; if (!apply || !q || q.kind !== "order" || !JG.sel) { jgRedraw(); return; }
+  const z = jg95Drop(d.id, e.clientX, e.clientY); if (!z) { jgRedraw(); return; }
+  const p = JG.sel.picked.filter(x => x !== d.id && q.from.includes(x)); if (z.zone === "top") p.splice(Math.min(z.idx, p.length), 0, d.id);
+  JG.sel.picked.length = 0; p.forEach(x => JG.sel.picked.push(x)); try { sfx("click"); } catch (er) {} jgRedraw();
+}
+document.addEventListener("pointerup", e => jg95End(e, true), true);
+document.addEventListener("pointercancel", e => jg95End(e, false), true);
+document.addEventListener("click", e => { if (JG95.sup && Date.now() - JG95.sup < 450 && e.target.closest && e.target.closest(".gf5scry")) { JG95.sup = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+{ const _jm = jgModal; jgModal = function (G, me) {
+  const h = _jm.apply(this, arguments);
+  return typeof h === "string" && h.includes("gf5scry") ? h.replace(/clique para mandar para o fundo/g, "clique ou arraste para o fundo · arraste para mudar a ordem").replace(/clique para deixar no topo/g, "clique ou arraste para o topo") : h;
+}; }
+/* 4) o texto do pedido (alvo, atacantes, bloqueadores) acima das setas: a mesa é uma camada isolada e as setas ficam
+   por cima dela; o texto passa para uma camada própria, no mesmo lugar e tamanho, logo acima das setas */
+function jg95Lift() {
+  let top = document.getElementById("gf5askTop");
+  const a = VIEW === "jogar" && document.querySelector(".gtable .gmid .gf4ask:not(.gf5ask)");
+  const r = a && a.getBoundingClientRect();
+  if (!a || !r.width) { if (top) top.remove(); return; }
+  if (!top) { top = document.createElement("div"); top.id = "gf5askTop"; top.setAttribute("aria-hidden", "true"); document.body.appendChild(top); }
+  const h = a.innerHTML; if (top._h !== h) { top.innerHTML = h; top._h = h; }
+  top.className = a.className.replace(/\bgf4ask\b/, "gf4ask gf5lift");
+  const z = +(getComputedStyle(document.querySelector(".gtable .gmain")).zoom || 1) || 1;
+  Object.assign(top.style, { left: r.left + r.width / 2 + "px", top: r.top + r.height / 2 + "px", width: r.width / z + "px", transform: `translate(-50%, -50%) scale(${z})` });
+  a.style.visibility = "hidden";
+}
+{ const _jr = jgRedraw; jgRedraw = function () { const r = _jr.apply(this, arguments); requestAnimationFrame(() => { try { jg95Lift(); } catch (e) {} }); return r; }; }
+addEventListener("resize", () => { try { jg95Lift(); } catch (e) {} });
+/* </m95js> */
 }
 </script>
 </body>
