@@ -30,6 +30,7 @@
       else if (term === 'TargetedController' || term === 'TargetedOwner') out.push(...(ctx.targets || []).filter(x => x.c).map(x => term === 'TargetedOwner' ? card(G, x.c).own : card(G, x.c).ctl));
       else if (term === 'Player.attackedBySourceThisTurn') { const s = ctx.src; if (s && s.attackedT === G.turn.n) out.push(...(s.atkPl || [])); }
       else if (term === 'TriggeredPlayer' || term === 'TriggeredTarget') { if (ctx.trig && ctx.trig.player) out.push(ctx.trig.player); }
+      else if (term === 'TriggeredSourceController') { const ev = ctx.trig && ctx.trig.ev; const c = ev && card(G, ev.src); if (ev && (ev.srcCtl || c)) out.push(ev.srcCtl || c.ctl); }   // quem controlava a fonte do dano
       else if (term === 'TriggeredCardController' || term === 'TriggeredCardOwner') { const c = ctx.trig && card(G, ctx.trig.card); if (c) out.push(ctx.trig.lki ? (ctx.trig.ev.ctl || c.own) : c.ctl); }
       else if (term === 'TriggeredSourceSAController') { if (ctx.trig && ctx.trig.so) out.push(ctx.trig.so.ctl); }
       else if (term === 'TriggeredDefender' && ctx.trig && ctx.trig.target && ctx.trig.target.p) out.push(ctx.trig.target.p);
@@ -437,7 +438,8 @@
     },
     *Animate(G, ctx, ab) {
       const p = ab.p; const ids = cards(G, ctx, ab);
-      const e = { id: 'f' + (++G.nid), ids, until: p.Duration === 'Permanent' ? 'perm' : 'eot', src: ctx.src.id };
+      const e = { id: 'f' + (++G.nid), ids, until: p.Duration === 'Permanent' ? 'perm' : p.Duration === 'UntilUntaps' ? 'untap' : p.Duration === 'UntilHostLeavesPlay' ? 'leaves' : 'eot', src: ctx.src.id };
+      if (e.until === 'untap') { e.host = ctx.src.id; const h = ctx.src; if (!(h.zone === 'bf' && h.tap)) { log(G, `${nm(h)} não está mais virado: o efeito não acontece`); return; } }   // "enquanto permanecer virado" (611.2b)
       const sv = ctx.src.def.SVar || {};
       if (p.Abilities) e.abs = p.Abilities.split(',').map(k => sv[k.trim()]).filter(Boolean).map(l => { const a = F.parseLine(l); a.svars = sv; return a; });
       if (p.Triggers) e.trs = p.Triggers.split(',').map(k => sv[k.trim()]).filter(Boolean).map(F.parseLine);

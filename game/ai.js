@@ -283,6 +283,13 @@
     if (cost.tap && MTG.isCreature(G, c) && !c.sick && MTG.isActive(G, me) && G.turn.step === 'main1') pen += pw(G, c) * 0.7;
     if (cost.mana) pen += 0.25 * (cost.mana.g + cost.mana.s.length);
     gain += abGain(G, me, c, ab, 0);
+    if (ab.api === 'Animate' && ab.p.ValidTgts && ab.p.Power != null) {   // animar OUTRA permanente (Cajado Negro): vale pelo tamanho que ela ganha, se houver alvo que melhore
+      const P0 = numOf(ab.p.Power), T0 = numOf(ab.p.Toughness);
+      const cand = G.bf.map(id => C(G, id)).filter(x => x.ctl === me && x.id !== c.id && (() => { try { return MTG.matchCard(G, x, ab.p.ValidTgts, { src: c, you: me }); } catch (e) { return false; } })() && (!MTG.isCreature(G, x) || (MTG.ch(G, x).p || 0) < P0));
+      if (!cand.length) return -9;
+      const durable = /UntilUntaps|Permanent|UntilHostLeavesPlay/.test(ab.p.Duration || '');
+      gain += durable ? P0 * 1.1 + T0 * 0.4 : (G.turn.step === 'main1' && !G.flags.attacked ? P0 * 0.6 : 0);
+    }
     if (ab.api === 'DealDamage' && ab.p.ValidTgts) {   // dano: só vale se mata algo, se fecha o jogo ou se o oponente já está baixo (Comandante da Prole sacrificando para nada)
       const n = numOf(ab.p.NumDmg); const v = String(ab.p.ValidTgts); const toCr = /Any|Creature/.test(v), toPw = /Any|Planeswalker/.test(v), toPl = /Any|Player|Opponent/.test(v);
       const opps = oppsOf(G, me); const ol = Math.min(...opps.map(o => lifeOf(G, o)));
@@ -466,7 +473,9 @@
   }
   /* ---------- alvos ---------- */
   function targets(G, me, q) {
-    const api = q.api || ''; const harm = (HARM.has(api) || (api === 'Pump' && q.neg)) && !(api === 'Pump' && !q.neg);
+    const api = q.api || ''; let harm = (HARM.has(api) || (api === 'Pump' && q.neg)) && !(api === 'Pump' && !q.neg);
+    // Aura que é maldição / rouba controle / prende (AttachAILogic do script: Visões de Brutalidade, Controlar a Mente…): vai no adversário
+    { const asrc = q.src && C(G, q.src); const al = asrc && asrc.def && (asrc.def.SVar || {}).AttachAILogic; if (asrc && MTG.hasType(G, asrc, 'Aura') && /^(Curse|GainControl|KeepTapped)$/.test(al || '')) harm = true; }
     const inFight = id => G.combat && (G.combat.att[id] || G.combat.blk[id] || Object.values(G.combat.blk).some(l => (l || []).includes(id)));
     const underFire = threatsOnStack(G, me);
     // alvos do oponente que uma mágica/habilidade minha já na pilha vai remover: não desperdiça o segundo efeito no mesmo alvo
@@ -771,7 +780,10 @@
   /* impostos de combate (Arcanjo dos Dízimos): só ataca/bloqueia com o que dá para pagar; prenunciar no fim do turno com mana sobrando */
   { const _ad = MTG.aiDecide; MTG.aiDecide = function (G, me) {
     const q = G.pending; let a = _ad(G, me);
-    if (q && q.kind === 'yesno' && /para não perder o jogo/.test(q.text || '')) return { v: true, seq: a && a.seq };   // Pactos: sempre paga se puder
+    if (q && q.kind === 'yesno' && /para não perder o jogo/.test(q.text || '')) return { v: true, seq: a && a.seq };
+    if (q && q.kind === 'yesno' && q.untapChoice) {   // Cajado Negro: mantém virado enquanto a estátua animada ainda está no campo
+      const live = (G.fx || []).some(e => e.until === 'untap' && e.host === q.card && (e.ids || []).some(id => { const x = C(G, id); return x && x.zone === 'bf' && x.ctl === me; }));
+      return { v: !live, seq: a && a.seq }; }   // Pactos: sempre paga se puder
     if (q && q.kind === 'cards' && /^Revele/.test(q.text || '') && q.who === me) {   // revelar como custo: a de maior poder (Presença do Titã compara com ela)
       const ids = q.from.slice().sort((x, y) => (MTG.ch(G, MTG.card(G, y)).p || 0) - (MTG.ch(G, MTG.card(G, x)).p || 0)); return { ids: ids.slice(0, q.min || 1), seq: a && a.seq }; }
     try {

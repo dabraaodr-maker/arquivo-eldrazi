@@ -3975,13 +3975,13 @@ body.gf5dragging, body.gf5dragging * { cursor: grabbing !important; }
 /* </m95css> */
 </style>
 <script>window.__showErr=function(m){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3a0d12;color:#ffd7d7;border:1px solid #e0283f;border-radius:10px;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b);}b.textContent='O site encontrou um erro e pode não ter carregado direito. Mande um print desta mensagem:\n'+String(m).slice(0,900);}catch(e){}};window.addEventListener('error',function(e){if(e&&e.message)window.__showErr(e.message+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;window.__showErr('Promessa: '+((r&&(r.stack||r.message))||r));});</script>
-<script src="config.js?v=3fddd1f387"></script>
-<script src="game/forge.js?v=3fddd1f387"></script>
-<script src="game/tokens_pt.js?v=3fddd1f387"></script>
-<script src="game/engine.js?v=3fddd1f387"></script>
-<script src="game/effects.js?v=3fddd1f387"></script>
-<script src="game/ai.js?v=3fddd1f387"></script>
-<meta name="eldrazi-ver" content="3fddd1f387">
+<script src="config.js?v=cb217a4711"></script>
+<script src="game/forge.js?v=cb217a4711"></script>
+<script src="game/tokens_pt.js?v=cb217a4711"></script>
+<script src="game/engine.js?v=cb217a4711"></script>
+<script src="game/effects.js?v=cb217a4711"></script>
+<script src="game/ai.js?v=cb217a4711"></script>
+<meta name="eldrazi-ver" content="cb217a4711">
 </head>
 <body>
 <div class="app">
@@ -13911,6 +13911,12 @@ const JGV = { key: null, t: 0 };
    Primeira tela ao entrar no site: o que foi implementado e corrigido, do mais novo para o mais antigo.
    Os destaques abaixo são escritos para os jogadores; embaixo vem o histórico completo das versões publicadas (versao.json). ---- */
 const NOV = [
+  { d: "2026-12-29", t: "Visões de Brutalidade e O Cajado Negro de Águas Profundas jogam sozinhas", tag: "correcao", itens: [
+    "Visões de Brutalidade: toda vez que a criatura encantada causa dano, o controlador dela perde aquela vida. Vale em combate contra jogador, criatura ou planeswalker, fora de combate (habilidades como a do Piromante) e mesmo se a criatura morrer no mesmo dano. Dano dividido ao mesmo tempo (atropelar) vira uma perda só, com o total.",
+    "\"A criatura encantada não pode bloquear/atacar\" agora vale para Auras e outras permanentes que dão essa restrição a outra criatura (antes só valia quando a própria carta tinha o texto).",
+    "O Cajado Negro: a estátua animada (4/4) continua criatura enquanto o Cajado ficar virado, e não só até o fim do turno. Se o Cajado desvirar por qualquer motivo (Chave Voltaica, por exemplo) ou sair do campo, ela volta a ser só artefato.",
+    "No começo do seu turno aparece a pergunta \"Desvirar O Cajado Negro?\", avisando qual estátua deixa de ser criatura se você desvirar.",
+    "Bot: põe Auras de maldição (Visões de Brutalidade e afins) nas criaturas do adversário, ativa o Cajado para animar um artefato e deixa o Cajado virado enquanto a estátua estiver em jogo."] },
   { d: "2026-12-21", t: "Escolher quais fichas sacrificar, vidência com arrastar, faixa de turno curta e pedido acima das setas", tag: "mesa", itens: [
     "Pagar sacrificando: além de Sim e Não, agora tem \"Escolher quais\". Ele abre as permanentes que podem pagar (todas as Crias, todos os Tesouros) e você escolhe quais vão para o cemitério.",
     "Vidência: dá para arrastar as cartas. Solte no Topo, na posição que quiser (a numeração acompanha), ou no Fundo. O clique continua funcionando.",

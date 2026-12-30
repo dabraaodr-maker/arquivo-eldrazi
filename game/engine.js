@@ -142,7 +142,7 @@
     return false;
   };
   function colorsOf(G, c) { if (c.fd) return []; let col = c.def.colors.slice(); for (const e of G.fx) if (e.colors && appliesTo(G, e, c)) col = e.colors.slice(); return col; }
-  function appliesTo(G, e, c) { if (e.ids) return e.ids.includes(c.id) && (!e.ts || (c.zone === 'bf' && c.ts === e.ts)); if (e.valid) return c.zone === 'bf' && matchCard(G, c, e.valid, { src: card(G, e.src), you: e.you }); return false; }
+  function appliesTo(G, e, c) { if (e.until === 'untap') { const h = card(G, e.host); if (!h || h.zone !== 'bf' || !h.tap) return false; } if (e.ids) return e.ids.includes(c.id) && (!e.ts || (c.zone === 'bf' && c.ts === e.ts)); if (e.valid) return c.zone === 'bf' && matchCard(G, c, e.valid, { src: card(G, e.src), you: e.you }); return false; }
   // Metamorfo: tem todos os tipos de criatura
   const NOT_CREATURE_SUB = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Wastes', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', 'Urza\'s', 'Cave', 'Sphere', 'Town', 'Equipment', 'Vehicle', 'Food', 'Treasure', 'Clue', 'Blood', 'Powerstone', 'Gold', 'Map', 'Spacecraft', 'Fortification', 'Contraption', 'Incubator', 'Junk', 'Attraction', 'Aura', 'Saga', 'Class', 'Room', 'Shrine', 'Curse', 'Background', 'Cartouche', 'Rune', 'Shard', 'Role', 'Case', 'Adventure', 'Arcane', 'Trap', 'Lesson', 'Omen', 'Chorus']);
   const isChangeling = (G, c) => c.def.K.includes('Changeling') || G.fx.some(e => e.kw && e.kw.includes('Changeling') && appliesTo(G, e, c)) || G.bf.some(id => { const s = card(G, id); return s && s.att === c.id && !s.fd && s.def.S.some(st => st.p.AddAllCreatureTypes && st.p.AffectedDefined === 'Equipped'); });
@@ -773,6 +773,10 @@
       for (const st of s.def.S) { if (String(st.p.Mode).split(',').includes(mode) && condOk(G, s, st.p, s.ctl)) out.push({ s, st }); } }
     return out;
   }
+  /* "a criatura encantada/equipada não pode atacar/bloquear" (Visões de Brutalidade, Pacifismo): estática de OUTRA permanente com ValidCard */
+  function forbidBy(G, c, mode) {
+    return playerStatics(G, mode).some(({ s, st }) => s.id !== c.id && st.p.ValidCard && !/^(Card\.)?Self$/.test(st.p.ValidCard) && !st.p.ValidAttacker && !st.p.ValidBlocker && !st.p.UnlessCost && matchCard(G, c, st.p.ValidCard, { src: s, you: s.ctl }));
+  }
   const pAffects = (G, s, st, pid) => { const v = st.p.ValidPlayer || st.p.Affected || 'Player'; return v === 'You' ? pid === s.ctl : /Opponent/.test(v) ? opps(G, s.ctl).includes(pid) : v === 'Player' || v === 'Player.Other' && pid !== s.ctl; };
   function maxHand(G, pid) { let m = 7; for (const { s, st } of playerStatics(G, 'Continuous')) if (st.p.SetMaxHandSize && pAffects(G, s, st, pid)) m = st.p.SetMaxHandSize === 'Unlimited' ? Infinity : Math.min(m, +st.p.SetMaxHandSize || 7); return m; }
   function landLimit(G, pid) { let n = 1; for (const { s, st } of playerStatics(G, 'Continuous')) if (st.p.AdjustLandPlays && pAffects(G, s, st, pid)) n += +st.p.AdjustLandPlays || 0; return n; }
@@ -1000,6 +1004,13 @@
       }
       case 'Sacrificed': return ev.type === 'zone' && ev.cause === 'sac' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
       case 'Championed': return ev.type === 'championed' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx)) && (!p.ValidSource || matchCard(G, card(G, ev.src), p.ValidSource, ctx));
+      case 'DamageDealtOnce': {   // "toda vez que [fonte] causa dano" (a um ou mais ao mesmo tempo: um gatilho com o total)
+        if (ev.type !== 'damage' || !ev.src) return false;
+        if (p.CombatDamage === 'True' && !ev.combat) return false; if (p.CombatDamage === 'False' && ev.combat) return false;
+        const sc = card(G, ev.src); if (p.ValidSource && !(sc && matchCard(G, Object.assign(Object.create(sc), { zone: sc.zone === 'bf' ? 'bf' : (ev.srcZone || 'bf'), ctl: ev.srcCtl || sc.ctl }), p.ValidSource, ctx))) return false;
+        if (p.ValidTarget) { const t = ev.tgt; const okT = t.p ? matchPlayer(G, t.p, p.ValidTarget, ctx) : matchCard(G, card(G, t.c), p.ValidTarget, ctx); if (!okT) return false; }
+        return true;
+      }
       case 'DamageDoneOnce': return ev.type === 'damage' && !!(ev.tgt && ev.tgt.c) && !!card(G, ev.tgt.c) && (!p.ValidTarget || matchCard(G, card(G, ev.tgt.c), p.ValidTarget, ctx)) && (!p.ValidSource || (ev.src && matchCard(G, card(G, ev.src), p.ValidSource, ctx)));
       case 'Taps': return ev.type === 'tapped' && (!p.ValidCard || matchCard(G, card(G, ev.card), p.ValidCard, ctx));
       case 'Crewed': return ev.type === 'crewed' && (!p.ValidCrew || (ev.crew || []).some(id => matchCard(G, card(G, id), p.ValidCrew, ctx))) && (!p.ValidVehicle || matchCard(G, card(G, ev.card), p.ValidVehicle, ctx));
@@ -1010,7 +1021,7 @@
       default: return false;
     }
   }
-  const SUPPORTED_TRIG = ['ChangesZone', 'ChangesZoneAll', 'SpellCast', 'Attacks', 'AttackersDeclared', 'Blocks', 'AttackerBlocked', 'Phase', 'Drawn', 'LifeGained', 'LifeLost', 'DamageDone', 'BecomesTarget', 'Sacrificed', 'Championed', 'CounterAddedOnce', 'CounterAdded', 'TapsForMana', 'Transformed', 'DamageDoneOnce', 'Crewed', 'BecomeRenowned', 'Taps', 'DayTimeChanges', 'AttackerUnblocked', 'LosesGame', 'Mutates', 'Cycled'];
+  const SUPPORTED_TRIG = ['ChangesZone', 'ChangesZoneAll', 'SpellCast', 'Attacks', 'AttackersDeclared', 'Blocks', 'AttackerBlocked', 'Phase', 'Drawn', 'LifeGained', 'LifeLost', 'DamageDone', 'DamageDealtOnce', 'BecomesTarget', 'Sacrificed', 'Championed', 'CounterAddedOnce', 'CounterAdded', 'TapsForMana', 'Transformed', 'DamageDoneOnce', 'Crewed', 'BecomeRenowned', 'Taps', 'DayTimeChanges', 'AttackerUnblocked', 'LosesGame', 'Mutates', 'Cycled'];
   function grantHit(G, s, p, c) { if (p.AffectedDefined) return (p.AffectedDefined === 'Self' && s.id === c.id) || (p.AffectedDefined === 'Equipped' && s.att === c.id); return c.zone === 'bf' && !!p.Affected && matchCard(G, c, p.Affected, { src: s, you: s.ctl }); }
   function trigsOf(G, c) { const g = []; G.fx.forEach(e => { if (e.trs && appliesTo(G, e, c)) g.push(...e.trs); });
     if (c.zone === 'bf' && !G._grTr) { G._grTr = 1; try { for (const { c: s, s: st } of staticEffects(G)) { const p = st.p; if (!p.AddTrigger || !condOk(G, s, p, s.ctl) || !grantHit(G, s, p, c)) continue;
@@ -1075,6 +1086,7 @@
             if (t.p.Mode === 'ChangesZoneAll' && G.trigQ.some(q => q.src === c.id && q.t === t)) return;   // "uma ou mais ao mesmo tempo": dispara uma vez só
             if (t.p.CheckSVar) { const tctx = { src: sv, you: sv.ctl, ab: { svars: c.def.SVar }, trig: trigInfo(G, { ev }), rem: c.rem }; const v = num(G, t.p.CheckSVar, tctx); if (!cmp(v, t.p.SVarCompare || 'GE1', G, tctx)) return; }
             if (t.p.ActivationLimit) { const u = c._trigUse && c._trigUse.turn === G.turn.n ? c._trigUse : (c._trigUse = { turn: G.turn.n }); const k = (t.p.Mode || '') + '|' + (t.p.Execute || ''); if ((u[k] || 0) >= +t.p.ActivationLimit) return; u[k] = (u[k] || 0) + 1; }   // "só dispara uma vez por turno"
+            if (t.p.Mode === 'DamageDealtOnce') { const q0 = G.trigQ.find(q => q.src === c.id && q.t === t && q.ev && q.ev.type === 'damage' && q.ev.src === ev.src && !!q.ev.combat === !!ev.combat); if (q0) { q0.ev = { ...q0.ev, amount: (q0.ev.amount || 0) + (ev.amount || 0) }; return; } }
             if (t.p.Mode === 'DamageDoneOnce' && ev.combat) { const q0 = G.trigQ.find(q => q.src === c.id && q.t === t && q.ev && q.ev.combat && q.ev.tgt && q.ev.tgt.c === ev.tgt.c); if (q0) { q0.ev = { ...q0.ev, amount: (q0.ev.amount || 0) + (ev.amount || 0) }; return; } }
             G.trigQ.push({ src: c.id, ctl: leaving ? ev.ctl : c.ctl, t, i, ev });
             if (t.p.OneOff && c.def.effect) { removeFromZone(G, c); c.zone = 'gone'; }
@@ -1245,7 +1257,13 @@
           if (G.dayNight === 'day' && n === 0) setDayNight(G, 'night'); else if (G.dayNight === 'night' && n >= 2) setDayNight(G, 'day'); }
         G.fx = G.fx.filter(e => !(e.until && act.some(pid => e.until === 'next:' + pid)));
         cmdEffects(G).forEach(e => { if (e.until && act.some(pid => e.until === 'next:' + pid)) { removeFromZone(G, e); e.zone = 'gone'; } });   // "até o seu próximo turno" (Arlinn)
-        G.bf.map(id => card(G, id)).filter(c => act.includes(c.ctl)).forEach(c => { if (c.tap && c.ctr.STUN) { c.ctr.STUN--; } else if (c.skipUntap) { c.skipUntap = false; } else if (!c.noUntap) c.tap = false; c.sick = false; });
+        const keepTap = new Set();
+        for (const c of G.bf.map(id => card(G, id)).filter(c => act.includes(c.ctl) && c.tap && !c.ctr.STUN && !c.skipUntap && !c.noUntap && (c.def.K || []).some(k => /^You may choose not to untap CARDNAME during your untap step/.test(k)))) {
+          const live = G.fx.filter(e => e.until === 'untap' && e.host === c.id && (e.ids || []).some(id => { const x = card(G, id); return x && x.zone === 'bf'; }));
+          const a = yield ask(c.ctl, { kind: 'yesno', text: `Desvirar ${nm(c)}?${live.length ? ` (se desvirar, ${live.flatMap(e => e.ids).map(id => nm(card(G, id))).join(', ')} deixa de ser criatura)` : ''}`, card: c.id, untapChoice: true });
+          if (a && a.v === false) { keepTap.add(c.id); log(G, `${P(G, c.ctl).name} escolheu não desvirar ${nm(c)}`, c.ctl); }
+        }
+        G.bf.map(id => card(G, id)).filter(c => act.includes(c.ctl)).forEach(c => { if (keepTap.has(c.id)) { c.sick = false; return; } if (c.tap && c.ctr.STUN) { c.ctr.STUN--; } else if (c.skipUntap) { c.skipUntap = false; } else if (!c.noUntap) c.tap = false; c.sick = false; });
         G.bf.map(id => card(G, id)).filter(c => !act.includes(c.ctl) && c.def.S.some(st => st.p.Mode === 'UntapOtherPlayer')).forEach(c => { c.tap = false; });
         G.ver++; continue;
       }
@@ -1342,6 +1360,7 @@
   }
   function* sba(G) {
     let changed = false;
+    if (G.fx.some(e => e.until === 'untap')) G.fx = G.fx.filter(e => { if (e.until !== 'untap') return true; const h = card(G, e.host); return !!(h && h.zone === 'bf' && h.tap); });   // desvirou ou saiu: acabou de vez
     checkWinner(G); if (G.over) return true;
     for (const p of G.players) if (!p.blessing && G.bf.some(id => { const c = card(G, id); return c.ctl === p.id && (c.def.K || []).includes('Ascend'); }) && G.bf.filter(id => card(G, id).ctl === p.id).length >= 10) { p.blessing = true; log(G, `${p.name} recebeu a bênção da cidade (10 permanentes)`); G.ver++; }
     if (!G.dayNight && G.bf.some(id => isDB(card(G, id)) || isNB(card(G, id)))) { setDayNight(G, G.bf.some(id => isDB(card(G, id))) ? 'day' : 'night'); changed = true; }
@@ -2542,6 +2561,7 @@
     if (hasKw(G, c, 'Defender') && !c.def.S.some(s => s.p.Mode === 'CanAttackDefender' && (!s.p.ValidCard || matchCard(G, c, s.p.ValidCard, { src: c, you: c.ctl })))) return false;
     const o = ch(G, c); if (o.cantAttack) return false;
     if (c.def.S.some(s => String(s.p.Mode).split(',').includes('CantAttack') && /Self/.test(s.p.ValidCard || 'Card.Self') && condOk(G, c, s.p, c.ctl))) return false;
+    if (forbidBy(G, c, 'CantAttack')) return false;
     return true;
   }
   function attackTargets(G, pid) {
@@ -2690,6 +2710,7 @@
     if (!isCreature(G, b) || b.tap) return false;
     for (const k of kwList(G, att)) { const m = /^Landwalk:(.+)$/.exec(k); if (m) { const ty = m[1].split(/[.+]/)[0]; if (G.bf.some(id => card(G, id).ctl === b.ctl && hasType(G, card(G, id), 'Land') && hasType(G, card(G, id), ty))) return false; } }
     if (ch(G, b).cantBlock || b.def.S.some(s => String(s.p.Mode).split(',').includes('CantBlock') && /Self/.test(s.p.ValidCard || 'Card.Self') && condOk(G, b, s.p, b.ctl))) return false;
+    if (forbidBy(G, b, 'CantBlock')) return false;
     if (hasKw(G, att, 'Flying') && !hasKw(G, b, 'Flying') && !hasKw(G, b, 'Reach')) return false;
     if (hasKw(G, att, 'Unblockable')) return false;
     if (hasKw(G, att, 'Shadow') && !hasKw(G, b, 'Shadow')) return false;
